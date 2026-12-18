@@ -143,6 +143,16 @@ The biligame 零和博弈 page was fetched as raw wikitext on 2026-12-19, which 
 
 Remake choices: highest-ATK front-line ally becomes Bondmate; shield expiry and source-specific caps are simplified; Souldragon removal on player incapacitation is not exercised.
 
+## Ashveil sources
+
+The biligame 零和博弈 page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%e8%b4%a7%e5%b8%81%e6%88%98%e4%ba%89/%e4%b8%8d%e6%ad%bb%e9%80%94?action=raw — 2-cost, both positions, Galactic Ranger + Follow-Up ATK. Off-field Skill `鞭哨，逐尽恶兽` and Ultimate `飨宴，自始无终` have star-scaled values, Bait, Gluttony, Charge and enemy DEF reduction; the on-field section (under construction) lists Ultimate/Talent with separate values.
+- HSR base kit references: https://wiki.hoyolab.com/pc/hsr/entry/4781 (Ashveil), https://www.icy-veins.com/honkai-star-rail/ashveil-profile and community guides — Basic/Skill names and the Bait/Charge/Gluttony mechanics.
+- HSR Base skill names: `Talons: Inculcate Decorum`, `Flog: Smite Evil`, `Banquet: Infinite Eucharist`, `Rancor: Enmity Reprisal`.
+
+Used values from the biligame zero-sum page: on-field Ultimate 350/437/630/980%, off-field 400/500/720/1120%; on-field follow-up 175/218/315/490%, off-field 240/300/432/672%; Skill 200/250/360/560% plus 100/125/180/280% if already Bait; DEF reduction 30/40/50/60%; Charge 2/3; Gluttony max 16; 4 Gluttony per enhanced-follow-up extra hit; team CRIT DMG 40/50/60/70% (off-field) and 40% (on-field). Placeholders/approximations: on-field Basic/Skill inferred from HSR base; Galaxy Ranger bond and team follow-up CRIT DMG not modelled; Bait trigger throttled once per action.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

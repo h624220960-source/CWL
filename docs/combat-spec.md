@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 34 implemented characters; 17 have authored combat kits. Other characters use a generic slice profile until ported.
+- 35 implemented characters; 18 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`) and Mortenax Blade (`battleStart`, `allyAction`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`) and Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`).
 
 ### Statuses
 
@@ -454,6 +454,15 @@ The engine now separates two kinds of player-side companion:
 - Souldragon actions are data-driven through `kit.summon.spiritAction`: cleanse one debuff from every front-line ally, shield the front line, and launch an all-enemy follow-up with a Dan Heng ATK% Physical hit plus a Bondmate ATK% hit of the Bondmate's element. The latter uses the Bondmate as the damage source.
 - Dan Heng • Permansor Terrae's zero-sum kit has no Basic or Ultimate; only Skill and Talent. The Skill auto-targets the highest-ATK front-line ally as a remake choice. Skill/Souldragon shields last 3 turns in the source, but the engine's shield pool does not expire and does not track separate shield sources; the 300% cap is applied to the shared pool.
 
+### Bait, Charge and Ashveil
+
+- Bait is a single global enemy mark (`ashveil_bait`, `turns: null`) applied by Ashveil's Skill and Ultimate. `getAshveilBaitTarget()`, `setAshveilBait()` and `ensureAshveilBait()` keep only the newest mark and re-mark the lowest-HP enemy when no Bait exists. `getBaitDefReduction()` adds the star-scaled all-enemy DEF reduction (`30/40/50/60%`) while Bait is alive; it is included in `calculateDamage` for enemy targets only.
+- `skill.type === "baitStrike"` paths through `useBaitStrikeSkill`: mark Bait, use star-scaled `multiplierByStar`, add `baitBonusByStar` when the target was already Bait, and grant the off-field Gluttony. Off-field Ashveil also sets `preferTargetStatus: "ashveil_bait"` so his automatic action targets the Bait.
+- Ashveil starts with 2 Charge (max 3) and 0 Gluttony (max 16), tracked on the unit and exposed as `getState().units[].ashveilCharge`/`gluttony`. When another front-line player attacks Bait, the `afterHit` hook restores 8 Energy, consumes 1 Charge (if available), queues a star-scaled follow-up and grants 2 Gluttony. It is throttled to once per `actionCount` so multi-hit attacks do not multiply triggers. `afterFollowUp` restores 5 Energy for Ashveil's queued follow-ups.
+- `unitDefeated` grants 2 Gluttony when another allied unit (on-field) or any enemy (off-field) is defeated, and re-marks Bait if needed. Off-field Skill/Ultimate grant 1/2 Gluttony. Ultimate uses `ultimate.multiplierByStar`, grants 3 Charge, marks Bait, and runs an enhanced follow-up in `afterUltimate`: the base hit is a direct star-scaled hit; each 4 Gluttony consumed adds a direct extra hit; it continues to new Bait targets on kills until Gluttony is below 4.
+- `afterUltimate` uses direct `hitEnemy` calls for the enhanced sequence, so it bypasses the follow-up queue and `afterFollowUp` (the 5 Energy is granted manually). Ashveil's follow-up multiplier includes the star-scaled follow-up damage bonus and a per-Gluttony damage bonus. At battle start he applies a team CRIT DMG status (on-field 40%, off-field 40/50/60/70%); this uses the ordinary `critDmg` status path.
+- On-field Basic and Skill are included from the HSR base kit because the zero-sum on-field section is under construction and only lists Ultimate/Talent. On/off Ultimate and follow-up values are the zero-sum star-scaled values.
+
 ### Damage events, floating numbers, and SFX
 
 - `recordDamage(..., source)` stores `sourceUid`, `sourceCharacterId` and `sourceSide` alongside amount, element, crit, lucky and kind. Summons and puppets resolve `sourceCharacterId` to their owner; DoTs use the stored `sourceUid`.
@@ -475,3 +484,4 @@ The engine now separates two kinds of player-side companion:
 - The general "all Elation characters start with 20 Certified Banger" rule found in community notes is not applied at battle start yet.
 - Mortenax Blade's temporary pre-battle equipment is deferred. His Zone duration (3 turns), Balefire Bind values, Charge threshold (9) and star-scaled Zone values are remake placeholders; the 4.6 Stellaron Hunters bond interaction and the exact condition for his extra Skill are not fully pinned. His extra Skill bypasses the follow-up queue, so effects keyed to `afterFollowUp` do not see it.
 - Dan Heng • Permansor Terrae's Skill auto-target rule is implemented as "highest-ATK front-line ally"; the source only says the Skill auto-selects. Shield expiry (3 turns), source-specific shield caps, and the disappearance of Souldragon when the Bondmate or Dan Heng is incapacitated are not modelled. His Souldragon follow-up hits directly instead of going through the follow-up queue.
+- Ashveil's on-field Basic/Skill are inferred from the HSR base kit; his zero-sum on-field page is under construction and lists only Ultimate/Talent. Galaxy Ranger bond effects and the team follow-up CRIT DMG bonus are not modelled. The enhanced Ultimate follow-up hits directly (bypassing the follow-up queue), and Bait's DEF reduction/trigger logic is shared across both positions. The team CRIT DMG status is applied to players, not summons/memosprites.

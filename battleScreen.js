@@ -170,6 +170,10 @@
     if (unit.characterId === "danhengil") {
       return "Squama " + ((unit.resources && unit.resources.squama) || 0) + "/4";
     }
+    if (unit.characterId === "ashveil") {
+      return "Charge " + (unit.ashveilCharge || 0) + "/3 · Gluttony " +
+        (unit.gluttony || 0) + "/16";
+    }
     return unit.position === "off" ? "Support" : "On-Field";
   }
 
@@ -182,6 +186,11 @@
       parts.push(unit.dots.map(function (dot) {
         return dot.type + " " + dot.turns;
       }).join(", "));
+    }
+    if (unit.statuses && unit.statuses.some(function (status) {
+      return status.id === "ashveil_bait";
+    })) {
+      parts.push("Bait");
     }
     return parts.join(" · ");
   }
@@ -924,6 +933,16 @@
         label: "Souldragon",
         value: souldragon ? formatNumber(souldragon.spd) + " SPD" : "None"
       });
+    } else if (unit.characterId === "ashveil") {
+      var bait = state.units.filter(function (candidate) {
+        return candidate.side === "enemy" && candidate.statuses &&
+          candidate.statuses.some(function (status) {
+            return status.id === "ashveil_bait";
+          });
+      })[0];
+      resources.push({ label: "Charge", value: (unit.ashveilCharge || 0) + " / 3" });
+      resources.push({ label: "Gluttony", value: (unit.gluttony || 0) + " / 16" });
+      resources.push({ label: "Bait", value: bait ? bait.name : "None" });
     }
 
     var buffMarkup = "";

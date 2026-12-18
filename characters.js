@@ -37,6 +37,196 @@
 
   var COST_LABEL = { 1: "1-cost", 2: "2-cost", 3: "3-cost", 4: "4-cost", 5: "5-cost" };
 
+  function ashveilKit(position) {
+    var isOn = position === "on";
+    var followUpByStar = isOn
+      ? [1.75, 2.18, 3.15, 4.90]
+      : [2.40, 3.00, 4.32, 6.72];
+    var ultimateByStar = isOn
+      ? [3.50, 4.37, 6.30, 9.80]
+      : [4.00, 5.00, 7.20, 11.20];
+
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+
+    function followUpMultiplier(unit, baseValues) {
+      var talent = unit.kit.talent;
+      var base = starValue(baseValues, unit);
+      var followUpBonus = starValue(talent.followUpDmgPctByStar, unit);
+      var gluttonyBonus = starValue(talent.gluttonyDmgPctByStar, unit) *
+        (unit.gluttony || 0);
+      return base * (1 + followUpBonus + gluttonyBonus);
+    }
+
+    return {
+      initials: "AS",
+      role: "attacker",
+      autoOffField: !isOn,
+      offFieldSpeedByStar: isOn ? undefined : [2, 2.5, 3, 3],
+      preferTargetStatus: isOn ? undefined : "ashveil_bait",
+      maxEnergy: 150,
+      startEnergy: 75,
+      basic: {
+        name: "Talons: Inculcate Decorum",
+        multiplier: 1.0,
+        targets: 1,
+        energyGain: 20,
+        spGain: 1,
+        toughnessDamage: 20
+      },
+      skill: {
+        name: "鞭哨，逐尽恶兽",
+        type: "baitStrike",
+        multiplier: 2.0,
+        multiplierByStar: [2.0, 2.5, 3.6, 5.6],
+        baitBonusByStar: [1.0, 1.25, 1.8, 2.8],
+        baitStatusId: "ashveil_bait",
+        markBait: true,
+        autoBaitIfMissing: true,
+        energyGain: 20,
+        spCost: isOn ? 1 : 0,
+        offFieldSpCost: 0,
+        offFieldGluttonyGain: isOn ? 0 : 1,
+        toughnessDamage: 20
+      },
+      ultimate: {
+        name: "飨宴，自始无终",
+        energyCost: 150,
+        targets: "single",
+        multiplier: ultimateByStar[0],
+        multiplierByStar: ultimateByStar,
+        toughnessDamage: 30
+      },
+      talent: {
+        startCharge: 2,
+        maxCharge: 3,
+        maxGluttony: 16,
+        baitDefReductionByStar: [0.30, 0.40, 0.50, 0.60],
+        followUpByStar: followUpByStar,
+        followUpDmgPctByStar: [0.80, 1.00, 1.20, 1.40],
+        gluttonyDmgPctByStar: [0.10, 0.12, 0.15, 0.17],
+        teamCritDmgByStar: [0.40, 0.50, 0.60, 0.70]
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          self.ashveilCharge = self.kit.talent.startCharge || 2;
+          self.gluttony = 0;
+          self.ashveilBaitAction = -1;
+          var critDmg = isOn ? 0.40 : starValue([0.40, 0.50, 0.60, 0.70], self);
+          ctx.battle.getLiving("player").forEach(function (ally) {
+            ctx.battle.applyStatus(ally, {
+              id: "ashveil_team_crit",
+              name: "Alpha",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: self.uid,
+              data: { critDmg: critDmg }
+            });
+          });
+          ctx.battle.ensureAshveilBait(self);
+        },
+        turnStart: function (ctx) {
+          if (ctx.self.alive) {
+            ctx.battle.ensureAshveilBait(ctx.self);
+          }
+        },
+        afterHit: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.target || !ctx.target.alive ||
+              !ctx.attacker || ctx.attacker.side !== "player" ||
+              ctx.attacker.position !== "on" || ctx.attacker.uid === self.uid) {
+            return;
+          }
+          if (!ctx.battle.hasStatus(ctx.target, "ashveil_bait")) {
+            return;
+          }
+          if (self.ashveilBaitAction === ctx.battle.actionCount) {
+            return;
+          }
+          self.ashveilBaitAction = ctx.battle.actionCount;
+          ctx.battle.gainEnergy(self, 8);
+          if ((self.ashveilCharge || 0) <= 0) {
+            return;
+          }
+          self.ashveilCharge -= 1;
+          var multiplier = followUpMultiplier(self,
+            self.kit.talent.followUpByStar);
+          ctx.battle.queueFollowUp({
+            source: self,
+            target: ctx.target,
+            multiplier: multiplier,
+            toughnessDamage: 10,
+            allowExtra: false,
+            log: self.name + " launches a follow-up attack on Bait."
+          });
+          self.gluttony = Math.min(self.kit.talent.maxGluttony || 16,
+            (self.gluttony || 0) + 2);
+        },
+        afterFollowUp: function (ctx) {
+          if (ctx.source && ctx.source.uid === ctx.self.uid) {
+            ctx.battle.gainEnergy(ctx.self, 5);
+          }
+        },
+        unitDefeated: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.unit || ctx.unit.side !== "enemy") {
+            return;
+          }
+          var gain = isOn
+            ? (ctx.killer && ctx.killer.side !== "enemy" && ctx.killer.uid !== self.uid)
+            : true;
+          if (gain) {
+            self.gluttony = Math.min(self.kit.talent.maxGluttony || 16,
+              (self.gluttony || 0) + 2);
+          }
+          ctx.battle.ensureAshveilBait(self);
+        },
+        afterUltimate: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || ctx.unit.uid !== self.uid) {
+            return;
+          }
+          var battle = ctx.battle;
+          var target = ctx.target && ctx.target.alive
+            ? ctx.target
+            : battle.getAshveilBaitTarget();
+          if (target) {
+            battle.setAshveilBait(self, target);
+          } else {
+            battle.ensureAshveilBait(self);
+          }
+          if (!isOn) {
+            self.gluttony = Math.min(self.kit.talent.maxGluttony || 16,
+              (self.gluttony || 0) + 2);
+          }
+          self.ashveilCharge = Math.min(self.kit.talent.maxCharge || 3,
+            (self.ashveilCharge || 0) + 3);
+          var bait = battle.getAshveilBaitTarget() || battle.ensureAshveilBait(self);
+          if (bait) {
+            battle.writeLog(self.name + " launches an enhanced follow-up attack.");
+            battle.hitEnemy(self, bait, followUpMultiplier(self,
+              self.kit.talent.followUpByStar), 10, false);
+            battle.gainEnergy(self, 5);
+          }
+          while ((self.gluttony || 0) >= 4 && battle.getLiving("enemy").length) {
+            var extraTarget = battle.getAshveilBaitTarget() || battle.ensureAshveilBait(self);
+            if (!extraTarget) {
+              break;
+            }
+            self.gluttony -= 4;
+            battle.hitEnemy(self, extraTarget, followUpMultiplier(self,
+              self.kit.talent.followUpByStar), 10, false);
+          }
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -2099,6 +2289,42 @@
             { slot: "Skill", name: "渊渟岳峙，地载八荒", text: "Auto-targets the highest-ATK front-line ally as Bondmate. That ally gains flat ATK equal to 15%/20%/30%/40% of Dan Heng's ATK. Shields all front-line allies for 44%/66%/88%/110% ATK + 600/900/1200/1500 for 3 turns. Repeated shields stack up to 300% of the current Skill shield. Off-field auto-action." },
             { slot: "Talent", name: "生生之德，品物流形", text: "When an ally becomes Bondmate, summon Souldragon for them at 220/280/340/400 SPD. When Souldragon acts, it cleanses 1 debuff from all front-line allies, shields them for 21%/31.5%/42%/52.5% ATK + 300/450/600/750 for 3 turns, and launches a follow-up attack dealing 100%/200%/400%/600% Dan Heng ATK Physical DMG to all enemies plus 100%/200%/400%/600% Bondmate ATK of their element. The latest Bondmate only is active; Souldragon is untargetable and has no HP." },
             { slot: "Summon", name: "Souldragon", text: "A standard summon owned by the Bondmate and scaled from Dan Heng's and the Bondmate's ATK. It is not a memosprite." }
+          ]
+        }
+      }
+    },
+    {
+      id: "ashveil",
+      name: "Ashveil",
+      cost: 2,
+      element: "Lightning",
+      path: "The Hunt",
+      position: "both",
+      bonds: ["Galaxy Ranger", "Follow-Up ATK"],
+      stats: { hp: 1000, atk: 720, def: 420, spd: 110 },
+      combat: {
+        on: ashveilKit("on"),
+        off: ashveilKit("off")
+      },
+      note: "Both positions. Bait marks the newest target; while Bait is on the field all enemies lose DEF by star. Ashveil starts with 2 Charge (max 3); front-line ally attacks on Bait restore 8 Energy and, with Charge, trigger a follow-up and 2 Gluttony (max 16). Ultimate marks Bait, deals star-scaled damage, triggers an enhanced follow-up (extra hits consume 4 Gluttony each) and grants 3 Charge. On-field Basic/Skill are inferred from the HSR base kit because the zero-sum on-field section is under construction; Galaxy Ranger bond effects and the team follow-up CRIT DMG bonus are not implemented.",
+      slots: {
+        on: {
+          empowerment: "贪婪之手 (Greedy Hand): Bait marks one enemy; while Bait exists, all enemies' DEF is reduced by 30%/40%/50%/60%. Front-line allies' attacks on Bait restore 8 Energy and trigger a Charge-consuming follow-up (175%/218%/315%/490% ATK) that grants 2 Gluttony. Ultimate marks Bait, performs an enhanced follow-up, consumes 4 Gluttony per extra hit (175%/218%/315%/490%), and grants 3 Charge. Team CRIT DMG +40%.",
+          abilities: [
+            { slot: "Basic ATK", name: "Talons: Inculcate Decorum", text: "Deals 100% ATK Lightning DMG to one enemy." },
+            { slot: "Skill", name: "鞭哨，逐尽恶兽", text: "Marks the target as Bait and deals 200%/250%/360%/560% ATK Lightning DMG. If the target was already Bait, deals an extra 100%/125%/180%/280% ATK hit. If no Bait exists, marks the lowest-HP enemy. While Bait exists, all enemies' DEF is reduced by 30%/40%/50%/60%." },
+            { slot: "Ultimate", name: "飨宴，自始无终", text: "Costs 150 Energy. Marks Bait, deals 350%/437%/630%/980% ATK Lightning DMG to the target, then immediately launches an enhanced follow-up. The enhanced follow-up does not consume Charge; each 4 Gluttony consumed adds an extra hit of 175%/218%/315%/490% ATK, continuing on kills to the new Bait until Gluttony is below 4. Grants 3 Charge." },
+            { slot: "Talent", name: "宿怨，切齿奉还", text: "Starts with 2 Charge (max 3). After Bait is attacked by another front-line ally, restores 8 Energy, consumes 1 Charge to follow up for 175%/218%/315%/490% ATK and gains 2 Gluttony (max 16). Follow-ups restore 5 Energy. When another ally defeats an enemy, gains 2 Gluttony." },
+            { slot: "Talent", name: "千万流星，汇聚一心", text: "Team CRIT DMG is increased by 40%. Ashveil's follow-ups deal +80%/100%/120%/140% and +10%/12%/15%/17% per Gluttony stack. Galaxy Ranger bond effects are not yet modelled." }
+          ]
+        },
+        off: {
+          empowerment: "Off-Field 贪婪之手: When acting, the Skill applies Bait. Front-line allies attacking Bait restore Ashveil 8 Energy and trigger a Charge-consuming follow-up whenever Charge is available. After Ultimate, Ashveil launches an enhanced follow-up and gains 3 Charge. Ashveil can gain Galaxy Ranger bond effects by star while off-field (bond effects not yet modelled).",
+          abilities: [
+            { slot: "Skill", name: "鞭哨，逐尽恶兽", text: "Acts at 200%/250%/300%/300% SPD. Marks the target as Bait and deals 200%/250%/360%/560% ATK Lightning DMG; if it was already Bait, adds 100%/125%/180%/280% ATK. If no Bait exists, marks the lowest-HP enemy. All enemies lose 30%/40%/50%/60% DEF while Bait exists. Gains 1 Gluttony when used off-field." },
+            { slot: "Ultimate", name: "飨宴，自始无终", text: "Costs 150 Energy. Marks Bait, deals 400%/500%/720%/1120% ATK Lightning DMG, launches an enhanced follow-up, and gains 3 Charge and 2 Gluttony. Each 4 Gluttony consumed adds an extra hit of 240%/300%/432%/672% ATK; on kills it continues to the new Bait until Gluttony is below 4." },
+            { slot: "Talent", name: "宿怨，切齿奉还", text: "Starts with 2 Charge (max 3). Front-line allies attacking Bait restore 8 Energy and, with Charge, trigger a follow-up for 240%/300%/432%/672% ATK and 2 Gluttony (max 16). Follow-ups restore 5 Energy. Enemy defeats grant 2 Gluttony; Skill/Ultimate grant 1/2 Gluttony off-field." },
+            { slot: "Talent", name: "千万流星，汇聚一心", text: "Team CRIT DMG +40%/50%/60%/70%. Ashveil's follow-ups deal +80%/100%/120%/140% and +10%/12%/15%/17% per Gluttony stack. Team follow-up CRIT DMG and Galaxy Ranger bond effects are not yet modelled." }
           ]
         }
       }

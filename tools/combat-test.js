@@ -1499,6 +1499,101 @@ function runAutoBattle(options) {
   }), "the Souldragon extra hit should use the Bondmate as its source");
 })();
 
+(function testAshveilBaitAndDefReduction() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "ashveil", position: "off" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 61,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var ashveil = battle.players.filter(function (player) {
+    return player.characterId === "ashveil";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var baited = battle.enemies.filter(function (enemy) {
+    return battle.hasStatus(enemy, "ashveil_bait");
+  });
+  assert.strictEqual(baited.length, 1, "Ashveil should keep exactly one Bait target");
+  assert(Math.abs(battle.getBaitDefReduction() - 0.30) < 0.001,
+    "1-star Bait should reduce all enemy DEF by 30%");
+  assert.strictEqual(ashveil.ashveilCharge, 2,
+    "Ashveil should start with 2 Charge");
+  assert(battle.getStatus(aglaea, "ashveil_team_crit"),
+    "Ashveil should apply the team CRIT DMG buff at battle start");
+})();
+
+(function testAshveilBaitFollowUp() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "ashveil", position: "off" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 62,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var ashveil = battle.players.filter(function (player) {
+    return player.characterId === "ashveil";
+  })[0];
+  battle.enemies.forEach(function (enemy) {
+    enemy.infiniteHp = false;
+    enemy.hp = 99999;
+    enemy.maxHp = 99999;
+  });
+  var bait = battle.getAshveilBaitTarget();
+  assert(bait, "a Bait target should exist before the follow-up test");
+  ashveil.energy = 0;
+  ashveil.ashveilCharge = 2;
+  ashveil.gluttony = 0;
+  ashveil.ashveilBaitAction = -1;
+  battle.performAction("basic", bait.uid, { autoStep: false });
+  assert.strictEqual(ashveil.ashveilCharge, 1,
+    "A front-line ally attacking Bait should consume 1 Charge");
+  assert.strictEqual(ashveil.gluttony, 2,
+    "The Bait follow-up should grant 2 Gluttony");
+  assert.strictEqual(ashveil.energy, 13,
+    "Bait attack and follow-up should restore 8 + 5 Energy");
+})();
+
+(function testAshveilUltimateEnhancedFollowUp() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "ashveil", position: "on" }],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 63,
+    turnLimitAV: 5000
+  });
+  var ashveil = battle.players[0];
+  battle.enemies.forEach(function (enemy) {
+    enemy.hp = 99999;
+    enemy.maxHp = 99999;
+  });
+  var bait = battle.getAshveilBaitTarget();
+  assert(bait, "Battle start should mark a Bait target");
+  ashveil.energy = 150;
+  ashveil.ashveilCharge = 0;
+  ashveil.gluttony = 8;
+  var logBefore = battle.log.length;
+  battle.useUltimateFree(ashveil.uid, bait.uid);
+  var newLogs = battle.log.slice(logBefore).map(function (entry) {
+    return entry.text;
+  }).join("\n");
+  assert(newLogs.indexOf("launches an enhanced follow-up attack") !== -1,
+    "Ashveil's Ultimate should launch an enhanced follow-up");
+  assert.strictEqual(ashveil.ashveilCharge, 3,
+    "Ashveil's Ultimate should grant 3 Charge");
+  assert.strictEqual(ashveil.gluttony, 0,
+    "Enhanced follow-up extra hits should consume 4 Gluttony each");
+  assert.strictEqual(ashveil.energy, 5,
+    "The enhanced follow-up should restore 5 Energy");
+})();
+
 console.log("Combat tests passed.");
 
 

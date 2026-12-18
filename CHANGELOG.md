@@ -19,6 +19,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Generic Zone support (`kit.zone`, `deployZone`, `getZoneDamageBonus`, `getZoneUltimateDamageBonus`), `autoOffFieldUltimate`, `skill.maxHpDamagePct`, `skill.requireHpAbove` and max-HP-based Skill damage.
 - Dan Heng • Permansor Terrae as a 2-cost off-field shield support: skill-only kit, Bondmate flat ATK, front-line shields and the untargetable no-HP Souldragon standard summon.
 - Support for skill-only kits (`skillOnly`), standard summons (`summonKind: "spirit"`), `hostUid`/`hasHp`/`targetable` state, `hasUltimate` UI state, `getFrontlinePlayers`, `addShieldCapped`, `getBondmateShieldCap`, flat ATK status data and `atkFlat` in `getAtk`.
+- Ashveil as a 2-cost Both-position Lightning Follow-Up DPS with Bait, Charge, Gluttony, enhanced Ultimate follow-ups, team CRIT DMG and off-field Bait targeting.
+- Engine support for Bait helpers (`getAshveilBaitTarget`, `setAshveilBait`, `ensureAshveilBait`, `getBaitDefReduction`), `skill.type: "baitStrike"`, `ultimate.multiplierByStar`, off-field preferred target status, and Ashveil UI state/resources.
 
 ### Changed
 
@@ -39,6 +41,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Evanescia's Master Fox is simplified to trigger after her 240-Energy Ultimate rather than from a separate 240-energy accumulation check. Elation DMG is approximated with ATK damage plus the Elation stat; her Elation Skill's Punchline scaling is a remake placeholder. The full Aha unit, Aha Instant, Aha equipment, Aha stat copy and the general 20-starting-Certified-Banger rule are not implemented.
 - Mortenax Blade's live 4.6 kit includes temporary pre-battle equipment (and a privilege upgrade if already equipped with 3 items); that is still deferred. The Zone, Balefire Bind, max-HP Skill and Charge follow-up work without it. Zone duration (3 turns), Balefire values, Charge threshold and the 4.6 Stellaron Hunters interaction are not fully pinned; the extra Skill bypasses the follow-up queue.
 - Dan Heng • Permansor Terrae's Skill auto-selects the highest-ATK front-line ally as a remake choice. Shield expiry (3 turns), shield source tracking, and Souldragon removal when the Bondmate or Dan Heng is incapacitated are not modelled. His Souldragon follow-up bypasses the follow-up queue. The zero-sum kit intentionally has no Basic or Ultimate.
+- Ashveil's on-field Basic/Skill are inferred from the HSR base kit; the zero-sum on-field page is under construction. Galaxy Ranger bond effects and the team follow-up CRIT DMG bonus are not modelled. The enhanced Ultimate follow-up bypasses the follow-up queue, and the Bait-attack trigger is throttled to once per action.
 
 ## 2026-12-18
 

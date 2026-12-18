@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 34 / 71 (48%) | 37 characters |
-| Authored combat kits | 17 / 71 (24%) | 54 (incl. 17 generic profiles) |
+| Roster | 35 / 71 (49%) | 36 characters |
+| Authored combat kits | 18 / 71 (25%) | 53 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -46,7 +46,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Moze | yes | generic profile | Wolf Hunt, Follow-Up ATK |
 | Gallagher | yes | generic profile | Break, The Planet of Festivities, Heal |
 
-### 2-cost — 13 / 15 (87%)
+### 2-cost — 14 / 15 (93%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -60,7 +60,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Tribbie | yes | generic profile | Day Demigod, AoE ATK, Quantum Resonance |
 | Hyacine | yes | authored | Day Demigod, Heal, Bloodflame |
 | Dan Heng • Permansor Terrae | yes | authored | Night Demigod, Shield |
-| Ashveil | no | — | Galaxy Ranger, Follow-Up ATK |
+| Ashveil | yes | authored | Galaxy Ranger, Follow-Up ATK |
 | Mortenax Blade | yes | authored | Stellaron Hunters, Bloodflame, Debuff |
 | Evanescia | yes | authored | Galactic Voyager, Elation |
 | Gilgamesh | no | — | Holy Grail of Destiny, Energy |
@@ -132,10 +132,10 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | The Planet of Festivities | faction | no | 2 / 5 | documented |
 | Stellaron Hunters | faction | no | 3 / 4 | documented |
 | Holy Grail of Destiny | faction | no | 1 / 4 | documented |
-| Galaxy Ranger | faction | no | 1 / 4 | documented |
+| Galaxy Ranger | faction | no | 2 / 4 | documented |
 | IPC | faction | no | 2 / 3 | documented |
 | Break | school | yes | 5 / 7 | placeholder |
-| Follow-Up ATK | school | yes | 3 / 7 | placeholder |
+| Follow-Up ATK | school | yes | 4 / 7 | placeholder |
 | Energy | school | yes | 2 / 11 | placeholder |
 | AoE ATK | school | no | 4 / 7 | documented |
 | Bloodflame | school | no | 3 / 7 | documented |

@@ -1061,9 +1061,18 @@
   };
 
   Battle.prototype.offFieldAutoAction = function (unit) {
+    var self = this;
     var target = this.resolveTarget(null);
     if (!target) {
       return;
+    }
+    if (unit.kit.preferTargetStatus) {
+      var preferred = this.getLiving("enemy").filter(function (enemy) {
+        return self.hasStatus(enemy, unit.kit.preferTargetStatus);
+      })[0];
+      if (preferred) {
+        target = preferred;
+      }
     }
     if (unit.kit.autoOffFieldUltimate !== false && this.canUseUltimate(unit)) {
       this.useUltimate(unit, target);
@@ -1144,7 +1153,8 @@
     var bonuses = 1 + sumBuff(attacker, "dmgPct") + (attacker.dmgPct || 0) +
       (attacker.tempDmgPct || 0) + puppetDmgPct + sumStatusData(attacker, "dmgPct") +
       this.getZoneDamageBonus(attacker);
-    var defReduction = clamp(sumStatusData(target, "defReduction"), 0, 0.9);
+    var baitDefReduction = target.side === "enemy" ? this.getBaitDefReduction() : 0;
+    var defReduction = clamp(sumStatusData(target, "defReduction") + baitDefReduction, 0, 0.9);
     var dmgTakenPct = sumStatusData(target, "dmgTakenPct");
     var defense = 1000 / (1000 + this.getDef(target) * (1 - defReduction));
     var elemental = target.weakness && target.weakness.indexOf(element) !== -1 ? 1.25 : 1.0;
@@ -2510,6 +2520,67 @@
     this.writeLog(unit.name + " deploys " + (zone.name || "Zone") + ".");
   };
 
+  Battle.prototype.getAshveilBaitTarget = function () {
+    for (var i = 0; i < this.enemies.length; i++) {
+      if (this.enemies[i].alive && this.hasStatus(this.enemies[i], "ashveil_bait")) {
+        return this.enemies[i];
+      }
+    }
+    return null;
+  };
+
+  Battle.prototype.setAshveilBait = function (unit, target) {
+    if (!unit || !target || !target.alive) {
+      return this.getAshveilBaitTarget();
+    }
+    var self = this;
+    this.enemies.forEach(function (enemy) {
+      if (self.hasStatus(enemy, "ashveil_bait")) {
+        self.removeStatus(enemy, "ashveil_bait");
+      }
+    });
+    this.applyStatus(target, {
+      id: "ashveil_bait",
+      name: "Bait",
+      kind: "debuff",
+      turns: null,
+      sourceUid: unit.uid
+    });
+    this.writeLog(target.name + " is marked as Bait.");
+    return target;
+  };
+
+  Battle.prototype.ensureAshveilBait = function (unit) {
+    var current = this.getAshveilBaitTarget();
+    if (current) {
+      return current;
+    }
+    var enemies = this.getLiving("enemy");
+    if (!enemies.length) {
+      return null;
+    }
+    var lowest = enemies.slice().sort(function (a, b) {
+      return a.hp - b.hp;
+    })[0];
+    return this.setAshveilBait(unit, lowest);
+  };
+
+  Battle.prototype.getBaitDefReduction = function () {
+    var bait = this.getAshveilBaitTarget();
+    if (!bait) {
+      return 0;
+    }
+    var status = this.getStatus(bait, "ashveil_bait");
+    var owner = this.players.filter(function (player) {
+      return player.uid === status.sourceUid;
+    })[0];
+    if (!owner || !owner.kit || !owner.kit.talent ||
+        !owner.kit.talent.baitDefReductionByStar) {
+      return 0;
+    }
+    return byStar(owner.kit.talent.baitDefReductionByStar, owner.star, 0);
+  };
+
   Battle.prototype.getCertifiedBanger = function (unit) {
     var status = this.getStatus(unit, "certified_banger");
     return status ? (status.stacks || 0) : 0;
@@ -2667,6 +2738,33 @@
       " (" + applied + " applied).");
   };
 
+  Battle.prototype.useBaitStrikeSkill = function (unit, skill, target, spCost) {
+    if (!target || !target.alive) {
+      return;
+    }
+    this.spendSkillPoints(unit, spCost);
+    this.gainEnergy(unit, skill.energyGain || 0);
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    var wasBait = this.hasStatus(target, skill.baitStatusId || "ashveil_bait");
+    if (skill.autoBaitIfMissing && !this.getAshveilBaitTarget()) {
+      this.ensureAshveilBait(unit);
+    }
+    if (skill.markBait) {
+      this.setAshveilBait(unit, target);
+    }
+    var base = byStar(skill.multiplierByStar || [skill.multiplier || 1],
+      unit.star, skill.multiplier || 1);
+    this.hitEnemy(unit, target, base, skill.toughnessDamage);
+    if (wasBait && skill.baitBonusByStar) {
+      this.hitEnemy(unit, target, byStar(skill.baitBonusByStar, unit.star, 0),
+        skill.toughnessDamage);
+    }
+    if (unit.position === "off" && skill.offFieldGluttonyGain) {
+      unit.gluttony = Math.min((unit.kit.talent && unit.kit.talent.maxGluttony) || 16,
+        (unit.gluttony || 0) + skill.offFieldGluttonyGain);
+    }
+  };
+
   Battle.prototype.useSkill = function (unit, target) {
     var skill = unit.kit.skill;
     var spCost = (unit.position === "off" && skill.offFieldSpCost !== undefined)
@@ -2761,6 +2859,14 @@
 
     if (skill.type === "bondmateShield") {
       this.useBondmateShieldSkill(unit, skill, spCost);
+      return;
+    }
+
+    if (skill.type === "baitStrike") {
+      if (!target) {
+        return;
+      }
+      this.useBaitStrikeSkill(unit, skill, target, spCost);
       return;
     }
 
@@ -2992,6 +3098,9 @@
     }
 
     var multiplier = ultimate.multiplier || 1;
+    if (ultimate.multiplierByStar) {
+      multiplier = byStar(ultimate.multiplierByStar, unit.star, multiplier);
+    }
     var ultimateZoneFactor = 1 + this.getZoneUltimateDamageBonus(unit);
     if (ultimate.enhancedFirst && !unit.ultimateUsed) {
       multiplier *= ultimate.enhancedFirst;
@@ -3505,6 +3614,8 @@
           energy: isPlayer ? Math.round(unit.energy * 10) / 10 : undefined,
           maxEnergy: isPlayer ? unit.maxEnergy : undefined,
           hasUltimate: isPlayer ? !!unit.kit.ultimate : undefined,
+          ashveilCharge: isPlayer ? (unit.ashveilCharge || 0) : undefined,
+          gluttony: isPlayer ? (unit.gluttony || 0) : undefined,
           resources: isPlayer ? (function () {
             var out = {};
             Object.keys(unit.resources || {}).forEach(function (key) {
