@@ -45,6 +45,7 @@ Numeric effects that the snapshot does not contain are marked `placeholder`. Cha
 - `docs/combat-spec.md` — combat rules for the rebuild
 - `docs/ui-reference.md` — Prydwen UI layout notes and remake mapping
 - `docs/gap-matrix.md` — generated ledger of implemented vs missing roster, Bonds, Strategies, Environments, equipment and enemies
+- `docs/research-sources.md` — archived 4.6 sources (Gachabase, Biligame, Fandom, official notes) and extraction notes
 - `tools/validate-data.js` — dataset integrity checks
 - `tools/gap-report.js` — regenerates `docs/gap-matrix.md`
 - `tools/run-test.js` — seeded full-run tests
@@ -149,6 +150,10 @@ That is roughly 4-7 weeks of full-time work, or 10-16 weeks at 20 h/week, assumi
 3. Build the event/status framework in `combat.js` with tests against the existing 9 kits.
 4. Implement the nine missing 2-cost characters, then the 3-cost tier.
 5. Wire the remaining Bonds as their member characters land, one Bond per change.
+
+### Progress
+
+- 2026-12-18: roadmap and gap ledger committed; combat event bus, kit hooks, status API, follow-up queue and generic summon/Supreme Stance wiring added, with Ruan Mei buff support; 4.6 research sources catalogued.
 
 ### Working conventions
 

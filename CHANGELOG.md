@@ -11,15 +11,23 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - `tools/gap-report.js` to regenerate the gap matrix (`node tools/gap-report.js --write`).
 - Provenance validation for Bonds, independent Bonds, equipment, Strategies, Environments and enemies, plus roster/cost cross-checks in `tools/validate-data.js`.
 - Provenance flags on the independent Bonds and advanced/special/consumable equipment entries.
+- `docs/research-sources.md`: archived 4.6 source inventory (Gachabase versioned tutorials, Biligame MediaWiki API, Fandom pages, official notes) and the extraction plan.
+- Combat event bus (`on`/`off`/`emit`), `kit.hooks`, generic status API and a follow-up queue in `combat.js`.
+- Tests for battle events, status lifecycle, team buff stat coverage and deterministic seeded battles.
 
 ### Changed
 
 - Unknown Bond members are reported once per Bond instead of once per member.
 - Fixed stale mode-card and Character Lab copy; updated the authored-kit list in `docs/character-research.md`.
+- Feixiao's Prey follow-up moved from an engine branch into a kit `afterHit` hook; `triggerPreyFollowUp` is now generic.
+- Summons, Supreme Stance and summon-type skills are driven by kit fields instead of `characterId` checks.
+- Team buffs cover `atkPct`, `def`, CRIT Rate, Lucky Strike stats, Break Effect, Break Efficiency and DMG Reduction; damage and Toughness math read those stats.
+- Ruan Mei's `empowerment.buffBreakEfficiency` now adds Break Efficiency to her buffs.
 
 ### Notes
 
-- Known issue: the Scale Management Strategy raises `maxLevelBonus`, but the XP table ends at level 10 and `shopOdds()` clamps to level 10, so the level-cap raise cannot currently take effect. Pending a design decision.
+- Level 10 is the shop-odds cap by design. Scale Management's raised cap still has no effect because the XP table ends at 10; extra deployment is planned through equipment (Wealth Gem / Off-Field slots), which is not implemented yet.
+- Known kit gaps are listed in `docs/combat-spec.md` section 15 (Firefly auto-ult, Kafka Shock spread, Ruan Mei extra Broken turn, Aventurine shield follow-ups, Sparkle SP draw, Pela DEF shred/extra damage).
 
 ## 2026-11-17
 

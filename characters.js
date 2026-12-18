@@ -299,7 +299,14 @@
           followUpsForEnhanced: 3,
           enhancedBasicMultiplier: 0.9
         },
-        empowerment: { rayThreshold: 6, followUpMultiplier: 0.6 }
+        empowerment: { rayThreshold: 6, followUpMultiplier: 0.6 },
+        hooks: {
+          afterHit: function (ctx) {
+            if (ctx.attacker.side === "player" && ctx.attacker.uid !== ctx.self.uid) {
+              ctx.battle.triggerPreyFollowUp(ctx.attacker, ctx.target);
+            }
+          }
+        }
       },
       note: "Position-locked. On-Field Feixiao is the 1-cost Follow-Up ATK tempo carry and Wolf Hunt opener.",
       slots: {
@@ -756,7 +763,7 @@
           energyCost: 120
         },
         talent: { breakEffect: 0.2 },
-        empowerment: { breakEfficiency: 0.10 }
+        empowerment: { buffBreakEfficiency: 0.10 }
       },
       note: "Position-locked. Off-Field Ruan Mei is the Break enabler who buffs DMG and Break Effect for the whole squad.",
       slots: {

@@ -1,4 +1,4 @@
-# Combat Spec v0.3
+# Combat Spec v0.4
 
 Combat model for the remake. This is a documented simplification of Currency Wars, not a reverse-engineered copy of the live game's formulas. Values marked `placeholder` in `data/cw-4.6.js` are remake numbers.
 
@@ -329,3 +329,63 @@ Enemy AI:
 - `equipment` applies HP%, SPD%, Lucky Rate, initial Energy, DMG reduction, Break Efficiency and On/Off-Field DMG.
 - On victory the run grants Gold, interest, EXP and equipment; on defeat it removes Squad HP. When Squad HP reaches 0 the run ends.
 - The combat engine never mutates run state directly; `run.finishBattle(result)` applies the outcome.
+
+## 15. Combat event and status framework (v0.4)
+
+Added 2026-12-18 as the Phase 2 hook layer. Existing kits keep their behavior; new kits should declare behavior through these APIs instead of adding `characterId` branches to `combat.js`.
+
+### Events
+
+- `battle.on(event, handler)` registers a listener and returns an unsubscribe function. `battle.off(event, handler)` removes one.
+- `battle.emit(event, payload)` calls global listeners first, then `kit.hooks[event]` on each unit in `battle.units`.
+- A handler receives `{ battle, event, self, ...payload }`. `self` is the unit that owns a kit hook; it is absent on global listeners.
+- Events currently emitted: `battleStart`, `turnStart`, `turnEnd`, `attackStart`, `afterHit`, `afterBreak`, `afterUltimate`, `allyAction`, `unitDefeated`, `statusApplied` and `statusExpired`.
+- `battleStart` fires after the roster and enemies exist and before the first `step()`. `attackStart` fires before a hit resolves; `afterHit` fires after damage, Super Break and Toughness processing for that hit.
+- Emission depth is capped at 32 frames so a broken hook loop cannot recurse forever.
+
+### Kit hooks
+
+Kits can declare `combat.hooks` in `characters.js`:
+
+```js
+hooks: {
+  afterHit: function (ctx) {
+    // ctx.battle, ctx.self, ctx.attacker, ctx.target, ctx.event
+  }
+}
+```
+
+The Feixiao Prey follow-up now lives in her `afterHit` hook (`characters.js`) rather than in `hitEnemy`. `triggerPreyFollowUp` is now generic over any unit with `preyUid` and `empowerment.rayThreshold`.
+
+### Statuses
+
+- `applyStatus(target, { id, name, kind, stacks, maxStacks, turns, sourceUid, data })` adds or stacks a status. `turns` omitted or `null` means permanent.
+- `getStatus(target, id)`, `hasStatus(target, id)` and `removeStatus(target, id)` query and remove them.
+- `tickStatuses(unit)` is called at turn end for players, Off-Field units, summons and enemies. Finite durations decrement and expire.
+- Statuses are exposed as `getState().units[].statuses`. They are data-first: hooks decide what stacks mean. Buffs, DoTs, Tiles, Threads and other dedicated fields stay as they are.
+
+### Follow-up queue
+
+- `queueFollowUp({ source, target, multiplier, toughnessDamage, allowExtra })` adds a follow-up; `drainFollowUps()` resolves the queue.
+- The queue drains synchronously before an attack call returns, but a follow-up triggered while another follow-up is resolving waits for the current hit to finish.
+- Feixiao's Prey follow-up and ray counter run through this queue.
+
+### Generic mechanics replacing hardcoded characters
+
+- Supreme Stance checks use `unit.supremeStance`, `basic.enhanced` and `ultimate.type === "supremeStance"`; `skill.type === "summon"` summons a companion. No `characterId === "aglaea"` branches remain in `combat.js`.
+- `summonCompanion` reads name, stats and skills from `kit.summon`. `summonGarmentmaker` remains as an alias.
+- Team buffs support `dmgPct`, `atkPct`, `def`, `spd`, `critDmg`, `critRate`, `luckyRate`, `luckyDmg`, `breakEffect`, `breakEfficiency` and `dmgReduction`. Damage, Toughness and break math read those buffs.
+- Ruan Mei's `empowerment.buffBreakEfficiency` adds Break Efficiency to her team buffs; her Skill's Break Effect buff and that Break Efficiency now affect break/toughness math.
+
+### Known gaps after the v0.4 pass
+
+These kit semantics are described in `characters.js` but are not wired yet:
+
+- Firefly `empowerment.breaksToAutoUlt` (automatic Supernova Overload after 3 Weakness Breaks).
+- Kafka Shock spreading to an adjacent enemy when a Shocked enemy acts.
+- Ruan Mei's extra Broken turn.
+- Aventurine's follow-up shield grant and shielded-ally damage reduction.
+- Sparkle `talent.spDraw` (SP-bond prize draw).
+- Pela's Exposed DEF reduction and extra damage from debuffed enemies.
+- Feixiao's Flying Aureus / full Terrasplit model; the slice still uses the ray counter and Energy.
+- Exact v4.6 numbers for any of the above; the values are remake placeholders until the sources in `docs/research-sources.md` are pinned and extracted.

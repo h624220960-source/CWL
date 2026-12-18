@@ -373,6 +373,137 @@ function runAutoBattle(options) {
   assert.strictEqual(battle.enemies[2].name, "IPC Enforcer", "unique enemies should not be numbered");
 })();
 
+(function testEventBusAndKitHooks() {
+  var Chars = require("../characters.js");
+  var aglaea = Chars.byId("aglaea");
+  var previousHooks = aglaea.combat.hooks;
+  var started = 0;
+  aglaea.combat.hooks = {
+    battleStart: function (ctx) {
+      started++;
+      assert(ctx.self.characterId === "aglaea", "hook context should identify its owner");
+    }
+  };
+
+  var battle;
+  try {
+    battle = Combat.createBattle({
+      party: ["aglaea"],
+      enemies: ["debtCollector"],
+      seed: 20
+    });
+  } finally {
+    aglaea.combat.hooks = previousHooks;
+  }
+  assert.strictEqual(started, 1, "battleStart hook should fire once during setup");
+
+  var hits = [];
+  var allyActions = [];
+  var offHit = battle.on("afterHit", function (ctx) {
+    hits.push(ctx.target.name);
+  });
+  battle.on("allyAction", function (ctx) {
+    allyActions.push(ctx.actionId);
+  });
+  assert(battle.waitingForPlayer, "Aglaea should be waiting for a player action");
+  battle.performAction("basic", battle.enemies[0].uid, { autoStep: false });
+  assert(hits.length >= 1, "afterHit should fire for a player attack");
+  assert(allyActions.indexOf("basic") !== -1, "allyAction should fire for a basic attack");
+  offHit();
+  var before = hits.length;
+  battle.useBasic(battle.players[0], battle.enemies[0]);
+  assert.strictEqual(hits.length, before, "off() should remove a listener");
+})();
+
+(function testStatusLifecycle() {
+  var battle = Combat.createBattle({
+    party: ["aglaea"],
+    enemies: ["debtCollector"],
+    seed: 21
+  });
+  var unit = battle.players[0];
+  var status = battle.applyStatus(unit, {
+    id: "test_mark",
+    name: "Test Mark",
+    kind: "mark",
+    stacks: 2,
+    maxStacks: 3,
+    turns: 2
+  });
+  assert(status && battle.hasStatus(unit, "test_mark"), "status should be applied");
+  assert.strictEqual(status.stacks, 2, "initial stacks should apply");
+
+  var exposed = battle.getState().units.filter(function (candidate) {
+    return candidate.uid === unit.uid;
+  })[0];
+  assert(exposed.statuses.some(function (candidate) {
+    return candidate.id === "test_mark" && candidate.stacks === 2;
+  }), "getState should expose statuses");
+
+  battle.applyStatus(unit, { id: "test_mark", maxStacks: 3, stacks: 2 });
+  assert.strictEqual(battle.getStatus(unit, "test_mark").stacks, 3, "stacks should cap at maxStacks");
+  battle.tickStatuses(unit);
+  assert.strictEqual(battle.getStatus(unit, "test_mark").turns, 1, "status turns should decrement");
+  battle.tickStatuses(unit);
+  assert.strictEqual(battle.hasStatus(unit, "test_mark"), false, "status should expire at zero turns");
+})();
+
+(function testTimedStatusTicksOnTurnEnd() {
+  var battle = Combat.createBattle({
+    party: ["aglaea"],
+    enemies: ["debtCollector"],
+    seed: 22
+  });
+  var aglaea = battle.players[0];
+  battle.applyStatus(aglaea, { id: "one_turn", name: "One Turn", turns: 1 });
+  battle.performAction("basic", battle.enemies[0].uid, { autoStep: false });
+  assert.strictEqual(battle.hasStatus(aglaea, "one_turn"), false,
+    "a one-turn status should expire when the owner's turn ends");
+})();
+
+(function testBuffStatCoverage() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "ruanmei", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 23,
+    startSp: 5
+  });
+  var ruanMei = battle.players[0];
+  var enemy = battle.enemies[0];
+  battle.useSkill(ruanMei, null);
+  var breakBuff = ruanMei.buffs.filter(function (buff) {
+    return buff.stat === "breakEffect";
+  })[0];
+  assert(breakBuff && Math.abs(breakBuff.amount - 0.1) < 0.001,
+    "Ruan Mei's Skill should grant a Break Effect buff");
+  var efficiencyBuff = ruanMei.buffs.filter(function (buff) {
+    return buff.stat === "breakEfficiency";
+  })[0];
+  assert(efficiencyBuff && Math.abs(efficiencyBuff.amount - 0.1) < 0.001,
+    "Ruan Mei's empowerment should add Break Efficiency to her buffs");
+
+  enemy.toughness = 40;
+  battle.applyToughnessDamage(enemy, 20, ruanMei);
+  assert(Math.abs(enemy.toughness - 18) < 0.001,
+    "Break Efficiency should raise Toughness damage");
+})();
+
+(function testDeterministicSeededBattle() {
+  var options = {
+    party: ["aglaea", "firefly"],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 42,
+    turnLimitAV: 2500
+  };
+  var first = runAutoBattle(options);
+  var second = runAutoBattle(options);
+  assert.strictEqual(first.status, second.status, "same seed should produce the same result");
+  assert.strictEqual(first.elapsedAV, second.elapsedAV, "same seed should spend the same AV");
+  assert.deepStrictEqual(first.log, second.log, "same seed should produce the same log");
+  assert.deepStrictEqual(first.damageEvents, second.damageEvents, "same seed should produce the same damage events");
+  assert.deepStrictEqual(first.bondDamage, second.bondDamage, "same seed should produce the same bond damage");
+})();
+
 console.log("Combat tests passed.");
 
 
