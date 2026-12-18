@@ -9,6 +9,7 @@ A browser remake of Honkai: Star Rail's **Currency Wars: Zero-Sum Game** (4.6 se
 - 4 On-Field / 6 Off-Field deployment with position-locked kits.
 - Gold, interest, win streaks, EXP/level, team size and shop odds.
 - A 5-slot shop with rerolls, buy/sell, bench, and 3-copy merging through 3-star.
+- One copy per character on the field; drag cards onto slots to replace/swap, and drag onto the sell zones to cash out.
 - Basic equipment drops, equip/unequip, and combat stat effects.
 - Bond activation from deployed characters (combat effects wired for Energy, DoT, Break, Follow-Up, Day Demigod, Heal and Shield).
 - Investment Strategies and Environments with documented effects.
@@ -43,7 +44,9 @@ Numeric effects that the snapshot does not contain are marked `placeholder`. Cha
 - `docs/character-research.md` — kit, element and positioning research
 - `docs/combat-spec.md` — combat rules for the rebuild
 - `docs/ui-reference.md` — Prydwen UI layout notes and remake mapping
+- `docs/gap-matrix.md` — generated ledger of implemented vs missing roster, Bonds, Strategies, Environments, equipment and enemies
 - `tools/validate-data.js` — dataset integrity checks
+- `tools/gap-report.js` — regenerates `docs/gap-matrix.md`
 - `tools/run-test.js` — seeded full-run tests
 - `tools/combat-test.js` — engine smoke tests
 - `tools/simulate.js` — prints a sample battle log
@@ -66,4 +69,90 @@ node tools/validate-data.js
 node tools/run-test.js
 node tools/combat-test.js
 node tools/simulate.js
+node tools/gap-report.js --write
 ```
+
+## Roadmap: from vertical slice to 1.0
+
+This section is the forward plan. It was written after an audit of the repository on 2026-12-18 (working tree: 8 modified files, 3 test suites passing). The goal is to finish the 4.6 remake in a way that keeps the project's two core promises: a playable Standard Gambit run and an honest record of what is `verified`, `documented`, or `placeholder`.
+
+### Where the project stands
+
+| Area | Defined in data | Implemented / wired | Still to do |
+| --- | --- | --- | --- |
+| Roster | 71 characters (`costRoster`) | 27 in `characters.js` | 44 missing: 9 two-cost, 14 three-cost, 13 four-cost, 8 five-cost |
+| Combat kits | 71 need authored kits | 9 authored (Firefly, Aglaea, Feixiao, Qingque, Kafka, Ruan Mei, Aventurine, Sparkle, Pela) | 62: 44 new characters plus 18 existing characters on the generic profile |
+| Bonds | 25 regular + 4 independent | 8 wired (Day Demigod, Cosmic Scholar, Break, Follow-Up ATK, Energy, DoT, Heal, Shield) | 17 regular bonds and all 4 independent bonds |
+| Investment Strategies | 40 | 4 have run/combat effects | 36 |
+| Investment Environments | 17 | 8 have run/combat effects | 9, including the Age environments and Expert Advisor unlock environments |
+| Equipment | 8 basic, 10 advanced, special items, 5 consumables | Basic drops, 3 slots, equip/unequip | Advanced and privileged synthesis, Emblems, Gems, Wealth Gem, consumables, recommendations |
+| Enemies | 4 templates | 4 used by the run, all placeholder numbers | Verified values, more competitor/boss variety, difficulty affixes |
+| Run structure | Standard Gambit slice | 3 planes x 5 fixed nodes, economy, shop, merge, rating | Overclock Gambit, rank ladder A0-A8, saved/resumable runs, optional branching map |
+| Dev tools | Sandbox, Character Lab, Itinerary | Working | Keep green as the roster grows |
+
+The uncommitted working-tree changes (one-copy-per-character on the field, drag-to-replace/swap, sell zones, sell-value rules, Encounter overlay fix, new run tests) are part of the current slice and should be committed before the next phase starts.
+
+### Definition of done for 1.0
+
+The project has two finish lines, and the roadmap respects both:
+
+- **1.0-playable** - every roster entry and every listed system is implemented and supports a full run. Numbers inherit the best available provenance. A player can finish a Standard Gambit run, and Overclock, ranks and saves exist. This is achievable with the archived `INIT.txt` snapshot alone.
+- **1.0-parity** - every `placeholder` value is replaced by a verified 4.6 value from the in-game Data Bank. The 4.6 season has rotated out, so this may require archived captures, screenshots or community records. Until those exist, placeholders stay flagged and the remake documents the difference instead of hiding it.
+
+`docs/character-research.md` and `docs/combat-spec.md` are the rule references; `data/cw-4.6.js` is the canonical data source. A feature is done only when data, engine behavior, rendering, validation and a test exist for it.
+
+### Phased plan
+
+| Phase | Goal | Work | Exit criteria |
+| --- | --- | --- | --- |
+| 0. Stabilise | Clean baseline | Review and commit the working-tree changes; correct stale README/CHANGELOG dates; add this roadmap link to the changelog | Clean tree, all tests pass |
+| 1. Data ledger | Make every gap explicit | Add `docs/gap-matrix.md` with one row per character, bond, strategy, environment, equipment and enemy; mark provenance and missing mechanics; extend `tools/validate-data.js` to enforce provenance and member-name consistency | Every data entry has a status; validator refuses incomplete entries |
+| 2. Engine core | Stop hand-coding one-offs | Extract a combat event/status framework (`onBattleStart`, `onTurnStart`, `onAttack`, `onHit`, `onBreak`, `onUltimate`, `onDeath`, `onAllyAction`); add status stacks, marks, shields, DoT, countdowns, summons/memosprites and a follow-up queue; keep deterministic seeded RNG; add golden-log regression tests | Old 9 kits still behave identically; new effects can be declared in data instead of bespoke branches |
+| 3. Roster | 71/71 characters | Author kits and combat profiles in cost order: remaining 2-cost (9), 3-cost (14), 4-cost (13), 5-cost (8), then upgrade the 18 generic-profile units to authored kits; batch 1-3 characters per change with tests | Character Lab shows all 71; `validate-data` reports 71 authored kits; every kit has a combat test |
+| 4. Bonds and investments | Close the synergy layer | Wire the 17 missing Bonds and 4 independent Bonds; implement the remaining 36 Strategies and 9 Environments; build the shared modifier pipeline (stat, economy, shop, reward, difficulty) | Every listed Bond/Strategy/Environment has an effect; run tests cover activation and stacking |
+| 5. Equipment | Complete the item layer | Advanced synthesis (2 basic -> advanced), privileged upgrade, Emblem crafting (gems + basic), Gems, Wealth Gem, consumables (Wrench, Furnace, Projector, Good Fortune Token, Privilege Card), recommended-gear hints, 3-slot UI | All items obtainable and usable in a run; gear state survives merge/swap |
+| 6. Run and meta | Beyond the slice | Overclock Gambit configuration and shorter node set; rank ladder A0-A8 and difficulty scaling; Expert Advisor unlock path and store integration; boss pool; localStorage run save/resume and export/import; run history | Player can choose Standard vs Overclock, climb ranks, save and resume, and unlock an Expert Advisor |
+| 7. UI and UX | Make it pleasant | Mobile/responsive pass over the three main screens; keyboard and focus handling; clearer damage/status feedback; polish drag/drop and tooltips; finished Itinerary codex; onboarding hints | Usable on desktop and a phone-sized viewport with no horizontal scroll; overlays trap focus |
+| 8. QA and release | Ship it | Seeded full-run simulations across every plane and difficulty; balance pass; performance check; cross-browser check; update docs, CHANGELOG and credits; tag 1.0 | 3 test suites green, a simulated full run wins and loses correctly, documentation matches behavior |
+
+### Effort estimate
+
+Estimates assume one coding agent plus a human reviewing and making design calls. "Tokens" means total model throughput (reasoning, file reads, edits, test cycles, retries), not the size of one context window. Baseline repository is about 14,600 lines / ~122k tokens of source and docs; 9 of 27 characters currently have authored kits, so the estimate is anchored to the measured cost of the existing slice.
+
+| Phase | Tokens (LLM total) | Agent wall-clock | Human review |
+| --- | --- | --- | --- |
+| 0. Stabilise | 20k-40k | 0.5-1 h | 0.5 h |
+| 1. Data ledger | 150k-250k | 4-8 h | 2-4 h |
+| 2. Engine core | 800k-1.2M | 24-36 h | 4-6 h |
+| 3. Roster (44 new + 18 upgraded kits) | 2.0M-3.5M | 60-100 h | 8-14 h |
+| 4. Bonds and investments | 700k-1.1M | 20-32 h | 4-6 h |
+| 5. Equipment | 450k-700k | 12-20 h | 2-4 h |
+| 6. Run and meta | 800k-1.2M | 20-32 h | 4-6 h |
+| 7. UI and UX | 550k-850k | 14-24 h | 4-6 h |
+| 8. QA and release | 500k-800k | 12-20 h | 2-4 h |
+| **Total** | **~6.0M-9.6M** | **~170-275 h** | **~30-50 h** |
+
+That is roughly 4-7 weeks of full-time work, or 10-16 weeks at 20 h/week, assuming verification data is available. The range is widest in Phase 3 because kit complexity is uneven: characters with new mechanics (summons, Lightning-Lord, Borisin forms, Skill Point draws, Elation cash-outs, HP-consuming arenas) cost several times a straightforward damage kit. If exact 4.6 verification is not available, the 1.0-playable scope is still reachable; 1.0-parity stalls until the missing values are recovered.
+
+### Risks and unknowns
+
+1. **4.6 verification.** The season has rotated out. Costs, thresholds and stat curves may stay permanently unverified; the project must keep provenance visible rather than silently inventing numbers.
+2. **Mechanic spread.** The remaining 62 kits are not 62 copies of one template. The engine work in Phase 2 is the main cost driver and should not be skipped in favor of per-character special cases.
+3. **Balance.** After Phase 4, the run needs simulation-based tuning (interest, odds, difficulty, Squad HP loss) so higher planes and Overclock are hard but fair.
+4. **Scope creep.** Branching maps, official art and account progression are enhancements, not prerequisites. The linear node track stays a documented deliberate difference until everything else is green.
+5. **Vanilla JS growth.** The project has no build step by design. Keep the module pattern (UMD-style files loaded from `index.html`) and prefer extracting shared pipelines over adding global state.
+
+### Order of work: next actions
+
+1. Commit the current working-tree changes after one manual play-through of drag/swap/sell.
+2. Write `docs/gap-matrix.md` with statuses for all 71 characters, 29 Bonds, 40 Strategies, 17 Environments, equipment and enemies.
+3. Build the event/status framework in `combat.js` with tests against the existing 9 kits.
+4. Implement the nine missing 2-cost characters, then the 3-cost tier.
+5. Wire the remaining Bonds as their member characters land, one Bond per change.
+
+### Working conventions
+
+- Each batch ships data, engine hook, UI (if user-facing), tests and a CHANGELOG line together.
+- New numbers get a provenance flag. A `placeholder` never blocks a pull, but it must never be described as official.
+- `node tools/validate-data.js`, `tools/run-test.js` and `tools/combat-test.js` stay green after every batch.
+- No build step, no external runtime dependencies, plain files loaded by `index.html`.

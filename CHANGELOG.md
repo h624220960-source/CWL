@@ -2,6 +2,25 @@
 
 All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO format.
 
+## 2026-12-18
+
+### Added
+
+- Roadmap to 1.0 in the README: current-state audit, gap analysis, nine phases with exit criteria, effort estimate and next actions.
+- `docs/gap-matrix.md`, a generated ledger of the implemented roster, combat kits, Bonds, Strategies, Environments, equipment and enemies.
+- `tools/gap-report.js` to regenerate the gap matrix (`node tools/gap-report.js --write`).
+- Provenance validation for Bonds, independent Bonds, equipment, Strategies, Environments and enemies, plus roster/cost cross-checks in `tools/validate-data.js`.
+- Provenance flags on the independent Bonds and advanced/special/consumable equipment entries.
+
+### Changed
+
+- Unknown Bond members are reported once per Bond instead of once per member.
+- Fixed stale mode-card and Character Lab copy; updated the authored-kit list in `docs/character-research.md`.
+
+### Notes
+
+- Known issue: the Scale Management Strategy raises `maxLevelBonus`, but the XP table ends at level 10 and `shopOdds()` clamps to level 10, so the level-cap raise cannot currently take effect. Pending a design decision.
+
 ## 2026-11-17
 
 ### Added
@@ -12,6 +31,10 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Investment Environment/Strategy/Supply/Encounter choices now use full-screen card layouts with a Confirm step.
 - Combat HUD expanded with phase/AV progress, Squad HP, Gold, AUTO, Bond DMG rail and larger party/enemy cards.
 - Shop lock, search, hide/show, drag-and-drop deployment and per-unit gear selects.
+- Only one copy of a character can be deployed at a time; duplicate deployment is blocked in the run engine and by drag/drop.
+- Dragging a card onto an occupied slot replaces the occupant (field-to-field drags swap); holding a card reveals Sell zones on both sides of the bench.
+- Sell value is total copy value (1x / 3x / 9x cost) with 2-star and 3-star cards depreciating by 1 Gold.
+- Fixed the Encounter difficulty overlay staying open on top of the battle screen after choosing Easy/Hard.
 - `docs/ui-reference.md` with layout notes and source links.
 - `data/cw-4.6.js`, a canonical dataset with `verified` / `documented` / `placeholder` provenance for Bonds, equipment, enemies, run tables, Strategies and Environments.
 - Off-Field deployment (untargetable, automatic turns) and 4 On-Field / 6 Off-Field limits in `combat.js`.

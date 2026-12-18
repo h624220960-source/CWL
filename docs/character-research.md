@@ -67,7 +67,7 @@ Star scaling and exact per-level stats remain an open question in `INIT.txt` sec
 }
 ```
 
-The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao and Qingque; the Character Lab ignores it.
+The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Kafka, Ruan Mei, Aventurine, Sparkle and Pela; the Character Lab ignores it.
 
 Rules used by the lab:
 

@@ -43,6 +43,8 @@
   var battleBtn = document.getElementById("runBattle");
   var nodeHint = document.getElementById("runNodeHint");
   var miniLog = document.getElementById("runMiniLog");
+  var sellLeft = document.getElementById("runSellLeft");
+  var sellRight = document.getElementById("runSellRight");
   var abandonBtn = document.getElementById("runAbandon");
   var backBtn = document.getElementById("runBack");
   var codexBtn = document.getElementById("runCodexBtn");
@@ -58,6 +60,8 @@
   var pendingEnvironmentId = null;
   var gearOpen = false;
   var dragUid = null;
+  var hintOverride = "";
+  var hintTimer = null;
 
   var NODE_LABEL = {
     reward: "Reward",
@@ -336,9 +340,9 @@
     battleBtn.textContent = current ? (type === "reward" ? "Claim" : type === "supply" ? "Open" : "Battle") : "Done";
     battleBtn.disabled = state.phase !== "map" || !current;
     storeBtn.textContent = "Store";
-    nodeHint.textContent = type
+    nodeHint.textContent = hintOverride || (type
       ? NODE_HINT[type] + " Team " + onUnits.length + " On / " + offUnits.length + " Off (max " + state.teamSize + ")."
-      : "This run has ended.";
+      : "This run has ended.");
     miniLog.innerHTML = state.log.slice(-4).map(function (entry) {
       return "<div>" + esc(entry) + "</div>";
     }).join("");
@@ -479,6 +483,8 @@
     if (!state.battleConfig) {
       return;
     }
+    gearOpen = false;
+    hideOverlay();
     Battle.openRun(state.battleConfig, function (battleState) {
       run.finishBattle({
         victory: battleState.status === "victory",
@@ -502,6 +508,19 @@
     } else {
       render();
     }
+  }
+
+  function flashHint(text) {
+    hintOverride = text;
+    if (hintTimer) {
+      clearTimeout(hintTimer);
+    }
+    hintTimer = setTimeout(function () {
+      hintOverride = "";
+      hintTimer = null;
+      render();
+    }, 1800);
+    render();
   }
 
   function deployFirstAvailable(uid) {
@@ -564,10 +583,12 @@
       var uid = target.getAttribute("data-uid");
       if (target.getAttribute("data-position")) {
         run.benchUnit(uid);
+        render();
+      } else if (!deployFirstAvailable(uid)) {
+        flashHint("Only one copy of a character can be deployed at a time.");
       } else {
-        deployFirstAvailable(uid);
+        render();
       }
-      render();
       return;
     }
     if (action === "unequip") {
@@ -626,8 +647,13 @@
       return;
     }
     if (action === "gear") {
-      gearOpen = true;
-      render();
+      if (state.phase === "map") {
+        gearOpen = true;
+        render();
+      }
+      return;
+    }
+    if (action === "sell-zone") {
       return;
     }
     if (action === "back") {
@@ -683,6 +709,15 @@
     }
     dragUid = card.getAttribute("data-uid");
     card.classList.add("dragging");
+    boardArea.classList.add("cw-dragging");
+    var draggedUnit = findUnit(run.getState(), dragUid);
+    var price = draggedUnit ? draggedUnit.sellPrice : 0;
+    if (sellLeft) {
+      sellLeft.innerHTML = "<span>SELL</span><b>+" + price + "</b>";
+    }
+    if (sellRight) {
+      sellRight.innerHTML = "<span>SELL</span><b>+" + price + "</b>";
+    }
     try {
       event.dataTransfer.setData("text/plain", dragUid);
       event.dataTransfer.effectAllowed = "move";
@@ -697,13 +732,14 @@
       card.classList.remove("dragging");
     }
     dragUid = null;
+    boardArea.classList.remove("cw-dragging");
     screen.querySelectorAll(".cw-drop-active").forEach(function (node) {
       node.classList.remove("cw-drop-active");
     });
   });
 
   function dropTarget(event) {
-    var zone = event.target.closest(".cw-slots, .cw-bench");
+    var zone = event.target.closest(".cw-sell-zone, .cw-slots, .cw-bench");
     if (!zone) {
       return null;
     }
@@ -742,13 +778,25 @@
     if (!uid) {
       return;
     }
+    boardArea.classList.remove("cw-dragging");
+    if (zone.classList.contains("cw-sell-zone")) {
+      run.sellUnit(uid);
+      render();
+      return;
+    }
     if (zone.classList.contains("cw-bench")) {
       run.benchUnit(uid);
-    } else {
-      var position = zone.getAttribute("data-position");
-      if (!run.deployUnit(uid, position)) {
-        deployFirstAvailable(uid);
-      }
+      render();
+      return;
+    }
+    var position = zone.getAttribute("data-position");
+    var occupant = event.target.closest(".cw-unit-card");
+    var replaceUid = occupant && occupant.getAttribute("data-uid") !== uid
+      ? occupant.getAttribute("data-uid")
+      : null;
+    if (!run.deployUnit(uid, position, replaceUid)) {
+      flashHint("Cannot deploy there. Only one copy of a character can be fielded.");
+      return;
     }
     render();
   });

@@ -306,10 +306,10 @@
   ];
 
   var independentBonds = [
-    { id: "navigator", name: "Navigator", owner: "Himeko \u2022 Nova", effect: "\"Navigator\" - Himeko • Nova (copies an Express member's School Bond)." },
-    { id: "deliverer", name: "Deliverer / Savior", owner: "Phainon", effect: "\"Deliverer\" / \"Savior\" - Phainon (his own scaling/buff kit)." },
-    { id: "destiny_diviner", name: "Destiny Diviner", owner: "Black Swan", effect: "\"Destiny Diviner\" - Black Swan (divination-card enhancements)." },
-    { id: "beloved_one", name: "Beloved One / Supreme Guardian / Tutelar", owner: "Bronya (and others)", effect: "\"Beloved One\", \"Supreme Guardian\", \"Tutelar\" - additional solo bonds documented for specific characters (e.g. Bronya has two Bond forms). (Names/availability vary by patch; verify in-game.)" }
+    { id: "navigator", name: "Navigator", owner: "Himeko \u2022 Nova", effect: "\"Navigator\" - Himeko • Nova (copies an Express member's School Bond).", provenance: "documented" },
+    { id: "deliverer", name: "Deliverer / Savior", owner: "Phainon", effect: "\"Deliverer\" / \"Savior\" - Phainon (his own scaling/buff kit).", provenance: "documented" },
+    { id: "destiny_diviner", name: "Destiny Diviner", owner: "Black Swan", effect: "\"Destiny Diviner\" - Black Swan (divination-card enhancements).", provenance: "documented" },
+    { id: "beloved_one", name: "Beloved One / Supreme Guardian / Tutelar", owner: "Bronya (and others)", effect: "\"Beloved One\", \"Supreme Guardian\", \"Tutelar\" - additional solo bonds documented for specific characters (e.g. Bronya has two Bond forms). (Names/availability vary by patch; verify in-game.)", provenance: "documented" }
   ];
 
   var costRoster = {
@@ -348,31 +348,31 @@
   ];
 
   var advancedEquipment = [
-    { id: "chainsaw", name: "High-frequency Chainsaw", recipe: "Folding Knife + Lucky Star", effect: "big Lucky Strike for on-field units" },
-    { id: "analgesia_chip", name: "Analgesia Chip", recipe: "Flower of Life + Batch Produced Armor", effect: "heal target takes reduced DMG" },
-    { id: "anti_grav_boots", name: "Anti-Grav Boots", recipe: "Upgraded Roller Skates", effect: "stacks SPD (core Aglaea item)" },
-    { id: "ring_of_life", name: "Ring of Life", recipe: "Flower of Life + Flower of Life", effect: "" },
-    { id: "wormhole_drill", name: "Wormhole Drill", recipe: "Aether Drill + Aether Drill", effect: "Break Efficiency" },
-    { id: "perpetual_engine", name: "Perpetual Engine", recipe: "Photon Cell + Photon Cell", effect: "energy" },
-    { id: "decapitation", name: "Decapitation", recipe: "", effect: "" },
-    { id: "confidence_injector", name: "Confidence Injector", recipe: "", effect: "" },
-    { id: "molecular_solvent", name: "Molecular Solvent", recipe: "", effect: "" },
-    { id: "victory_banner", name: "Victory Banner", recipe: "", effect: "" }
+    { id: "chainsaw", name: "High-frequency Chainsaw", recipe: "Folding Knife + Lucky Star", effect: "big Lucky Strike for on-field units", provenance: "documented" },
+    { id: "analgesia_chip", name: "Analgesia Chip", recipe: "Flower of Life + Batch Produced Armor", effect: "heal target takes reduced DMG", provenance: "documented" },
+    { id: "anti_grav_boots", name: "Anti-Grav Boots", recipe: "Upgraded Roller Skates", effect: "stacks SPD (core Aglaea item)", provenance: "documented" },
+    { id: "ring_of_life", name: "Ring of Life", recipe: "Flower of Life + Flower of Life", effect: "", provenance: "documented" },
+    { id: "wormhole_drill", name: "Wormhole Drill", recipe: "Aether Drill + Aether Drill", effect: "Break Efficiency", provenance: "documented" },
+    { id: "perpetual_engine", name: "Perpetual Engine", recipe: "Photon Cell + Photon Cell", effect: "energy", provenance: "documented" },
+    { id: "decapitation", name: "Decapitation", recipe: "", effect: "", provenance: "documented" },
+    { id: "confidence_injector", name: "Confidence Injector", recipe: "", effect: "", provenance: "documented" },
+    { id: "molecular_solvent", name: "Molecular Solvent", recipe: "", effect: "", provenance: "documented" },
+    { id: "victory_banner", name: "Victory Banner", recipe: "", effect: "", provenance: "documented" }
   ];
 
   var specialEquipment = [
-    { id: "privileged", name: "Privileged Equipment", effect: "enhanced version of advanced equipment (same name), stronger stats + effect. Upgrade via \"Special Privilege Card\"." },
-    { id: "emblem", name: "Bond Emblem", effect: "Bond Emblem equipment; equipping on a non-bond unit adds them to that Bond (gains the buff + counts toward the Bond count). Crafted from Red/Blue Gems + basic equipment." },
-    { id: "gems", name: "Red Gem / Blue Gem", effect: "RED GEM / BLUE GEM - rare synthesis mats. Combine gems to make Bond Emblems, or combine 2 gems -> a WEALTH GEM." },
-    { id: "wealth_gem", name: "Wealth Gem", effect: "very rare; increases team size limit by +1; while equipped also grants Gold Coins over time." }
+    { id: "privileged", name: "Privileged Equipment", effect: "enhanced version of advanced equipment (same name), stronger stats + effect. Upgrade via \"Special Privilege Card\".", provenance: "documented" },
+    { id: "emblem", name: "Bond Emblem", effect: "Bond Emblem equipment; equipping on a non-bond unit adds them to that Bond (gains the buff + counts toward the Bond count). Crafted from Red/Blue Gems + basic equipment.", provenance: "documented" },
+    { id: "gems", name: "Red Gem / Blue Gem", effect: "RED GEM / BLUE GEM - rare synthesis mats. Combine gems to make Bond Emblems, or combine 2 gems -> a WEALTH GEM.", provenance: "documented" },
+    { id: "wealth_gem", name: "Wealth Gem", effect: "very rare; increases team size limit by +1; while equipped also grants Gold Coins over time.", provenance: "documented" }
   ];
 
   var consumables = [
-    { id: "disassembly_wrench", name: "Disassembly Wrench", effect: "remove all gear from a character (single use; a \"Precision\" version is infinite)." },
-    { id: "smelting_furnace", name: "Smelting Furnace", effect: "transform a piece of gear into a random piece of the same type." },
-    { id: "staff_projector", name: "Staff Projector", effect: "copy a 3-cost-or-lower character (1-star) into prep. (\"Perfect Projector\" copies any character.)" },
-    { id: "good_fortune_token", name: "Good Fortune Token", effect: "choose 1 of the 4 recommended advanced equipment for a character." },
-    { id: "privilege_card", name: "Special Privilege Card", effect: "upgrade an advanced equipment into its privileged version (or upgrade one already worn)." }
+    { id: "disassembly_wrench", name: "Disassembly Wrench", effect: "remove all gear from a character (single use; a \"Precision\" version is infinite).", provenance: "documented" },
+    { id: "smelting_furnace", name: "Smelting Furnace", effect: "transform a piece of gear into a random piece of the same type.", provenance: "documented" },
+    { id: "staff_projector", name: "Staff Projector", effect: "copy a 3-cost-or-lower character (1-star) into prep. (\"Perfect Projector\" copies any character.)", provenance: "documented" },
+    { id: "good_fortune_token", name: "Good Fortune Token", effect: "choose 1 of the 4 recommended advanced equipment for a character.", provenance: "documented" },
+    { id: "privilege_card", name: "Special Privilege Card", effect: "upgrade an advanced equipment into its privileged version (or upgrade one already worn).", provenance: "documented" }
   ];
 
   var environmentIndexFunds = [

@@ -34,9 +34,27 @@ function isPos(value) {
   return value === "on" || value === "off" || value === "both";
 }
 
+function checkProvenance(entry, label) {
+  if (["verified", "documented", "placeholder"].indexOf(entry.provenance) === -1) {
+    fail(label + ": missing or invalid provenance (expected verified, documented or placeholder).");
+  }
+}
+
 /* Characters */
 
 unique(chars.list, "Character");
+
+var rosterCost = {};
+var rosterNames = [];
+Object.keys(data.costRoster).forEach(function (costTier) {
+  data.costRoster[costTier].forEach(function (name) {
+    if (rosterNames.indexOf(name) !== -1) {
+      fail("costRoster: '" + name + "' is listed more than once.");
+    }
+    rosterNames.push(name);
+    rosterCost[name] = Number(costTier);
+  });
+});
 
 var names = {};
 chars.list.forEach(function (character) {
@@ -44,6 +62,12 @@ chars.list.forEach(function (character) {
     fail("Duplicate character name: " + character.name);
   }
   names[character.name] = true;
+
+  if (!rosterCost.hasOwnProperty(character.name)) {
+    fail(character.id + ": not present in data.costRoster.");
+  } else if (rosterCost[character.name] !== character.cost) {
+    fail(character.id + ": cost " + character.cost + " does not match costRoster tier " + rosterCost[character.name] + ".");
+  }
 
   if ([1, 2, 3, 4, 5].indexOf(character.cost) === -1) {
     fail(character.id + ": cost must be 1-5.");
@@ -89,6 +113,7 @@ chars.list.forEach(function (character) {
 unique(data.bonds, "Bond");
 
 data.bonds.forEach(function (bond) {
+  checkProvenance(bond, "Bond " + bond.id);
   if (["faction", "school"].indexOf(bond.type) === -1) {
     fail("Bond " + bond.id + ": invalid type '" + bond.type + "'.");
   }
@@ -104,22 +129,47 @@ data.bonds.forEach(function (bond) {
   if (bond.implemented && !bond.combat && !bond.economy && !bond.run) {
     fail("Bond " + bond.id + ": marked implemented but has no effect block.");
   }
-  bond.members.forEach(function (member) {
-    if (!names[member]) {
-      warn("Bond " + bond.id + ": member '" + member + "' has no character implementation yet.");
-    }
-  });
+  var missingMembers = bond.members.filter(function (member) { return !names[member]; });
+  if (missingMembers.length) {
+    warn("Bond " + bond.id + ": " + missingMembers.length + " of " + bond.members.length +
+      " members not implemented yet (" + missingMembers.join(", ") + ").");
+  }
 });
 
 unique(data.independentBonds, "Independent bond");
+data.independentBonds.forEach(function (bond) {
+  checkProvenance(bond, "Independent bond " + bond.id);
+  if (!bond.owner) {
+    fail("Independent bond " + bond.id + ": missing owner.");
+  }
+});
 
 /* Equipment */
 
 unique(data.equipment.basic, "Basic equipment");
 data.equipment.basic.forEach(function (item) {
+  checkProvenance(item, "Basic equipment " + item.id);
   if (!item.combat || Object.keys(item.combat).length === 0) {
     fail("Basic equipment " + item.id + ": missing combat block.");
   }
+});
+
+unique(data.equipment.advanced, "Advanced equipment");
+data.equipment.advanced.forEach(function (item) {
+  checkProvenance(item, "Advanced equipment " + item.id);
+  if (!item.recipe || !item.effect) {
+    warn("Advanced equipment " + item.id + ": recipe or effect is not documented yet.");
+  }
+});
+
+unique(data.equipment.special, "Special equipment");
+data.equipment.special.forEach(function (item) {
+  checkProvenance(item, "Special equipment " + item.id);
+});
+
+unique(data.equipment.consumables, "Consumable");
+data.equipment.consumables.forEach(function (item) {
+  checkProvenance(item, "Consumable " + item.id);
 });
 
 /* Enemies */
@@ -127,6 +177,7 @@ data.equipment.basic.forEach(function (item) {
 var enemyIds = Object.keys(data.enemies);
 enemyIds.forEach(function (key) {
   var enemy = data.enemies[key];
+  checkProvenance(enemy, "Enemy " + key);
   if (enemy.id !== key) {
     fail("Enemy key '" + key + "' does not match id '" + enemy.id + "'.");
   }
@@ -182,12 +233,14 @@ unique(data.strategies, "Strategy");
 unique(data.environments, "Environment");
 
 data.strategies.forEach(function (strategy) {
+  checkProvenance(strategy, "Strategy " + strategy.id);
   if (strategy.implemented && !strategy.run) {
     fail("Strategy " + strategy.id + ": marked implemented but has no run effect.");
   }
 });
 
 data.environments.forEach(function (environment) {
+  checkProvenance(environment, "Environment " + environment.id);
   if (environment.implemented && !environment.run) {
     fail("Environment " + environment.id + ": marked implemented but has no run effect.");
   }
@@ -196,9 +249,10 @@ data.environments.forEach(function (environment) {
 /* Report */
 
 console.log("Currency Wars data validation");
-console.log("  characters:   " + chars.list.length + " (" + chars.list.filter(function (c) { return c.combat; }).length + " with combat)");
-console.log("  bonds:        " + data.bonds.length + " (" + data.bonds.filter(function (b) { return b.implemented; }).length + " implemented)");
-console.log("  equipment:    " + data.equipment.basic.length + " basic");
+console.log("  characters:   " + chars.list.length + " / " + rosterNames.length + " roster (" + chars.list.filter(function (c) { return c.combat; }).length + " authored kits)");
+console.log("  bonds:        " + data.bonds.length + " (" + data.bonds.filter(function (b) { return b.implemented; }).length + " implemented), " + data.independentBonds.length + " independent");
+console.log("  equipment:    " + data.equipment.basic.length + " basic, " + data.equipment.advanced.length + " advanced, " +
+  data.equipment.special.length + " special, " + data.equipment.consumables.length + " consumables");
 console.log("  enemies:      " + enemyIds.length);
 console.log("  strategies:   " + data.strategies.length + " (" + data.strategies.filter(function (s) { return s.implemented; }).length + " implemented)");
 console.log("  environments: " + data.environments.length + " (" + data.environments.filter(function (e) { return e.implemented; }).length + " implemented)");

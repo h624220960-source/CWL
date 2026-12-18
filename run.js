@@ -443,6 +443,18 @@
     }
   };
 
+  Run.prototype.sellPrice = function (unitOrUid) {
+    var unit = typeof unitOrUid === "string" ? this.unitByUid(unitOrUid) : unitOrUid;
+    if (!unit) {
+      return 0;
+    }
+    var total = unit.cost * Math.pow(3, unit.star - 1);
+    if (unit.star >= 2) {
+      total -= 1;
+    }
+    return Math.max(1, Math.floor(total * this.sellMultiplier));
+  };
+
   Run.prototype.sellUnit = function (uid) {
     if (this.phase !== "map") {
       return false;
@@ -451,8 +463,7 @@
     if (!unit) {
       return false;
     }
-    var copies = Math.pow(3, unit.star - 1);
-    var price = Math.max(1, Math.floor(unit.cost * copies * CONFIG.sellRate * this.sellMultiplier));
+    var price = this.sellPrice(unit);
     this.gold += price;
     delete this.deployment[uid];
     var gear = this.equipment[uid] || [];
@@ -468,8 +479,8 @@
     return true;
   };
 
-  Run.prototype.canDeploy = function (uid, position) {
-    var unit = this.unitByUid(uid);
+  Run.prototype.positionAllowed = function (unitOrUid, position) {
+    var unit = typeof unitOrUid === "string" ? this.unitByUid(unitOrUid) : unitOrUid;
     if (!unit) {
       return false;
     }
@@ -480,16 +491,36 @@
     if (position === "off" && character.position === "on") {
       return false;
     }
+    return true;
+  };
+
+  Run.prototype.canDeploy = function (uid, position, replaceUid) {
+    var unit = this.unitByUid(uid);
+    if (!unit || !this.positionAllowed(unit, position)) {
+      return false;
+    }
+    var target = replaceUid && replaceUid !== uid ? this.unitByUid(replaceUid) : null;
+    if (replaceUid && replaceUid !== uid && (!target || !this.deployment[replaceUid])) {
+      return false;
+    }
+    var duplicate = this.deployedUnits().filter(function (candidate) {
+      return candidate.uid !== uid && candidate.uid !== replaceUid && candidate.id === unit.id;
+    })[0];
+    if (duplicate) {
+      return false;
+    }
     var current = this.deployment[uid];
-    var deployedCount = this.deployedUnits().length - (current ? 1 : 0);
+    var deployedCount = this.deployedUnits().length -
+      (current ? 1 : 0) -
+      (target ? 1 : 0);
     if (deployedCount >= this.teamSize()) {
       return false;
     }
     var onCount = this.deployedUnits().filter(function (candidate) {
-      return candidate.uid !== uid && this.deployment[candidate.uid] === "on";
+      return candidate.uid !== uid && candidate.uid !== replaceUid && this.deployment[candidate.uid] === "on";
     }, this).length;
     var offCount = this.deployedUnits().filter(function (candidate) {
-      return candidate.uid !== uid && this.deployment[candidate.uid] === "off";
+      return candidate.uid !== uid && candidate.uid !== replaceUid && this.deployment[candidate.uid] === "off";
     }, this).length;
     if (position === "on" && onCount >= CONFIG.maxOnField) {
       return false;
@@ -500,12 +531,32 @@
     return true;
   };
 
-  Run.prototype.deployUnit = function (uid, position) {
-    if (!this.canDeploy(uid, position)) {
+  Run.prototype.deployUnit = function (uid, position, replaceUid) {
+    if (!this.canDeploy(uid, position, replaceUid)) {
       return false;
     }
+    var unit = this.unitByUid(uid);
+    var previous = this.deployment[uid] || null;
+    var target = replaceUid && replaceUid !== uid && this.deployment[replaceUid]
+      ? this.unitByUid(replaceUid)
+      : null;
+
+    var swapped = false;
+    if (target) {
+      if (previous && this.positionAllowed(target, previous)) {
+        this.deployment[target.uid] = previous;
+        swapped = true;
+      } else {
+        delete this.deployment[target.uid];
+      }
+    }
     this.deployment[uid] = position;
-    this.writeLog(this.unitByUid(uid).name + " moved to " + (position === "on" ? "On-Field" : "Off-Field") + ".");
+
+    if (target) {
+      this.writeLog(unit.name + " replaced " + target.name + (swapped ? " (swapped)." : " (target benched)."));
+    } else {
+      this.writeLog(unit.name + " moved to " + (position === "on" ? "On-Field" : "Off-Field") + ".");
+    }
     return true;
   };
 
@@ -532,12 +583,14 @@
         offCapable.push(unit);
       } else {
         onCapable.push(unit);
+        offCapable.push(unit);
       }
     });
 
     var deployed = 0;
+    var usedIds = {};
     onCapable.forEach(function (unit) {
-      if (deployed >= self.teamSize()) {
+      if (deployed >= self.teamSize() || usedIds[unit.id]) {
         return;
       }
       var onCount = Object.keys(self.deployment).filter(function (uid) {
@@ -545,14 +598,12 @@
       }).length;
       if (onCount < CONFIG.maxOnField) {
         self.deployment[unit.uid] = "on";
+        usedIds[unit.id] = true;
         deployed++;
       }
     });
     offCapable.forEach(function (unit) {
-      if (deployed >= self.teamSize()) {
-        return;
-      }
-      if (self.deployment[unit.uid]) {
+      if (deployed >= self.teamSize() || usedIds[unit.id] || self.deployment[unit.uid]) {
         return;
       }
       var offCount = Object.keys(self.deployment).filter(function (uid) {
@@ -560,6 +611,7 @@
       }).length;
       if (offCount < CONFIG.maxOffField) {
         self.deployment[unit.uid] = "off";
+        usedIds[unit.id] = true;
         deployed++;
       }
     });
@@ -1080,7 +1132,8 @@
           position: self.deployment[unit.uid] || null,
           canOn: character.position !== "off",
           canOff: character.position !== "on",
-          equipment: (self.equipment[unit.uid] || []).slice()
+          equipment: (self.equipment[unit.uid] || []).slice(),
+          sellPrice: self.sellPrice(unit)
         };
       }),
       bench: this.benchUnits().map(function (unit) {

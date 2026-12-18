@@ -187,5 +187,81 @@ function playRun(seed) {
   assert.strictEqual(typeof config.gold, "number", "battle config should expose Gold");
 })();
 
+
+(function testDuplicateCharacterAndReplacement() {
+  var run = RunEngine.createRun({ seed: 13 });
+  run.chooseEnvironment(run.getState().environmentOffer[0].id);
+  run.units = [];
+  run.deployment = {};
+  var tribbieA = run.addUnit("tribbie", 1);
+  var tribbieB = run.addUnit("tribbie", 1);
+  assert.strictEqual(run.deployUnit(tribbieA.uid, "on"), true, "first copy should deploy");
+  assert.strictEqual(run.deployUnit(tribbieB.uid, "off"), false, "second copy of the same character must not deploy");
+
+  var aglaea = run.addUnit("aglaea", 1);
+  var qingque = run.addUnit("qingque", 1);
+  run.benchUnit(tribbieA.uid);
+  run.deployUnit(aglaea.uid, "on");
+  assert.strictEqual(run.deployUnit(qingque.uid, "on", aglaea.uid), true, "dropping onto an occupied slot should replace it");
+  assert.strictEqual(run.deployment[qingque.uid], "on", "replacement should take the slot");
+  assert.strictEqual(run.deployment[aglaea.uid], undefined, "replaced unit should return to the bench");
+})();
+
+(function testSellValue() {
+  var run = RunEngine.createRun({ seed: 14 });
+  run.chooseEnvironment(run.getState().environmentOffer[0].id);
+  run.units = [];
+  run.deployment = {};
+  var one = run.addUnit("aglaea", 1);
+  var two = run.addUnit("aglaea", 2);
+  var three = run.addUnit("aglaea", 3);
+  var gold = run.addUnit("firefly", 2);
+  assert.strictEqual(run.sellPrice(one), 1, "1-star cost-1 should sell for 1");
+  assert.strictEqual(run.sellPrice(two), 2, "2-star cost-1 total value 3 minus 1");
+  assert.strictEqual(run.sellPrice(three), 8, "3-star cost-1 total value 9 minus 1");
+  assert.strictEqual(run.sellPrice(gold), 14, "2-star cost-5 total value 15 minus 1");
+  var before = run.gold;
+  run.sellUnit(two.uid);
+  assert.strictEqual(run.gold, before + 2, "selling should grant the depreciated value");
+  assert.strictEqual(run.unitByUid(two.uid), null, "sold unit should be removed");
+})();
+
+
+(function testSwapRespectsPositionLocks() {
+  var run = RunEngine.createRun({ seed: 15 });
+  run.chooseEnvironment(run.getState().environmentOffer[0].id);
+  run.units = [];
+  run.deployment = {};
+  var tribbie = run.addUnit("tribbie", 1);
+  var aglaea = run.addUnit("aglaea", 1);
+  run.deployUnit(tribbie.uid, "off");
+  run.deployUnit(aglaea.uid, "on");
+  assert.strictEqual(run.deployUnit(tribbie.uid, "on", aglaea.uid), true, "move should replace the target");
+  assert.strictEqual(run.deployment[tribbie.uid], "on", "dragged unit should take the slot");
+  assert.strictEqual(run.deployment[aglaea.uid], undefined, "On-Field-only target cannot be swapped Off-Field");
+})();
+
+(function testAutoDeployAvoidsDuplicates() {
+  var run = RunEngine.createRun({ seed: 16 });
+  run.chooseEnvironment(run.getState().environmentOffer[0].id);
+  run.units = [];
+  run.deployment = {};
+  run.addUnit("aglaea", 1);
+  run.addUnit("aglaea", 2);
+  run.addUnit("huohuo", 1);
+  run.autoDeploy();
+  var ids = {};
+  var duplicates = 0;
+  run.deployedUnits().forEach(function (unit) {
+    if (ids[unit.id]) {
+      duplicates++;
+    }
+    ids[unit.id] = true;
+  });
+  assert.strictEqual(duplicates, 0, "auto-deploy must not field duplicate characters");
+})();
+
 console.log("Run tests passed.");
+
+
 
