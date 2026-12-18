@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 28 implemented characters; 10 have authored combat kits. Other characters use a generic slice profile until ported.
+- 29 implemented characters; 11 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -332,14 +332,14 @@ Enemy AI:
 
 ## 15. Combat event, status and kit framework (v0.5)
 
-Added 2026-12-18 as the Phase 2 hook layer. The nine authored kits now run through kit fields and hooks; new kits should declare behavior this way instead of adding `characterId` branches to `combat.js`.
+Added 2026-12-18 as the Phase 2 hook layer. The authored kits now run through kit fields and hooks; new kits should declare behavior this way instead of adding `characterId` branches to `combat.js`.
 
 ### Events
 
 - `battle.on(event, handler)` registers a listener and returns an unsubscribe function. `battle.off(event, handler)` removes one.
 - `battle.emit(event, payload)` calls global listeners first, then `kit.hooks[event]` on each unit in `battle.units`.
 - A handler receives `{ battle, event, self, ...payload }`. `self` is the unit that owns a kit hook; it is absent on global listeners.
-- Events currently emitted: `battleStart`, `turnStart`, `turnEnd`, `attackStart`, `afterHit`, `afterBreak`, `afterUltimate`, `afterFollowUp`, `allyAction`, `spSpent`, `unitDefeated`, `statusApplied` and `statusExpired`.
+- Events currently emitted: `battleStart`, `turnStart`, `turnEnd`, `attackStart`, `afterHit`, `afterBreak`, `afterUltimate`, `afterFollowUp`, `allyAction`, `spSpent`, `playerDamaged`, `unitDefeated`, `statusApplied` and `statusExpired`.
 - `battleStart` fires after the roster and enemies exist and before the first `step()`. `attackStart` fires before a hit resolves; `afterHit` fires after damage, Super Break and Toughness processing for that hit. `afterFollowUp` fires after a queued follow-up or an Ultimate follow-up resolves. `spSpent` fires when team Skill Points are spent.
 - Emission depth is capped at 32 frames so a broken hook loop cannot recurse forever.
 
@@ -380,6 +380,16 @@ Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for 
 - Kit resources (`combat.resources`) are initialized on the unit and shown to the battle UI. `basic.enhanced.resourceCost` turns a Basic ATK into its enhanced form when the resource threshold is met and consumes it.
 - Skill Point spending supports multi-point costs, using team SP first and then temporary SP; `spSpent` carries the amount of team SP spent.
 - Dan Heng • Imbibitor Lunae uses `resources.squama`: Skill/Ultimate grant Squama through the `allyAction` hook, ally SP spending has a chance to grant it through `spSpent`, and 4 Squama upgrade Basic ATK to 盘拏耀跃 (600% main target / 216% others).
+
+### Companion types: memosprites vs extra actions
+
+The engine now separates two kinds of player-side companion:
+
+- **Remembrance memosprites** keep `side: "summon"` and are tagged `summonKind: "memosprite"` (Garmentmaker). They have their own HP, SPD, AV entry, targetability and buffs, and live in `battle.summons`.
+- **Extra actions** (Lingsha's Fuyuan) are `side: "puppet"` units stored in `battle.puppets`. They have no HP or stats of their own, are not targetable, scale from their owner's ATK and use their own speed plus an `actionsRemaining` counter. They appear in turn order and in the player group as a small icon with no HP bar. `getTargetableAllies()` includes memosprites only.
+- A kit declares its extra action with `combat.puppet` (`name`, `maxCount`, `speed`, `actions`, `teamDmgPct`, `teamDmgReductionPct`, `action` descriptor). `summonPuppet(owner, refresh)` obeys the max count and refreshes the lowest-action puppet when `refresh` is true. `performPuppetAction` resolves AoE/extra hits, healing, cleanse and Energy gain, then decrements the action count.
+- Lingsha's `playerDamaged` hook triggers up to 1/1/2/2 Fuyuan (by star) when an On-Field ally is below 50% HP, at most twice per Lingsha turn. Fuyuan grant the squad `teamDmgPct` and `teamDmgReductionPct` while alive.
+- Lingsha's Basic/Skill/Ultimate values are remake placeholders. Her Fuyuan values (speed, actions, healing, damage and cleanse) follow the 零和博弈 biligame page. Basic/Skill/Ultimate text uses HSR-style values until verified.
 
 ### Kit semantics from the slot text (v0.5)
 

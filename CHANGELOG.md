@@ -16,6 +16,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Tests for battle events, status lifecycle, team buff stat coverage and deterministic seeded battles.
 - Position-specific combat kits (`combat.on` / `combat.off`) with validation and battle UI selection.
 - Dan Heng • Imbibitor Lunae as a 2-cost On-Field character with authored kit (Squama Sacrosancta resource, enhanced Basic and ally SP triggers).
+- Lingsha as a 2-cost On-Field Heal/Break character with a Fuyuan extra-action system (statless puppets, speed/actions, team damage/damage-reduction buffs, emergency Fuyuan actions).
+- Memosprite vs extra-action distinction: memosprites are tagged `summonKind: "memosprite"` and keep HP/SPD/turns/targetability; Fuyuan live in a separate `battle.puppets` list with no stats of their own.
 
 ### Changed
 
@@ -34,6 +36,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Basic ATK enhanced forms can use a kit resource cost (`basic.enhanced.resourceCost`); kit resources are initialized from `combat.resources`.
 - Skill Point spending now supports multi-point costs across team SP and temporary SP, and `spSpent` carries the team-SP amount spent.
 - Battle UI resolves position-specific kits and exposes kit resources; Dan Heng's Squama count is displayed.
+- Battle UI shows Fuyuan as small extra-action icons with remaining action counts and no HP bars; turn order labels them Actions. Memosprite circles are labelled "Memosprite".
+- Added `playerDamaged` event, puppet summon/refresh/action helpers, debuff cleanse helper and generic team damage/damage-reduction reads from living puppets.
 
 ### Notes
 
@@ -41,6 +45,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Remaining kit gaps are listed in `docs/combat-spec.md` section 15: Technique abilities, Effect RES, and a few exact value distributions.
 - Values not given by the slot text are remake placeholders: Firefly's auto-attack multiplier, Aventurine's follow-up Shield ratio, Sparkle's refund/prize chance and prize table, Pela's DEF reduction, Qingque's Skill DMG stack and Hidden Hand ATK boost.
 - Dan Heng • Imbibitor Lunae's kit is a remake template from the biligame 零和博弈 page; exact SP sequencing and the 4.6 talent additions still need verification. His SPD/HP/ATK/DEF stats and some multipliers are placeholders.
+- Lingsha's Fuyuan values follow the biligame 零和博弈 page; her Basic/Skill/Ultimate damage and healing values are remake placeholders. The "Fuyuan disappears if Lingsha is incapacitated" rule is not exercised because player units currently revive instead of permanently dying.
+- Remembrance memosprites and extra actions are deliberately separate. Do not model Fuyuan as HP-having summons, and do not model Garmentmaker as a statless action.
 
 ## 2026-11-17
 

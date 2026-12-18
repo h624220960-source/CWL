@@ -67,7 +67,7 @@ Star scaling and exact per-level stats remain an open question in `INIT.txt` sec
 }
 ```
 
-The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Kafka, Ruan Mei, Aventurine, Sparkle, Pela and Dan Heng • Imbibitor Lunae; the Character Lab ignores it.
+The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae and Lingsha; the Character Lab ignores it.
 
 Rules used by the lab:
 
@@ -120,8 +120,11 @@ Element assignments for late-4.x units (The Dahlia, Yao Guang, Cipher, Mydei, Ri
 | Sparkle | 2 | Quantum | Off-Field | The Planet of Festivities, Skill Points, Quantum Resonance |
 | Pela | 2 | Ice | Off-Field | Belobog, Debuff |
 | Dan Heng • Imbibitor Lunae | 2 | Imaginary | On-Field | Express Cohort, Xianzhou, Skill Points |
+| Lingsha | 2 | Fire | On-Field | Wolf Hunt, Break, Heal |
 
-The six 2-cost characters above (Kafka, Ruan Mei, Aventurine, Sparkle, Pela and Dan Heng • Imbibitor Lunae) ship with authored combat profiles for the run slice; Tribbie still uses the generic profile. Characters without authored combat data use a generic role profile (`healer`, `buffer`, `debuff`, `shield` or `attacker`) until their kits are ported; that profile is explicitly not 4.6 parity.
+The seven 2-cost characters above (Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae and Lingsha) ship with authored combat profiles for the run slice; Tribbie still uses the generic profile. Characters without authored combat data use a generic role profile (`healer`, `buffer`, `debuff`, `shield` or `attacker`) until their kits are ported; that profile is explicitly not 4.6 parity.
+
+Lingsha's Fuyuan are extra actions, not memosprites. They have no HP or stats of their own, are untargetable, and scale from Lingsha's ATK. Remembrance memosprites such as Aglaea's Garmentmaker remain full units with HP, SPD, their own turns and targetability.
 
 ### Next candidates
 

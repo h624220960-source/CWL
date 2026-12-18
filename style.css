@@ -1948,6 +1948,10 @@ button.battle-unit:hover:not(:disabled) {
   text-transform: uppercase;
 }
 
+.summon-circle-wrap.puppet .summon-circle {
+  border-style: dashed;
+}
+
 .summon-circle-wrap.damage-flash .summon-circle {
   animation: damageShake 0.3s ease;
 }

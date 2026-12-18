@@ -83,6 +83,14 @@
     return Math.max(min, Math.min(max, value));
   }
 
+  function byStar(value, star, fallback) {
+    if (Array.isArray(value)) {
+      var index = Math.max(0, Math.min(value.length - 1, (star || 1) - 1));
+      return value[index];
+    }
+    return value === undefined ? fallback : value;
+  }
+
   function sumBuff(unit, stat) {
     var total = 0;
     unit.buffs.forEach(function (buff) {
@@ -313,6 +321,7 @@
     this.players = [];
     this.enemies = [];
     this.summons = [];
+    this.puppets = [];
     this.units = [];
     this.maxOnField = options.maxOnField || 4;
     this.maxOffField = options.maxOffField || 6;
@@ -942,6 +951,20 @@
       return this.getState();
     }
 
+    if (unit.side === "puppet") {
+      this.emit("turnStart", { unit: unit });
+      this.puppetTurn(unit);
+      this.tickBuffs(unit);
+      this.tickStatuses(unit);
+      if (unit.alive) {
+        unit.av = 10000 / this.getSpd(unit);
+      }
+      this.actionCount++;
+      this.emit("turnEnd", { unit: unit });
+      this.checkEnd();
+      return this.getState();
+    }
+
     if (unit.side === "countdown") {
       this.countdownTurn(unit);
       this.actionCount++;
@@ -1076,8 +1099,17 @@
       })[0] || attacker;
     }
 
+    var puppetDmgPct = 0;
+    if (attacker.side === "player" || attacker.side === "summon") {
+      this.puppets.forEach(function (puppet) {
+        if (puppet.alive) {
+          puppetDmgPct += puppet.teamDmgPct || 0;
+        }
+      });
+    }
     var raw = this.getAtk(attacker) * multiplier;
-    var bonuses = 1 + sumBuff(attacker, "dmgPct") + (attacker.dmgPct || 0) + (attacker.tempDmgPct || 0);
+    var bonuses = 1 + sumBuff(attacker, "dmgPct") + (attacker.dmgPct || 0) +
+      (attacker.tempDmgPct || 0) + puppetDmgPct;
     var defReduction = clamp(sumStatusData(target, "defReduction"), 0, 0.9);
     var dmgTakenPct = sumStatusData(target, "dmgTakenPct");
     var defense = 1000 / (1000 + this.getDef(target) * (1 - defReduction));
@@ -1282,6 +1314,12 @@
         }
       });
     }
+    var puppetReduction = 0;
+    this.puppets.forEach(function (puppet) {
+      if (puppet.alive) {
+        puppetReduction += puppet.teamDmgReductionPct || 0;
+      }
+    });
     var talentReduction = 0;
     if (target.kit && target.kit.talent && target.kit.talent.dmgReductionMax) {
       if (target.completeCombustion) {
@@ -1294,7 +1332,7 @@
       }
     }
     var reduction = clamp((target.dmgReduction || 0) + sumBuff(target, "dmgReduction") +
-      shieldedReduction + talentReduction, 0, 0.9);
+      shieldedReduction + talentReduction + puppetReduction, 0, 0.9);
     var reduced = Math.max(1, Math.floor(amount * (1 - reduction)));
     if (target.shield > 0) {
       var absorbed = Math.min(target.shield, reduced);
@@ -1320,6 +1358,7 @@
       this.writeLog(target.name + " revives at 30% HP. +200 AV elapsed (" +
         Math.round(this.elapsedAV) + "/" + this.turnLimitAV + ").");
     }
+    this.emit("playerDamaged", { target: target, amount: reduced, attacker: attacker });
   };
 
   Battle.prototype.gainEnergy = function (unit, amount) {
@@ -1530,6 +1569,7 @@
     var summon = {
       uid: "s" + (++this.uidCounter),
       side: "summon",
+      summonKind: "memosprite",
       ownerUid: owner.uid,
       characterId: summonData.id || "summon",
       name: summonData.name,
@@ -1562,6 +1602,158 @@
 
   Battle.prototype.summonGarmentmaker = function (owner, healPct) {
     return this.summonCompanion(owner, healPct);
+  };
+
+  Battle.prototype.summonPuppet = function (owner, refresh) {
+    var config = owner && owner.kit && owner.kit.puppet;
+    if (!config) {
+      return null;
+    }
+    var star = owner.star || 1;
+    var existing = this.puppets.filter(function (puppet) {
+      return puppet.ownerUid === owner.uid && puppet.alive;
+    });
+    var maxCount = config.maxCount || 3;
+    var actions = byStar(config.actions, star, 2);
+    if (existing.length >= maxCount) {
+      if (refresh === false) {
+        return null;
+      }
+      var target = existing.slice().sort(function (a, b) {
+        return (a.actionsRemaining || 0) - (b.actionsRemaining || 0);
+      })[0];
+      if (!target) {
+        return null;
+      }
+      target.actionsRemaining = actions;
+      this.writeLog(owner.name + " refreshes " + target.name + " (" + actions + " actions).");
+      return target;
+    }
+    var speed = byStar(config.speed, star, 150);
+    var puppet = {
+      uid: "f" + (++this.uidCounter),
+      side: "puppet",
+      summonKind: "action",
+      ownerUid: owner.uid,
+      name: config.name || "Fuyuan",
+      initials: config.initials || "FY",
+      element: config.element || owner.element,
+      base: { hp: 0, atk: 0, def: 0, spd: speed },
+      maxHp: 0,
+      hp: 0,
+      av: 10000 / speed,
+      alive: true,
+      actionsRemaining: actions,
+      teamDmgPct: byStar(config.teamDmgPct, star, 0),
+      teamDmgReductionPct: byStar(config.teamDmgReductionPct, star, 0),
+      kit: { talent: {}, empowerment: null },
+      buffs: [],
+      statuses: []
+    };
+    this.puppets.push(puppet);
+    this.units.push(puppet);
+    this.writeLog(owner.name + " summons " + puppet.name + " (" + actions + " actions, " + speed + " SPD).");
+    return puppet;
+  };
+
+  Battle.prototype.removePuppet = function (puppet) {
+    if (!puppet) {
+      return;
+    }
+    puppet.alive = false;
+    this.puppets = this.puppets.filter(function (candidate) {
+      return candidate.uid !== puppet.uid;
+    });
+    this.units = this.units.filter(function (candidate) {
+      return candidate.uid !== puppet.uid;
+    });
+  };
+
+  Battle.prototype.cleanseDebuffs = function (unit, count) {
+    if (!unit || !unit.statuses || !unit.statuses.length) {
+      return 0;
+    }
+    var ids = [];
+    unit.statuses.forEach(function (status) {
+      if (ids.length < count && status.kind === "debuff") {
+        ids.push(status.id);
+      }
+    });
+    var self = this;
+    ids.forEach(function (id) {
+      self.removeStatus(unit, id);
+    });
+    return ids.length;
+  };
+
+  Battle.prototype.performPuppetAction = function (puppet) {
+    if (!puppet || !puppet.alive) {
+      return;
+    }
+    var owner = this.players.filter(function (player) {
+      return player.uid === puppet.ownerUid;
+    })[0];
+    var config = owner && owner.kit && owner.kit.puppet;
+    if (!owner || !owner.alive || !config) {
+      this.removePuppet(puppet);
+      return;
+    }
+    var action = config.action || {};
+    var star = owner.star || 1;
+    var element = action.element || config.element || owner.element;
+    var toughness = action.toughnessDamage === undefined ? 10 : action.toughnessDamage;
+    this.writeLog(puppet.name + " acts for " + owner.name + ".");
+    if (action.aoeMultiplier) {
+      var aoe = byStar(action.aoeMultiplier, star, 0.5);
+      var targets = this.getLiving("enemy").slice();
+      for (var i = 0; i < targets.length; i++) {
+        this.hitEnemy(owner, targets[i], aoe, toughness, false);
+      }
+    }
+    if (action.extraMultiplier) {
+      var enemies = this.getLiving("enemy");
+      var preferred = enemies.filter(function (enemy) {
+        return !enemy.broken && enemy.toughness > 0 && enemy.weakness &&
+          enemy.weakness.indexOf(element) !== -1;
+      });
+      var pool = preferred.length ? preferred : enemies;
+      if (pool.length) {
+        this.hitEnemy(owner, this.rng.pick(pool), byStar(action.extraMultiplier, star, 0.5), toughness, false);
+      }
+    }
+    if (action.healPct !== undefined || action.healFlat !== undefined) {
+      var healAmount = this.getAtk(owner) * byStar(action.healPct, star, 0) +
+        byStar(action.healFlat, star, 0);
+      var healed = 0;
+      var selfHeal = this;
+      this.getLiving("player").forEach(function (ally) {
+        healed += selfHeal.healPlayer(ally, healAmount);
+      });
+      if (healed > 0) {
+        this.writeLog(puppet.name + " heals the squad for " + healed + " HP.");
+      }
+    }
+    if (action.cleanse) {
+      var removed = 0;
+      var selfCleanse = this;
+      this.getLiving("player").forEach(function (ally) {
+        removed += selfCleanse.cleanseDebuffs(ally, action.cleanse);
+      });
+      if (removed > 0) {
+        this.writeLog(puppet.name + " cleanses " + removed + " debuff(s).");
+      }
+    }
+    if (action.energyGain) {
+      this.gainEnergy(owner, action.energyGain);
+    }
+    puppet.actionsRemaining--;
+    if (puppet.actionsRemaining <= 0) {
+      this.removePuppet(puppet);
+    }
+  };
+
+  Battle.prototype.puppetTurn = function (puppet) {
+    this.performPuppetAction(puppet);
   };
 
   Battle.prototype.summonTurn = function (summon) {
@@ -2163,6 +2355,18 @@
       this.grantSpdBuff(unit, skill.selfSpdBuff.amount, skill.selfSpdBuff.turns);
     }
 
+    if (skill.healPct || skill.healFlat) {
+      var skillHeal = this.getAtk(unit) * (skill.healPct || 0) + (skill.healFlat || 0);
+      var skillHealed = 0;
+      var selfSkillHeal = this;
+      this.getLiving("player").forEach(function (ally) {
+        skillHealed += selfSkillHeal.healPlayer(ally, skillHeal);
+      });
+      if (skillHealed > 0) {
+        this.writeLog(unit.name + " heals the squad for " + skillHealed + " HP.");
+      }
+    }
+
     if (skill.followUp && target && target.alive) {
       this.queueFollowUp({
         source: unit,
@@ -2327,6 +2531,17 @@
       var summonTarget = target && target.alive ? target : this.getLiving("enemy")[0];
       if (summonTarget) {
         this.garmentmakerAttack(unit, summonTarget);
+      }
+    }
+    if (ultimate.healPct || ultimate.healFlat) {
+      var ultimateHeal = this.getAtk(unit) * (ultimate.healPct || 0) + (ultimate.healFlat || 0);
+      var ultimateHealed = 0;
+      var selfUltHeal = this;
+      this.getLiving("player").forEach(function (ally) {
+        ultimateHealed += selfUltHeal.healPlayer(ally, ultimateHeal);
+      });
+      if (ultimateHealed > 0) {
+        this.writeLog(unit.name + " heals the squad for " + ultimateHealed + " HP.");
       }
     }
     this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
@@ -2692,6 +2907,7 @@
         var isPlayer = unit.side === "player";
         var isEnemy = unit.side === "enemy";
         var isSummon = unit.side === "summon";
+        var isPuppet = unit.side === "puppet";
         var isCountdown = unit.side === "countdown";
         return {
           uid: unit.uid,
@@ -2702,8 +2918,11 @@
           equipment: isPlayer ? unit.equipment.slice() : undefined,
           role: isPlayer ? unit.role : undefined,
           characterId: isPlayer || isSummon ? unit.characterId : undefined,
-          ownerUid: isSummon ? unit.ownerUid : undefined,
+          ownerUid: isSummon || isPuppet ? unit.ownerUid : undefined,
           isSummon: isSummon || undefined,
+          summonKind: isSummon ? unit.summonKind : undefined,
+          isPuppet: isPuppet || undefined,
+          actionsRemaining: isPuppet ? unit.actionsRemaining : undefined,
           isCountdown: isCountdown || undefined,
           color: unit.color,
           name: unit.name,

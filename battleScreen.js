@@ -287,7 +287,8 @@
       var acting = state.waitingForPlayer === entry.uid;
       var sideLabel = entry.side === "player" ? "Player" :
         entry.side === "summon" ? "Summon" :
-          entry.side === "countdown" ? "Countdown" : "Enemy";
+          entry.side === "puppet" ? "Action" :
+            entry.side === "countdown" ? "Countdown" : "Enemy";
       var label = current ? (acting ? "Acting" : "Next") : sideLabel;
 
       if (entry.broken) {
@@ -482,7 +483,19 @@
       percent(unit.hp, unit.maxHp) + "%'></span></div>" +
       "<span class='summon-circle' style='--el:" + meta.color + "'>" + esc(unit.initials) + "</span>" +
       "<span class='summon-label'>" + esc(unit.name) + "</span>" +
-      "<span class='summon-status'>Summon</span>" +
+      "<span class='summon-status'>" + (unit.summonKind === "memosprite" ? "Memosprite" : "Summon") + "</span>" +
+      "</div>"
+    );
+  }
+
+  function puppetCircle(unit) {
+    var meta = elementMeta(unit.element);
+    var actions = unit.actionsRemaining || 0;
+    return (
+      "<div class='summon-circle-wrap puppet' data-uid='" + esc(unit.uid) + "' data-side='puppet'>" +
+      "<span class='summon-circle' style='--el:" + meta.color + "'>" + esc(unit.initials) + "</span>" +
+      "<span class='summon-label'>" + esc(unit.name) + "</span>" +
+      "<span class='summon-status'>" + actions + " action" + (actions === 1 ? "" : "s") + "</span>" +
       "</div>"
     );
   }
@@ -492,10 +505,14 @@
       var summons = state.units.filter(function (candidate) {
         return candidate.side === "summon" && candidate.ownerUid === unit.uid && candidate.alive;
       });
+      var puppets = state.units.filter(function (candidate) {
+        return candidate.side === "puppet" && candidate.ownerUid === unit.uid && candidate.alive;
+      });
       return (
         "<div class='player-group'>" +
         unitCircle(unit, state) +
         summons.map(summonCircle).join("") +
+        puppets.map(puppetCircle).join("") +
         "</div>"
       );
     }).join("");

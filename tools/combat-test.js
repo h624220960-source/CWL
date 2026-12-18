@@ -878,6 +878,118 @@ function runAutoBattle(options) {
   assert.strictEqual(qingque.tempSp, 1, "remaining cost should come from temporary SP");
 })();
 
+(function testMemospriteFlag() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "aglaea", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 44,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players[0];
+  battle.useSkill(aglaea, battle.enemies[0]);
+  var garmentmaker = battle.summons[0];
+  assert.strictEqual(garmentmaker.summonKind, "memosprite",
+    "Garmentmaker should be tagged as a memosprite");
+  assert(battle.getTargetableAllies().some(function (unit) {
+    return unit.uid === garmentmaker.uid;
+  }), "memosprites have their own HP and are targetable");
+})();
+
+(function testLingshaFuyuanActions() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "lingsha", position: "on" }],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 41,
+    startSp: 5,
+    turnLimitAV: 5000
+  });
+  var lingsha = battle.players[0];
+  var enemy = battle.enemies[0];
+  assert(battle.waitingForPlayer && battle.waitingForPlayer.uid === lingsha.uid,
+    "Lingsha should act first");
+  battle.performAction("skill", enemy.uid, { autoStep: false });
+  assert.strictEqual(battle.puppets.length, 1, "Skill should summon one Fuyuan");
+  var fuyuan = battle.puppets[0];
+  assert.strictEqual(fuyuan.side, "puppet", "Fuyuan should be an extra action, not a memosprite unit");
+  assert.strictEqual(fuyuan.maxHp, 0, "Fuyuan should have no HP of its own");
+  assert.strictEqual(battle.getTargetableAllies().indexOf(fuyuan), -1,
+    "Fuyuan should not be targetable");
+  assert.strictEqual(battle.summons.length, 0, "Fuyuan should not be in the memosprite list");
+
+  battle.waitingForPlayer = null;
+  battle.units.forEach(function (unit) {
+    unit.av = 9999;
+  });
+  fuyuan.av = 0;
+  var actionsBefore = fuyuan.actionsRemaining;
+  lingsha.hp = 100;
+  var energyBefore = lingsha.energy;
+  battle.stepOnce();
+  assert.strictEqual(fuyuan.actionsRemaining, actionsBefore - 1,
+    "a Fuyuan turn should consume one action");
+  assert(lingsha.hp > 100, "Fuyuan should heal the squad");
+  assert(lingsha.energy >= energyBefore, "Fuyuan should restore Energy");
+})();
+
+(function testLingshaTeamBuff() {
+  var withPuppet = Combat.createBattle({
+    roster: [
+      { id: "lingsha", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 42,
+    startSp: 5
+  });
+  var lingsha = withPuppet.players.filter(function (player) {
+    return player.characterId === "lingsha";
+  })[0];
+  var aglaea = withPuppet.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  withPuppet.summonPuppet(lingsha, true);
+  aglaea.critRate = 0;
+  aglaea.luckyRate = 0;
+  var boosted = withPuppet.calculateDamage(aglaea, withPuppet.enemies[0], 1, "Lightning").amount;
+
+  var plain = Combat.createBattle({
+    roster: [
+      { id: "lingsha", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 42,
+    startSp: 5
+  });
+  var plainAglaea = plain.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  plainAglaea.critRate = 0;
+  plainAglaea.luckyRate = 0;
+  var normal = plain.calculateDamage(plainAglaea, plain.enemies[0], 1, "Lightning").amount;
+  assert(boosted > normal, "a living Fuyuan should raise squad damage");
+})();
+
+(function testLingshaEmergencyFuyuan() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "lingsha", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 43,
+    startSp: 5,
+    turnLimitAV: 5000
+  });
+  var lingsha = battle.players[0];
+  battle.performAction("skill", battle.enemies[0].uid, { autoStep: false });
+  var fuyuan = battle.puppets[0];
+  lingsha.hp = Math.floor(lingsha.maxHp * 0.3);
+  var actionsBefore = fuyuan.actionsRemaining;
+  battle.damagePlayer(lingsha, 10, battle.enemies[0]);
+  assert.strictEqual(fuyuan.actionsRemaining, actionsBefore - 1,
+    "Fuyuan should act immediately when an On-Field ally drops below 50% HP");
+  assert.strictEqual(lingsha.puppetEmergencyUses, 1,
+    "the emergency trigger should consume one use");
+})();
+
 console.log("Combat tests passed.");
 
 

@@ -1299,6 +1299,129 @@
           ]
         }
       }
+    },
+    {
+      id: "lingsha",
+      name: "Lingsha",
+      cost: 2,
+      element: "Fire",
+      path: "Abundance",
+      position: "on",
+      bonds: ["Wolf Hunt", "Break", "Heal"],
+      stats: { hp: 1220, atk: 610, def: 460, spd: 103 },
+      combat: {
+        initials: "LI",
+        role: "healer",
+        maxEnergy: 110,
+        startEnergy: 55,
+        basic: {
+          name: "Cloudfencer Art: Mistshred",
+          multiplier: 0.5,
+          targets: 1,
+          energyGain: 20,
+          spGain: 1,
+          toughnessDamage: 20
+        },
+        skill: {
+          name: "Cloudfencer Art: Smokescreen",
+          multiplier: 0.8,
+          targets: "all",
+          energyGain: 30,
+          spCost: 1,
+          toughnessDamage: 20,
+          healPct: 0.14,
+          healFlat: 420
+        },
+        ultimate: {
+          name: "Cloudfencer Art: Nought",
+          multiplier: 1.5,
+          targets: "all",
+          energyCost: 110,
+          toughnessDamage: 20,
+          healPct: 0.12,
+          healFlat: 360
+        },
+        puppet: {
+          name: "Fuyuan",
+          initials: "FY",
+          element: "Fire",
+          maxCount: 3,
+          speed: [150, 200, 300, 400],
+          actions: [2, 3, 4, 4],
+          teamDmgPct: [0.05, 0.06, 0.07, 0.08],
+          teamDmgReductionPct: [0.05, 0.06, 0.07, 0.08],
+          emergencyMaxByStar: [1, 1, 2, 2],
+          emergencyUses: 2,
+          action: {
+            name: "Fuyuan's Blessing",
+            aoeMultiplier: [0.87, 1.09, 1.57, 2.45],
+            extraMultiplier: [0.87, 1.09, 1.57, 2.45],
+            healPct: [0.216, 0.324, 0.432, 0.432],
+            healFlat: [319, 479, 639, 798],
+            cleanse: 2,
+            toughnessDamage: 10,
+            energyGain: 10
+          }
+        },
+        hooks: {
+          allyAction: function (ctx) {
+            if (!ctx.self.alive || ctx.actor.uid !== ctx.self.uid) {
+              return;
+            }
+            if (ctx.actionId === "skill") {
+              ctx.battle.summonPuppet(ctx.self, true);
+            } else if (ctx.actionId === "ultimate") {
+              ctx.battle.summonPuppet(ctx.self, false);
+            }
+          },
+          turnStart: function (ctx) {
+            if (ctx.unit.uid === ctx.self.uid) {
+              ctx.self.puppetEmergencyUses = 0;
+            }
+          },
+          playerDamaged: function (ctx) {
+            if (!ctx.self.alive) {
+              return;
+            }
+            var self = ctx.self;
+            var threshold = (self.kit.puppet && self.kit.puppet.emergencyThreshold) || 0.5;
+            var low = ctx.battle.getLiving("player").some(function (ally) {
+              return ally.position === "on" && ally.hp / ally.maxHp < threshold;
+            });
+            if (!low) {
+              return;
+            }
+            var maxUses = (self.kit.puppet && self.kit.puppet.emergencyUses) || 2;
+            if ((self.puppetEmergencyUses || 0) >= maxUses) {
+              return;
+            }
+            var puppets = ctx.battle.puppets.filter(function (puppet) {
+              return puppet.alive && puppet.ownerUid === self.uid && puppet.actionsRemaining > 0;
+            });
+            if (!puppets.length) {
+              return;
+            }
+            var maxByStar = (self.kit.puppet && self.kit.puppet.emergencyMaxByStar) || [1];
+            var maxCount = maxByStar[Math.max(0, Math.min(maxByStar.length - 1, (self.star || 1) - 1))] || 1;
+            self.puppetEmergencyUses = (self.puppetEmergencyUses || 0) + 1;
+            puppets.slice(0, maxCount).forEach(function (puppet) {
+              ctx.battle.performPuppetAction(puppet);
+            });
+          }
+        }
+      },
+      note: "Position-locked. On-Field Lingsha is the 2-cost Heal/Break sustain who deploys Fuyuan as extra actions. Fuyuan are not memosprites and have no HP or stats of their own. Basic/Skill/Ultimate values are remake placeholders; the Fuyuan numbers follow the 零和博弈 biligame page.",
+      slots: {
+        on: {
+          empowerment: "Fuyuan Banner (Currency Wars): Fuyuan are extra actions, not memosprites. They have no HP or stats of their own and scale from Lingsha's ATK. Skill and Ultimate summon Fuyuan; each living Fuyuan raises the squad's DMG and DMG reduction.",
+          abilities: [
+            { slot: "Basic ATK", name: "Cloudfencer Art: Mistshred", text: "Deals 50% ATK Fire DMG to one enemy." },
+            { slot: "Skill", name: "Cloudfencer Art: Smokescreen", text: "Deals 80% ATK Fire DMG to all enemies, heals all allies for 14% ATK + 420, and summons 1 Fuyuan. At 3 Fuyuan, refreshes the Fuyuan with the fewest actions." },
+            { slot: "Ultimate", name: "Cloudfencer Art: Nought", text: "Deals 150% ATK Fire DMG to all enemies, heals all allies for 12% ATK + 360, and summons 1 Fuyuan." },
+            { slot: "Talent", name: "Fuyuan's Blessing", text: "Fuyuan start with 150/200/300/400 SPD and 2/3/4/4 actions; each grants +5/6/7/8% DMG and +5/6/7/8% DMG reduction. Fuyuan act for 87/109/157/245% ATK Fire DMG to all enemies plus the same to a random target (Fire-weak, unbroken targets first), cleanse up to 2 debuffs, heal all allies for 21.6/32.4/43.2/43.2% ATK + 319/479/639/798, and restore 10 Energy. When an enemy attacks and any On-Field ally is below 50% HP, up to 1/1/2/2 Fuyuan immediately act; up to twice per turn." }
+          ]
+        }
+      }
     }
   ];
 
