@@ -139,6 +139,7 @@ Continue by cost tier:
 
 - **Silver Wolf LV.999 / Sparxie** - Elation, shared Punchline and Certified Banger.
 - **3-cost tier** - Saber, Seele, Natasha, Jingliu, Fugue, Dr. Ratio, Acheron, Sunday, Anaxa, Cerydra, Phainon, Himeko • Nova, Silver Wolf LV.999, Himeko.
+- **Generic-profile upgrades** - Tribbie and the other 16 existing generic profiles.
 - **Dr. Ratio / Robin** - Follow-Up ATK and Cosmic Scholar.
 - **Sunday** - Energy and Express Cohort.
 - **Fu Xuan / Seele** - Quantum Resonance and Belobog.
