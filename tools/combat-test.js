@@ -1594,6 +1594,89 @@ function runAutoBattle(options) {
     "The enhanced follow-up should restore 5 Energy");
 })();
 
+(function testGilgameshTeamBuffsAndInterest() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on", equipment: ["gear-a", "gear-b"] },
+      { id: "gilgamesh", position: "off", equipment: ["gear-c"] }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 64,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var gilgamesh = battle.players.filter(function (player) {
+    return player.characterId === "gilgamesh";
+  })[0];
+
+  var aura = battle.getStatus(aglaea, "gilgamesh_aura");
+  assert(aura, "Gilgamesh should apply his team ATK/CRIT DMG aura at battle start");
+  assert(Math.abs(aura.data.atkPct - 0.90) < 0.001,
+    "A 350 Max Energy ally should receive +30% plus +60% from Gilgamesh's aura");
+  assert(Math.abs(aura.data.critDmg - 0.90) < 0.001,
+    "The aura should also grant CRIT DMG");
+
+  var teamLucky = battle.getStatus(aglaea, "gilgamesh_lucky");
+  var selfLucky = battle.getStatus(gilgamesh, "gilgamesh_lucky");
+  assert(teamLucky && Math.abs(teamLucky.data.luckyDmg - 0.06) < 0.001,
+    "Three squad equipment should give the team +6% Lucky Strike DMG");
+  assert(selfLucky && Math.abs(selfLucky.data.luckyDmg - 0.12) < 0.001,
+    "1-star Gilgamesh should receive 200% of the equipment Lucky Strike effect");
+  assert.strictEqual(gilgamesh.interest, 3,
+    "Gilgamesh should start with 3 Interest at 1 star");
+  assert(battle.hasStatus(gilgamesh, "gilgamesh_interest_crit"),
+    "Starting Interest should grant the CRIT DMG status");
+
+  var spdBefore = battle.getSpd(gilgamesh);
+  battle.addInterest(gilgamesh, 1);
+  assert.strictEqual(gilgamesh.interest, 4, "Interest should increase by 1");
+  assert(battle.getSpd(gilgamesh) > spdBefore,
+    "Each Interest should increase Gilgamesh's SPD by 5%");
+
+  battle.useSkill(gilgamesh, battle.enemies[0]);
+  var recognition = battle.getStatus(gilgamesh, "gilgamesh_king");
+  assert(recognition && Math.abs(recognition.data.defIgnore - 0.30) < 0.001,
+    "Gate of Babylon should grant 30% DEF ignore for 3 turns");
+})();
+
+(function testGilgameshUltimateInterest() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "gilgamesh", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 65,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var gilgamesh = battle.players.filter(function (player) {
+    return player.characterId === "gilgamesh";
+  })[0];
+  gilgamesh.energy = 0;
+  gilgamesh.interest = 0;
+  aglaea.energy = aglaea.maxEnergy;
+  battle.useUltimateFree(aglaea.uid, battle.enemies[0].uid);
+  assert.strictEqual(gilgamesh.interest, 4,
+    "An allied Ultimate should grant 3 Interest plus the action's 1 Interest");
+  assert.strictEqual(gilgamesh.energy, 105,
+    "An allied 350-cost Ultimate should restore 30% of its energy to Gilgamesh");
+  assert(battle.hasStatus(gilgamesh, "gilgamesh_ultimate_buff"),
+    "An allied Ultimate should grant Gilgamesh the Ultimate DMG buff");
+
+  gilgamesh.energy = gilgamesh.maxEnergy;
+  gilgamesh.interest = 0;
+  battle.useUltimateFree(gilgamesh.uid, battle.enemies[0].uid);
+  assert.strictEqual(gilgamesh.interest, 2,
+    "Gilgamesh's own Ultimate should grant 2 Interest");
+})();
+
 console.log("Combat tests passed.");
 
 

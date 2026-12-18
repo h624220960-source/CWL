@@ -174,6 +174,9 @@
       return "Charge " + (unit.ashveilCharge || 0) + "/3 · Gluttony " +
         (unit.gluttony || 0) + "/16";
     }
+    if (unit.characterId === "gilgamesh") {
+      return "Interest " + (unit.interest || 0) + "/10";
+    }
     return unit.position === "off" ? "Support" : "On-Field";
   }
 
@@ -943,6 +946,12 @@
       resources.push({ label: "Charge", value: (unit.ashveilCharge || 0) + " / 3" });
       resources.push({ label: "Gluttony", value: (unit.gluttony || 0) + " / 16" });
       resources.push({ label: "Bait", value: bait ? bait.name : "None" });
+    } else if (unit.characterId === "gilgamesh") {
+      resources.push({ label: "Interest", value: (unit.interest || 0) + " / 10" });
+      resources.push({
+        label: "Squad Equipment",
+        value: String((unit.equipment || []).length) + " on Gilgamesh"
+      });
     }
 
     var buffMarkup = "";

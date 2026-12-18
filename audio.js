@@ -39,7 +39,8 @@
     evanescia: [1174.66, "sawtooth", 0.18, 0.15, 40],
     mortenaxblade: [1244.51, "sawtooth", 0.24, 0.17, -35],
     danhengpt: [1318.51, "triangle", 0.16, 0.16, 25],
-    ashveil: [1396.91, "square", 0.20, 0.15, 50]
+    ashveil: [1396.91, "square", 0.20, 0.15, 50],
+    gilgamesh: [1479.98, "sawtooth", 0.22, 0.17, -30]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.

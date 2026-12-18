@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 35 implemented characters; 18 have authored combat kits. Other characters use a generic slice profile until ported.
+- 36 implemented characters; 19 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`) and Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`) and Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`).
 
 ### Statuses
 
@@ -463,6 +463,15 @@ The engine now separates two kinds of player-side companion:
 - `afterUltimate` uses direct `hitEnemy` calls for the enhanced sequence, so it bypasses the follow-up queue and `afterFollowUp` (the 5 Energy is granted manually). Ashveil's follow-up multiplier includes the star-scaled follow-up damage bonus and a per-Gluttony damage bonus. At battle start he applies a team CRIT DMG status (on-field 40%, off-field 40/50/60/70%); this uses the ordinary `critDmg` status path.
 - On-field Basic and Skill are included from the HSR base kit because the zero-sum on-field section is under construction and only lists Ultimate/Talent. On/off Ultimate and follow-up values are the zero-sum star-scaled values.
 
+### Gilgamesh, Interest and ultimate-damage buffs
+
+- Basic, Skill and Ultimate multipliers can carry star arrays: `basic.multiplierByStar`, `skill.multiplierByStar`, `skill.adjacentMultiplierByStar`, `ultimate.multiplierByStar` and `ultimate.extraHits[].multiplierByStar`. `skill.selfStatus` applies a status to the user before the Skill resolves; `skill.adjacentMultiplier` now supports the star variant.
+- Damage now reads status data for `luckyRate`, `luckyDmg` and `defIgnore`; `defIgnore` is applied to the target's defence multiplier alongside DEF reduction. `ultimateDmgPct` status data multiplies Ultimate damage in `useUltimate` (main hits, multi-hit sequences, extra hits and Ultimate follow-ups).
+- `addInterest(unit, amount)` tracks `unit.interest` (cap 10), applies star-scaled CRIT DMG stacks max 6 (`gilgamesh_interest_crit`), and is exposed as `getState().units[].interest`. `getSpd` multiplies SPD by 1 + Interest × `talent.interestSpdPct`.
+- Gilgamesh's `battleStart` applies a team ATK/CRIT DMG status (`gilgamesh_aura`) of +30% plus +1% per point of each ally's Max Energy over 140 (max +60%), and equipment-scoped `gilgamesh_lucky` (2% team Lucky Strike DMG per squad equipment; Gilgamesh gets the 200/300/400/500% star-scaled amplification). This is a static snapshot at battle start.
+- His Skill grants `gilgamesh_king` (30% DEF ignore for 3 turns). Ultimate is a 6-hit/10-bounce star-scaled Enuma Elish. Cost 360; he starts at 180 Energy. `afterUltimate` handles Interest and energy: allied Ultimates grant 3 Interest, 30% of the consumed energy and `gilgamesh_ultimate_buff` (Ultimate DMG +25/30/35/40%, 2 turns); his own Ultimate grants 2 Interest. Other allied actions grant 1 Interest through `allyAction`.
+- Not implemented yet: the Saber joint follow-up, the Interest-enhanced "来兴致了" skill-only state and Interest clear, the initial auto Basic, the Energy bond, and any distinction between on-field and off-field equipment amplification.
+
 ### Damage events, floating numbers, and SFX
 
 - `recordDamage(..., source)` stores `sourceUid`, `sourceCharacterId` and `sourceSide` alongside amount, element, crit, lucky and kind. Summons and puppets resolve `sourceCharacterId` to their owner; DoTs use the stored `sourceUid`.
@@ -485,3 +494,4 @@ The engine now separates two kinds of player-side companion:
 - Mortenax Blade's temporary pre-battle equipment is deferred. His Zone duration (3 turns), Balefire Bind values, Charge threshold (9) and star-scaled Zone values are remake placeholders; the 4.6 Stellaron Hunters bond interaction and the exact condition for his extra Skill are not fully pinned. His extra Skill bypasses the follow-up queue, so effects keyed to `afterFollowUp` do not see it.
 - Dan Heng • Permansor Terrae's Skill auto-target rule is implemented as "highest-ATK front-line ally"; the source only says the Skill auto-selects. Shield expiry (3 turns), source-specific shield caps, and the disappearance of Souldragon when the Bondmate or Dan Heng is incapacitated are not modelled. His Souldragon follow-up hits directly instead of going through the follow-up queue.
 - Ashveil's on-field Basic/Skill are inferred from the HSR base kit; his zero-sum on-field page is under construction and lists only Ultimate/Talent. Galaxy Ranger bond effects and the team follow-up CRIT DMG bonus are not modelled. The enhanced Ultimate follow-up hits directly (bypassing the follow-up queue), and Bait's DEF reduction/trigger logic is shared across both positions. The team CRIT DMG status is applied to players, not summons/memosprites.
+- Gilgamesh's Saber co-op follow-up, the Interest-enhanced skill-only state, initial auto Basic, Energy-bond rules and any on/off equipment-amplification differences are not modelled. His team aura and equipment-scaled Lucky Strike DMG are snapshotted at battle start, and the team aura is applied to players only.

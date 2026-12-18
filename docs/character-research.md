@@ -67,7 +67,7 @@ Star scaling and exact per-level stats remain an open question in `INIT.txt` sec
 }
 ```
 
-The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Yao Guang, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae and Ashveil; the Character Lab ignores it.
+The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Yao Guang, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil and Gilgamesh; the Character Lab ignores it.
 
 Rules used by the lab:
 
@@ -127,8 +127,9 @@ Element assignments for late-4.x units (The Dahlia, Yao Guang, Cipher, Mydei, Ri
 | Mortenax Blade | 2 | Fire | Off-Field | Stellaron Hunters, Bloodflame, Debuff |
 | Dan Heng • Permansor Terrae | 2 | Physical | Off-Field | Night Demigod, Shield |
 | Ashveil | 2 | Lightning | Both | Galaxy Ranger, Follow-Up ATK |
+| Gilgamesh | 2 | Lightning | Both | Holy Grail of Destiny, Energy |
 
-The thirteen 2-cost characters above (Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae and Ashveil) ship with authored combat profiles for the run slice; Tribbie still uses the generic profile. Characters without authored combat data use a generic role profile (`healer`, `buffer`, `debuff`, `shield` or `attacker`) until their kits are ported; that profile is explicitly not 4.6 parity.
+The fourteen 2-cost characters above (Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil and Gilgamesh) ship with authored combat profiles for the run slice; Tribbie still uses the generic profile. Characters without authored combat data use a generic role profile (`healer`, `buffer`, `debuff`, `shield` or `attacker`) until their kits are ported; that profile is explicitly not 4.6 parity.
 
 Lingsha's Fuyuan are extra actions, not memosprites. They have no HP or stats of their own, are untargetable, and scale from Lingsha's ATK. Remembrance memosprites such as Aglaea's Garmentmaker and Hyacine's Little Ica remain full units with HP, SPD, their own turns and targetability. Dan Heng • Permansor Terrae's Souldragon is a third category: a standard summon hosted by the Bondmate, with its own turns and SPD but no HP and no targetability; it is not a memosprite.
 
@@ -137,7 +138,7 @@ Lingsha's Fuyuan are extra actions, not memosprites. They have no HP or stats of
 Continue by cost tier:
 
 - **Silver Wolf LV.999 / Sparxie** - Elation, shared Punchline and Certified Banger.
-- **Gilgamesh** - remaining 2-cost unit.
+- **3-cost tier** - Saber, Seele, Natasha, Jingliu, Fugue, Dr. Ratio, Acheron, Sunday, Anaxa, Cerydra, Phainon, Himeko • Nova, Silver Wolf LV.999, Himeko.
 - **Dr. Ratio / Robin** - Follow-Up ATK and Cosmic Scholar.
 - **Sunday** - Energy and Express Cohort.
 - **Fu Xuan / Seele** - Quantum Resonance and Belobog.

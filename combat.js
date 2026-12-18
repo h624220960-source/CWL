@@ -1156,7 +1156,8 @@
     var baitDefReduction = target.side === "enemy" ? this.getBaitDefReduction() : 0;
     var defReduction = clamp(sumStatusData(target, "defReduction") + baitDefReduction, 0, 0.9);
     var dmgTakenPct = sumStatusData(target, "dmgTakenPct");
-    var defense = 1000 / (1000 + this.getDef(target) * (1 - defReduction));
+    var defIgnore = clamp(sumStatusData(attacker, "defIgnore"), 0, 0.9);
+    var defense = 1000 / (1000 + this.getDef(target) * (1 - defReduction) * (1 - defIgnore));
     var elemental = target.weakness && target.weakness.indexOf(element) !== -1 ? 1.25 : 1.0;
     if (elemental === 1.0 && target.statuses) {
       target.statuses.forEach(function (status) {
@@ -1174,9 +1175,11 @@
       amount *= 1 + (roller.critDmg || 0) + sumBuff(roller, "critDmg") +
         sumStatusData(roller, "critDmg");
     }
-    var lucky = this.rng.next() < ((roller.luckyRate || 0) + sumBuff(roller, "luckyRate"));
+    var lucky = this.rng.next() < ((roller.luckyRate || 0) + sumBuff(roller, "luckyRate") +
+      sumStatusData(roller, "luckyRate"));
     if (lucky) {
-      amount *= 1 + (roller.luckyDmg || 0) + sumBuff(roller, "luckyDmg");
+      amount *= 1 + (roller.luckyDmg || 0) + sumBuff(roller, "luckyDmg") +
+        sumStatusData(roller, "luckyDmg");
     }
 
     return {
@@ -1276,6 +1279,9 @@
     if (unit.position === "off") {
       var offFieldSpeed = unit.kit.offFieldSpeedByStar || [2, 2.5, 3, 3.5];
       total *= byStar(offFieldSpeed, unit.star, 1);
+    }
+    if (unit.interest && unit.kit.talent && unit.kit.talent.interestSpdPct) {
+      total *= 1 + unit.interest * unit.kit.talent.interestSpdPct;
     }
     return total;
   };
@@ -2340,7 +2346,10 @@
     }
 
     this.writeLog(unit.name + " uses " + basic.name + ".");
-    this.hitEnemy(unit, target, basic.multiplier, basic.toughnessDamage);
+    var basicMultiplier = basic.multiplierByStar
+      ? byStar(basic.multiplierByStar, unit.star, basic.multiplier)
+      : basic.multiplier;
+    this.hitEnemy(unit, target, basicMultiplier, basic.toughnessDamage);
     if (basic.punchlineGain) {
       this.gainPunchline(unit, basic.punchlineGain);
     }
@@ -2579,6 +2588,31 @@
       return 0;
     }
     return byStar(owner.kit.talent.baitDefReductionByStar, owner.star, 0);
+  };
+
+  Battle.prototype.addInterest = function (unit, amount) {
+    if (!unit || !(amount > 0)) {
+      return;
+    }
+    unit.interest = Math.min(10, (unit.interest || 0) + amount);
+    var talent = unit.kit && unit.kit.talent;
+    if (talent && talent.interestCritDmgByStar) {
+      unit.interestCritStacks = Math.min(6, (unit.interestCritStacks || 0) + amount);
+      var critDmg = unit.interestCritStacks *
+        byStar(talent.interestCritDmgByStar, unit.star, 0);
+      this.applyStatus(unit, {
+        id: "gilgamesh_interest_crit",
+        name: "Interest (CRIT DMG)",
+        kind: "buff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: null,
+        sourceUid: unit.uid,
+        data: { critDmg: critDmg }
+      });
+    }
+    this.writeLog(unit.name + " gains " + amount + " Interest (" +
+      unit.interest + "/10).");
   };
 
   Battle.prototype.getCertifiedBanger = function (unit) {
@@ -2944,7 +2978,14 @@
     }
 
     var multiplier = skill.multiplier;
+    if (skill.multiplierByStar) {
+      multiplier = byStar(skill.multiplierByStar, unit.star, multiplier);
+    }
     var targets = skill.targets;
+
+    if (skill.selfStatus) {
+      this.applyStatus(unit, skill.selfStatus);
+    }
 
     if (skill.maxHpDamagePct) {
       multiplier = (unit.maxHp * skill.maxHpDamagePct) / Math.max(1, this.getAtk(unit));
@@ -2966,12 +3007,15 @@
     } else {
       hitTargets = target ? [target] : [];
       this.hitEnemy(unit, target, multiplier, skill.toughnessDamage);
-      if (skill.adjacentMultiplier) {
+      if (skill.adjacentMultiplier || skill.adjacentMultiplierByStar) {
         var skillAdjacent = this.getLiving("enemy").filter(function (enemy) {
           return enemy.uid !== target.uid;
         })[0];
         if (skillAdjacent) {
-          this.hitEnemy(unit, skillAdjacent, skill.adjacentMultiplier,
+          var adjacentMultiplier = skill.adjacentMultiplierByStar
+            ? byStar(skill.adjacentMultiplierByStar, unit.star, skill.adjacentMultiplier || 0)
+            : skill.adjacentMultiplier;
+          this.hitEnemy(unit, skillAdjacent, adjacentMultiplier,
             skill.adjacentToughnessDamage !== undefined
               ? skill.adjacentToughnessDamage
               : skill.toughnessDamage);
@@ -3102,12 +3146,14 @@
       multiplier = byStar(ultimate.multiplierByStar, unit.star, multiplier);
     }
     var ultimateZoneFactor = 1 + this.getZoneUltimateDamageBonus(unit);
+    var ultimateDamageFactor = ultimateZoneFactor *
+      (1 + sumStatusData(unit, "ultimateDmgPct"));
     if (ultimate.enhancedFirst && !unit.ultimateUsed) {
       multiplier *= ultimate.enhancedFirst;
       unit.ultimateUsed = true;
       this.writeLog(unit.name + "'s first Ultimate is enhanced.");
     }
-    multiplier *= ultimateZoneFactor;
+    multiplier *= ultimateDamageFactor;
 
     this.writeLog(unit.name + " uses " + ultimate.name + ".");
     var living = this.getLiving("enemy");
@@ -3125,7 +3171,7 @@
             break;
           }
           var hitValue = (h === totalHits - 1 ? finalMultiplier : hitMultiplier) *
-            ultimateZoneFactor;
+            ultimateDamageFactor;
           var restoredBreak = 0;
           if (breakEff && !hitTarget.broken) {
             unit.breakEfficiency += breakEff;
@@ -3184,7 +3230,10 @@
             extraTarget = this.rng.pick(extraPool);
           }
           if (extraTarget) {
-            this.hitEnemy(unit, extraTarget, extraGroup.multiplier * ultimateZoneFactor,
+            var extraMultiplier = extraGroup.multiplierByStar
+              ? byStar(extraGroup.multiplierByStar, unit.star, extraGroup.multiplier || 0)
+              : extraGroup.multiplier;
+            this.hitEnemy(unit, extraTarget, extraMultiplier * ultimateDamageFactor,
               extraGroup.toughnessDamage !== undefined
                 ? extraGroup.toughnessDamage
                 : ultimate.toughnessDamage, false);
@@ -3202,7 +3251,7 @@
       var followTarget = target && target.alive ? target : living[0];
       if (followTarget) {
         var ultimateFollowMultiplier = ultimate.followUp.multiplier *
-          (1 + this.getElationFollowUpBonus(unit)) * ultimateZoneFactor;
+          (1 + this.getElationFollowUpBonus(unit)) * ultimateDamageFactor;
         this.hitEnemy(unit, followTarget, ultimateFollowMultiplier, ultimate.toughnessDamage, false);
         this.emit("afterFollowUp", {
           source: unit,
@@ -3616,6 +3665,7 @@
           hasUltimate: isPlayer ? !!unit.kit.ultimate : undefined,
           ashveilCharge: isPlayer ? (unit.ashveilCharge || 0) : undefined,
           gluttony: isPlayer ? (unit.gluttony || 0) : undefined,
+          interest: isPlayer ? (unit.interest || 0) : undefined,
           resources: isPlayer ? (function () {
             var out = {};
             Object.keys(unit.resources || {}).forEach(function (key) {

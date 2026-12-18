@@ -153,6 +153,17 @@ The biligame 零和博弈 page was fetched as raw wikitext on 2026-12-19:
 
 Used values from the biligame zero-sum page: on-field Ultimate 350/437/630/980%, off-field 400/500/720/1120%; on-field follow-up 175/218/315/490%, off-field 240/300/432/672%; Skill 200/250/360/560% plus 100/125/180/280% if already Bait; DEF reduction 30/40/50/60%; Charge 2/3; Gluttony max 16; 4 Gluttony per enhanced-follow-up extra hit; team CRIT DMG 40/50/60/70% (off-field) and 40% (on-field). Placeholders/approximations: on-field Basic/Skill inferred from HSR base; Galaxy Ranger bond and team follow-up CRIT DMG not modelled; Bait trigger throttled once per action.
 
+## Gilgamesh sources
+
+The biligame 零和博弈 page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E5%90%89%E5%B0%94%E4%BC%BD%E7%BE%8E%E4%BB%80?action=raw — 2-cost, both positions, Destruction/Lightning, Holy Grail of Destiny + Energy.
+- Official V4.4 expansion notes: https://sr.mihoyo.com/news/165186 — on-field equipment-scaled team Lucky Strike DMG, off-field squad-action enhanced state; 2-cost, Energy + Holy Grail.
+- Fandom `Gilgamesh (Currency Wars)`: https://honkai-star-rail.fandom.com/wiki/Gilgamesh_(Currency_Wars) — team ATK/CRIT DMG aura and the 140-energy cap scaling.
+- Nanu wiki / HSR guides: max Energy 360, initial Energy 180; Basic 20 Energy, Skill 30 Energy, Ultimate 360; Interest starts 3/4/5/6; skill/ultimate/extra-hit star values; allied-Ultimate 30% energy restoration.
+
+Used: Basic 100/125/180/280%, Skill 300/375/540/840% + adjacent 150/187/270/420%, Ultimate 600/750/1080/1680% with 10 × 60/75/108/168% bounces; team ATK/CRIT DMG +30% plus up to +60% from Max Energy over 140; 2% Lucky Strike DMG per squad equipment with 200/300/400/500% self amplification; Interest cap 10, +5% SPD per Interest, CRIT DMG +20/25/30/35% per gained point up to 6 stacks; Skill 30% DEF ignore for 3 turns. Not modelled: Saber joint follow-up, Interest-enhanced skill-only state, initial auto Basic, Energy bond and exact on/off amplification differences.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

@@ -227,6 +227,166 @@
     };
   }
 
+  function gilgameshKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+
+    return {
+      initials: "GI",
+      role: "attacker",
+      autoOffField: true,
+      offFieldSpeedByStar: [2, 2.5, 3, 3],
+      maxEnergy: 360,
+      startEnergy: 180,
+      basic: {
+        name: "漫不经心",
+        multiplier: 1.0,
+        multiplierByStar: [1.0, 1.25, 1.8, 2.8],
+        targets: 1,
+        energyGain: 20,
+        spGain: 1,
+        toughnessDamage: 20
+      },
+      skill: {
+        name: "王之财宝",
+        multiplier: 3.0,
+        multiplierByStar: [3.0, 3.75, 5.4, 8.4],
+        adjacentMultiplier: 1.5,
+        adjacentMultiplierByStar: [1.5, 1.875, 2.7, 4.2],
+        targets: 1,
+        energyGain: 30,
+        spCost: 0,
+        offFieldSpCost: 0,
+        toughnessDamage: 20,
+        adjacentToughnessDamage: 10,
+        selfStatus: {
+          id: "gilgamesh_king",
+          name: "King's Recognition",
+          kind: "buff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: 3,
+          data: { defIgnore: 0.30 }
+        }
+      },
+      ultimate: {
+        name: "天地乖离•开辟之星",
+        energyCost: 360,
+        targets: "all",
+        multiplier: 6.0,
+        multiplierByStar: [6.0, 7.5, 10.8, 16.8],
+        toughnessDamage: 30,
+        extraHits: [
+          {
+            count: 10,
+            multiplier: 0.6,
+            multiplierByStar: [0.6, 0.75, 1.08, 1.68],
+            target: "random",
+            toughnessDamage: 5
+          }
+        ]
+      },
+      talent: {
+        initialInterestByStar: [3, 4, 5, 6],
+        interestCritDmgByStar: [0.20, 0.25, 0.30, 0.35],
+        interestSpdPct: 0.05,
+        teamAtkPct: 0.30,
+        teamCritDmgPct: 0.30,
+        energyCapThreshold: 140,
+        energyCapBonusPerPoint: 0.01,
+        energyCapBonusMax: 0.60,
+        luckyDmgPerEquipment: 0.02,
+        luckyDmgAmplificationByStar: [2, 3, 4, 5],
+        ultimateDmgBuffByStar: [0.25, 0.30, 0.35, 0.40]
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          var talent = self.kit.talent;
+          ctx.battle.getLiving("player").forEach(function (ally) {
+            var excess = Math.max(0, (ally.maxEnergy || 0) -
+              (talent.energyCapThreshold || 140));
+            var extra = Math.min(talent.energyCapBonusMax || 0.60,
+              excess * (talent.energyCapBonusPerPoint || 0.01));
+            ctx.battle.applyStatus(ally, {
+              id: "gilgamesh_aura",
+              name: "King's Presence",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: self.uid,
+              data: {
+                atkPct: (talent.teamAtkPct || 0.30) + extra,
+                critDmg: (talent.teamCritDmgPct || 0.30) + extra
+              }
+            });
+          });
+          var gearCount = 0;
+          ctx.battle.players.forEach(function (player) {
+            gearCount += player.equipment ? player.equipment.length : 0;
+          });
+          if (gearCount > 0) {
+            var teamLucky = gearCount * (talent.luckyDmgPerEquipment || 0.02);
+            var selfScale = starValue(talent.luckyDmgAmplificationByStar || [2], self);
+            ctx.battle.getLiving("player").forEach(function (ally) {
+              var lucky = ally.uid === self.uid ? teamLucky * selfScale : teamLucky;
+              ctx.battle.applyStatus(ally, {
+                id: "gilgamesh_lucky",
+                name: "King's Treasury",
+                kind: "buff",
+                stacks: 1,
+                maxStacks: 1,
+                turns: null,
+                sourceUid: self.uid,
+                data: { luckyDmg: lucky }
+              });
+            });
+          }
+          self.interest = 0;
+          ctx.battle.addInterest(self, starValue(talent.initialInterestByStar, self));
+        },
+        allyAction: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.actor || ctx.actor.side !== "player" ||
+              ctx.actor.uid === self.uid) {
+            return;
+          }
+          ctx.battle.addInterest(self, 1);
+        },
+        afterUltimate: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive) {
+            return;
+          }
+          if (ctx.unit.uid === self.uid) {
+            ctx.battle.addInterest(self, 2);
+            return;
+          }
+          if (ctx.unit.side !== "player") {
+            return;
+          }
+          ctx.battle.addInterest(self, 3);
+          ctx.battle.gainEnergy(self, (ctx.ultimate.energyCost || 0) * 0.30);
+          ctx.battle.applyStatus(self, {
+            id: "gilgamesh_ultimate_buff",
+            name: "King's Burden",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: 2,
+            sourceUid: self.uid,
+            data: {
+              ultimateDmgPct: starValue(self.kit.talent.ultimateDmgBuffByStar, self)
+            }
+          });
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -2325,6 +2485,40 @@
             { slot: "Ultimate", name: "飨宴，自始无终", text: "Costs 150 Energy. Marks Bait, deals 400%/500%/720%/1120% ATK Lightning DMG, launches an enhanced follow-up, and gains 3 Charge and 2 Gluttony. Each 4 Gluttony consumed adds an extra hit of 240%/300%/432%/672% ATK; on kills it continues to the new Bait until Gluttony is below 4." },
             { slot: "Talent", name: "宿怨，切齿奉还", text: "Starts with 2 Charge (max 3). Front-line allies attacking Bait restore 8 Energy and, with Charge, trigger a follow-up for 240%/300%/432%/672% ATK and 2 Gluttony (max 16). Follow-ups restore 5 Energy. Enemy defeats grant 2 Gluttony; Skill/Ultimate grant 1/2 Gluttony off-field." },
             { slot: "Talent", name: "千万流星，汇聚一心", text: "Team CRIT DMG +40%/50%/60%/70%. Ashveil's follow-ups deal +80%/100%/120%/140% and +10%/12%/15%/17% per Gluttony stack. Team follow-up CRIT DMG and Galaxy Ranger bond effects are not yet modelled." }
+          ]
+        }
+      }
+    },
+    {
+      id: "gilgamesh",
+      name: "Gilgamesh",
+      cost: 2,
+      element: "Lightning",
+      path: "Destruction",
+      position: "both",
+      bonds: ["Holy Grail of Destiny", "Energy"],
+      stats: { hp: 1100, atk: 750, def: 440, spd: 105 },
+      combat: gilgameshKit(),
+      note: "Both positions. Implemented: team equipment Lucky Strike DMG, team ATK/CRIT DMG aura, Interest from allied actions/ultimates with SPD and CRIT DMG stacks, King's Recognition DEF ignore, Enuma Elish, and on/off auto actions. Not modelled: Saber joint follow-up, the Interest-enhanced '来兴致了' skill-only state and Interest clear, the initial auto Basic, exact on/off equipment-amplification differences, and Energy-bond mechanics.",
+      slots: {
+        on: {
+          empowerment: "King's Presence: Each squad equipment grants the team +2% Lucky Strike DMG; Gilgamesh receives 200%/300%/400%/500% of that effect. Team ATK and CRIT DMG +30%, plus +1% per Max Energy above 140 up to +60%. Gilgamesh starts with 3/4/5/6 Interest; each Interest gives +5% SPD and +20%/25%/30%/35% CRIT DMG (max 6 stacks).",
+          abilities: [
+            { slot: "Basic ATK", name: "漫不经心", text: "Deals 100%/125%/180%/280% ATK Lightning DMG to one enemy." },
+            { slot: "Skill", name: "王之财宝", text: "Restores 30 Energy. Grants King's Recognition (ignore 30% DEF for 3 turns). Deals 300%/375%/540%/840% ATK Lightning DMG to one enemy and 150%/187%/270%/420% to adjacent enemies. Costs no Skill Points." },
+            { slot: "Ultimate", name: "天地乖离•开辟之星", text: "Costs 360 Energy. Deals 600%/750%/1080%/1680% ATK Lightning DMG to all enemies, plus 10 hits of 60%/75%/108%/168% ATK to random enemies." },
+            { slot: "Talent", name: "王律键", text: "Each squad equipment gives the team +2% Lucky Strike DMG; Gilgamesh gets 200%/300%/400%/500% of that effect. At battle start he gains 3/4/5/6 Interest." },
+            { slot: "Talent", name: "「本王允许你进攻」", text: "While Gilgamesh is present, team ATK and CRIT DMG +30%; each point of an ally's Max Energy above 140 adds +1% to both, up to +60%." },
+            { slot: "Talent", name: "「尽情取悦本王吧」", text: "Other allies' actions grant 1 Interest. When another ally uses Ultimate, Gilgamesh gains 3 Interest, restores 30% of that Ultimate's Energy cost, and gains King's Burden (Ultimate DMG +25%/30%/35%/40% for 2 turns). His own Ultimate grants 2 Interest. Interest grants +5% SPD each; every Interest gained this battle also grants +20%/25%/30%/35% CRIT DMG, max 6 stacks." }
+          ]
+        },
+        off: {
+          empowerment: "Off-Field King's Presence: Acts automatically at 200%/250%/300%/300% SPD. Each squad equipment grants the team +2% Lucky Strike DMG; Gilgamesh receives 200%/300%/400%/500% of that effect. Team ATK and CRIT DMG +30%, plus up to +60% based on each ally's Max Energy over 140. Interest increases his SPD and CRIT DMG as he acts with the squad.",
+          abilities: [
+            { slot: "Skill", name: "王之财宝", text: "Acts at 200%/250%/300%/300% SPD. Restores 30 Energy, gains King's Recognition (ignore 30% DEF, 3 turns), deals 300%/375%/540%/840% ATK Lightning DMG to one target and 150%/187%/270%/420% to adjacent enemies. Costs no Skill Points." },
+            { slot: "Ultimate", name: "天地乖离•开辟之星", text: "Costs 360 Energy. Deals 600%/750%/1080%/1680% ATK Lightning DMG to all enemies, plus 10 hits of 60%/75%/108%/168% ATK to random enemies." },
+            { slot: "Talent", name: "王律键", text: "Equipment-based team Lucky Strike DMG and 3/4/5/6 starting Interest." },
+            { slot: "Talent", name: "「尽情取悦本王吧」", text: "Other allies' actions grant 1 Interest. Other allies' Ultimates grant 3 Interest, restore 30% of the Energy consumed, and grant King's Burden (Ultimate DMG +25%/30%/35%/40%, 2 turns). Gilgamesh's own Ultimate grants 2 Interest. Interest grants +5% SPD each and +20%/25%/30%/35% CRIT DMG per stack gained, max 6." }
           ]
         }
       }
