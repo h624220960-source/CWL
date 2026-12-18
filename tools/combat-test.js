@@ -504,6 +504,133 @@ function runAutoBattle(options) {
   assert.deepStrictEqual(first.bondDamage, second.bondDamage, "same seed should produce the same bond damage");
 })();
 
+(function testFireflyBreakCounter() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "firefly", position: "on" }],
+    enemies: ["debtCollector", "debtCollector", "debtCollector"],
+    seed: 27,
+    turnLimitAV: 5000
+  });
+  var firefly = battle.players[0];
+  battle.enemies.forEach(function (enemy) {
+    enemy.toughness = 10;
+    battle.applyToughnessDamage(enemy, 20, firefly);
+  });
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("Supernova Overload") !== -1;
+  }), "three Weakness Breaks should trigger Firefly's Supernova Overload");
+  assert.strictEqual(firefly.autoUltCount, 0, "the break counter should reset after the auto attack");
+})();
+
+(function testKafkaShockSpread() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "kafka", position: "on" }],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 28
+  });
+  var kafka = battle.players[0];
+  var enemies = battle.enemies;
+  battle.useSkill(kafka, enemies[0]);
+  assert(enemies[0].dots.length > 0, "Kafka Skill should apply Shock");
+  assert.strictEqual(enemies[0].dots[0].sourceUid, kafka.uid, "DoT should remember its source");
+  battle.emit("turnStart", { unit: enemies[0] });
+  assert(enemies[1].dots.some(function (dot) {
+    return dot.type === "Shock";
+  }), "Shock should spread to an adjacent enemy when a shocked enemy acts");
+})();
+
+(function testRuanMeiBrokenExtraTurn() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "ruanmei", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 29
+  });
+  var ruanMei = battle.players[0];
+  var enemy = battle.enemies[0];
+  enemy.toughness = 10;
+  battle.applyToughnessDamage(enemy, 20, ruanMei);
+  assert.strictEqual(enemy.broken, true, "enemy should be Broken");
+  assert.strictEqual(enemy.brokenTurns, 2, "Ruan Mei should add one Broken turn");
+  battle.enemyTurn(enemy);
+  assert.strictEqual(enemy.broken, true, "enemy should remain Broken after the extra turn");
+  battle.enemyTurn(enemy);
+  assert.strictEqual(enemy.broken, false, "enemy should recover after the extra turn");
+})();
+
+(function testAventurineFollowUpAndShield() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aventurine", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 30,
+    turnLimitAV: 5000
+  });
+  var aventurine = battle.players.filter(function (player) {
+    return player.characterId === "aventurine";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var enemy = battle.enemies[0];
+
+  var expectedShield = Math.floor(battle.getDef(aventurine) * 0.2);
+  battle.useSkill(aventurine, null);
+  assert(battle.players.every(function (ally) {
+    return ally.shield >= expectedShield;
+  }), "Aventurine Skill should shield the squad based on DEF");
+  battle.players.forEach(function (ally) {
+    ally.shield = 0;
+  });
+
+  battle.useBasic(aglaea, enemy);
+  battle.useBasic(aglaea, enemy);
+  battle.useBasic(aglaea, enemy);
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("launches a follow-up attack") !== -1;
+  }), "three ally attacks should trigger Aventurine's follow-up");
+  assert(battle.players.every(function (ally) {
+    return ally.shield > 0;
+  }), "Aventurine's follow-up should grant the squad a Shield");
+
+  var shieldBefore = aglaea.shield;
+  battle.damagePlayer(aglaea, 100, enemy);
+  assert.strictEqual(shieldBefore - aglaea.shield, 90,
+    "shielded allies should take 10% less DMG while Aventurine is on the field");
+})();
+
+(function testSparkleSkillPointRefund() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "sparkle", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 31,
+    startSp: 3
+  });
+  var sparkle = battle.players[0];
+  battle.rng.next = function () { return 0; };
+  battle.spendSkillPoints(sparkle, 1);
+  assert.strictEqual(battle.sp, 3, "a successful refund should restore the spent Skill Point");
+})();
+
+(function testPelaExposedDebuff() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "pela", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 32,
+    startSp: 3
+  });
+  var pela = battle.players[0];
+  var enemy = battle.enemies[0];
+  pela.critRate = 0;
+  pela.luckyRate = 0;
+  var before = battle.calculateDamage(pela, enemy, 1, "Ice").amount;
+  battle.useSkill(pela, enemy);
+  assert(battle.hasStatus(enemy, "exposed"), "Pela's Exposed should apply a debuff status");
+  var after = battle.calculateDamage(pela, enemy, 1, "Ice").amount;
+  assert(after > before, "Exposed should lower DEF and raise damage taken");
+})();
+
 console.log("Combat tests passed.");
 
 

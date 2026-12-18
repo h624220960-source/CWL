@@ -23,11 +23,16 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Summons, Supreme Stance and summon-type skills are driven by kit fields instead of `characterId` checks.
 - Team buffs cover `atkPct`, `def`, CRIT Rate, Lucky Strike stats, Break Effect, Break Efficiency and DMG Reduction; damage and Toughness math read those stats.
 - Ruan Mei's `empowerment.buffBreakEfficiency` now adds Break Efficiency to her buffs.
+- Firefly's 3-Break Supernova Overload, Kafka's Shock spread, Ruan Mei's extra Broken turn, Aventurine's ally-attack follow-up plus squad Shield, Sparkle's SP refund chance and Pela's Exposed DEF/damage debuff are wired from the slot text.
+- Follow-ups can target all enemies, emit `afterFollowUp`, and defer until the current hit finishes; `hitDepth` prevents nested resolution.
+- Run engine exposes `offFieldBonus`, `teamSizeBonus`, `maxOnFieldSlots()` and `maxOffFieldSlots()`, and passes slot limits into battle configuration so equipment can add slots later.
+- Expanded `tools/combat-test.js` and `tools/run-test.js` for the new kit behavior.
 
 ### Notes
 
 - Level 10 is the shop-odds cap by design. Scale Management's raised cap still has no effect because the XP table ends at 10; extra deployment is planned through equipment (Wealth Gem / Off-Field slots), which is not implemented yet.
-- Known kit gaps are listed in `docs/combat-spec.md` section 15 (Firefly auto-ult, Kafka Shock spread, Ruan Mei extra Broken turn, Aventurine shield follow-ups, Sparkle SP draw, Pela DEF shred/extra damage).
+- Remaining kit gaps are listed in `docs/combat-spec.md` section 15 (Feixiao Flying Aureus/Terrasplit, Aglaea Seam Stitch, Qingque suits/Hidden Hand, Sparkle bond prize draw, Firefly Complete Combustion).
+- Values not given by the slot text are remake placeholders: Firefly's auto-attack multiplier, Aventurine's follow-up Shield ratio, Sparkle's refund chance and Pela's DEF reduction.
 
 ## 2026-11-17
 

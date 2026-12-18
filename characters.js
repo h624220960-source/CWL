@@ -96,7 +96,10 @@
           burn: { type: "Burn", multiplier: 0.6, turns: 2, element: "Fire" }
         },
         talent: { breakEffect: 0.3, superBreakMaxHpPct: 0.05 },
-        empowerment: { breaksToAutoUlt: 3 }
+        empowerment: {
+          breaksToAutoUlt: 3,
+          autoAttack: { name: "Supernova Overload", multiplier: 2.0, targets: "all", toughnessDamage: 20 }
+        }
       },
       note: "Position-locked. Firefly is the Break school's 5-cost capstone and a Stellaron Hunters Star Hunter candidate.",
       slots: {
@@ -720,7 +723,31 @@
           dot: { type: "Shock", multiplier: 0.8, turns: 2, element: "Lightning" }
         },
         talent: { dotDmgPct: 0.25 },
-        empowerment: { followUpMultiplier: 0.5 }
+        hooks: {
+          turnStart: function (ctx) {
+            if (ctx.unit.side !== "enemy" || !ctx.unit.alive || !ctx.self.alive) {
+              return;
+            }
+            var shock = (ctx.unit.dots || []).filter(function (dot) {
+              return dot.type === "Shock" && dot.sourceUid === ctx.self.uid;
+            })[0];
+            if (!shock) {
+              return;
+            }
+            var others = ctx.battle.getLiving("enemy").filter(function (enemy) {
+              return enemy.uid !== ctx.unit.uid;
+            });
+            if (!others.length) {
+              return;
+            }
+            ctx.battle.applyDot(others[0], {
+              type: "Shock",
+              multiplier: shock.multiplier || 0.7,
+              turns: 2,
+              element: "Lightning"
+            }, ctx.self);
+          }
+        }
       },
       note: "Position-locked. Off-Field Kafka is the DoT engine: her shocks spread and detonate for the DoT and Debuff schools.",
       slots: {
@@ -763,7 +790,7 @@
           energyCost: 120
         },
         talent: { breakEffect: 0.2 },
-        empowerment: { buffBreakEfficiency: 0.10 }
+        empowerment: { buffBreakEfficiency: 0.10, brokenExtraTurns: 1 }
       },
       note: "Position-locked. Off-Field Ruan Mei is the Break enabler who buffs DMG and Break Effect for the whole squad.",
       slots: {
@@ -795,7 +822,7 @@
         skill: {
           name: "Cornerstone Deluxe",
           type: "shield",
-          shieldPct: 0.20,
+          shieldDefPct: 0.20,
           energyGain: 30,
           spCost: 1
         },
@@ -807,8 +834,47 @@
           toughnessDamage: 20,
           followUp: { multiplier: 0.8, targets: 1 }
         },
-        talent: { followUpsForEnhanced: 3, enhancedBasicMultiplier: 0.9 },
-        empowerment: { followUpMultiplier: 0.6 }
+        talent: { allyAttacksToFollowUp: 3, followUpMultiplier: 0.6 },
+        empowerment: { followUpShieldDefPct: 0.2, shieldedDmgReduction: 0.1 },
+        hooks: {
+          afterHit: function (ctx) {
+            if (ctx.attacker.side !== "player" || ctx.attacker.uid === ctx.self.uid || !ctx.self.alive) {
+              return;
+            }
+            ctx.self.allyAttackCount = (ctx.self.allyAttackCount || 0) + 1;
+            var need = (ctx.self.kit.talent && ctx.self.kit.talent.allyAttacksToFollowUp) || 3;
+            if (ctx.self.allyAttackCount < need) {
+              return;
+            }
+            ctx.self.allyAttackCount = 0;
+            var target = ctx.target && ctx.target.alive ? ctx.target : ctx.battle.getLiving("enemy")[0];
+            if (!target) {
+              return;
+            }
+            ctx.battle.queueFollowUp({
+              source: ctx.self,
+              target: target,
+              multiplier: (ctx.self.kit.talent && ctx.self.kit.talent.followUpMultiplier) || 0.6,
+              toughnessDamage: 10,
+              allowExtra: false,
+              log: ctx.self.name + " launches a follow-up attack."
+            });
+          },
+          afterFollowUp: function (ctx) {
+            if (!ctx.source || ctx.source.uid !== ctx.self.uid) {
+              return;
+            }
+            var pct = (ctx.self.kit.empowerment && ctx.self.kit.empowerment.followUpShieldDefPct) || 0;
+            if (!pct) {
+              return;
+            }
+            var amount = Math.floor(ctx.battle.getDef(ctx.self) * pct);
+            ctx.battle.getLiving("player").forEach(function (ally) {
+              ctx.battle.addShield(ally, amount);
+            });
+            ctx.battle.writeLog(ctx.self.name + "'s follow-up shields the squad for " + amount + " each.");
+          }
+        }
       },
       note: "Position-locked. On-Field Aventurine is the 2-cost Shield/Follow-Up anchor and IPC body.",
       slots: {
@@ -850,7 +916,7 @@
           buff: { dmgPct: 0.25, critDmg: 0.25, spGain: 2, turns: 2 },
           energyCost: 110
         },
-        talent: { spDraw: true },
+        talent: { spRefundChance: 0.25 },
         empowerment: { maxSpBonus: 2 }
       },
       note: "Position-locked. Off-Field Sparkle is the 2-cost Skill Point/Quantum support who can raise the squad's SP ceiling.",
@@ -887,7 +953,13 @@
           energyGain: 30,
           spCost: 1,
           toughnessDamage: 20,
-          dot: { type: "Exposed", multiplier: 0.5, turns: 2, element: "Ice" }
+          dot: {
+            type: "Exposed",
+            multiplier: 0.5,
+            turns: 2,
+            element: "Ice",
+            debuff: { id: "exposed", name: "Exposed", kind: "debuff", turns: 2, defReduction: 0.2, dmgTakenPct: 0.1 }
+          }
         },
         ultimate: {
           name: "Zone Suppression",
@@ -895,10 +967,14 @@
           targets: "all",
           energyCost: 110,
           toughnessDamage: 20,
-          dot: { type: "Exposed", multiplier: 0.5, turns: 2, element: "Ice" }
-        },
-        talent: { dotDmgPct: 0.15 },
-        empowerment: { followUpMultiplier: 0.4 }
+          dot: {
+            type: "Exposed",
+            multiplier: 0.5,
+            turns: 2,
+            element: "Ice",
+            debuff: { id: "exposed", name: "Exposed", kind: "debuff", turns: 2, defReduction: 0.2, dmgTakenPct: 0.1 }
+          }
+        }
       },
       note: "Position-locked. Off-Field Pela is the 2-cost Debuff/Belobog bridge who strips enemy defenses.",
       slots: {

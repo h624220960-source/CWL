@@ -261,6 +261,19 @@ function playRun(seed) {
   assert.strictEqual(duplicates, 0, "auto-deploy must not field duplicate characters");
 })();
 
+(function testSlotBonuses() {
+  var run = RunEngine.createRun({ seed: 17 });
+  run.chooseEnvironment(run.getState().environmentOffer[0].id);
+  assert.strictEqual(run.getState().maxOffField, 6, "base Off-Field cap should be 6");
+  assert.strictEqual(run.getState().teamSize, 3, "base team size should match level 3");
+
+  run.offFieldBonus = 3;
+  run.teamSizeBonus = 2;
+  assert.strictEqual(run.maxOffFieldSlots(), 9, "offFieldBonus should raise the Off-Field cap");
+  assert.strictEqual(run.getState().maxOffField, 9, "getState should expose the raised Off-Field cap");
+  assert.strictEqual(run.getState().teamSize, 5, "teamSizeBonus should raise team size");
+})();
+
 console.log("Run tests passed.");
 
 

@@ -377,15 +377,20 @@ The Feixiao Prey follow-up now lives in her `afterHit` hook (`characters.js`) ra
 - Team buffs support `dmgPct`, `atkPct`, `def`, `spd`, `critDmg`, `critRate`, `luckyRate`, `luckyDmg`, `breakEffect`, `breakEfficiency` and `dmgReduction`. Damage, Toughness and break math read those buffs.
 - Ruan Mei's `empowerment.buffBreakEfficiency` adds Break Efficiency to her team buffs; her Skill's Break Effect buff and that Break Efficiency now affect break/toughness math.
 
+### Kit semantics from the slot text (v0.4.1)
+
+- Firefly: `empowerment.breaksToAutoUlt` counts player-side Weakness Breaks. At the threshold, `empowerment.autoAttack` fires through the follow-up queue as an out-of-turn move. The name and multiplier currently stored there are remake values.
+- Kafka: Shock spread lives in her `turnStart` hook. When an enemy with her `Shock` acts, she applies Shock to the next living enemy. DoTs now record `sourceUid` and `multiplier` so the spread reuses the applied Shock.
+- Ruan Mei: `empowerment.brokenExtraTurns` extends Broken durations. `target.brokenTurns` decrements on skipped turns; the enemy recovers only when it reaches zero.
+- Aventurine: Skill shield uses `skill.shieldDefPct` (20% DEF). His `afterHit` hook counts ally attacks and queues a follow-up at three. `afterFollowUp` grants the squad a DEF-based Shield (`empowerment.followUpShieldDefPct`), and shielded allies get `empowerment.shieldedDmgReduction` (10% less DMG).
+- Sparkle: `talent.spRefundChance` rolls on team-SP spending. The current 25% is a remake value.
+- Pela: Exposed now applies a debuff status through `dot.debuff`. `data.defReduction` lowers defence in `calculateDamage`; `data.dmgTakenPct` raises damage taken from all sources. The 20% DEF reduction is a remake value; the 10% damage taken is from her talent text.
+
 ### Known gaps after the v0.4 pass
 
-These kit semantics are described in `characters.js` but are not wired yet:
-
-- Firefly `empowerment.breaksToAutoUlt` (automatic Supernova Overload after 3 Weakness Breaks).
-- Kafka Shock spreading to an adjacent enemy when a Shocked enemy acts.
-- Ruan Mei's extra Broken turn.
-- Aventurine's follow-up shield grant and shielded-ally damage reduction.
-- Sparkle `talent.spDraw` (SP-bond prize draw).
-- Pela's Exposed DEF reduction and extra damage from debuffed enemies.
 - Feixiao's Flying Aureus / full Terrasplit model; the slice still uses the ray counter and Energy.
+- Aglaea's Seam Stitch and Garmentmaker SPD-stack talent.
+- Qingque's suit-based tiles, draw-2, non-ending turns and Hidden Hand ATK boost; the slice uses a single tile counter.
+- Sparkle's SP-bond prize draw; the SP refund chance is implemented, the bond draw is not.
+- Firefly's Complete Combustion state and Enhanced Basic/Skill; the slice keeps her original attacks.
 - Exact v4.6 numbers for any of the above; the values are remake placeholders until the sources in `docs/research-sources.md` are pinned and extracted.

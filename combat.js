@@ -93,6 +93,16 @@
     return total;
   }
 
+  function sumStatusData(unit, key) {
+    var total = 0;
+    (unit && unit.statuses ? unit.statuses : []).forEach(function (status) {
+      if (status.data && typeof status.data[key] === "number") {
+        total += status.data[key];
+      }
+    });
+    return total;
+  }
+
   function inferRole(character) {
     if (character.position === "on") {
       return "attacker";
@@ -305,6 +315,7 @@
     this.eventDepth = 0;
     this.followUpQueue = [];
     this.drainingFollowUps = false;
+    this.hitDepth = 0;
     this.bondMods = {
       spdPct: 0,
       startEnergy: 0,
@@ -496,6 +507,8 @@
       raysPrimed: false,
       preyUid: null,
       ultimateUsed: false,
+      autoUltCount: 0,
+      allyAttackCount: 0,
       supremeStance: false,
       summonTurns: 0,
       summonFreshAction: -1,
@@ -950,6 +963,11 @@
 
     if (unit.broken) {
       this.writeLog(unit.name + " is Broken and loses its turn.");
+      unit.brokenTurns = (unit.brokenTurns || 1) - 1;
+      if (unit.brokenTurns > 0) {
+        this.writeLog(unit.name + " remains Broken.");
+        return;
+      }
       unit.broken = false;
       unit.toughness = unit.maxToughness;
       this.writeLog(unit.name + " recovers its Toughness.");
@@ -993,10 +1011,12 @@
 
     var raw = this.getAtk(attacker) * multiplier;
     var bonuses = 1 + sumBuff(attacker, "dmgPct") + (attacker.dmgPct || 0);
-    var defense = 1000 / (1000 + this.getDef(target));
+    var defReduction = clamp(sumStatusData(target, "defReduction"), 0, 0.9);
+    var dmgTakenPct = sumStatusData(target, "dmgTakenPct");
+    var defense = 1000 / (1000 + this.getDef(target) * (1 - defReduction));
     var elemental = target.weakness && target.weakness.indexOf(element) !== -1 ? 1.25 : 1.0;
     var broken = target.broken ? 1.1 : 1.0;
-    var amount = raw * bonuses * defense * elemental * broken;
+    var amount = raw * bonuses * defense * elemental * broken * (1 + dmgTakenPct);
 
     var crit = this.rng.next() < ((roller.critRate || 0) + sumBuff(roller, "critRate"));
     if (crit) {
@@ -1087,6 +1107,12 @@
     target.toughness = Math.max(0, target.toughness - amount * efficiency);
     if (target.toughness === 0) {
       target.broken = true;
+      target.brokenTurns = 1;
+      this.players.forEach(function (player) {
+        if (player.alive && player.kit.empowerment && player.kit.empowerment.brokenExtraTurns) {
+          target.brokenTurns = Math.max(target.brokenTurns, 1 + player.kit.empowerment.brokenExtraTurns);
+        }
+      });
       var breakEffect = attacker && attacker.kit && attacker.kit.talent &&
         attacker.kit.talent.breakEffect ? attacker.kit.talent.breakEffect : 0;
       breakEffect += this.bondMods.breakEffect;
@@ -1103,6 +1129,27 @@
       this.writeLog(target.name + " is Weakness-Broken" +
         (breakDamage > 0 ? " for " + breakDamage + " Break DMG." : " (infinite HP)."));
       this.emit("afterBreak", { attacker: attacker, target: target, breakDamage: breakDamage });
+      var self = this;
+      this.players.forEach(function (player) {
+        var empowerment = player.kit.empowerment;
+        if (!player.alive || !empowerment || !empowerment.breaksToAutoUlt) {
+          return;
+        }
+        player.autoUltCount = (player.autoUltCount || 0) + 1;
+        if (player.autoUltCount >= empowerment.breaksToAutoUlt) {
+          player.autoUltCount = 0;
+          var move = empowerment.autoAttack ||
+            { name: "Supernova Overload", multiplier: 1.5, targets: "all", toughnessDamage: 10 };
+          self.queueFollowUp({
+            source: player,
+            targets: move.targets || "all",
+            multiplier: move.multiplier,
+            toughnessDamage: move.toughnessDamage,
+            allowExtra: false,
+            log: player.name + " uses " + move.name + "."
+          });
+        }
+      });
       if (!target.infiniteHp && target.hp === 0) {
         target.alive = false;
         this.writeLog(target.name + " is defeated.");
@@ -1138,7 +1185,15 @@
   };
 
   Battle.prototype.damagePlayer = function (target, amount, attacker, meta) {
-    var reduction = clamp((target.dmgReduction || 0) + sumBuff(target, "dmgReduction"), 0, 0.9);
+    var shieldedReduction = 0;
+    if (target.shield > 0) {
+      this.getLiving("player").forEach(function (ally) {
+        if (ally.kit.empowerment && ally.kit.empowerment.shieldedDmgReduction) {
+          shieldedReduction = Math.max(shieldedReduction, ally.kit.empowerment.shieldedDmgReduction);
+        }
+      });
+    }
+    var reduction = clamp((target.dmgReduction || 0) + sumBuff(target, "dmgReduction") + shieldedReduction, 0, 0.9);
     var reduced = Math.max(1, Math.floor(amount * (1 - reduction)));
     if (target.shield > 0) {
       var absorbed = Math.min(target.shield, reduced);
@@ -1546,11 +1601,23 @@
     if (!spCost || spCost <= 0) {
       return;
     }
+    var spentTeamSp = false;
     if (this.sp > 0) {
       this.sp = clamp(this.sp - spCost, 0, this.maxSp);
+      spentTeamSp = true;
     } else if (unit.tempSp > 0) {
       unit.tempSp--;
       this.writeLog(unit.name + " spends 1 temporary Skill Point.");
+    }
+    if (!spentTeamSp) {
+      return;
+    }
+    var refundSource = this.getLiving("player").filter(function (ally) {
+      return ally.kit.talent && ally.kit.talent.spRefundChance;
+    })[0];
+    if (refundSource && this.rng.next() < refundSource.kit.talent.spRefundChance) {
+      this.sp = clamp(this.sp + 1, 0, this.maxSp);
+      this.writeLog(refundSource.name + " refunds 1 Skill Point.");
     }
   };
 
@@ -1612,7 +1679,9 @@
       this.spendSkillPoints(unit, spCost);
       this.gainEnergy(unit, skill.energyGain || 0);
       this.writeLog(unit.name + " uses " + skill.name + ".");
-      var shieldAmount = Math.floor(unit.maxHp * (skill.shieldPct || 0.15));
+      var shieldAmount = skill.shieldDefPct
+        ? Math.floor(this.getDef(unit) * skill.shieldDefPct)
+        : Math.floor(unit.maxHp * (skill.shieldPct || 0.15));
       var self = this;
       this.getLiving("player").forEach(function (ally) {
         self.addShield(ally, shieldAmount);
@@ -1798,6 +1867,11 @@
       var followTarget = target && target.alive ? target : living[0];
       if (followTarget) {
         this.hitEnemy(unit, followTarget, ultimate.followUp.multiplier, ultimate.toughnessDamage, false);
+        this.emit("afterFollowUp", {
+          source: unit,
+          target: followTarget,
+          entry: { multiplier: ultimate.followUp.multiplier, source: unit, target: followTarget }
+        });
       }
     }
 
@@ -1848,10 +1922,27 @@
       type: dot.type || "DoT",
       damage: damage,
       turns: dot.turns || 2,
-      element: dot.element || source.element
+      element: dot.element || source.element,
+      sourceUid: source ? source.uid : null,
+      multiplier: dot.multiplier
     });
     this.writeLog(target.name + " gains " + (dot.type || "DoT") + " (" + damage +
       " DMG per turn for " + (dot.turns || 2) + " turns).");
+
+    if (dot.debuff) {
+      var debuff = dot.debuff;
+      this.applyStatus(target, {
+        id: debuff.id || dot.type || "debuff",
+        name: debuff.name || dot.type || "Debuff",
+        kind: debuff.kind || "debuff",
+        turns: debuff.turns === undefined ? (dot.turns || 2) : debuff.turns,
+        sourceUid: source ? source.uid : null,
+        data: {
+          defReduction: debuff.defReduction || 0,
+          dmgTakenPct: debuff.dmgTakenPct || 0
+        }
+      });
+    }
   };
 
   Battle.prototype.tickDots = function (unit) {
@@ -1889,51 +1980,59 @@
     if (!target || !target.alive) {
       return;
     }
-    var wasBroken = target.broken;
-    this.emit("attackStart", { attacker: unit, target: target, multiplier: multiplier, toughnessDamage: toughnessDamage });
-    var hit = this.calculateDamage(unit, target, multiplier, unit.element);
-    this.damageEnemy(target, hit.amount, unit.element, toughnessDamage, unit, hit);
+    this.hitDepth++;
+    try {
+      var wasBroken = target.broken;
+      this.emit("attackStart", { attacker: unit, target: target, multiplier: multiplier, toughnessDamage: toughnessDamage });
+      var hit = this.calculateDamage(unit, target, multiplier, unit.element);
+      this.damageEnemy(target, hit.amount, unit.element, toughnessDamage, unit, hit);
 
-    if (!target.alive) {
-      this.clearPreyIfDead(target);
-      this.emit("afterHit", { attacker: unit, target: target, amount: hit.amount, hit: hit, wasBroken: wasBroken });
-      return;
-    }
-
-    var superBreakPct = ((unit.kit.talent && unit.kit.talent.superBreakMaxHpPct) || 0) +
-      this.bondMods.superBreakMaxHpPct;
-    if (wasBroken && superBreakPct > 0 && isFinite(target.maxHp)) {
-      var superBreak = Math.floor(target.maxHp * superBreakPct);
-      target.damageVersion = (target.damageVersion || 0) + 1;
-      target.hp = Math.max(0, target.hp - superBreak);
-      this.writeLog("Super Break deals " + superBreak + " DMG to " + target.name + ".");
-      this.recordDamage(target.uid, superBreak, unit.element, null, "superbreak");
-      this.recordBondDamage(unit, superBreak);
-      if (target.hp === 0) {
-        target.alive = false;
-        this.writeLog(target.name + " is defeated.");
-        this.emit("unitDefeated", { unit: target, killer: unit });
+      if (!target.alive) {
         this.clearPreyIfDead(target);
         this.emit("afterHit", { attacker: unit, target: target, amount: hit.amount, hit: hit, wasBroken: wasBroken });
         return;
       }
-    }
 
-    if (allowExtra !== false && unit.kit.empowerment &&
-        unit.kit.empowerment.extraTargetsAt &&
-        unit.threads >= unit.kit.empowerment.extraTargetsAt) {
-      var extra = this.getLiving("enemy").filter(function (enemy) {
-        return enemy.uid !== target.uid;
-      })[0];
-      if (extra) {
-        var extraHit = this.calculateDamage(unit, extra, multiplier, unit.element);
-        this.writeLog("Golden Thread: " + unit.name + " strikes an additional target.");
-        this.damageEnemy(extra, extraHit.amount, unit.element, toughnessDamage, unit, extraHit);
-        this.emit("afterHit", { attacker: unit, target: extra, amount: extraHit.amount, hit: extraHit, wasBroken: false });
+      var superBreakPct = ((unit.kit.talent && unit.kit.talent.superBreakMaxHpPct) || 0) +
+        this.bondMods.superBreakMaxHpPct;
+      if (wasBroken && superBreakPct > 0 && isFinite(target.maxHp)) {
+        var superBreak = Math.floor(target.maxHp * superBreakPct);
+        target.damageVersion = (target.damageVersion || 0) + 1;
+        target.hp = Math.max(0, target.hp - superBreak);
+        this.writeLog("Super Break deals " + superBreak + " DMG to " + target.name + ".");
+        this.recordDamage(target.uid, superBreak, unit.element, null, "superbreak");
+        this.recordBondDamage(unit, superBreak);
+        if (target.hp === 0) {
+          target.alive = false;
+          this.writeLog(target.name + " is defeated.");
+          this.emit("unitDefeated", { unit: target, killer: unit });
+          this.clearPreyIfDead(target);
+          this.emit("afterHit", { attacker: unit, target: target, amount: hit.amount, hit: hit, wasBroken: wasBroken });
+          return;
+        }
+      }
+
+      if (allowExtra !== false && unit.kit.empowerment &&
+          unit.kit.empowerment.extraTargetsAt &&
+          unit.threads >= unit.kit.empowerment.extraTargetsAt) {
+        var extra = this.getLiving("enemy").filter(function (enemy) {
+          return enemy.uid !== target.uid;
+        })[0];
+        if (extra) {
+          var extraHit = this.calculateDamage(unit, extra, multiplier, unit.element);
+          this.writeLog("Golden Thread: " + unit.name + " strikes an additional target.");
+          this.damageEnemy(extra, extraHit.amount, unit.element, toughnessDamage, unit, extraHit);
+          this.emit("afterHit", { attacker: unit, target: extra, amount: extraHit.amount, hit: extraHit, wasBroken: false });
+        }
+      }
+
+      this.emit("afterHit", { attacker: unit, target: target, amount: hit.amount, hit: hit, wasBroken: wasBroken });
+    } finally {
+      this.hitDepth--;
+      if (this.hitDepth === 0 && !this.drainingFollowUps) {
+        this.drainFollowUps();
       }
     }
-
-    this.emit("afterHit", { attacker: unit, target: target, amount: hit.amount, hit: hit, wasBroken: wasBroken });
   };
 
   Battle.prototype.clearPreyIfDead = function (target) {
@@ -1982,7 +2081,9 @@
       return;
     }
     this.followUpQueue.push(entry);
-    this.drainFollowUps();
+    if (this.hitDepth === 0) {
+      this.drainFollowUps();
+    }
   };
 
   Battle.prototype.drainFollowUps = function () {
@@ -1993,11 +2094,23 @@
     try {
       while (this.followUpQueue.length && this.status === "active") {
         var entry = this.followUpQueue.shift();
-        if (!entry.source || !entry.source.alive || !entry.target || !entry.target.alive) {
+        if (!entry.source || !entry.source.alive) {
           continue;
         }
-        this.hitEnemy(entry.source, entry.target, entry.multiplier,
-          entry.toughnessDamage === undefined ? 10 : entry.toughnessDamage, entry.allowExtra);
+        if (entry.log) {
+          this.writeLog(entry.log);
+        }
+        var toughness = entry.toughnessDamage === undefined ? 10 : entry.toughnessDamage;
+        if (entry.targets === "all") {
+          var targets = this.getLiving("enemy");
+          for (var i = 0; i < targets.length; i++) {
+            this.hitEnemy(entry.source, targets[i], entry.multiplier, toughness, entry.allowExtra);
+          }
+          this.emit("afterFollowUp", { source: entry.source, target: null, entry: entry });
+        } else if (entry.target && entry.target.alive) {
+          this.hitEnemy(entry.source, entry.target, entry.multiplier, toughness, entry.allowExtra);
+          this.emit("afterFollowUp", { source: entry.source, target: entry.target, entry: entry });
+        }
       }
     } finally {
       this.drainingFollowUps = false;
@@ -2195,7 +2308,8 @@
               stacks: status.stacks,
               maxStacks: status.maxStacks,
               turns: status.turns,
-              sourceUid: status.sourceUid
+              sourceUid: status.sourceUid,
+              data: status.data
             };
           }),
           buffs: isPlayer || isSummon ? unit.buffs.map(function (buff) {

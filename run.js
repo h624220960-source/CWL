@@ -148,6 +148,8 @@
     this.log = [];
     this.maxLevelBonus = 0;
     this.sellMultiplier = 1;
+    this.offFieldBonus = 0;
+    this.teamSizeBonus = 0;
 
     this.seedStartingRoster();
     this.rollShop();
@@ -216,7 +218,15 @@
   };
 
   Run.prototype.teamSize = function () {
-    return Math.min(CONFIG.maxLevel, this.level);
+    return Math.min(CONFIG.maxLevel, this.level) + this.teamSizeBonus;
+  };
+
+  Run.prototype.maxOnFieldSlots = function () {
+    return CONFIG.maxOnField;
+  };
+
+  Run.prototype.maxOffFieldSlots = function () {
+    return CONFIG.maxOffField + this.offFieldBonus;
   };
 
   Run.prototype.maxLevel = function () {
@@ -522,10 +532,10 @@
     var offCount = this.deployedUnits().filter(function (candidate) {
       return candidate.uid !== uid && candidate.uid !== replaceUid && this.deployment[candidate.uid] === "off";
     }, this).length;
-    if (position === "on" && onCount >= CONFIG.maxOnField) {
+    if (position === "on" && onCount >= this.maxOnFieldSlots()) {
       return false;
     }
-    if (position === "off" && offCount >= CONFIG.maxOffField) {
+    if (position === "off" && offCount >= this.maxOffFieldSlots()) {
       return false;
     }
     return true;
@@ -596,7 +606,7 @@
       var onCount = Object.keys(self.deployment).filter(function (uid) {
         return self.deployment[uid] === "on";
       }).length;
-      if (onCount < CONFIG.maxOnField) {
+      if (onCount < self.maxOnFieldSlots()) {
         self.deployment[unit.uid] = "on";
         usedIds[unit.id] = true;
         deployed++;
@@ -609,7 +619,7 @@
       var offCount = Object.keys(self.deployment).filter(function (uid) {
         return self.deployment[uid] === "off";
       }).length;
-      if (offCount < CONFIG.maxOffField) {
+      if (offCount < self.maxOffFieldSlots()) {
         self.deployment[unit.uid] = "off";
         usedIds[unit.id] = true;
         deployed++;
@@ -905,6 +915,8 @@
       nodeType: type,
       squadHp: this.squadHp,
       gold: this.gold,
+      maxOnField: this.maxOnFieldSlots(),
+      maxOffField: this.maxOffFieldSlots(),
       autoDeploy: true
     };
     this.phase = "battle";
@@ -1089,8 +1101,8 @@
       squadHp: this.squadHp,
       maxSquadHp: this.maxSquadHp,
       teamSize: this.teamSize(),
-      maxOnField: CONFIG.maxOnField,
-      maxOffField: CONFIG.maxOffField,
+      maxOnField: this.maxOnFieldSlots(),
+      maxOffField: this.maxOffFieldSlots(),
       environment: this.environment ? {
         id: this.environment.id,
         name: this.environment.name,
