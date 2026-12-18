@@ -12,6 +12,9 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - `tools/audio-test.js` to require an SFX profile and unique fundamental for every implemented character.
 - Floating damage-number tags above the number: CRIT, LUCKY, BREAK, SUPER BREAK and DOT.
 - Source metadata on damage events (`sourceUid`, `sourceCharacterId`, `sourceSide`) for SFX and future UI use.
+- Evanescia as a 2-cost Both-position Physical Elation DPS: Energy ↔ Certified Banger loop, off-field Certified Banger copy, shared Punchline generation, Master Fox, Elation Skill, Petal Rain and Fox-Marked vulnerability.
+- Shared Certified Banger helpers (`gainCertifiedBanger`, `getCertifiedBanger`, `consumeCertifiedBanger`), `energyGained` events, `getElation`, and generic `performElationSkill`.
+- Skill blast support (`skill.adjacentMultiplier`), shared Punchline gain on Basic/Skill (`punchlineGain`), off-field Skill SP override (`offFieldSpCost`) and per-extra-hit Toughness values.
 
 ### Changed
 
@@ -19,12 +22,15 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Skill heal branches support max-HP healing, summon healing and companion summoning; fixed a latent `self` reference bug in the heal branch.
 - Damage events now carry their source through hits, break damage, Super Break, DoTs and damage to summons.
 - Battle UI resets the SFX throttle on battle start.
+- `gainEnergy` now emits `energyGained` for conversion effects; Evanescia guards her own conversion so Certified Banger cannot loop forever.
+- Off-field Skill actions can be SP-free through `skill.offFieldSpCost`.
 
 ### Notes
 
 - Hyacine's Basic/Skill/Ultimate values and stat line are remake placeholders; the healing-tally concept follows the biligame talent summary and community notes. SPD-to-healing conversion, max-HP/Clear Skies state, Ika's own healing and All-Type RES PEN are not modelled yet.
 - Hit SFX are synthesized rather than sampled; there is no mute control yet.
 - Damage number tags may appear together (for example CRIT + LUCKY).
+- Evanescia's Master Fox is simplified to trigger after her 240-Energy Ultimate rather than from a separate 240-energy accumulation check. Elation DMG is approximated with ATK damage plus the Elation stat; her Elation Skill's Punchline scaling is a remake placeholder. The full Aha unit, Aha Instant, Aha equipment, Aha stat copy and the general 20-starting-Certified-Banger rule are not implemented.
 
 ## 2026-12-18
 

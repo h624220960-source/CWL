@@ -35,7 +35,8 @@
     danhengil: [932.33, "sawtooth", 0.28, 0.17, 55],
     lingsha: [987.77, "triangle", 0.18, 0.15, 65],
     argenti: [1046.50, "sawtooth", 0.24, 0.17, -45],
-    hyacine: [1108.73, "sine", 0.14, 0.16, 30]
+    hyacine: [1108.73, "sine", 0.14, 0.16, 30],
+    evanescia: [1174.66, "sawtooth", 0.18, 0.15, 40]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.

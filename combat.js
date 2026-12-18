@@ -1421,6 +1421,10 @@
     var gain = amount * (1 + this.bondMods.energyGainPct);
     var before = unit.energy;
     unit.energy = clamp(unit.energy + gain, 0, unit.maxEnergy);
+    var gained = unit.energy - before;
+    if (gained > 0) {
+      this.emit("energyGained", { unit: unit, amount: gained });
+    }
     if (unit.energy >= unit.maxEnergy && before < unit.maxEnergy &&
         unit.kit.talent && unit.kit.talent.dispelOnMaxEnergy) {
       var hadDebuff = (unit.statuses || []).some(function (status) {
@@ -1860,6 +1864,36 @@
     this.gainEnergy(owner, summonData.energyGain);
   };
 
+  Battle.prototype.performElationSkill = function (unit, options) {
+    if (!unit || !unit.alive || !unit.kit || !unit.kit.elationSkill) {
+      return;
+    }
+    var skill = unit.kit.elationSkill;
+    var enemies = this.getLiving("enemy");
+    if (!enemies.length) {
+      return;
+    }
+    var multiplier = byStar(skill.multiplierByStar || [skill.multiplier || 0],
+      unit.star, skill.multiplier || 0);
+    multiplier *= 1 + this.getElation(unit);
+    if (skill.punchlineBonusPct) {
+      var cap = skill.punchlineCap || 240;
+      multiplier *= 1 + Math.min(this.punchline, cap) / cap * skill.punchlineBonusPct;
+    }
+    this.writeLog(unit.name + " uses " + skill.name + " (Elation Skill).");
+    var targets = options && options.target && options.target.alive
+      ? [options.target]
+      : (skill.targets === "all" ? enemies.slice() : [enemies[0]]);
+    var toughness = skill.toughnessDamage === undefined ? 20 : skill.toughnessDamage;
+    for (var i = 0; i < targets.length; i++) {
+      this.hitEnemy(unit, targets[i], multiplier, toughness, false);
+    }
+    if (skill.certifiedBangerGain) {
+      this.gainCertifiedBanger(unit, skill.certifiedBangerGain, 2, unit);
+    }
+    this.emit("afterElationSkill", { unit: unit, skill: skill });
+  };
+
   Battle.prototype.countdownTurn = function (countdown) {
     if (countdown.countdownKind === "completeCombustion") {
       this.writeLog("The Complete Combustion countdown reaches zero.");
@@ -2174,6 +2208,9 @@
 
     this.writeLog(unit.name + " uses " + basic.name + ".");
     this.hitEnemy(unit, target, basic.multiplier, basic.toughnessDamage);
+    if (basic.punchlineGain) {
+      this.gainPunchline(unit, basic.punchlineGain);
+    }
     if (basic.discardTileFromLeast) {
       this.discardLeastTile(unit);
     }
@@ -2263,6 +2300,54 @@
     return true;
   };
 
+  Battle.prototype.getElation = function (unit) {
+    if (!unit) {
+      return 0;
+    }
+    var elation = unit.elation || 0;
+    if (unit.kit && unit.kit.talent && unit.kit.talent.elationFromCritDmgPct) {
+      elation += (unit.critDmg || 0) *
+        unit.kit.talent.elationFromCritDmgPct;
+    }
+    elation += sumStatusData(unit, "elation");
+    return elation;
+  };
+
+  Battle.prototype.getCertifiedBanger = function (unit) {
+    var status = this.getStatus(unit, "certified_banger");
+    return status ? (status.stacks || 0) : 0;
+  };
+
+  Battle.prototype.gainCertifiedBanger = function (unit, amount, turns, source) {
+    if (!unit || !unit.alive || !(amount > 0)) {
+      return 0;
+    }
+    this.applyStatus(unit, {
+      id: "certified_banger",
+      name: "Certified Banger",
+      kind: "buff",
+      stacks: amount,
+      maxStacks: 999,
+      turns: turns === undefined ? 2 : turns,
+      sourceUid: source ? source.uid : null
+    });
+    this.emit("certifiedBangerGained", { unit: unit, amount: amount, source: source || null });
+    return amount;
+  };
+
+  Battle.prototype.consumeCertifiedBanger = function (unit, amount) {
+    var status = this.getStatus(unit, "certified_banger");
+    if (!status || !(amount > 0)) {
+      return 0;
+    }
+    var spent = Math.min(status.stacks || 0, amount);
+    status.stacks = (status.stacks || 0) - spent;
+    if (status.stacks <= 0) {
+      this.removeStatus(unit, "certified_banger");
+    }
+    return spent;
+  };
+
   Battle.prototype.buffEffective = function (source, buff) {
     var effective = {};
     Object.keys(buff).forEach(function (key) {
@@ -2323,7 +2408,9 @@
 
   Battle.prototype.useSkill = function (unit, target) {
     var skill = unit.kit.skill;
-    var spCost = skill.spCost || 0;
+    var spCost = (unit.position === "off" && skill.offFieldSpCost !== undefined)
+      ? skill.offFieldSpCost
+      : (skill.spCost || 0);
 
     if (skill.type === "tiles") {
       this.spendSkillPoints(unit, spCost);
@@ -2498,6 +2585,21 @@
     } else {
       hitTargets = target ? [target] : [];
       this.hitEnemy(unit, target, multiplier, skill.toughnessDamage);
+      if (skill.adjacentMultiplier) {
+        var skillAdjacent = this.getLiving("enemy").filter(function (enemy) {
+          return enemy.uid !== target.uid;
+        })[0];
+        if (skillAdjacent) {
+          this.hitEnemy(unit, skillAdjacent, skill.adjacentMultiplier,
+            skill.adjacentToughnessDamage !== undefined
+              ? skill.adjacentToughnessDamage
+              : skill.toughnessDamage);
+        }
+      }
+    }
+
+    if (skill.punchlineGain) {
+      this.gainPunchline(unit, skill.punchlineGain);
     }
 
     if (skill.dot) {
@@ -2688,7 +2790,10 @@
             extraTarget = this.rng.pick(extraPool);
           }
           if (extraTarget) {
-            this.hitEnemy(unit, extraTarget, extraGroup.multiplier, ultimate.toughnessDamage, false);
+            this.hitEnemy(unit, extraTarget, extraGroup.multiplier,
+              extraGroup.toughnessDamage !== undefined
+                ? extraGroup.toughnessDamage
+                : ultimate.toughnessDamage, false);
           }
         }
       }

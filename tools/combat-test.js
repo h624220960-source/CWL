@@ -1207,6 +1207,109 @@ function runAutoBattle(options) {
   }), "Hyacine Ultimate should make Little Ica act immediately");
 })();
 
+(function testEvanesciaEnergyBangerLoop() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "evanescia", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 52,
+    startSp: 5,
+    infiniteEnemyHp: true
+  });
+  var evanescia = battle.players[0];
+  battle.removeStatus(evanescia, "certified_banger");
+  evanescia.energy = 0;
+  battle.gainEnergy(evanescia, 30);
+  assert.strictEqual(evanescia.energy, 60,
+    "One Energy gain should cascade into an equal Energy gain from Certified Banger");
+  assert.strictEqual(battle.getCertifiedBanger(evanescia), 30,
+    "Evanescia should convert Energy into Certified Banger");
+})();
+
+(function testEvanesciaUltimateMasterFox() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "evanescia", position: "on" }],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 53,
+    startSp: 5
+  });
+  var evanescia = battle.players[0];
+  battle.enemies.forEach(function (enemy) {
+    enemy.hp = 99999;
+    enemy.maxHp = 99999;
+  });
+  evanescia.energy = evanescia.maxEnergy;
+  battle.punchline = 240;
+  var logBefore = battle.log.length;
+  battle.useUltimateFree(evanescia.uid, battle.enemies[0].uid);
+  var newLogs = battle.log.slice(logBefore).map(function (entry) {
+    return entry.text;
+  }).join("\n");
+  assert(newLogs.indexOf("Swordsong: Absolution Denied") !== -1,
+    "Evanescia's Ultimate should resolve");
+  assert(newLogs.indexOf("triggers Master Fox") !== -1,
+    "Evanescia's Ultimate should trigger Master Fox");
+  assert(newLogs.indexOf("uses Scarlet: Elation or Execution (Elation Skill)") !== -1,
+    "Master Fox should trigger an Elation Skill");
+  assert(battle.hasStatus(evanescia, "petal_rain"),
+    "Evanescia should gain a Petal Rain stack");
+  assert(battle.hasStatus(battle.enemies[0], "fox_marked"),
+    "Master Fox should apply Fox-Marked vulnerability");
+  assert(battle.getElation(evanescia) > 0,
+    "Evanescia gains Elation from her CRIT DMG");
+  assert(battle.getCertifiedBanger(evanescia) > 0,
+    "Evanescia should hold Certified Banger after the Elation Skill");
+})();
+
+(function testEvanesciaSkillExtraElationHit() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "evanescia", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 54,
+    startSp: 5
+  });
+  var evanescia = battle.players[0];
+  battle.enemies.forEach(function (enemy) {
+    enemy.hp = 99999;
+    enemy.maxHp = 99999;
+  });
+  battle.punchline = 0;
+  battle.gainCertifiedBanger(evanescia, 20, 2, evanescia);
+  var logBefore = battle.log.length;
+  battle.performAction("skill", battle.enemies[0].uid, { autoStep: false });
+  var newLogs = battle.log.slice(logBefore).map(function (entry) {
+    return entry.text;
+  }).join("\n");
+  assert(newLogs.indexOf("triggers an additional Physical Elation hit") !== -1,
+    "Evanescia should deal an extra Elation hit while holding Certified Banger");
+  assert(battle.punchline >= 10,
+    "Evanescia's Skill should add shared Punchline");
+})();
+
+(function testEvanesciaOffFieldCopiesBanger() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "evanescia", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 55,
+    infiniteEnemyHp: true
+  });
+  var evanescia = battle.players.filter(function (player) {
+    return player.characterId === "evanescia";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  battle.removeStatus(evanescia, "certified_banger");
+  evanescia.energy = 0;
+  battle.gainCertifiedBanger(aglaea, 20, 2, aglaea);
+  assert.strictEqual(battle.getCertifiedBanger(evanescia), 20,
+    "Off-field Evanescia should copy an ally's Certified Banger");
+  assert.strictEqual(evanescia.energy, 20,
+    "The copied Certified Banger should restore an equal amount of Energy");
+})();
+
 console.log("Combat tests passed.");
 
 

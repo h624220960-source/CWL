@@ -1741,6 +1741,193 @@
           ]
         }
       }
+    },
+    {
+      id: "evanescia",
+      name: "Evanescia",
+      cost: 2,
+      element: "Physical",
+      path: "Elation",
+      position: "both",
+      bonds: ["Galactic Voyager", "Elation"],
+      stats: { hp: 1047, atk: 737, def: 460, spd: 104 },
+      combat: {
+        initials: "EV",
+        role: "attacker",
+        autoOffField: true,
+        maxEnergy: 240,
+        startEnergy: 120,
+        basic: {
+          name: "Syllabus: Pop Quiz",
+          multiplier: 0.5,
+          targets: 1,
+          energyGain: 20,
+          spGain: 1,
+          toughnessDamage: 10,
+          punchlineGain: 10
+        },
+        skill: {
+          name: "Discipline: Final Verdict",
+          multiplier: 3.0,
+          adjacentMultiplier: 1.5,
+          targets: 1,
+          energyGain: 30,
+          spCost: 1,
+          offFieldSpCost: 0,
+          toughnessDamage: 20,
+          adjacentToughnessDamage: 10,
+          punchlineGain: 10,
+          elationExtraHitByStar: [0.16, 0.20, 0.288, 0.448]
+        },
+        ultimate: {
+          name: "Swordsong: Absolution Denied",
+          energyCost: 240,
+          targets: "all",
+          multiplier: 1.6,
+          toughnessDamage: 20,
+          extraHits: [
+            { count: 7, multiplier: 1.2, target: "random", toughnessDamage: 5 }
+          ]
+        },
+        elationSkill: {
+          name: "Scarlet: Elation or Execution",
+          multiplierByStar: [1.4, 1.75, 2.52, 3.92],
+          targets: "all",
+          toughnessDamage: 20,
+          certifiedBangerGain: 5,
+          punchlineBonusPct: 0.5,
+          punchlineCap: 240
+        },
+        talent: {
+          elationFromCritDmgPct: 0.20,
+          masterFoxMultiplier: 0.25,
+          masterFoxVulnerabilityPct: 0.12,
+          masterFoxVulnerabilityTurns: 3,
+          masterFoxEnergyByStar: [10, 20, 30, 40],
+          ultimateDmgAmpPct: 0.02,
+          ultimateDmgAmpMax: 20
+        },
+        hooks: {
+          energyGained: function (ctx) {
+            var self = ctx.self;
+            if (!self.alive || !ctx.unit || ctx.unit.uid !== self.uid || self.energyLoopGuard) {
+              return;
+            }
+            var gain = Math.min(100, ctx.amount || 0);
+            if (gain > 0) {
+              ctx.battle.gainCertifiedBanger(self, gain, 2, self);
+            }
+          },
+          certifiedBangerGained: function (ctx) {
+            var self = ctx.self;
+            if (!self.alive || !ctx.unit) {
+              return;
+            }
+            if (ctx.unit.uid === self.uid) {
+              if (self.energyLoopGuard) {
+                return;
+              }
+              var gain = Math.min(100, ctx.amount || 0);
+              if (gain > 0) {
+                self.energyLoopGuard = true;
+                ctx.battle.gainEnergy(self, gain);
+                self.energyLoopGuard = false;
+              }
+              return;
+            }
+            if (self.position === "off") {
+              var copy = Math.min(100, ctx.amount || 0);
+              if (copy > 0) {
+                ctx.battle.gainCertifiedBanger(self, copy, 2, self);
+              }
+            }
+          },
+          allyAction: function (ctx) {
+            var self = ctx.self;
+            if (!self.alive || !ctx.actor || ctx.actor.uid !== self.uid || ctx.actionId !== "skill") {
+              return;
+            }
+            if (!ctx.battle.hasStatus(self, "certified_banger")) {
+              return;
+            }
+            var target = ctx.target && ctx.target.alive ? ctx.target : ctx.battle.getLiving("enemy")[0];
+            if (!target) {
+              return;
+            }
+            var values = self.kit.skill.elationExtraHitByStar || [0.16];
+            var index = Math.max(0, Math.min(values.length - 1, (self.star || 1) - 1));
+            var multiplier = values[index] * (1 + ctx.battle.getElation(self));
+            ctx.battle.writeLog(self.name + " triggers an additional Physical Elation hit.");
+            ctx.battle.hitEnemy(self, target, multiplier, 0, false);
+          },
+          afterUltimate: function (ctx) {
+            var self = ctx.self;
+            if (!self.alive || ctx.unit.uid !== self.uid) {
+              return;
+            }
+            var battle = ctx.battle;
+            var talent = self.kit.talent || {};
+            battle.applyStatus(self, {
+              id: "petal_rain",
+              name: "Petal Rain",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: talent.ultimateDmgAmpMax || 20,
+              turns: null,
+              data: { dmgPct: talent.ultimateDmgAmpPct || 0.02 }
+            });
+
+            var enemies = battle.getLiving("enemy");
+            if (enemies.length) {
+              battle.writeLog(self.name + " triggers Master Fox.");
+              var foxMultiplier = (talent.masterFoxMultiplier || 0.25) *
+                (1 + battle.getElation(self));
+              enemies.forEach(function (enemy) {
+                battle.hitEnemy(self, enemy, foxMultiplier, 10, false);
+                if (enemy.alive) {
+                  battle.applyStatus(enemy, {
+                    id: "fox_marked",
+                    name: "Fox-Marked",
+                    kind: "debuff",
+                    turns: talent.masterFoxVulnerabilityTurns || 3,
+                    sourceUid: self.uid,
+                    data: { dmgTakenPct: talent.masterFoxVulnerabilityPct || 0.12 }
+                  });
+                }
+              });
+            }
+
+            var energyValues = talent.masterFoxEnergyByStar || [10];
+            var energyIndex = Math.max(0, Math.min(energyValues.length - 1, (self.star || 1) - 1));
+            battle.gainEnergy(self, energyValues[energyIndex]);
+            if (self.kit.elationSkill) {
+              battle.performElationSkill(self);
+            }
+          }
+        }
+      },
+      note: "Both positions. Evanescia is a 2-cost Physical Elation DPS. She loops Energy into Certified Banger and back, copies Certified Banger while off-field, and after her 240-Energy Ultimate triggers Master Fox and an Elation Skill. Elation DMG is approximated with ATK plus the Elation stat; Aha's stat copy and the full Aha Instant system are not implemented yet. Stats and exact values are remake placeholders.",
+      slots: {
+        on: {
+          empowerment: "Petal Rain (Master Fox): Each Ultimate triggers Master Fox, which deals 25% ATK Physical Elation DMG to all enemies, applies Fox-Marked (+12% DMG taken for 3 turns), restores 10/20/30/40 Energy, then triggers Elation Skill. Each Ultimate also permanently grants +2% DMG (max 20 stacks).",
+          abilities: [
+            { slot: "Basic ATK", name: "Syllabus: Pop Quiz", text: "Deals 50% ATK Physical DMG to one enemy and gains 10 shared Punchline." },
+            { slot: "Skill", name: "Discipline: Final Verdict", text: "Deals 300% ATK Physical DMG to one enemy and 150% ATK to adjacent enemies, and gains 10 shared Punchline. While Evanescia holds Certified Banger, she deals an additional Physical Elation hit equal to 16%/20.0%/28.8%/44.8% of her ATK to the target." },
+            { slot: "Ultimate", name: "Swordsong: Absolution Denied", text: "Costs 240 Energy. Deals 160% ATK Physical DMG to all enemies, then 7 hits of 120% ATK to random enemies. Triggers Master Fox, then Elation Skill." },
+            { slot: "Elation Skill", name: "Scarlet: Elation or Execution", text: "Deals 140%/175%/252%/392% ATK Physical Elation DMG to all enemies, gains 5 Certified Banger, and scales with shared Punchline (up to +50% at 240 Punchline)." },
+            { slot: "Talent", name: "Youth: Halcyon Evermore", text: "Gains Elation equal to 20% of her CRIT DMG. When she gains Energy, she gains an equal amount of Certified Banger; when she gains Certified Banger, she gains an equal amount of Energy. Each conversion caps at 100 points per instance. Her Ultimate triggers Master Fox (25% ATK Physical Elation DMG to all enemies, 12% Vulnerability for 3 turns, and 10/20/30/40 Energy) and then an Elation Skill." }
+          ]
+        },
+        off: {
+          empowerment: "Off-Field: When an ally gains Certified Banger, Evanescia copies up to 100 of it and gains equal Energy. Using an Ultimate permanently increases DMG Amplification. She acts automatically using Discipline: Final Verdict and her Ultimate.",
+          abilities: [
+            { slot: "Skill", name: "Discipline: Final Verdict", text: "Acts automatically at off-field speed. Deals 300% ATK Physical DMG to one enemy and 150% ATK to adjacent enemies, and gains 10 shared Punchline. While holding Certified Banger, triggers an additional Physical Elation hit equal to 16%/20.0%/28.8%/44.8% of her ATK." },
+            { slot: "Ultimate", name: "Swordsong: Absolution Denied", text: "Costs 240 Energy. Deals 160% ATK Physical DMG to all enemies, then 7 hits of 120% ATK to random enemies. Triggers Master Fox, Elation Skill and a permanent +2% DMG stack (max 20)." },
+            { slot: "Elation Skill", name: "Scarlet: Elation or Execution", text: "Deals 140%/175%/252%/392% ATK Physical Elation DMG to all enemies, gains 5 Certified Banger, and scales with shared Punchline." },
+            { slot: "Talent", name: "Youth: Halcyon Evermore", text: "Gains Elation equal to 20% of her CRIT DMG. Energy and Certified Banger convert into each other up to 100 points per instance. While off-field, when an ally gains Certified Banger she copies up to 100 of it and gains equal Energy." }
+          ]
+        }
+      }
     }
   ];
 

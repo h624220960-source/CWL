@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 31 implemented characters; 14 have authored combat kits. Other characters use a generic slice profile until ported.
+- 32 implemented characters; 15 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`) and Yao Guang (`allyAction`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`) and Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`).
 
 ### Statuses
 
@@ -418,6 +418,11 @@ The engine now separates two kinds of player-side companion:
 - Yao Guang is the first authored Elation unit. Every 3 player actions grants 20 shared Punchline through the `allyAction` hook. At 100 Punchline she spends it to trigger Aha Instant (150% ATK Lightning DMG to all enemies and +1 Skill Point).
 - Elation follow-ups apply Yao Guang's `empowerment.elationFollowUpDmgPct` (+15%) when the follow-up source has the Elation bond.
 - Generic off-field turns now emit `allyAction` too (as `support`), so Elation action counters and similar triggers see off-field turns. Off-field units default to the star-scaled 200%/250%/300%/350% action speed unless a kit overrides `offFieldSpeedByStar`.
+- Certified Banger is a per-unit status (`certified_banger`) holding stacks equal to its point amount, 2 turns by default, max 999. Helpers: `gainCertifiedBanger(unit, amount, turns, source)`, `getCertifiedBanger(unit)`, `consumeCertifiedBanger(unit, amount)`; gaining it emits `certifiedBangerGained`.
+- `gainEnergy` now emits `energyGained` with the actual gained amount. This lets Evanescia's energy ↔ Certified Banger loop work: her energy gains add Certified Banger (up to 100 per instance), and her Certified Banger gains add Energy while guarded so the conversion does not loop forever. Off-field Evanescia copies up to 100 Certified Banger when an ally gains it.
+- `getElation(unit)` reads `talent.elationFromCritDmgPct` (Evanescia: 20% of CRIT DMG) plus status data.
+- `performElationSkill(unit)` resolves `kit.elationSkill`: star-scaled all-target damage, Elation scaling, optional Punchline scaling, Certified Banger gain, and an `afterElationSkill` event. Elation damage is currently approximated by multiplying ATK-based damage by `1 + getElation(unit)`.
+- Evanescia is a Both-position 2-cost Physical Elation DPS. `basic.punchlineGain` and `skill.punchlineGain` add shared Punchline; `skill.offFieldSpCost` makes her automatic off-field Skill free while the on-field Skill costs 1 SP; `skill.adjacentMultiplier` adds blast damage. Her Skill adds an extra Elation hit while she holds Certified Banger. Her Ultimate triggers Master Fox (25% all-target Elation hit, Fox-Marked +12% DMG taken for 3 turns, 10/20/30/40 Energy) and then an Elation Skill; each Ultimate also adds a permanent Petal Rain stack (+2% DMG, max 20).
 
 ### Kit semantics from the slot text (v0.5)
 
@@ -449,3 +454,5 @@ The engine now separates two kinds of player-side companion:
 - The full Elation bond (Aha unit, random equipment, lottery and Certified Banger state) is future work; the shared Punchline pool is implemented.
 - Hyacine's SPD-to-healing conversion, max-HP/Clear Skies state, Ika's own healing and All-Type RES PEN, and pinned 4.6 ability values are not modelled yet.
 - Hit SFX are synthesized rather than sampled; there is no mute control yet.
+- Evanescia's Aha stat copy and the full Aha Instant / Aha unit system are not modelled. Elation DMG is approximated with ATK damage plus the Elation stat, and Punchline scaling (up to +50% at 240) is a remake placeholder. Master Fox is triggered after her 240-Energy Ultimate as a simplification rather than by a separate 240-Energy accumulation check. Petal Rain is implemented as a permanent `dmgPct` stack.
+- The general "all Elation characters start with 20 Certified Banger" rule found in community notes is not applied at battle start yet.

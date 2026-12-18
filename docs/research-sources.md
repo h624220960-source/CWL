@@ -104,6 +104,21 @@ Still needed: a pinned 4.6 table for her Basic/Skill/Ultimate, memosprite HP/SPD
 
 Design used in the remake: `battle.punchline` is a shared pool; Elation units are detected by the `Elation` bond tag; `gainPunchline`/`spendPunchline` reject non-Elation units; Yao Guang is the first Elation unit wired to it. Full Aha equipment and lottery mechanics are still future work.
 
+## Evanescia / Elation implementation sources
+
+Evanescia landed on 2026-12-19. Sources used:
+
+- Fandom `Evanescia (Zero-Sum Game)`: https://honkai-star-rail.fandom.com/wiki/Evanescia_(Zero-Sum_Game) — confirms 2-cost On/Off Field, Base On/Off Field Strength 125/200/275/350, ability names such as Youth: Halcyon Evermore, Fox-Masked Banter and Petal Rain, the 240-Energy accumulation loop and 2%/20 Ultimate DMG amplification.
+- Fandom `Evanescia (Currency Wars)`: https://honkai-star-rail.fandom.com/wiki/Evanescia_(Currency_Wars) — later mode page; useful for the star-scaled Elation Skill (140/175/252/392%), 5 Certified Banger gain and the 16/20/28.8/44.8% Skill Elation hit.
+- nanoka.cc currency pages: https://hsr.nanoka.cc/currency/role/1505 and /150502 — star tiers, Petal Rain values, Fox-Masked Banter references and Aha stat-copy text.
+- Gachabase (HSR base kit): https://hsr.gachabase.net/characters/1505/evanescia?lang=en — Ultimate 160% + random hits, Energy cost, Energy ↔ Certified Banger conversion and other base-kit details.
+- Icy Veins Evanescia overview/profile: https://www.icy-veins.com/honkai-star-rail/evanescia-profile and https://www.icy-veins.com/honkai-star-rail/news/evanescia-overview-abilities-best-weapon-for-honkai-star-rail/ — Skill extra Elation hit, Ultimate Certified Banger snapshot, Elation from CRIT DMG and Elation Skill mechanics.
+- MEmuplay 4.2 update: https://www.memuplay.com/blog/honkai-star-rail-currency-wars-4-2.html — off-field Certified Banger copy + Energy and ultimate DMG amplification.
+- 17173 Elation bond guide: https://news.17173.com/content/04272026/141124097.shtml — Aha Instant, Elation Skills and Elation bond flow.
+- 17173 Elation mechanic/build article: https://news.17173.com/content/04012026/095051478.shtml — Punchline/CRIT/Elation damage-factor terminology.
+
+Remake placeholders: Aha stat copy, full Aha unit/Aha Instant/Aha equipment, the general 20-starting-Certified-Banger rule, ATK-based Elation damage approximation, Punchline scaling and Master Fox's trigger timing.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.
