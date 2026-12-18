@@ -95,16 +95,29 @@ chars.list.forEach(function (character) {
   });
 
   if (character.combat) {
-    var kit = character.combat;
-    if (!kit.basic || !(kit.basic.multiplier > 0)) {
-      fail(character.id + ": combat.basic.multiplier must be > 0.");
+    var kits = [];
+    if (character.combat.on || character.combat.off) {
+      if (character.combat.on) {
+        kits.push({ label: "on", kit: character.combat.on });
+      }
+      if (character.combat.off) {
+        kits.push({ label: "off", kit: character.combat.off });
+      }
+    } else {
+      kits.push({ label: "default", kit: character.combat });
     }
-    if (!kit.ultimate || !(kit.ultimate.energyCost > 0)) {
-      fail(character.id + ": combat.ultimate.energyCost must be > 0.");
-    }
-    if (kit.maxEnergy !== undefined && !(kit.maxEnergy > 0)) {
-      fail(character.id + ": combat.maxEnergy must be > 0.");
-    }
+    kits.forEach(function (entry) {
+      var kit = entry.kit;
+      if (!kit.basic || !(kit.basic.multiplier > 0)) {
+        fail(character.id + ": combat." + entry.label + ".basic.multiplier must be > 0.");
+      }
+      if (!kit.ultimate || (!(kit.ultimate.energyCost > 0) && !(kit.ultimate.resourceCost > 0))) {
+        fail(character.id + ": combat." + entry.label + ".ultimate needs an energyCost or resourceCost.");
+      }
+      if (kit.maxEnergy !== undefined && !(kit.maxEnergy > 0)) {
+        fail(character.id + ": combat." + entry.label + ".maxEnergy must be > 0.");
+      }
+    });
   }
 });
 

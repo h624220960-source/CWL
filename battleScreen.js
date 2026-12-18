@@ -70,6 +70,17 @@
       .replace(/"/g, "&quot;");
   }
 
+  function kitFor(character, position) {
+    if (!character || !character.combat) {
+      return null;
+    }
+    var combat = character.combat;
+    if (combat.on || combat.off) {
+      return position === "off" ? (combat.off || combat.on) : (combat.on || combat.off);
+    }
+    return combat;
+  }
+
   function elementMeta(element) {
     return DATA.ELEMENTS[element] || { color: "#ffffff", icon: "?" };
   }
@@ -152,6 +163,9 @@
     if (unit.characterId === "qingque") {
       return "Tiles " + unit.tiles + "/4 · Temp SP " + unit.tempSp +
         (unit.hiddenHand ? " · Hidden Hand" : "");
+    }
+    if (unit.characterId === "danhengil") {
+      return "Squama " + ((unit.resources && unit.resources.squama) || 0) + "/4";
     }
     return unit.position === "off" ? "Support" : "On-Field";
   }
@@ -444,8 +458,9 @@
 
   function ultimateName(unit) {
     var character = unit.characterId ? DATA.byId(unit.characterId) : null;
-    return character && character.combat
-      ? character.combat.ultimate.name
+    var kit = kitFor(character, unit.position);
+    return kit && kit.ultimate
+      ? kit.ultimate.name
       : (unit.name + "'s Ultimate");
   }
 
@@ -486,9 +501,9 @@
     }).join("");
   }
 
-  function actionMeta(characterId, actionId, action) {
+  function actionMeta(characterId, actionId, action, position) {
     var character = DATA.byId(characterId);
-    var kit = character ? character.combat : null;
+    var kit = kitFor(character, position || "on");
     if (!kit) {
       return "Generic action";
     }
@@ -536,6 +551,17 @@
       }
       return "A Quartet? Woo-hoo! · " + kit.ultimate.energyCost + " Energy";
     }
+    if (characterId === "danhengil") {
+      if (actionId === "basic") {
+        return action && kit.basic.enhanced && action.name === kit.basic.enhanced.name
+          ? "盘拏耀跃 · 600% / 216% ATK · 4 Squama"
+          : "50% ATK · +1 SP";
+      }
+      if (actionId === "skill") {
+        return "100% ATK · +1 Squama · -1 SP";
+      }
+      return "Azure's Sanctuary · " + kit.ultimate.energyCost + " Energy";
+    }
     if (actionId === "basic") {
       return Math.round(kit.basic.multiplier * 100) + "% ATK · +" + kit.basic.spGain + " SP";
     }
@@ -563,7 +589,7 @@
   function fallbackActionsFor(unit) {
     var characterId = unit ? unit.characterId : PARTY[0];
     var character = DATA.byId(characterId);
-    var kit = character && character.combat ? character.combat : null;
+    var kit = kitFor(character, unit ? unit.position : "on");
     if (!kit) {
       return [
         { id: "basic", name: "Basic ATK", available: false, needsTarget: true },
@@ -602,7 +628,7 @@
         (action.id === "ultimate" ? " battle-action-ultimate" : "") +
         "' data-action='" + esc(action.id) + "'" + (disabled ? " disabled" : "") + ">" +
         "<span class='battle-action-name'>" + esc(action.name) + "</span>" +
-        "<span class='battle-action-meta'>" + esc(actionMeta(characterId, action.id, action)) + "</span>" +
+        "<span class='battle-action-meta'>" + esc(actionMeta(characterId, action.id, action, active ? active.position : "on")) + "</span>" +
         (reason ? "<span class='battle-action-reason'>" + esc(reason) + "</span>" : "") +
         "</button>"
       );
@@ -820,6 +846,11 @@
       resources.push({ label: "Tiles", value: unit.tiles + " / 4" });
       resources.push({ label: "Temporary SP", value: String(unit.tempSp) });
       resources.push({ label: "Hidden Hand", value: unit.hiddenHand ? "Active" : "Inactive" });
+    } else if (unit.characterId === "danhengil") {
+      resources.push({
+        label: "Squama Sacrosancta",
+        value: ((unit.resources && unit.resources.squama) || 0) + " / 4"
+      });
     }
 
     var buffMarkup = "";

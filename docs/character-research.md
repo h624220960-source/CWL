@@ -67,7 +67,7 @@ Star scaling and exact per-level stats remain an open question in `INIT.txt` sec
 }
 ```
 
-The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Kafka, Ruan Mei, Aventurine, Sparkle and Pela; the Character Lab ignores it.
+The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Kafka, Ruan Mei, Aventurine, Sparkle, Pela and Dan Heng • Imbibitor Lunae; the Character Lab ignores it.
 
 Rules used by the lab:
 
@@ -119,8 +119,9 @@ Element assignments for late-4.x units (The Dahlia, Yao Guang, Cipher, Mydei, Ri
 | Aventurine | 2 | Imaginary | On-Field | IPC, Follow-Up ATK, Shield |
 | Sparkle | 2 | Quantum | Off-Field | The Planet of Festivities, Skill Points, Quantum Resonance |
 | Pela | 2 | Ice | Off-Field | Belobog, Debuff |
+| Dan Heng • Imbibitor Lunae | 2 | Imaginary | On-Field | Express Cohort, Xianzhou, Skill Points |
 
-The five 2-cost anchors above ship with authored combat profiles for the run slice. Characters without authored combat data use a generic role profile (`healer`, `buffer`, `debuff`, `shield` or `attacker`) until their kits are ported; that profile is explicitly not 4.6 parity.
+The six 2-cost characters above (Kafka, Ruan Mei, Aventurine, Sparkle, Pela and Dan Heng • Imbibitor Lunae) ship with authored combat profiles for the run slice; Tribbie still uses the generic profile. Characters without authored combat data use a generic role profile (`healer`, `buffer`, `debuff`, `shield` or `attacker`) until their kits are ported; that profile is explicitly not 4.6 parity.
 
 ### Next candidates
 

@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 27 implemented characters; 9 have authored combat kits. Other characters use a generic slice profile until ported.
+- 28 implemented characters; 10 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -376,6 +376,10 @@ Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for 
 - `summonCompanion` reads name, stats and skills from `kit.summon`. `summonGarmentmaker` remains as an alias.
 - Team buffs support `dmgPct`, `atkPct`, `def`, `spd`, `critDmg`, `critRate`, `luckyRate`, `luckyDmg`, `breakEffect`, `breakEfficiency` and `dmgReduction`. Damage, Toughness and break math read those buffs.
 - Ruan Mei's `empowerment.buffBreakEfficiency` adds Break Efficiency to her team buffs; her Skill's Break Effect buff and that Break Efficiency now affect break/toughness math.
+- Position-specific kits: a character's `combat` may be `{ on: {...}, off: {...} }`. `combat.js` and `battleScreen.js` select the variant from the deployed position; flat combat blocks still work.
+- Kit resources (`combat.resources`) are initialized on the unit and shown to the battle UI. `basic.enhanced.resourceCost` turns a Basic ATK into its enhanced form when the resource threshold is met and consumes it.
+- Skill Point spending supports multi-point costs, using team SP first and then temporary SP; `spSpent` carries the amount of team SP spent.
+- Dan Heng • Imbibitor Lunae uses `resources.squama`: Skill/Ultimate grant Squama through the `allyAction` hook, ally SP spending has a chance to grant it through `spSpent`, and 4 Squama upgrade Basic ATK to 盘拏耀跃 (600% main target / 216% others).
 
 ### Kit semantics from the slot text (v0.5)
 

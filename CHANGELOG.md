@@ -14,6 +14,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - `docs/research-sources.md`: archived 4.6 source inventory (Gachabase versioned tutorials, Biligame MediaWiki API, Fandom pages, official notes) and the extraction plan.
 - Combat event bus (`on`/`off`/`emit`), `kit.hooks`, generic status API and a follow-up queue in `combat.js`.
 - Tests for battle events, status lifecycle, team buff stat coverage and deterministic seeded battles.
+- Position-specific combat kits (`combat.on` / `combat.off`) with validation and battle UI selection.
+- Dan Heng • Imbibitor Lunae as a 2-cost On-Field character with authored kit (Squama Sacrosancta resource, enhanced Basic and ally SP triggers).
 
 ### Changed
 
@@ -29,12 +31,16 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Follow-ups can target all enemies, emit `afterFollowUp`, and defer until the current hit finishes; `hitDepth` prevents nested resolution. `spSpent` was added for Skill Point triggers.
 - Run engine exposes `offFieldBonus`, `teamSizeBonus`, `maxOnFieldSlots()` and `maxOffFieldSlots()`, and passes slot limits into battle configuration so equipment can add slots later.
 - Expanded `tools/combat-test.js` and `tools/run-test.js` for the new kit behavior.
+- Basic ATK enhanced forms can use a kit resource cost (`basic.enhanced.resourceCost`); kit resources are initialized from `combat.resources`.
+- Skill Point spending now supports multi-point costs across team SP and temporary SP, and `spSpent` carries the team-SP amount spent.
+- Battle UI resolves position-specific kits and exposes kit resources; Dan Heng's Squama count is displayed.
 
 ### Notes
 
 - Level 10 is the shop-odds cap by design. Scale Management's raised cap still has no effect because the XP table ends at 10; extra deployment is planned through equipment (Wealth Gem / Off-Field slots), which is not implemented yet.
 - Remaining kit gaps are listed in `docs/combat-spec.md` section 15: Technique abilities, Effect RES, and a few exact value distributions.
 - Values not given by the slot text are remake placeholders: Firefly's auto-attack multiplier, Aventurine's follow-up Shield ratio, Sparkle's refund/prize chance and prize table, Pela's DEF reduction, Qingque's Skill DMG stack and Hidden Hand ATK boost.
+- Dan Heng • Imbibitor Lunae's kit is a remake template from the biligame 零和博弈 page; exact SP sequencing and the 4.6 talent additions still need verification. His SPD/HP/ATK/DEF stats and some multipliers are placeholders.
 
 ## 2026-11-17
 

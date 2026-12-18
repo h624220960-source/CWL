@@ -236,6 +236,14 @@
     return character;
   }
 
+  function kitFor(character, position) {
+    var combat = character.combat;
+    if (combat && (combat.on || combat.off)) {
+      return position === "off" ? (combat.off || combat.on) : (combat.on || combat.off);
+    }
+    return combat;
+  }
+
   function getEnemyTemplate(id) {
     var template = DATASET && DATASET.enemies ? DATASET.enemies[id] : null;
     if (!template) {
@@ -386,8 +394,8 @@
       spec = { id: spec, position: "on" };
     }
     var character = getCharacter(spec.id);
-    var kit = character.combat;
     var position = spec.position === "off" ? "off" : "on";
+    var kit = kitFor(character, position);
     var star = spec.star || 1;
     var starTable = DATASET && DATASET.run ? DATASET.run.starMultipliers : null;
     var starMult = starTable && starTable[star] ? starTable[star] : 1;
@@ -466,6 +474,11 @@
     });
     var slot = position === "on" ? onFieldCount + 1 : this.maxOnField + offFieldCount + 1;
     var resources = {};
+    if (kit.resources) {
+      Object.keys(kit.resources).forEach(function (key) {
+        resources[key] = kit.resources[key];
+      });
+    }
     if (kit.ultimate && kit.ultimate.resource) {
       resources[kit.ultimate.resource] = 0;
     }
@@ -1629,8 +1642,14 @@
     var ultimate = unit.kit.ultimate;
     var spCost = skill.spCost || 0;
     var ultimateReady = this.canUseUltimate(unit);
-    var canPaySkill = this.sp >= spCost || (spCost > 0 && unit.tempSp > 0);
+    var canPaySkill = this.sp >= spCost || (spCost > 0 && this.sp + unit.tempSp >= spCost);
     var basicName = unit.kit.basic.name || "Basic ATK";
+    if (unit.kit.basic.enhanced && unit.kit.basic.enhanced.resourceCost) {
+      var costSpec = unit.kit.basic.enhanced.resourceCost;
+      if ((unit.resources[costSpec.resource] || 0) >= costSpec.amount) {
+        basicName = unit.kit.basic.enhanced.name || basicName;
+      }
+    }
     var skillName = skill.name || "Skill";
     var skillReason = canPaySkill ? "" : "Not enough Skill Points.";
 
@@ -1641,7 +1660,7 @@
       if (skill.enhanced) {
         skillName = skill.enhanced.name || skillName;
         var enhancedCost = skill.enhanced.spCost !== undefined ? skill.enhanced.spCost : spCost;
-        canPaySkill = this.sp >= enhancedCost || (enhancedCost > 0 && unit.tempSp > 0);
+        canPaySkill = this.sp >= enhancedCost || (enhancedCost > 0 && this.sp + unit.tempSp >= enhancedCost);
         skillReason = canPaySkill ? "" : "Not enough Skill Points.";
       }
     }
@@ -1757,6 +1776,30 @@
     }
     var basic = unit.kit.basic;
 
+    if (basic.enhanced && basic.enhanced.resourceCost) {
+      var costSpec = basic.enhanced.resourceCost;
+      var currentAmount = unit.resources[costSpec.resource] || 0;
+      if (currentAmount >= costSpec.amount) {
+        unit.resources[costSpec.resource] = currentAmount - costSpec.amount;
+        var resourceBasic = basic.enhanced;
+        this.sp = clamp(this.sp + (resourceBasic.spGain || 0), 0, this.maxSp);
+        this.gainEnergy(unit, resourceBasic.energyGain || 0);
+        this.writeLog(unit.name + " uses " + (resourceBasic.name || "an Enhanced Basic ATK") + ".");
+        this.hitEnemy(unit, target, resourceBasic.multiplier,
+          resourceBasic.toughnessDamage || basic.toughnessDamage, false);
+        if (resourceBasic.otherMultiplier) {
+          var otherEnemies = this.getLiving("enemy").filter(function (enemy) {
+            return enemy.uid !== target.uid;
+          });
+          for (var oe = 0; oe < otherEnemies.length; oe++) {
+            this.hitEnemy(unit, otherEnemies[oe], resourceBasic.otherMultiplier,
+              resourceBasic.toughnessDamage || basic.toughnessDamage, false);
+          }
+        }
+        return;
+      }
+    }
+
     if (unit.completeCombustion && basic.enhanced) {
       var combustionBasic = basic.enhanced;
       this.sp = clamp(this.sp + (combustionBasic.spGain || 0), 0, this.maxSp);
@@ -1838,27 +1881,38 @@
 
   Battle.prototype.spendSkillPoints = function (unit, spCost) {
     if (!spCost || spCost <= 0) {
-      return;
+      return 0;
     }
-    var spentTeamSp = false;
-    if (this.sp > 0) {
-      this.sp = clamp(this.sp - spCost, 0, this.maxSp);
-      spentTeamSp = true;
-    } else if (unit.tempSp > 0) {
+    var remaining = spCost;
+    var teamSpent = Math.min(this.sp, remaining);
+    if (teamSpent > 0) {
+      this.sp = clamp(this.sp - teamSpent, 0, this.maxSp);
+      remaining -= teamSpent;
+    }
+    var tempSpent = 0;
+    while (remaining > 0 && unit.tempSp > 0) {
       unit.tempSp--;
-      this.writeLog(unit.name + " spends 1 temporary Skill Point.");
+      remaining--;
+      tempSpent++;
     }
-    if (!spentTeamSp) {
-      return;
+    if (tempSpent > 0) {
+      this.writeLog(unit.name + " spends " + tempSpent + " temporary Skill Point" +
+        (tempSpent === 1 ? "" : "s") + ".");
     }
-    var refundSource = this.getLiving("player").filter(function (ally) {
-      return ally.kit.talent && ally.kit.talent.spRefundChance;
-    })[0];
-    if (refundSource && this.rng.next() < refundSource.kit.talent.spRefundChance) {
-      this.sp = clamp(this.sp + 1, 0, this.maxSp);
-      this.writeLog(refundSource.name + " refunds 1 Skill Point.");
+    if (remaining > 0) {
+      this.writeLog(unit.name + " could not pay the full Skill Point cost.");
     }
-    this.emit("spSpent", { unit: unit });
+    if (teamSpent > 0) {
+      var refundSource = this.getLiving("player").filter(function (ally) {
+        return ally.kit.talent && ally.kit.talent.spRefundChance;
+      })[0];
+      if (refundSource && this.rng.next() < refundSource.kit.talent.spRefundChance) {
+        this.sp = clamp(this.sp + 1, 0, this.maxSp);
+        this.writeLog(refundSource.name + " refunds 1 Skill Point.");
+      }
+      this.emit("spSpent", { unit: unit, amount: teamSpent });
+    }
+    return spCost - remaining;
   };
 
   Battle.prototype.buffEffective = function (source, buff) {

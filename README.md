@@ -35,7 +35,7 @@ Numeric effects that the snapshot does not contain are marked `placeholder`. Cha
 - `style.css` — styles
 - `data/cw-4.6.js` — canonical dataset: Bonds, equipment, enemies, run tables, Strategies, Environments
 - `script.js` — username, mode selection and Itinerary codex
-- `characters.js` — character kit data (27 implemented)
+- `characters.js` — character kit data (28 implemented)
 - `combat.js` — headless combat engine (On/Off-Field, Bonds, equipment, stars, enemies)
 - `run.js` — headless run engine (economy, shop, merge, deployment, nodes, rating)
 - `battleScreen.js` — combat rendering, sandbox and run battles
@@ -81,8 +81,8 @@ This section is the forward plan. It was written after an audit of the repositor
 
 | Area | Defined in data | Implemented / wired | Still to do |
 | --- | --- | --- | --- |
-| Roster | 71 characters (`costRoster`) | 27 in `characters.js` | 44 missing: 9 two-cost, 14 three-cost, 13 four-cost, 8 five-cost |
-| Combat kits | 71 need authored kits | 9 authored (Firefly, Aglaea, Feixiao, Qingque, Kafka, Ruan Mei, Aventurine, Sparkle, Pela) | 62: 44 new characters plus 18 existing characters on the generic profile |
+| Roster | 71 characters (`costRoster`) | 28 in `characters.js` | 43 missing: 8 two-cost, 14 three-cost, 13 four-cost, 8 five-cost |
+| Combat kits | 71 need authored kits | 10 authored (Firefly, Aglaea, Feixiao, Qingque, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae) | 61: 43 new characters plus 18 existing characters on the generic profile |
 | Bonds | 25 regular + 4 independent | 8 wired (Day Demigod, Cosmic Scholar, Break, Follow-Up ATK, Energy, DoT, Heal, Shield) | 17 regular bonds and all 4 independent bonds |
 | Investment Strategies | 40 | 4 have run/combat effects | 36 |
 | Investment Environments | 17 | 8 have run/combat effects | 9, including the Age environments and Expert Advisor unlock environments |
@@ -109,7 +109,7 @@ The project has two finish lines, and the roadmap respects both:
 | 0. Stabilise | Clean baseline | Review and commit the working-tree changes; correct stale README/CHANGELOG dates; add this roadmap link to the changelog | Clean tree, all tests pass |
 | 1. Data ledger | Make every gap explicit | Add `docs/gap-matrix.md` with one row per character, bond, strategy, environment, equipment and enemy; mark provenance and missing mechanics; extend `tools/validate-data.js` to enforce provenance and member-name consistency | Every data entry has a status; validator refuses incomplete entries |
 | 2. Engine core | Stop hand-coding one-offs | Extract a combat event/status framework (`onBattleStart`, `onTurnStart`, `onAttack`, `onHit`, `onBreak`, `onUltimate`, `onDeath`, `onAllyAction`); add status stacks, marks, shields, DoT, countdowns, summons/memosprites and a follow-up queue; keep deterministic seeded RNG; add golden-log regression tests | Old 9 kits still behave identically; new effects can be declared in data instead of bespoke branches |
-| 3. Roster | 71/71 characters | Author kits and combat profiles in cost order: remaining 2-cost (9), 3-cost (14), 4-cost (13), 5-cost (8), then upgrade the 18 generic-profile units to authored kits; batch 1-3 characters per change with tests | Character Lab shows all 71; `validate-data` reports 71 authored kits; every kit has a combat test |
+| 3. Roster | 71/71 characters | Author kits and combat profiles in cost order: remaining 2-cost (8), 3-cost (14), 4-cost (13), 5-cost (8), then upgrade the 18 generic-profile units to authored kits; batch 1-3 characters per change with tests | Character Lab shows all 71; `validate-data` reports 71 authored kits; every kit has a combat test |
 | 4. Bonds and investments | Close the synergy layer | Wire the 17 missing Bonds and 4 independent Bonds; implement the remaining 36 Strategies and 9 Environments; build the shared modifier pipeline (stat, economy, shop, reward, difficulty) | Every listed Bond/Strategy/Environment has an effect; run tests cover activation and stacking |
 | 5. Equipment | Complete the item layer | Advanced synthesis (2 basic -> advanced), privileged upgrade, Emblem crafting (gems + basic), Gems, Wealth Gem, consumables (Wrench, Furnace, Projector, Good Fortune Token, Privilege Card), recommended-gear hints, 3-slot UI | All items obtainable and usable in a run; gear state survives merge/swap |
 | 6. Run and meta | Beyond the slice | Overclock Gambit configuration and shorter node set; rank ladder A0-A8 and difficulty scaling; Expert Advisor unlock path and store integration; boss pool; localStorage run save/resume and export/import; run history | Player can choose Standard vs Overclock, climb ranks, save and resume, and unlock an Expert Advisor |
@@ -118,7 +118,7 @@ The project has two finish lines, and the roadmap respects both:
 
 ### Effort estimate
 
-Estimates assume one coding agent plus a human reviewing and making design calls. "Tokens" means total model throughput (reasoning, file reads, edits, test cycles, retries), not the size of one context window. Baseline repository is about 14,600 lines / ~122k tokens of source and docs; 9 of 27 characters currently have authored kits, so the estimate is anchored to the measured cost of the existing slice.
+Estimates assume one coding agent plus a human reviewing and making design calls. "Tokens" means total model throughput (reasoning, file reads, edits, test cycles, retries), not the size of one context window. Baseline repository is about 14,600 lines / ~122k tokens of source and docs; 10 of 28 characters currently have authored kits, so the estimate is anchored to the measured cost of the existing slice.
 
 | Phase | Tokens (LLM total) | Agent wall-clock | Human review |
 | --- | --- | --- | --- |
@@ -154,6 +154,7 @@ That is roughly 4-7 weeks of full-time work, or 10-16 weeks at 20 h/week, assumi
 ### Progress
 
 - 2026-12-18: roadmap and gap ledger committed; combat event bus, kit hooks, status API, follow-up queue and generic summon/Supreme Stance wiring added; all nine authored kits aligned with their slot text (including Aglaea Seam Stitch, Firefly Complete Combustion, Feixiao Flying Aureus, Qingque suits/Hidden Hand and Sparkle's SP draw); run slots exposed through bonus fields for future equipment; 4.6 research sources catalogued.
+- 2026-12-18: Dan Heng • Imbibitor Lunae (2-cost) added with Squama Sacrosancta stacks and an enhanced Basic; position-specific combat kits (`combat.on`/`combat.off`), kit resource display and robust multi-SP spending are in place.
 
 ### Working conventions
 

@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 27 / 71 (38%) | 44 characters |
-| Authored combat kits | 9 / 71 (13%) | 62 (incl. 18 generic profiles) |
+| Roster | 28 / 71 (39%) | 43 characters |
+| Authored combat kits | 10 / 71 (14%) | 61 (incl. 18 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -46,12 +46,12 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Moze | yes | generic profile | Wolf Hunt, Follow-Up ATK |
 | Gallagher | yes | generic profile | Break, The Planet of Festivities, Heal |
 
-### 2-cost — 6 / 15 (40%)
+### 2-cost — 7 / 15 (47%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
 | Kafka | yes | authored | Stellaron Hunters, DoT |
-| Dan Heng • Imbibitor Lunae | no | — | Xianzhou, Express Cohort, Skill Points |
+| Dan Heng • Imbibitor Lunae | yes | authored | Express Cohort, Xianzhou, Skill Points |
 | Lingsha | no | — | Wolf Hunt, Break, Heal |
 | Argenti | no | — | Galactic Voyager, AoE ATK |
 | Ruan Mei | yes | authored | Break, Cosmic Scholar |
@@ -121,12 +121,12 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 
 | Bond | Type | Implemented | Members ready | Provenance |
 | --- | --- | --- | --- | --- |
-| Xianzhou | faction | no | 2 / 7 | documented |
+| Xianzhou | faction | no | 3 / 7 | documented |
 | Wolf Hunt | faction | no | 2 / 6 | documented |
 | Night Demigod | faction | no | 2 / 7 | documented |
 | Day Demigod | faction | yes | 2 / 6 | placeholder |
 | Belobog | faction | no | 0 / 4 | documented |
-| Express Cohort | faction | no | 1 / 10 | documented |
+| Express Cohort | faction | no | 2 / 10 | documented |
 | Cosmic Scholar | faction | yes | 3 / 5 | placeholder |
 | Galactic Voyager | faction | no | 0 / 6 | documented |
 | The Planet of Festivities | faction | no | 2 / 5 | documented |
@@ -141,7 +141,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Bloodflame | school | no | 1 / 7 | documented |
 | Elation | school | no | 1 / 5 | documented |
 | Debuff | school | no | 2 / 6 | documented |
-| Skill Points | school | no | 2 / 6 | documented |
+| Skill Points | school | no | 3 / 6 | documented |
 | DoT | school | yes | 3 / 5 | placeholder |
 | Quantum Resonance | school | no | 2 / 4 | documented |
 | Heal | school | yes | 1 / 6 | placeholder |

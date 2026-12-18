@@ -779,6 +779,105 @@ function runAutoBattle(options) {
   }), "Qingque Ultimate tiles should all share a suit");
 })();
 
+(function testDanHengImbibitorLunae() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "danhengil", position: "on" }],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 37,
+    startSp: 5,
+    turnLimitAV: 5000
+  });
+  var dhil = battle.players[0];
+  var enemy = battle.enemies[0];
+  battle.enemies.forEach(function (target) {
+    target.hp = 99999;
+    target.maxHp = 99999;
+  });
+
+  assert(battle.waitingForPlayer && battle.waitingForPlayer.uid === dhil.uid,
+    "DHIL should be waiting for a player action");
+  battle.performAction("skill", enemy.uid, { autoStep: false });
+  assert.strictEqual(dhil.resources.squama, 1, "Fulgurant Leap should grant 1 Squama Sacrosancta");
+
+  dhil.resources.squama = 4;
+  var logBefore = battle.log.length;
+  battle.useBasic(dhil, enemy);
+  assert(battle.log.slice(logBefore).some(function (entry) {
+    return entry.text.indexOf("盘拏耀跃") !== -1;
+  }), "4 Squama should turn the Basic ATK into 盘拏耀跃");
+  assert.strictEqual(dhil.resources.squama, 0, "the Enhanced Basic should consume 4 Squama");
+
+  dhil.energy = dhil.maxEnergy;
+  battle.useUltimateFree(dhil.uid, enemy.uid);
+  assert.strictEqual(dhil.resources.squama, 1, "Azure's Sanctuary should grant 1 Squama");
+})();
+
+(function testDanHengAllySkillPointTalent() {
+  var battle = Combat.createBattle({
+    party: ["danhengil", "qingque"],
+    enemies: ["debtCollector"],
+    seed: 38,
+    startSp: 5
+  });
+  var dhil = battle.players.filter(function (player) {
+    return player.characterId === "danhengil";
+  })[0];
+  var qingque = battle.players.filter(function (player) {
+    return player.characterId === "qingque";
+  })[0];
+  battle.rng.next = function () { return 0; };
+  battle.spendSkillPoints(qingque, 1);
+  assert.strictEqual(dhil.resources.squama, 1,
+    "another ally's Skill Point spend should be able to grant Squama");
+})();
+
+(function testPositionSpecificCombatKits() {
+  var Chars = require("../characters.js");
+  var ruanmei = Chars.byId("ruanmei");
+  var original = ruanmei.combat;
+  var onKit = JSON.parse(JSON.stringify(original));
+  var offKit = JSON.parse(JSON.stringify(original));
+  onKit.positionTagForTest = "on";
+  offKit.positionTagForTest = "off";
+  ruanmei.combat = { on: onKit, off: offKit };
+  var onBattle;
+  var offBattle;
+  try {
+    onBattle = Combat.createBattle({
+      roster: [{ id: "ruanmei", position: "on" }],
+      enemies: ["debtCollector"],
+      seed: 39
+    });
+    offBattle = Combat.createBattle({
+      roster: [{ id: "ruanmei", position: "off" }],
+      enemies: ["debtCollector"],
+      seed: 39
+    });
+  } finally {
+    ruanmei.combat = original;
+  }
+  assert.strictEqual(onBattle.players[0].kit.positionTagForTest, "on",
+    "On-Field should select combat.on");
+  assert.strictEqual(offBattle.players[0].kit.positionTagForTest, "off",
+    "Off-Field should select combat.off");
+})();
+
+(function testMultiSkillPointSpend() {
+  var battle = Combat.createBattle({
+    party: ["qingque"],
+    enemies: ["debtCollector"],
+    seed: 40,
+    startSp: 1
+  });
+  var qingque = battle.players[0];
+  battle.sp = 1;
+  qingque.tempSp = 2;
+  var spent = battle.spendSkillPoints(qingque, 2);
+  assert.strictEqual(spent, 2, "the full multi-SP cost should be spent");
+  assert.strictEqual(battle.sp, 0, "team SP should be consumed first");
+  assert.strictEqual(qingque.tempSp, 1, "remaining cost should come from temporary SP");
+})();
+
 console.log("Combat tests passed.");
 
 

@@ -1196,6 +1196,109 @@
           ]
         }
       }
+    },
+    {
+      id: "danhengil",
+      name: "Dan Heng • Imbibitor Lunae",
+      cost: 2,
+      element: "Imaginary",
+      path: "Destruction",
+      position: "on",
+      bonds: ["Express Cohort", "Xianzhou", "Skill Points"],
+      stats: { hp: 1150, atk: 650, def: 420, spd: 102 },
+      combat: {
+        initials: "DH",
+        maxEnergy: 140,
+        startEnergy: 70,
+        resources: { squama: 0 },
+        basic: {
+          name: "Transcendence",
+          multiplier: 0.5,
+          targets: 1,
+          energyGain: 20,
+          spGain: 1,
+          toughnessDamage: 20,
+          enhanced: {
+            name: "盘拏耀跃",
+            multiplier: 6.0,
+            otherMultiplier: 2.16,
+            energyGain: 0,
+            spGain: 0,
+            toughnessDamage: 20,
+            resourceCost: { resource: "squama", amount: 4 }
+          }
+        },
+        skill: {
+          name: "Fulgurant Leap",
+          multiplier: 1.0,
+          targets: 1,
+          energyGain: 30,
+          spCost: 1,
+          toughnessDamage: 20
+        },
+        ultimate: {
+          name: "Azure's Sanctuary",
+          multiplier: 1.8,
+          targets: "all",
+          energyCost: 140,
+          toughnessDamage: 20
+        },
+        talent: {
+          squamaMax: 4,
+          squamaChance: 0.30,
+          squamaOnSkill: 1,
+          squamaOnUltimate: 1
+        },
+        hooks: {
+          allyAction: function (ctx) {
+            if (!ctx.self.alive || ctx.actor.uid !== ctx.self.uid) {
+              return;
+            }
+            if (ctx.actionId !== "skill" && ctx.actionId !== "ultimate") {
+              return;
+            }
+            var talent = ctx.self.kit.talent;
+            var amount = ctx.actionId === "skill"
+              ? (talent.squamaOnSkill || 0) : (talent.squamaOnUltimate || 0);
+            if (!amount) {
+              return;
+            }
+            var max = talent.squamaMax || 4;
+            ctx.self.resources.squama = Math.min(max, (ctx.self.resources.squama || 0) + amount);
+            ctx.battle.writeLog(ctx.self.name + " gains " + amount + " Squama Sacrosancta (" +
+              ctx.self.resources.squama + "/" + max + ").");
+          },
+          spSpent: function (ctx) {
+            if (!ctx.self.alive || !ctx.unit || ctx.unit.uid === ctx.self.uid) {
+              return;
+            }
+            var talent = ctx.self.kit.talent;
+            if (ctx.battle.rng.next() >= (talent.squamaChance || 0)) {
+              return;
+            }
+            var max = talent.squamaMax || 4;
+            if ((ctx.self.resources.squama || 0) >= max) {
+              return;
+            }
+            ctx.self.resources.squama += 1;
+            ctx.battle.writeLog(ctx.unit.name + "'s Skill Point spend grants " + ctx.self.name +
+              " 1 Squama Sacrosancta (" + ctx.self.resources.squama + "/" + max + ").");
+          }
+        }
+      },
+      note: "Position-locked. On-Field Dan Heng • Imbibitor Lunae is the 2-cost Skill Point carry. The kit is a remake template based on the 零和博弈 wiki; exact SP sequencing and the 4.6 talent additions still need verification.",
+      slots: {
+        on: {
+          empowerment: "Dragon's Reverse Scale (Currency Wars): allies' Skill Point spending can grant Squama Sacrosancta (max 4). At 4 stacks, his next Basic ATK becomes 盘拏耀跃, hitting the main target and all other enemies.",
+          abilities: [
+            { slot: "Basic ATK", name: "Transcendence", text: "Deals 50% ATK Imaginary DMG to one enemy." },
+            { slot: "Enhanced Basic", name: "盘拏耀跃", text: "Consumes 4 Squama Sacrosancta to deal 600% ATK Imaginary DMG to the target and 216% ATK to all other enemies." },
+            { slot: "Skill", name: "Fulgurant Leap", text: "Deals 100% ATK Imaginary DMG to one enemy and gains 1 Squama Sacrosancta." },
+            { slot: "Ultimate", name: "Azure's Sanctuary", text: "Deals 180% ATK Imaginary DMG to all enemies and gains 1 Squama Sacrosancta." },
+            { slot: "Talent", name: "Righteous Heart", text: "When another ally spends a Skill Point, 30% chance to gain 1 Squama Sacrosancta (max 4)." }
+          ]
+        }
+      }
     }
   ];
 
