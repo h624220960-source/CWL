@@ -2634,7 +2634,9 @@
     if (ultimate.followUp) {
       var followTarget = target && target.alive ? target : living[0];
       if (followTarget) {
-        this.hitEnemy(unit, followTarget, ultimate.followUp.multiplier, ultimate.toughnessDamage, false);
+        var ultimateFollowMultiplier = ultimate.followUp.multiplier *
+          (1 + this.getElationFollowUpBonus(unit));
+        this.hitEnemy(unit, followTarget, ultimateFollowMultiplier, ultimate.toughnessDamage, false);
         this.emit("afterFollowUp", {
           source: unit,
           target: followTarget,
