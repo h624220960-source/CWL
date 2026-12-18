@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 32 / 71 (45%) | 39 characters |
-| Authored combat kits | 15 / 71 (21%) | 56 (incl. 17 generic profiles) |
+| Roster | 33 / 71 (46%) | 38 characters |
+| Authored combat kits | 16 / 71 (23%) | 55 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -46,7 +46,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Moze | yes | generic profile | Wolf Hunt, Follow-Up ATK |
 | Gallagher | yes | generic profile | Break, The Planet of Festivities, Heal |
 
-### 2-cost — 11 / 15 (73%)
+### 2-cost — 12 / 15 (80%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Hyacine | yes | authored | Day Demigod, Heal, Bloodflame |
 | Dan Heng • Permansor Terrae | no | — | Night Demigod, Shield |
 | Ashveil | no | — | Galaxy Ranger, Follow-Up ATK |
-| Mortenax Blade | no | — | Stellaron Hunters, Bloodflame, Debuff |
+| Mortenax Blade | yes | authored | Stellaron Hunters, Bloodflame, Debuff |
 | Evanescia | yes | authored | Galactic Voyager, Elation |
 | Gilgamesh | no | — | Holy Grail of Destiny, Energy |
 | Pela | yes | authored | Belobog, Debuff |
@@ -130,7 +130,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Cosmic Scholar | faction | yes | 3 / 5 | placeholder |
 | Galactic Voyager | faction | no | 2 / 6 | documented |
 | The Planet of Festivities | faction | no | 2 / 5 | documented |
-| Stellaron Hunters | faction | no | 2 / 4 | documented |
+| Stellaron Hunters | faction | no | 3 / 4 | documented |
 | Holy Grail of Destiny | faction | no | 1 / 4 | documented |
 | Galaxy Ranger | faction | no | 1 / 4 | documented |
 | IPC | faction | no | 2 / 3 | documented |
@@ -138,9 +138,9 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Follow-Up ATK | school | yes | 3 / 7 | placeholder |
 | Energy | school | yes | 2 / 11 | placeholder |
 | AoE ATK | school | no | 4 / 7 | documented |
-| Bloodflame | school | no | 2 / 7 | documented |
+| Bloodflame | school | no | 3 / 7 | documented |
 | Elation | school | no | 2 / 5 | documented |
-| Debuff | school | no | 2 / 6 | documented |
+| Debuff | school | no | 3 / 6 | documented |
 | Skill Points | school | no | 3 / 6 | documented |
 | DoT | school | yes | 3 / 5 | placeholder |
 | Quantum Resonance | school | no | 2 / 4 | documented |

@@ -15,6 +15,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Evanescia as a 2-cost Both-position Physical Elation DPS: Energy ↔ Certified Banger loop, off-field Certified Banger copy, shared Punchline generation, Master Fox, Elation Skill, Petal Rain and Fox-Marked vulnerability.
 - Shared Certified Banger helpers (`gainCertifiedBanger`, `getCertifiedBanger`, `consumeCertifiedBanger`), `energyGained` events, `getElation`, and generic `performElationSkill`.
 - Skill blast support (`skill.adjacentMultiplier`), shared Punchline gain on Basic/Skill (`punchlineGain`), off-field Skill SP override (`offFieldSpCost`) and per-extra-hit Toughness values.
+- Mortenax Blade as a 2-cost off-field Fire/Nihility unit: battle-start Zone, Balefire Bind, max-HP Skill, Charge-triggered follow-up Skill and Zone damage bonuses.
+- Generic Zone support (`kit.zone`, `deployZone`, `getZoneDamageBonus`, `getZoneUltimateDamageBonus`), `autoOffFieldUltimate`, `skill.maxHpDamagePct`, `skill.requireHpAbove` and max-HP-based Skill damage.
 
 ### Changed
 
@@ -31,6 +33,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Hit SFX are synthesized rather than sampled; there is no mute control yet.
 - Damage number tags may appear together (for example CRIT + LUCKY).
 - Evanescia's Master Fox is simplified to trigger after her 240-Energy Ultimate rather than from a separate 240-energy accumulation check. Elation DMG is approximated with ATK damage plus the Elation stat; her Elation Skill's Punchline scaling is a remake placeholder. The full Aha unit, Aha Instant, Aha equipment, Aha stat copy and the general 20-starting-Certified-Banger rule are not implemented.
+- Mortenax Blade's live 4.6 kit includes temporary pre-battle equipment (and a privilege upgrade if already equipped with 3 items); that is still deferred. The Zone, Balefire Bind, max-HP Skill and Charge follow-up work without it. Zone duration (3 turns), Balefire values, Charge threshold and the 4.6 Stellaron Hunters interaction are not fully pinned; the extra Skill bypasses the follow-up queue.
 
 ## 2026-12-18
 

@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 32 implemented characters; 15 have authored combat kits. Other characters use a generic slice profile until ported.
+- 33 implemented characters; 16 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`) and Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`) and Mortenax Blade (`battleStart`, `allyAction`).
 
 ### Statuses
 
@@ -437,6 +437,15 @@ The engine now separates two kinds of player-side companion:
 - Qingque: Tiles are tracked as suits (3 suits, max 4). Any ally's turn start draws 1 tile; starting her turn with 4 matching suits consumes them and enters Hidden Hand (ATK boost). Hidden Hand turns Basic into Cherry on Top! (300% target / 100% adjacent, no SP recovery) and ends after that attack. Skill draws 2 tiles, adds up to 4 stacks of temporary DMG and does not end her turn. Ultimate costs 140 Energy and grants 4 tiles of one suit. Basic discards one tile from the least-held suit.
 - Feixiao's old Prey follow-up and `rayThreshold` fields were removed from her kit.
 
+### Zone and Mortenax Blade
+
+- `kit.zone` plus `deployZone(unit)` creates a `blade_zone` status on the owner and applies Balefire Bind (`defReduction`, `dmgTakenPct`, duration) to all living enemies. The Zone owner's status supplies the duration (currently 3 turns).
+- `getZoneDamageBonus(attacker)` adds the star-scaled team DMG bonus to every player-side attacker plus the owner's additional self DMG bonus. `getZoneUltimateDamageBonus(attacker)` adds the star-scaled Ultimate DMG bonus to Ultimate attack multipliers in `useUltimate` (main hits, multi-hit sequences, extra hits and Ultimate follow-ups).
+- `autoOffFieldUltimate: false` lets an automatic off-field kit use only its Skill while still having an Ultimate for external triggers. Mortenax Blade opens the Zone from his `battleStart` hook and never spends energy automatically.
+- Mortenax Blade is the 2-cost off-field Fire/Nihility unit. His Skill consumes 15% max HP and deals Fire DMG equal to 72% max HP to all enemies; `skill.maxHpDamagePct` converts that into the engine's ATK-based damage path, and `skill.requireHpAbove` blocks using it at 1 HP. His `skill.offFieldSpCost` is 0.
+- His Talent grants 1 Charge when an ally attacks and refreshes Balefire Bind on that target; at 9 Charge he consumes the Charge, uses an extra Skill as a Follow-Up ATK, and restores 25 Energy. The extra Skill is resolved directly (not through the follow-up queue).
+- The temporary pre-battle equipment from the live kit is intentionally deferred; see `docs/design-notes.md`. Zone duration, Charge threshold, values and the 4.6 Stellaron Hunters interaction are not pinned yet.
+
 ### Damage events, floating numbers, and SFX
 
 - `recordDamage(..., source)` stores `sourceUid`, `sourceCharacterId` and `sourceSide` alongside amount, element, crit, lucky and kind. Summons and puppets resolve `sourceCharacterId` to their owner; DoTs use the stored `sourceUid`.
@@ -456,3 +465,4 @@ The engine now separates two kinds of player-side companion:
 - Hit SFX are synthesized rather than sampled; there is no mute control yet.
 - Evanescia's Aha stat copy and the full Aha Instant / Aha unit system are not modelled. Elation DMG is approximated with ATK damage plus the Elation stat, and Punchline scaling (up to +50% at 240) is a remake placeholder. Master Fox is triggered after her 240-Energy Ultimate as a simplification rather than by a separate 240-Energy accumulation check. Petal Rain is implemented as a permanent `dmgPct` stack.
 - The general "all Elation characters start with 20 Certified Banger" rule found in community notes is not applied at battle start yet.
+- Mortenax Blade's temporary pre-battle equipment is deferred. His Zone duration (3 turns), Balefire Bind values, Charge threshold (9) and star-scaled Zone values are remake placeholders; the 4.6 Stellaron Hunters bond interaction and the exact condition for his extra Skill are not fully pinned. His extra Skill bypasses the follow-up queue, so effects keyed to `afterFollowUp` do not see it.

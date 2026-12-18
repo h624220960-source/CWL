@@ -1059,7 +1059,7 @@
     if (!target) {
       return;
     }
-    if (this.canUseUltimate(unit)) {
+    if (unit.kit.autoOffFieldUltimate !== false && this.canUseUltimate(unit)) {
       this.useUltimate(unit, target);
       this.emit("allyAction", { actor: unit, actionId: "ultimate", target: target });
       return;
@@ -1136,7 +1136,8 @@
     }
     var raw = this.getAtk(attacker) * multiplier;
     var bonuses = 1 + sumBuff(attacker, "dmgPct") + (attacker.dmgPct || 0) +
-      (attacker.tempDmgPct || 0) + puppetDmgPct + sumStatusData(attacker, "dmgPct");
+      (attacker.tempDmgPct || 0) + puppetDmgPct + sumStatusData(attacker, "dmgPct") +
+      this.getZoneDamageBonus(attacker);
     var defReduction = clamp(sumStatusData(target, "defReduction"), 0, 0.9);
     var dmgTakenPct = sumStatusData(target, "dmgTakenPct");
     var defense = 1000 / (1000 + this.getDef(target) * (1 - defReduction));
@@ -2313,6 +2314,80 @@
     return elation;
   };
 
+  Battle.prototype.getZoneDamageBonus = function (attacker) {
+    if (!attacker || attacker.side === "enemy") {
+      return 0;
+    }
+    var bonus = 0;
+    var self = this;
+    this.players.forEach(function (player) {
+      if (!player.alive || !self.hasStatus(player, "blade_zone") ||
+          !player.kit || !player.kit.zone) {
+        return;
+      }
+      var zone = player.kit.zone;
+      bonus += zone.teamDmgPctByStar
+        ? byStar(zone.teamDmgPctByStar, player.star, 0)
+        : (zone.teamDmgPct || 0);
+      if (attacker.uid === player.uid) {
+        bonus += zone.selfDmgPctByStar
+          ? byStar(zone.selfDmgPctByStar, player.star, 0)
+          : (zone.selfDmgPct || 0);
+      }
+    });
+    return bonus;
+  };
+
+  Battle.prototype.getZoneUltimateDamageBonus = function (attacker) {
+    if (!attacker || attacker.side === "enemy") {
+      return 0;
+    }
+    var bonus = 0;
+    var self = this;
+    this.players.forEach(function (player) {
+      if (!player.alive || !self.hasStatus(player, "blade_zone") ||
+          !player.kit || !player.kit.zone) {
+        return;
+      }
+      var zone = player.kit.zone;
+      bonus += zone.ultimateDmgPctByStar
+        ? byStar(zone.ultimateDmgPctByStar, player.star, 0)
+        : (zone.ultimateDmgPct || 0);
+    });
+    return bonus;
+  };
+
+  Battle.prototype.deployZone = function (unit) {
+    var zone = unit && unit.kit && unit.kit.zone;
+    if (!zone) {
+      return;
+    }
+    this.applyStatus(unit, {
+      id: "blade_zone",
+      name: zone.name || "Zone",
+      kind: "buff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: zone.turns || 3,
+      sourceUid: unit.uid
+    });
+    var self = this;
+    this.getLiving("enemy").forEach(function (enemy) {
+      self.applyStatus(enemy, {
+        id: "balefire_bind",
+        name: "Balefire Bind",
+        kind: "debuff",
+        turns: zone.balefireTurns || 4,
+        sourceUid: unit.uid,
+        data: {
+          defReduction: zone.balefireDefReduction || 0.2,
+          dmgTakenPct: zone.balefireDmgTakenPct || 0.3
+        }
+      });
+    });
+    this.writeLog(unit.name + " deploys " + (zone.name || "Zone") + ".");
+  };
+
   Battle.prototype.getCertifiedBanger = function (unit) {
     var status = this.getStatus(unit, "certified_banger");
     return status ? (status.stacks || 0) : 0;
@@ -2556,6 +2631,11 @@
       return;
     }
 
+    if (skill.requireHpAbove && unit.hp <= skill.requireHpAbove) {
+      this.writeLog(unit.name + " cannot use " + skill.name + " at " + unit.hp + " HP.");
+      return;
+    }
+
     this.spendSkillPoints(unit, spCost);
     this.gainEnergy(unit, (skill.energyGain || 0) +
       (skill.energyGainPct ? unit.maxEnergy * skill.energyGainPct : 0));
@@ -2568,6 +2648,10 @@
 
     var multiplier = skill.multiplier;
     var targets = skill.targets;
+
+    if (skill.maxHpDamagePct) {
+      multiplier = (unit.maxHp * skill.maxHpDamagePct) / Math.max(1, this.getAtk(unit));
+    }
 
     if (skill.lowHpThreshold && unit.hp / unit.maxHp <= skill.lowHpThreshold) {
       multiplier = skill.lowHpMultiplier;
@@ -2687,6 +2771,13 @@
       return;
     }
 
+    if (ultimate.type === "zone") {
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      this.deployZone(unit);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
     if (ultimate.type === "supremeStance") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
       this.summonCompanion(unit);
@@ -2710,11 +2801,13 @@
     }
 
     var multiplier = ultimate.multiplier || 1;
+    var ultimateZoneFactor = 1 + this.getZoneUltimateDamageBonus(unit);
     if (ultimate.enhancedFirst && !unit.ultimateUsed) {
       multiplier *= ultimate.enhancedFirst;
       unit.ultimateUsed = true;
       this.writeLog(unit.name + "'s first Ultimate is enhanced.");
     }
+    multiplier *= ultimateZoneFactor;
 
     this.writeLog(unit.name + " uses " + ultimate.name + ".");
     var living = this.getLiving("enemy");
@@ -2731,7 +2824,8 @@
           if (!hitTarget.alive) {
             break;
           }
-          var hitValue = h === totalHits - 1 ? finalMultiplier : hitMultiplier;
+          var hitValue = (h === totalHits - 1 ? finalMultiplier : hitMultiplier) *
+            ultimateZoneFactor;
           var restoredBreak = 0;
           if (breakEff && !hitTarget.broken) {
             unit.breakEfficiency += breakEff;
@@ -2790,7 +2884,7 @@
             extraTarget = this.rng.pick(extraPool);
           }
           if (extraTarget) {
-            this.hitEnemy(unit, extraTarget, extraGroup.multiplier,
+            this.hitEnemy(unit, extraTarget, extraGroup.multiplier * ultimateZoneFactor,
               extraGroup.toughnessDamage !== undefined
                 ? extraGroup.toughnessDamage
                 : ultimate.toughnessDamage, false);
@@ -2808,7 +2902,7 @@
       var followTarget = target && target.alive ? target : living[0];
       if (followTarget) {
         var ultimateFollowMultiplier = ultimate.followUp.multiplier *
-          (1 + this.getElationFollowUpBonus(unit));
+          (1 + this.getElationFollowUpBonus(unit)) * ultimateZoneFactor;
         this.hitEnemy(unit, followTarget, ultimateFollowMultiplier, ultimate.toughnessDamage, false);
         this.emit("afterFollowUp", {
           source: unit,

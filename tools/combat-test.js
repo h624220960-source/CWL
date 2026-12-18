@@ -1310,6 +1310,99 @@ function runAutoBattle(options) {
     "The copied Certified Banger should restore an equal amount of Energy");
 })();
 
+(function testMortenaxBladeZone() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "mortenaxblade", position: "off" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 56,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var blade = battle.players.filter(function (player) {
+    return player.characterId === "mortenaxblade";
+  })[0];
+  assert(battle.hasStatus(blade, "blade_zone"),
+    "Mortenax Blade should deploy the Zone at battle start");
+  assert(battle.hasStatus(battle.enemies[0], "balefire_bind"),
+    "Zone deployment should apply Balefire Bind");
+  var bind = battle.getStatus(battle.enemies[0], "balefire_bind");
+  assert.strictEqual(bind.data.defReduction, 0.2,
+    "Balefire Bind should reduce DEF by 20%");
+  assert.strictEqual(bind.data.dmgTakenPct, 0.3,
+    "Balefire Bind should increase DMG taken by 30%");
+  assert(Math.abs(battle.getZoneDamageBonus(blade) - 1.0) < 0.001,
+    "1-star Zone should give +40% team DMG and +60% self DMG");
+  assert(Math.abs(battle.getZoneUltimateDamageBonus(blade) - 0.6) < 0.001,
+    "1-star Zone should give +60% Ultimate DMG");
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("A Rain of Blades Seals Fate") !== -1;
+  }), "Off-field Mortenax Blade should act with his Skill");
+})();
+
+(function testMortenaxBladeChargeFollowUp() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "mortenaxblade", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 57,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var blade = battle.players.filter(function (player) {
+    return player.characterId === "mortenaxblade";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  blade.bladeCharge = 0;
+  var logBefore = battle.log.length;
+  for (var i = 0; i < 9; i++) {
+    battle.emit("allyAction", {
+      actor: aglaea,
+      actionId: "basic",
+      target: battle.enemies[0]
+    });
+  }
+  assert.strictEqual(blade.bladeCharge, 0,
+    "Nine ally attacks should consume the Charge and trigger the follow-up");
+  assert(battle.log.slice(logBefore).some(function (entry) {
+    return entry.text.indexOf("uses an extra Skill as a Follow-Up ATK") !== -1;
+  }), "Mortenax Blade should use an extra Skill at 9 Charge");
+})();
+
+(function testMortenaxBladeSkillHpRules() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "mortenaxblade", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 58,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var blade = battle.players.filter(function (player) {
+    return player.characterId === "mortenaxblade";
+  })[0];
+  blade.hp = 1;
+  var logBefore = battle.log.length;
+  battle.useSkill(blade, battle.enemies[0]);
+  assert(battle.log.slice(logBefore).some(function (entry) {
+    return entry.text.indexOf("cannot use A Rain of Blades Seals Fate") !== -1;
+  }), "Mortenax Blade cannot use his Skill at 1 HP");
+  assert.strictEqual(blade.hp, 1, "The failed Skill should not consume HP");
+
+  blade.hp = blade.maxHp;
+  battle.useSkill(blade, battle.enemies[0]);
+  assert.strictEqual(blade.hp, blade.maxHp - Math.floor(blade.maxHp * 0.15),
+    "The Skill should consume 15% of max HP");
+})();
+
 console.log("Combat tests passed.");
 
 

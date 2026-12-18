@@ -119,6 +119,20 @@ Evanescia landed on 2026-12-19. Sources used:
 
 Remake placeholders: Aha stat copy, full Aha unit/Aha Instant/Aha equipment, the general 20-starting-Certified-Banger rule, ATK-based Elation damage approximation, Punchline scaling and Master Fox's trigger timing.
 
+## Mortenax Blade sources
+
+Mortenax Blade landed on 2026-12-19 as a 2-cost off-field Fire/Nihility unit. Temporary pre-battle equipment is deferred.
+
+- Official 4.4 season expansion notes: https://sr.mihoyo.com/news/165186 — off-field position, pre-battle temporary advanced equipment, privilege upgrade when already equipped with 3 items, and battle-start Ultimate Zone.
+- HoyoLab showcase: https://act.hoyolab.com/puzzle/hkrpg/pz_RlVztEGUpN/index.html — mentions temporary equipment, battle-start Zone, team attacks granting extra Skill, and the 2-cost/off-field claim.
+- Fandom `Mortenax Blade (Currency Wars)`: https://honkai-star-rail.fandom.com/wiki/Mortenax_Blade_(Currency_Wars) — Zone team/Ultimate/self DMG star scaling (40/50/60/70%, 60/75/90/105%, 60/75/90/105%) and the 2-cost off-field classification.
+- HoYoWiki (HSR base kit): https://wiki.hoyolab.com/pc/hsr/entry/5217 — Fornax Ex Corpore, Balefire Bind (20% DEF down, 30% DMG taken, 4 turns), Infinite Fury and Zone details.
+- Fandom `Mortenax Blade (Voyage Into the Canvas)`: https://honkai-star-rail.fandom.com/wiki/Mortenax_Blade_(Voyage_Into_the_Canvas) — 4-cost later mode, off-field Skill acts at 160%/200%/240% SPD.
+- Gachabase HSR base kit: https://hsr.gachabase.net/characters/1507/mortenax-blade — Skill/Ultimate/Talent text and energy details.
+- Icy Veins / Mobalytics / BestBuild / AstraVoy guides — Skill HP cost and max-HP damage, Charge threshold 9, follow-up Skill, Zone countdown and Stellaron Hunters interaction.
+
+Used in the remake: Zone team/Ultimate/self bonuses by star, Balefire Bind 20%/30%/4 turns, Skill 15% max HP cost and 72% max-HP AoE, Charge 9 follow-up Skill with 25 Energy. Placeholders: Zone duration 3 turns, exact 4.6 values and the 4.6 Stellaron Hunters bond interaction; temporary equipment omitted.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

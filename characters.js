@@ -1928,6 +1928,120 @@
           ]
         }
       }
+    },
+    {
+      id: "mortenaxblade",
+      name: "Mortenax Blade",
+      cost: 2,
+      element: "Fire",
+      path: "Nihility",
+      position: "off",
+      bonds: ["Stellaron Hunters", "Bloodflame", "Debuff"],
+      stats: { hp: 1350, atk: 600, def: 450, spd: 100 },
+      combat: {
+        initials: "MB",
+        role: "attacker",
+        autoOffField: true,
+        autoOffFieldUltimate: false,
+        maxEnergy: 80,
+        startEnergy: 0,
+        basic: {
+          name: "A Tempered Blade Severs Souls",
+          multiplier: 0.5,
+          targets: 1,
+          energyGain: 20,
+          spGain: 1,
+          toughnessDamage: 10
+        },
+        skill: {
+          name: "A Rain of Blades Seals Fate",
+          multiplier: 0.72,
+          targets: "all",
+          maxHpDamagePct: 0.72,
+          hpCostPct: 0.15,
+          energyGain: 20,
+          spCost: 0,
+          offFieldSpCost: 0,
+          toughnessDamage: 20,
+          requireHpAbove: 1
+        },
+        ultimate: {
+          name: "Fornax Ex Corpore",
+          energyCost: 80,
+          type: "zone"
+        },
+        zone: {
+          name: "Zone",
+          turns: 3,
+          teamDmgPctByStar: [0.40, 0.50, 0.60, 0.70],
+          ultimateDmgPctByStar: [0.60, 0.75, 0.90, 1.05],
+          selfDmgPctByStar: [0.60, 0.75, 0.90, 1.05],
+          balefireDefReduction: 0.20,
+          balefireDmgTakenPct: 0.30,
+          balefireTurns: 4
+        },
+        talent: {
+          chargeThreshold: 9,
+          chargePerAttack: 1,
+          followUpEnergy: 25
+        },
+        hooks: {
+          battleStart: function (ctx) {
+            ctx.battle.deployZone(ctx.self);
+            ctx.self.bladeCharge = 0;
+          },
+          allyAction: function (ctx) {
+            var self = ctx.self;
+            if (!self.alive || !ctx.actor || ctx.actor.side !== "player" ||
+                ctx.actor.uid === self.uid) {
+              return;
+            }
+            if (!ctx.battle.hasStatus(self, "blade_zone")) {
+              return;
+            }
+            if (["basic", "skill", "ultimate"].indexOf(ctx.actionId) === -1) {
+              return;
+            }
+            var zone = self.kit.zone || {};
+            if (ctx.target && ctx.target.alive) {
+              ctx.battle.applyStatus(ctx.target, {
+                id: "balefire_bind",
+                name: "Balefire Bind",
+                kind: "debuff",
+                turns: zone.balefireTurns || 4,
+                sourceUid: self.uid,
+                data: {
+                  defReduction: zone.balefireDefReduction || 0.20,
+                  dmgTakenPct: zone.balefireDmgTakenPct || 0.30
+                }
+              });
+            }
+            var talent = self.kit.talent || {};
+            self.bladeCharge = (self.bladeCharge || 0) + (talent.chargePerAttack || 1);
+            if (self.bladeCharge >= (talent.chargeThreshold || 9)) {
+              self.bladeCharge = 0;
+              var target = ctx.battle.getLiving("enemy")[0];
+              if (target) {
+                ctx.battle.writeLog(self.name + " uses an extra Skill as a Follow-Up ATK.");
+                ctx.battle.useSkill(self, target);
+                ctx.battle.gainEnergy(self, talent.followUpEnergy || 25);
+              }
+            }
+          }
+        }
+      },
+      note: "Position-locked off-field. The live 4.6 kit includes pre-battle temporary equipment; that dependency is deferred (see docs/design-notes.md) and this kit works without it. Zone, Balefire Bind, max-HP Skill and Charge follow-ups are implemented; values and durations are remake placeholders.",
+      slots: {
+        off: {
+          empowerment: "Zone: At battle start Mortenax Blade uses Fornax Ex Corpore to deploy the Zone and apply Balefire Bind to all enemies. While the Zone is active, squad DMG is increased by 40%/50%/60%/70%, ally Ultimate DMG by 60%/75%/90%/105%, and Mortenax Blade's DMG by an additional 60%/75%/90%/105%. Temporary pre-battle equipment is not yet modelled.",
+          abilities: [
+            { slot: "Basic ATK", name: "A Tempered Blade Severs Souls", text: "Deals 50% ATK Fire DMG to one enemy." },
+            { slot: "Skill", name: "A Rain of Blades Seals Fate", text: "Consumes 15% of Mortenax Blade's max HP and deals Fire DMG equal to 72% of his max HP to all enemies. Cannot be used at 1 HP. The off-field action costs no Skill Points." },
+            { slot: "Ultimate", name: "Fornax Ex Corpore", text: "Used at battle start (80 Energy cost in data). Deploys the Zone and inflicts Balefire Bind on all enemies: DEF -20% and DMG taken +30% for 4 turns." },
+            { slot: "Talent", name: "All Karma Comes Due", text: "While the Zone is active, each ally attack refreshes Balefire Bind on its target and grants Mortenax Blade 1 Charge. At 9 Charge he consumes the Charge, uses an extra Skill as a Follow-Up ATK, and restores 25 Energy." }
+          ]
+        }
+      }
     }
   ];
 

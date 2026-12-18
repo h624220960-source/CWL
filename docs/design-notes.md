@@ -4,7 +4,7 @@ Running notes that should survive across implementation sessions. These are desi
 
 ## Pinned reminders
 
-- **Mortenax Blade equipment deferral (2026-12-18):** Mortenax Blade can be implemented first without his temporary-equipment/Zone mechanics. Keep the character's kit functional without that dependency, and come back to the temporary equipment/Zone once the equipment system exists. Do not forget this linkage.
+- **Mortenax Blade equipment deferral (2026-12-18; implemented without equipment 2026-12-19):** Mortenax Blade's live 4.6 kit crafts temporary pre-battle equipment (and can upgrade an equipped item). This is still deferred. The character is now implemented with the Zone, Balefire Bind, max-HP Skill, Charge follow-up and battle-start Zone deployment working without equipment. **Revisit the pre-battle temporary equipment/privileged equipment upgrade once the equipment system exists; do not forget this linkage.**
 
 - **Hyacine alternative guides (2026-12-18; implemented 2026-12-19):** the biligame 零和博弈 page is under construction. Hyacine now has an authored on-field kit with Little Ica as a memosprite, a shared healing tally that Ica converts into Wind damage, and a 12% tally clear per Ika action. Secondary sources found:
   - namu.wiki character page has a Currency Wars / Zero-Sum section describing Ika as a memosprite that records the squad's cumulative healing and deals Wind damage based on that healing.

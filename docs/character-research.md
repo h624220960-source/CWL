@@ -67,7 +67,7 @@ Star scaling and exact per-level stats remain an open question in `INIT.txt` sec
 }
 ```
 
-The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Yao Guang, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine and Evanescia; the Character Lab ignores it.
+The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Yao Guang, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia and Mortenax Blade; the Character Lab ignores it.
 
 Rules used by the lab:
 
@@ -124,8 +124,9 @@ Element assignments for late-4.x units (The Dahlia, Yao Guang, Cipher, Mydei, Ri
 | Argenti | 2 | Physical | Both | Galactic Voyager, AoE ATK |
 | Hyacine | 2 | Wind | On-Field | Day Demigod, Heal, Bloodflame |
 | Evanescia | 2 | Physical | Both | Galactic Voyager, Elation |
+| Mortenax Blade | 2 | Fire | Off-Field | Stellaron Hunters, Bloodflame, Debuff |
 
-The ten 2-cost characters above (Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine and Evanescia) ship with authored combat profiles for the run slice; Tribbie still uses the generic profile. Characters without authored combat data use a generic role profile (`healer`, `buffer`, `debuff`, `shield` or `attacker`) until their kits are ported; that profile is explicitly not 4.6 parity.
+The eleven 2-cost characters above (Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia and Mortenax Blade) ship with authored combat profiles for the run slice; Tribbie still uses the generic profile. Characters without authored combat data use a generic role profile (`healer`, `buffer`, `debuff`, `shield` or `attacker`) until their kits are ported; that profile is explicitly not 4.6 parity.
 
 Lingsha's Fuyuan are extra actions, not memosprites. They have no HP or stats of their own, are untargetable, and scale from Lingsha's ATK. Remembrance memosprites such as Aglaea's Garmentmaker and Hyacine's Little Ica remain full units with HP, SPD, their own turns and targetability.
 
@@ -134,6 +135,7 @@ Lingsha's Fuyuan are extra actions, not memosprites. They have no HP or stats of
 Continue by cost tier:
 
 - **Silver Wolf LV.999 / Sparxie** - Elation, shared Punchline and Certified Banger.
+- **Dan Heng • Permansor Terrae / Ashveil / Gilgamesh** - remaining 2-cost units.
 - **Dr. Ratio / Robin** - Follow-Up ATK and Cosmic Scholar.
 - **Sunday** - Energy and Express Cohort.
 - **Fu Xuan / Seele** - Quantum Resonance and Belobog.
