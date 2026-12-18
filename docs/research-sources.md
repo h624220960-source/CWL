@@ -91,7 +91,7 @@ Other sources found:
 - Fandom: https://honkai-star-rail.fandom.com/wiki/Hyacine_(Voyage_Into_the_Canvas) — this is the later Voyage Into the Canvas (4-cost) version, **not** 4.6 zero-sum.
 - Community notes: Hyacine's damage scales from accumulated healing; SPD converts into healing, so SPD, healing and damage are linked. Ika is a memoria/memosprite with its own health, so Hyacine falls under the Remembrance-memosprite rules, not the statless-extra-action rules.
 
-Still needed: a pinned 4.6 table for her Basic/Skill/Ultimate, memosprite HP/SPD scaling and memosprite-targeted buff interactions.
+Still needed: a pinned 4.6 table for her Basic/Skill/Ultimate, memosprite HP/SPD scaling and memosprite-targeted buff interactions. A remake implementation landed on 2026-12-19 using placeholder Basic/Skill/Ultimate values and a 50%-max-HP / 80%-SPD Little Ica.
 
 ## Elation / Punchline sources
 

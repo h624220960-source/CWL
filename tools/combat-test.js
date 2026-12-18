@@ -1164,6 +1164,49 @@ function runAutoBattle(options) {
     "1-star off-field units should use the 200% off-field speed multiplier");
 })();
 
+(function testHyacineLittleIca() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "hyacine", position: "on" }],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 51,
+    turnLimitAV: 5000
+  });
+  var hyacine = battle.players[0];
+  battle.enemies.forEach(function (target) {
+    target.hp = 99999;
+    target.maxHp = 99999;
+  });
+  hyacine.hp = 100;
+  battle.useSkill(hyacine, null);
+  assert.strictEqual(battle.summons.length, 1, "Hyacine Skill should summon Little Ica");
+  var ica = battle.summons[0];
+  assert.strictEqual(ica.summonKind, "memosprite", "Ica should be a memosprite");
+  assert(ica.maxHp > 0, "Ica should have her own HP");
+  assert(battle.getTargetableAllies().some(function (unit) {
+    return unit.uid === ica.uid;
+  }), "Ica should be targetable");
+  assert(hyacine.hp > 100, "Hyacine Skill should heal the squad");
+  assert(battle.healingTally > 0, "healing should be recorded in the tally");
+
+  battle.healingTally = 1000;
+  var enemy = battle.enemies[0];
+  var hpBefore = enemy.hp;
+  battle.summonTurn(ica);
+  assert(enemy.hp < hpBefore, "Ica should damage enemies when she acts");
+  assert(Math.abs(battle.healingTally - 880) < 0.001,
+    "Ica should clear 12% of the healing tally after acting");
+  var lastDamageEvent = battle.damageEvents[battle.damageEvents.length - 1];
+  assert.strictEqual(lastDamageEvent.sourceCharacterId, "hyacine",
+    "memosprite damage should resolve to its owner for SFX");
+
+  hyacine.energy = hyacine.maxEnergy;
+  var logBefore = battle.log.length;
+  battle.useUltimateFree(hyacine.uid, enemy.uid);
+  assert(battle.log.slice(logBefore).some(function (entry) {
+    return entry.text.indexOf("Little Ica uses O Sky, Heed My Plea") !== -1;
+  }), "Hyacine Ultimate should make Little Ica act immediately");
+})();
+
 console.log("Combat tests passed.");
 
 

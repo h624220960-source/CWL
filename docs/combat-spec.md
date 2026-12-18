@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 30 implemented characters; 13 have authored combat kits. Other characters use a generic slice profile until ported.
+- 31 implemented characters; 14 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -387,11 +387,20 @@ Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for 
 
 The engine now separates two kinds of player-side companion:
 
-- **Remembrance memosprites** keep `side: "summon"` and are tagged `summonKind: "memosprite"` (Garmentmaker). They have their own HP, SPD, AV entry, targetability and buffs, and live in `battle.summons`.
+- **Remembrance memosprites** keep `side: "summon"` and are tagged `summonKind: "memosprite"` (Garmentmaker, Little Ica). They have their own HP, SPD, AV entry, targetability and buffs, and live in `battle.summons`.
 - **Extra actions** (Lingsha's Fuyuan) are `side: "puppet"` units stored in `battle.puppets`. They have no HP or stats of their own, are not targetable, scale from their owner's ATK and use their own speed plus an `actionsRemaining` counter. They appear in turn order and in the player group as a small icon with no HP bar. `getTargetableAllies()` includes memosprites only.
 - A kit declares its extra action with `combat.puppet` (`name`, `maxCount`, `speed`, `actions`, `teamDmgPct`, `teamDmgReductionPct`, `action` descriptor). `summonPuppet(owner, refresh)` obeys the max count and refreshes the lowest-action puppet when `refresh` is true. `performPuppetAction` resolves AoE/extra hits, healing, cleanse and Energy gain, then decrements the action count.
 - Lingsha's `playerDamaged` hook triggers up to 1/1/2/2 Fuyuan (by star) when an On-Field ally is below 50% HP, at most twice per Lingsha turn. Fuyuan grant the squad `teamDmgPct` and `teamDmgReductionPct` while alive.
 - Lingsha's Basic/Skill/Ultimate values are remake placeholders. Her Fuyuan values (speed, actions, healing, damage and cleanse) follow the 零和博弈 biligame page. Basic/Skill/Ultimate text uses HSR-style values until verified.
+
+### Healing tally and memosprite damage (Hyacine)
+
+- `battle.healingTally` records actual HP restored by `healPlayer`; over-heal does not count. `getState().healingTally` exposes it.
+- Heal skills support `healMaxHpPct`/`healMaxHpFlat`, plus `healSummonMaxHpPct`/`healSummonMaxHpFlat` for the owner's memosprites, and `summonCompanion`.
+- Heal Ultimates support max-HP-based healing and `summonAction`, which makes each living owner summon use its action immediately.
+- `summonTurn` supports `targets: "all"`, `damageFromHealingPct` (adds `(healingTally * pct) / owner ATK` to the summon's multiplier), and `clearHealingTallyPct`. It can also heal the squad with `healMaxHpPct`/`healMaxHpFlat`.
+- Hyacine's Little Ica uses these: 50% of Hyacine's max HP, 80% of her SPD, an all-enemy Wind attack with `damageFromHealingPct: 1.0`, and clears 12% of the tally. Hyacine's Skill heals her squad and Ika by max-HP-based amounts and summons Ika; her Ultimate heals and makes Ika act immediately.
+- Hyacine's Basic/Skill/Ultimate values and stat line are remake placeholders; the healing-tally concept follows the biligame talent summary and community notes.
 
 ### Ultimate tiers, off-field kits and status-scaled buffs
 
@@ -423,6 +432,13 @@ The engine now separates two kinds of player-side companion:
 - Qingque: Tiles are tracked as suits (3 suits, max 4). Any ally's turn start draws 1 tile; starting her turn with 4 matching suits consumes them and enters Hidden Hand (ATK boost). Hidden Hand turns Basic into Cherry on Top! (300% target / 100% adjacent, no SP recovery) and ends after that attack. Skill draws 2 tiles, adds up to 4 stacks of temporary DMG and does not end her turn. Ultimate costs 140 Energy and grants 4 tiles of one suit. Basic discards one tile from the least-held suit.
 - Feixiao's old Prey follow-up and `rayThreshold` fields were removed from her kit.
 
+### Damage events, floating numbers, and SFX
+
+- `recordDamage(..., source)` stores `sourceUid`, `sourceCharacterId` and `sourceSide` alongside amount, element, crit, lucky and kind. Summons and puppets resolve `sourceCharacterId` to their owner; DoTs use the stored `sourceUid`.
+- Damage event kinds are `hit`, `break`, `superbreak` and `dot`. Damage numbers render labels above the number: `CRIT`, `LUCKY`, `BREAK`, `SUPER BREAK` and `DOT`; CRIT and LUCKY can appear together.
+- `audio.js` exposes `window.CWSfx`. It synthesizes a short oscillator plus filtered noise burst per character (unique fundamental, waveform, duration and slide) using Web Audio, with generic fallbacks for enemies and unknown sources. Audio unlocks on the first pointerdown or keydown.
+- `tools/audio-test.js` enforces that every implemented character has a profile and a unique fundamental. Damage events are throttled per source (55 ms) before SFX play so AoE/multi-hit events do not stack many simultaneous voices.
+
 ### Known gaps after the v0.5 pass
 
 - Technique abilities are not modeled: Feixiao's Stormborn, Firefly's Meteoric Incineration and Qingque's Game Solitaire have no battle-start hook in the run or combat layer.
@@ -431,3 +447,5 @@ The engine now separates two kinds of player-side companion:
 - Feixiao's "up to 700%" Ultimate is modeled as seven equal 100% ATK hits; the final-strike distribution needs verification.
 - Lingsha's Fuyuan disappearance on Lingsha incapacitation is not exercised because players revive instead of staying down.
 - The full Elation bond (Aha unit, random equipment, lottery and Certified Banger state) is future work; the shared Punchline pool is implemented.
+- Hyacine's SPD-to-healing conversion, max-HP/Clear Skies state, Ika's own healing and All-Type RES PEN, and pinned 4.6 ability values are not modelled yet.
+- Hit SFX are synthesized rather than sampled; there is no mute control yet.

@@ -6,7 +6,7 @@ Running notes that should survive across implementation sessions. These are desi
 
 - **Mortenax Blade equipment deferral (2026-12-18):** Mortenax Blade can be implemented first without his temporary-equipment/Zone mechanics. Keep the character's kit functional without that dependency, and come back to the temporary equipment/Zone once the equipment system exists. Do not forget this linkage.
 
-- **Hyacine alternative guides (2026-12-18):** the biligame 零和博弈 page is under construction. Secondary sources found:
+- **Hyacine alternative guides (2026-12-18; implemented 2026-12-19):** the biligame 零和博弈 page is under construction. Hyacine now has an authored on-field kit with Little Ica as a memosprite, a shared healing tally that Ica converts into Wind damage, and a 12% tally clear per Ika action. Secondary sources found:
   - namu.wiki character page has a Currency Wars / Zero-Sum section describing Ika as a memosprite that records the squad's cumulative healing and deals Wind damage based on that healing.
   - Baidu Baike has a Hyacine page confirming 2-cost, Front, Heal/Output, Day Demigod / Heal / Bloodflame, and the Ika healing-record talent.
   - Miyoushe's "记忆是梦的开场白·各论——风堇" is a general Hyacine guide (useful for base-kit behavior) rather than a 4.6 Currency Wars-specific table.

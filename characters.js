@@ -1667,6 +1667,80 @@
           ]
         }
       }
+    },
+    {
+      id: "hyacine",
+      name: "Hyacine",
+      cost: 2,
+      element: "Wind",
+      path: "Remembrance",
+      position: "on",
+      bonds: ["Day Demigod", "Heal", "Bloodflame"],
+      stats: { hp: 1250, atk: 590, def: 460, spd: 100 },
+      combat: {
+        initials: "HY",
+        role: "healer",
+        maxEnergy: 140,
+        startEnergy: 70,
+        basic: {
+          name: "Aid to the Weary",
+          multiplier: 0.5,
+          targets: 1,
+          energyGain: 20,
+          spGain: 1,
+          toughnessDamage: 20
+        },
+        skill: {
+          name: "Love Over the Rainbow",
+          type: "heal",
+          healMaxHpPct: 0.08,
+          healMaxHpFlat: 160,
+          healSummonMaxHpPct: 0.10,
+          healSummonMaxHpFlat: 200,
+          summonCompanion: true,
+          energyGain: 30,
+          spCost: 1
+        },
+        ultimate: {
+          name: "We Who Fly Into Twilight",
+          type: "heal",
+          energyCost: 140,
+          healMaxHpPct: 0.12,
+          healMaxHpFlat: 240,
+          summonAction: true
+        },
+        talent: {
+          summonHpPct: 0.5,
+          summonHpFlat: 0,
+          summonSpdPct: 0.8
+        },
+        summon: {
+          name: "Little Ica",
+          initials: "IC",
+          id: "little_ica",
+          skillName: "O Sky, Heed My Plea",
+          multiplier: 0.5,
+          targets: "all",
+          toughnessDamage: 10,
+          energyGain: 10,
+          damageFromHealingPct: 1.0,
+          clearHealingTallyPct: 0.12,
+          adjacentMultiplier: 0
+        }
+      },
+      note: "Position-locked. On-Field Hyacine is the 2-cost Remembrance healer whose memosprite Little Ica converts recorded healing into Wind damage. Ica has her own HP, SPD and turn, is targetable, and must not be modeled as a statless extra action. Basic/Skill/Ultimate and stat values are remake placeholders.",
+      slots: {
+        on: {
+          empowerment: "飞天神马小伊卡 (Skyborne Ica): Little Ica records the squad's healing and turns it into damaging Wind attacks. After Ica acts, she clears 12% of the recorded healing tally.",
+          abilities: [
+            { slot: "Basic ATK", name: "Aid to the Weary", text: "Deals 50% ATK Wind DMG to one enemy." },
+            { slot: "Skill", name: "Love Over the Rainbow", text: "Heals all allies for 8% of Hyacine's max HP + 160, heals Little Ica for 10% of Hyacine's max HP + 200, and summons Little Ica." },
+            { slot: "Ultimate", name: "We Who Fly Into Twilight", text: "Heals all allies for 12% of Hyacine's max HP + 240, then makes Little Ica immediately use her Memosprite Skill." },
+            { slot: "Talent", name: "O Sky, Heed My Plea", text: "Little Ica has 50% of Hyacine's max HP and 80% of her SPD. When Ica acts, she deals Wind DMG to all enemies equal to 50% ATK plus 100% of the recorded healing tally, then clears 12% of the tally." },
+            { slot: "Memosprite", name: "Little Ica", text: "A full memosprite with her own HP, SPD and turn. She is targetable and can receive memosprite-only buffs." }
+          ]
+        }
+      }
     }
   ];
 

@@ -2,6 +2,30 @@
 
 All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO format.
 
+## 2026-12-19
+
+### Added
+
+- Hyacine as a 2-cost On-Field Remembrance healer with Little Ica as a memosprite (own HP/SPD/turn, targetable) and a shared healing tally that Ica converts into Wind damage.
+- `battle.healingTally` / `getState().healingTally`, max-HP-based heal fields for Skills and Ultimates, summon healing fields, and Ultimate `summonAction`.
+- Per-character synthesized hit SFX in `audio.js` using Web Audio: 31 unique profiles (one per implemented character), with generic enemy/unknown fallbacks.
+- `tools/audio-test.js` to require an SFX profile and unique fundamental for every implemented character.
+- Floating damage-number tags above the number: CRIT, LUCKY, BREAK, SUPER BREAK and DOT.
+- Source metadata on damage events (`sourceUid`, `sourceCharacterId`, `sourceSide`) for SFX and future UI use.
+
+### Changed
+
+- `summonTurn` supports all-target actions, damage scaling from the healing tally, healing-tally clearing and optional summon healing.
+- Skill heal branches support max-HP healing, summon healing and companion summoning; fixed a latent `self` reference bug in the heal branch.
+- Damage events now carry their source through hits, break damage, Super Break, DoTs and damage to summons.
+- Battle UI resets the SFX throttle on battle start.
+
+### Notes
+
+- Hyacine's Basic/Skill/Ultimate values and stat line are remake placeholders; the healing-tally concept follows the biligame talent summary and community notes. SPD-to-healing conversion, max-HP/Clear Skies state, Ika's own healing and All-Type RES PEN are not modelled yet.
+- Hit SFX are synthesized rather than sampled; there is no mute control yet.
+- Damage number tags may appear together (for example CRIT + LUCKY).
+
 ## 2026-12-18
 
 ### Added

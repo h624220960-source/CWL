@@ -2097,8 +2097,11 @@ button.battle-unit:hover:not(:disabled) {
 
 .damage-number {
   position: fixed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
   color: #fff;
-  font-size: 1.05rem;
   font-weight: 800;
   white-space: nowrap;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
@@ -2106,30 +2109,72 @@ button.battle-unit:hover:not(:disabled) {
   animation: damageFloat 1.08s ease-out forwards;
 }
 
-.damage-number.damage-crit {
+.damage-tags {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.damage-tag {
+  padding: 0.05rem 0.25rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: rgba(7, 9, 14, 0.75);
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-shadow: none;
+}
+
+.damage-tag-crit {
+  color: #ffd75e;
+}
+
+.damage-tag-lucky {
+  color: #b98cff;
+}
+
+.damage-tag-break {
+  color: #ffd75e;
+}
+
+.damage-tag-superbreak {
+  color: #7fd4ff;
+}
+
+.damage-tag-dot {
+  color: #5fd3a0;
+}
+
+.damage-value {
+  font-size: 1.05rem;
+}
+
+.damage-number.damage-crit .damage-value {
   color: #ffd75e;
   font-size: 1.22rem;
 }
 
-.damage-number.damage-lucky {
+.damage-number.damage-lucky .damage-value {
   color: #b98cff;
 }
 
-.damage-number.damage-crit.damage-lucky {
+.damage-number.damage-crit.damage-lucky .damage-value {
   color: #ff9d4a;
 }
 
-.damage-number.damage-dot {
+.damage-number.damage-dot .damage-value {
   color: #5fd3a0;
   font-size: 0.9rem;
 }
 
-.damage-number.damage-break {
+.damage-number.damage-break .damage-value {
   color: #ffd75e;
   font-size: 0.95rem;
 }
 
-.damage-number.damage-superbreak {
+.damage-number.damage-superbreak .damage-value {
   color: #7fd4ff;
 }
 
@@ -2157,11 +2202,11 @@ button.battle-unit:hover:not(:disabled) {
     font-size: 1.15rem;
   }
 
-  .damage-number {
+  .damage-value {
     font-size: 0.95rem;
   }
 
-  .damage-number.damage-crit {
+  .damage-number.damage-crit .damage-value {
     font-size: 1.1rem;
   }
 }

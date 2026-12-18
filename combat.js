@@ -329,6 +329,7 @@
     this.bondLevels = {};
     this.bondDamage = {};
     this.punchline = 0;
+    this.healingTally = 0;
     this.eventHandlers = {};
     this.eventDepth = 0;
     this.followUpQueue = [];
@@ -1107,7 +1108,7 @@
       var tags = (hit.crit ? " [CRIT]" : "") + (hit.lucky ? " [LUCKY]" : "");
       self.writeLog(unit.name + " hits " + target.name + " for " + hit.amount + " DMG." + tags);
       if (target.side === "summon") {
-        self.damageSummon(target, hit.amount, hit);
+        self.damageSummon(target, hit.amount, hit, unit);
       } else {
         self.damagePlayer(target, hit.amount, unit, hit);
       }
@@ -1178,7 +1179,22 @@
     });
   };
 
-  Battle.prototype.recordDamage = function (uid, amount, element, meta, kind) {
+  Battle.prototype.recordDamage = function (uid, amount, element, meta, kind, source) {
+    var sourceUid = null;
+    var sourceCharacterId = null;
+    var sourceSide = null;
+    if (source) {
+      sourceUid = source.uid;
+      sourceSide = source.side || null;
+      if (source.side === "summon" || source.side === "puppet") {
+        var owner = this.players.filter(function (player) {
+          return player.uid === source.ownerUid;
+        })[0];
+        sourceCharacterId = owner ? owner.characterId : (source.characterId || source.id || null);
+      } else {
+        sourceCharacterId = source.characterId || source.id || null;
+      }
+    }
     this.damageEventId++;
     this.damageEvents.push({
       id: this.damageEventId,
@@ -1187,7 +1203,10 @@
       element: element,
       crit: !!(meta && meta.crit),
       lucky: !!(meta && meta.lucky),
-      kind: kind || "hit"
+      kind: kind || "hit",
+      sourceUid: sourceUid,
+      sourceCharacterId: sourceCharacterId,
+      sourceSide: sourceSide
     });
     if (this.damageEvents.length > 100) {
       this.damageEvents.shift();
@@ -1278,7 +1297,7 @@
       if (breakDamage > 0) {
         target.damageVersion = (target.damageVersion || 0) + 1;
         target.hp = Math.max(0, target.hp - breakDamage);
-        this.recordDamage(target.uid, breakDamage, "Break", null, "break");
+        this.recordDamage(target.uid, breakDamage, "Break", null, "break", attacker);
         this.recordBondDamage(attacker, breakDamage);
       }
       this.writeLog(target.name + " is Weakness-Broken" +
@@ -1328,7 +1347,7 @@
       this.writeLog(target.name + " takes " + amount + " " + element + " DMG" + tags + " (" +
         target.hp + "/" + target.maxHp + " HP).");
     }
-    this.recordDamage(target.uid, amount, element, meta, "hit");
+    this.recordDamage(target.uid, amount, element, meta, "hit", attacker);
     this.recordBondDamage(attacker, amount);
     if (!target.infiniteHp && target.hp === 0) {
       target.alive = false;
@@ -1383,7 +1402,7 @@
     var tags = (meta && meta.crit ? " [CRIT]" : "") + (meta && meta.lucky ? " [LUCKY]" : "");
     this.writeLog(target.name + " takes " + reduced + " DMG" + tags + " (" + target.hp + "/" +
       target.maxHp + " HP, " + Math.floor(target.energy) + " Energy).");
-    this.recordDamage(target.uid, reduced, attacker ? attacker.element : "Physical", meta, "hit");
+    this.recordDamage(target.uid, reduced, attacker ? attacker.element : "Physical", meta, "hit", attacker);
 
     if (target.hp === 0) {
       target.revives++;
@@ -1423,7 +1442,9 @@
     var heal = Math.max(1, Math.floor(amount * (1 + this.bondMods.healPct)));
     var before = unit.hp;
     unit.hp = Math.min(unit.maxHp, unit.hp + heal);
-    return unit.hp - before;
+    var healed = unit.hp - before;
+    this.healingTally += healed;
+    return healed;
   };
 
   Battle.prototype.addShield = function (unit, amount) {
@@ -1435,13 +1456,13 @@
     return shield;
   };
 
-  Battle.prototype.damageSummon = function (summon, amount, meta) {
+  Battle.prototype.damageSummon = function (summon, amount, meta, attacker) {
     summon.damageVersion = (summon.damageVersion || 0) + 1;
     summon.hp = Math.max(0, summon.hp - amount);
     var tags = (meta && meta.crit ? " [CRIT]" : "") + (meta && meta.lucky ? " [LUCKY]" : "");
     this.writeLog(summon.name + " takes " + amount + " DMG" + tags + " (" + summon.hp + "/" +
       summon.maxHp + " HP).");
-    this.recordDamage(summon.uid, amount, summon.element, meta, "hit");
+    this.recordDamage(summon.uid, amount, summon.element, meta, "hit", attacker);
     if (summon.hp === 0) {
       this.writeLog(summon.name + " is destroyed.");
       this.removeSummon(summon);
@@ -1804,13 +1825,37 @@
       return;
     }
 
+    var baseMultiplier = summonData.multiplier || 0;
+    if (summonData.damageFromHealingPct) {
+      var ownerAtk = Math.max(1, this.getAtk(owner));
+      baseMultiplier += (this.healingTally * summonData.damageFromHealingPct) / ownerAtk;
+    }
     this.writeLog(summon.name + " uses " + summonData.skillName + ".");
-    this.hitEnemy(summon, target, summonData.multiplier, summonData.toughnessDamage, false);
-    var adjacent = this.getLiving("enemy").filter(function (enemy) {
-      return enemy.uid !== target.uid;
-    })[0];
-    if (adjacent) {
-      this.hitEnemy(summon, adjacent, summonData.adjacentMultiplier, summonData.toughnessDamage, false);
+    if (summonData.targets === "all") {
+      var enemies = this.getLiving("enemy").slice();
+      for (var i = 0; i < enemies.length; i++) {
+        this.hitEnemy(summon, enemies[i], baseMultiplier, summonData.toughnessDamage, false);
+      }
+    } else {
+      this.hitEnemy(summon, target, baseMultiplier, summonData.toughnessDamage, false);
+      var adjacent = this.getLiving("enemy").filter(function (enemy) {
+        return enemy.uid !== target.uid;
+      })[0];
+      if (adjacent) {
+        this.hitEnemy(summon, adjacent, summonData.adjacentMultiplier, summonData.toughnessDamage, false);
+      }
+    }
+    if (summonData.clearHealingTallyPct) {
+      this.healingTally = Math.max(0, this.healingTally * (1 - summonData.clearHealingTallyPct));
+      this.writeLog(summon.name + " clears " +
+        Math.round(summonData.clearHealingTallyPct * 100) + "% of the healing tally.");
+    }
+    if (summonData.healMaxHpPct !== undefined || summonData.healMaxHpFlat !== undefined) {
+      var summonHeal = owner.maxHp * (summonData.healMaxHpPct || 0) + (summonData.healMaxHpFlat || 0);
+      var selfSummonHeal = this;
+      this.getLiving("player").forEach(function (ally) {
+        selfSummonHeal.healPlayer(ally, summonHeal);
+      });
     }
     this.gainEnergy(owner, summonData.energyGain);
   };
@@ -2384,12 +2429,26 @@
       this.spendSkillPoints(unit, spCost);
       this.gainEnergy(unit, skill.energyGain || 0);
       this.writeLog(unit.name + " uses " + skill.name + ".");
-      var healBase = this.getAtk(unit) * (skill.healPct || 0.8);
+      var healBase = (skill.healMaxHpPct !== undefined || skill.healMaxHpFlat !== undefined)
+        ? unit.maxHp * (skill.healMaxHpPct || 0) + (skill.healMaxHpFlat || 0)
+        : this.getAtk(unit) * (skill.healPct || 0.8);
       var healed = 0;
+      var selfHeal = this;
       this.getLiving("player").forEach(function (ally) {
-        healed += self.healPlayer(ally, healBase);
+        healed += selfHeal.healPlayer(ally, healBase);
       });
       this.writeLog(unit.name + " heals the squad for " + healed + " HP.");
+      if (skill.summonCompanion) {
+        this.summonCompanion(unit);
+      }
+      if (skill.healSummonMaxHpPct !== undefined || skill.healSummonMaxHpFlat !== undefined) {
+        var summonHeal = unit.maxHp * (skill.healSummonMaxHpPct || 0) + (skill.healSummonMaxHpFlat || 0);
+        this.summons.filter(function (summon) {
+          return summon.ownerUid === unit.uid && summon.alive;
+        }).forEach(function (summon) {
+          selfHeal.healPlayer(summon, summonHeal);
+        });
+      }
       return;
     }
 
@@ -2496,12 +2555,21 @@
 
     if (ultimate.type === "heal") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
-      var healBase = this.getAtk(unit) * (ultimate.healPct || 1.0);
+      var healBase = (ultimate.healMaxHpPct !== undefined || ultimate.healMaxHpFlat !== undefined)
+        ? unit.maxHp * (ultimate.healMaxHpPct || 0) + (ultimate.healMaxHpFlat || 0)
+        : this.getAtk(unit) * (ultimate.healPct || 1.0);
       var selfHeal = this;
       this.getLiving("player").forEach(function (ally) {
         selfHeal.healPlayer(ally, healBase);
       });
       this.writeLog(unit.name + " restores the squad's HP.");
+      if (ultimate.summonAction) {
+        this.summons.filter(function (summon) {
+          return summon.ownerUid === unit.uid && summon.alive;
+        }).forEach(function (summon) {
+          selfHeal.summonTurn(summon);
+        });
+      }
       this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
       return;
     }
@@ -2760,7 +2828,10 @@
           self.emit("unitDefeated", { unit: unit, killer: null, source: "dot" });
         }
       }
-      self.recordDamage(unit.uid, dot.damage, dot.element, null, "dot");
+      var dotSource = dot.sourceUid ? self.units.filter(function (candidate) {
+        return candidate.uid === dot.sourceUid;
+      })[0] : null;
+      self.recordDamage(unit.uid, dot.damage, dot.element, null, "dot", dotSource);
       dot.turns--;
     });
     unit.dots = unit.dots.filter(function (dot) {
@@ -2792,7 +2863,7 @@
         target.damageVersion = (target.damageVersion || 0) + 1;
         target.hp = Math.max(0, target.hp - superBreak);
         this.writeLog("Super Break deals " + superBreak + " DMG to " + target.name + ".");
-        this.recordDamage(target.uid, superBreak, unit.element, null, "superbreak");
+        this.recordDamage(target.uid, superBreak, unit.element, null, "superbreak", unit);
         this.recordBondDamage(unit, superBreak);
         if (target.hp === 0) {
           target.alive = false;
@@ -2983,6 +3054,7 @@
       sp: this.sp,
       maxSp: this.maxSp,
       punchline: this.punchline,
+      healingTally: this.healingTally,
       punchlineActive: this.players.some(function (player) {
         return self.isElationUnit(player);
       }),

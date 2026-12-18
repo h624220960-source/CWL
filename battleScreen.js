@@ -4,6 +4,7 @@
   var CW = window.CW;
   var DATA = window.CW_CHARACTERS;
   var Combat = window.CWCombat;
+  var sfx = window.CWSfx;
 
   if (!CW || !DATA || !Combat) {
     return;
@@ -373,18 +374,30 @@
         classes += " damage-lucky";
       }
       number.className = classes;
-      var text = "";
+
+      var tags = [];
       if (event.crit) {
-        text += "CRIT ";
+        tags.push("<span class='damage-tag damage-tag-crit'>CRIT</span>");
       }
       if (event.lucky) {
-        text += "LUCKY ";
+        tags.push("<span class='damage-tag damage-tag-lucky'>LUCKY</span>");
       }
-      text += formatNumber(event.amount);
-      number.textContent = text;
+      if (event.kind === "break") {
+        tags.push("<span class='damage-tag damage-tag-break'>BREAK</span>");
+      } else if (event.kind === "superbreak") {
+        tags.push("<span class='damage-tag damage-tag-superbreak'>SUPER BREAK</span>");
+      } else if (event.kind === "dot") {
+        tags.push("<span class='damage-tag damage-tag-dot'>DOT</span>");
+      }
+      number.innerHTML = (tags.length
+        ? "<span class='damage-tags'>" + tags.join("") + "</span>"
+        : "") + "<span class='damage-value'>" + formatNumber(event.amount) + "</span>";
       number.style.left = (rect.left + rect.width / 2 + (Math.random() * 34 - 17)) + "px";
       number.style.top = (rect.top + rect.height * 0.3) + "px";
       damageLayer.appendChild(number);
+      if (sfx && sfx.playDamageEvent) {
+        sfx.playDamageEvent(event);
+      }
       setTimeout(function () {
         number.remove();
       }, 1100);
@@ -1153,6 +1166,9 @@
     hintOverride = "";
     lastDamageVersion = {};
     lastDamageEventId = 0;
+    if (sfx && sfx.reset) {
+      sfx.reset();
+    }
     resultDelivered = false;
     var battleOptions = config || {
       party: PARTY,

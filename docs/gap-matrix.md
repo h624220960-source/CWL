@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 30 / 71 (42%) | 41 characters |
-| Authored combat kits | 13 / 71 (18%) | 58 (incl. 17 generic profiles) |
+| Roster | 31 / 71 (44%) | 40 characters |
+| Authored combat kits | 14 / 71 (20%) | 57 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -46,7 +46,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Moze | yes | generic profile | Wolf Hunt, Follow-Up ATK |
 | Gallagher | yes | generic profile | Break, The Planet of Festivities, Heal |
 
-### 2-cost — 9 / 15 (60%)
+### 2-cost — 10 / 15 (67%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Aventurine | yes | authored | IPC, Follow-Up ATK, Shield |
 | Sparkle | yes | authored | The Planet of Festivities, Skill Points, Quantum Resonance |
 | Tribbie | yes | generic profile | Day Demigod, AoE ATK, Quantum Resonance |
-| Hyacine | no | — | Day Demigod, Bloodflame, Heal |
+| Hyacine | yes | authored | Day Demigod, Heal, Bloodflame |
 | Dan Heng • Permansor Terrae | no | — | Night Demigod, Shield |
 | Ashveil | no | — | Galaxy Ranger, Follow-Up ATK |
 | Mortenax Blade | no | — | Stellaron Hunters, Bloodflame, Debuff |
@@ -124,7 +124,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Xianzhou | faction | no | 3 / 7 | documented |
 | Wolf Hunt | faction | no | 3 / 6 | documented |
 | Night Demigod | faction | no | 2 / 7 | documented |
-| Day Demigod | faction | yes | 2 / 6 | placeholder |
+| Day Demigod | faction | yes | 3 / 6 | placeholder |
 | Belobog | faction | no | 0 / 4 | documented |
 | Express Cohort | faction | no | 2 / 10 | documented |
 | Cosmic Scholar | faction | yes | 3 / 5 | placeholder |
@@ -138,13 +138,13 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Follow-Up ATK | school | yes | 3 / 7 | placeholder |
 | Energy | school | yes | 2 / 11 | placeholder |
 | AoE ATK | school | no | 4 / 7 | documented |
-| Bloodflame | school | no | 1 / 7 | documented |
+| Bloodflame | school | no | 2 / 7 | documented |
 | Elation | school | no | 1 / 5 | documented |
 | Debuff | school | no | 2 / 6 | documented |
 | Skill Points | school | no | 3 / 6 | documented |
 | DoT | school | yes | 3 / 5 | placeholder |
 | Quantum Resonance | school | no | 2 / 4 | documented |
-| Heal | school | yes | 2 / 6 | placeholder |
+| Heal | school | yes | 3 / 6 | placeholder |
 | Shield | school | yes | 2 / 4 | placeholder |
 
 ### Independent bonds
