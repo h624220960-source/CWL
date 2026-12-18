@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 33 implemented characters; 16 have authored combat kits. Other characters use a generic slice profile until ported.
+- 34 implemented characters; 17 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -446,6 +446,14 @@ The engine now separates two kinds of player-side companion:
 - His Talent grants 1 Charge when an ally attacks and refreshes Balefire Bind on that target; at 9 Charge he consumes the Charge, uses an extra Skill as a Follow-Up ATK, and restores 25 Energy. The extra Skill is resolved directly (not through the follow-up queue).
 - The temporary pre-battle equipment from the live kit is intentionally deferred; see `docs/design-notes.md`. Zone duration, Charge threshold, values and the 4.6 Stellaron Hunters interaction are not pinned yet.
 
+### Skill-only kits, standard summons and Dan Heng • Permansor Terrae
+
+- `skillOnly: true` allows an off-field kit with only a Skill (no Basic or Ultimate); `validate-data` skips the Basic/Ultimate checks for it and requires the Skill. `getState().units[].hasUltimate` exposes whether the player has an Ultimate, and the battle UI hides the Energy bar when it is false.
+- A standard summon is `summonKind: "spirit"`: it lives in `battle.summons` and has its own SPD/turn, but `hasHp: false` and `targetable: false`. `getTargetableAllies()` filters it out, and `summonTurn` dispatches to `spiritTurn`. `summonSpirit(owner, host)` creates one with a full initial action (AV = 10000/SPD). The UI groups it under its host (Bondmate) via `hostUid` and hides its HP bar.
+- `skill.type === "bondmateShield"` resolves Dan Heng • Permansor Terrae's Skill: it designates the highest-ATK front-line ally as Bondmate, applies a permanent `souldragon_bond` status with `data.atkFlat` (read by `getAtk`), shields every front-line ally with `addShieldCapped` (cap 300% of the current Skill shield), and summons/rekeys the Souldragon when the Bondmate changes.
+- Souldragon actions are data-driven through `kit.summon.spiritAction`: cleanse one debuff from every front-line ally, shield the front line, and launch an all-enemy follow-up with a Dan Heng ATK% Physical hit plus a Bondmate ATK% hit of the Bondmate's element. The latter uses the Bondmate as the damage source.
+- Dan Heng • Permansor Terrae's zero-sum kit has no Basic or Ultimate; only Skill and Talent. The Skill auto-targets the highest-ATK front-line ally as a remake choice. Skill/Souldragon shields last 3 turns in the source, but the engine's shield pool does not expire and does not track separate shield sources; the 300% cap is applied to the shared pool.
+
 ### Damage events, floating numbers, and SFX
 
 - `recordDamage(..., source)` stores `sourceUid`, `sourceCharacterId` and `sourceSide` alongside amount, element, crit, lucky and kind. Summons and puppets resolve `sourceCharacterId` to their owner; DoTs use the stored `sourceUid`.
@@ -466,3 +474,4 @@ The engine now separates two kinds of player-side companion:
 - Evanescia's Aha stat copy and the full Aha Instant / Aha unit system are not modelled. Elation DMG is approximated with ATK damage plus the Elation stat, and Punchline scaling (up to +50% at 240) is a remake placeholder. Master Fox is triggered after her 240-Energy Ultimate as a simplification rather than by a separate 240-Energy accumulation check. Petal Rain is implemented as a permanent `dmgPct` stack.
 - The general "all Elation characters start with 20 Certified Banger" rule found in community notes is not applied at battle start yet.
 - Mortenax Blade's temporary pre-battle equipment is deferred. His Zone duration (3 turns), Balefire Bind values, Charge threshold (9) and star-scaled Zone values are remake placeholders; the 4.6 Stellaron Hunters bond interaction and the exact condition for his extra Skill are not fully pinned. His extra Skill bypasses the follow-up queue, so effects keyed to `afterFollowUp` do not see it.
+- Dan Heng • Permansor Terrae's Skill auto-target rule is implemented as "highest-ATK front-line ally"; the source only says the Skill auto-selects. Shield expiry (3 turns), source-specific shield caps, and the disappearance of Souldragon when the Bondmate or Dan Heng is incapacitated are not modelled. His Souldragon follow-up hits directly instead of going through the follow-up queue.

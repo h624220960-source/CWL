@@ -219,9 +219,14 @@
     var above = barMarkup("HP", unit.hp, unit.maxHp, "unit-bar-hp");
     var below;
     if (isPlayer) {
-      below = unit.resource
-        ? barMarkup(unit.resource.label, unit.resource.value, unit.resource.max, "unit-bar-energy")
-        : barMarkup("Energy", unit.energy, unit.maxEnergy, "unit-bar-energy");
+      if (unit.resource) {
+        below = barMarkup(unit.resource.label, unit.resource.value, unit.resource.max,
+          "unit-bar-energy");
+      } else if (unit.hasUltimate !== false) {
+        below = barMarkup("Energy", unit.energy, unit.maxEnergy, "unit-bar-energy");
+      } else {
+        below = "";
+      }
     } else {
       below = barMarkup("Toughness", unit.toughness, unit.maxToughness, "unit-bar-toughness");
     }
@@ -505,12 +510,15 @@
 
   function summonCircle(unit) {
     var meta = elementMeta(unit.element);
+    var hasHp = unit.hasHp !== false;
     return (
       "<div class='summon-circle-wrap' data-uid='" + esc(unit.uid) + "' data-side='summon'>" +
-      "<div class='summon-hp-meta'><span>HP</span><span>" +
-      formatNumber(unit.hp) + " / " + formatNumber(unit.maxHp) + "</span></div>" +
-      "<div class='unit-bar unit-bar-hp summon-hp'><span style='width:" +
-      percent(unit.hp, unit.maxHp) + "%'></span></div>" +
+      (hasHp
+        ? "<div class='summon-hp-meta'><span>HP</span><span>" +
+          formatNumber(unit.hp) + " / " + formatNumber(unit.maxHp) + "</span></div>" +
+          "<div class='unit-bar unit-bar-hp summon-hp'><span style='width:" +
+          percent(unit.hp, unit.maxHp) + "%'></span></div>"
+        : "") +
       "<span class='summon-circle' style='--el:" + meta.color + "'>" + esc(unit.initials) + "</span>" +
       "<span class='summon-label'>" + esc(unit.name) + "</span>" +
       "<span class='summon-status'>" + (unit.summonKind === "memosprite" ? "Memosprite" : "Summon") + "</span>" +
@@ -533,7 +541,8 @@
   function renderPlayers(state) {
     battlePlayers.innerHTML = playerUnits(state).map(function (unit) {
       var summons = state.units.filter(function (candidate) {
-        return candidate.side === "summon" && candidate.ownerUid === unit.uid && candidate.alive;
+        return candidate.side === "summon" && candidate.alive &&
+          (candidate.hostUid || candidate.ownerUid) === unit.uid;
       });
       var puppets = state.units.filter(function (candidate) {
         return candidate.side === "puppet" && candidate.ownerUid === unit.uid && candidate.alive;
@@ -867,11 +876,15 @@
     var meta = elementMeta(unit.element);
     var slotKit = character.slots[unit.position] || character.slots.on || character.slots.off;
     var abilities = slotKit.abilities;
-    var resources = [
-      unit.resource
-        ? { label: unit.resource.label, value: unit.resource.value + " / " + unit.resource.max }
-        : { label: "Energy", value: unit.energy + " / " + unit.maxEnergy }
-    ];
+    var resources = [];
+    if (unit.resource) {
+      resources.push({
+        label: unit.resource.label,
+        value: unit.resource.value + " / " + unit.resource.max
+      });
+    } else if (unit.hasUltimate !== false) {
+      resources.push({ label: "Energy", value: unit.energy + " / " + unit.maxEnergy });
+    }
 
     if (unit.characterId === "aglaea") {
       resources.push({ label: "Threads", value: unit.threads + " / 5" });
@@ -897,6 +910,19 @@
       resources.push({
         label: "Squama Sacrosancta",
         value: ((unit.resources && unit.resources.squama) || 0) + " / 4"
+      });
+    } else if (unit.characterId === "danhengpt") {
+      var bondmate = state.units.filter(function (candidate) {
+        return candidate.uid === unit.bondmateUid;
+      })[0];
+      var souldragon = state.units.filter(function (candidate) {
+        return candidate.side === "summon" && candidate.summonKind === "spirit" &&
+          candidate.ownerUid === unit.uid && candidate.alive;
+      })[0];
+      resources.push({ label: "Bondmate", value: bondmate ? bondmate.name : "None" });
+      resources.push({
+        label: "Souldragon",
+        value: souldragon ? formatNumber(souldragon.spd) + " SPD" : "None"
       });
     }
 

@@ -840,9 +840,15 @@
 
   Battle.prototype.getTargetableAllies = function () {
     var targets = this.getOnFieldTargets().concat(this.summons.filter(function (summon) {
-      return summon.alive;
+      return summon.alive && summon.targetable !== false;
     }));
     return targets;
+  };
+
+  Battle.prototype.getFrontlinePlayers = function () {
+    return this.players.filter(function (player) {
+      return player.alive && player.position === "on";
+    });
   };
 
   Battle.prototype.getDefaultEnemy = function () {
@@ -1238,6 +1244,7 @@
       atkPct += unit.kit.talent.hiddenHandAtkPct;
     }
     atkPct += sumStatusData(unit, "atkPct");
+    atk += sumStatusData(unit, "atkFlat");
     return atk * (1 + atkPct);
   };
 
@@ -1461,6 +1468,24 @@
     return shield;
   };
 
+  Battle.prototype.addShieldCapped = function (unit, amount, cap) {
+    if (!unit || !unit.alive) {
+      return 0;
+    }
+    var shield = Math.max(1, Math.floor(amount * (1 + this.bondMods.shieldPct)));
+    var before = unit.shield || 0;
+    unit.shield = Math.max(before, Math.min(before + shield, cap));
+    return unit.shield - before;
+  };
+
+  Battle.prototype.getBondmateShieldCap = function (owner) {
+    var skill = owner.kit.skill || {};
+    var raw = this.getAtk(owner) *
+      byStar(skill.shieldAtkPctByStar || [0], owner.star, 0) +
+      byStar(skill.shieldFlatByStar || [0], owner.star, 0);
+    return raw * (1 + this.bondMods.shieldPct) * (skill.shieldCapMult || 3);
+  };
+
   Battle.prototype.damageSummon = function (summon, amount, meta, attacker) {
     summon.damageVersion = (summon.damageVersion || 0) + 1;
     summon.hp = Math.max(0, summon.hp - amount);
@@ -1660,6 +1685,96 @@
     return summon;
   };
 
+  Battle.prototype.summonSpirit = function (owner, host) {
+    var summonData = owner.kit && owner.kit.summon;
+    if (!summonData) {
+      return null;
+    }
+    var spd = byStar(summonData.spdByStar || [owner.base.spd], owner.star,
+      owner.base.spd);
+    var summon = {
+      uid: "s" + (++this.uidCounter),
+      side: "summon",
+      summonKind: "spirit",
+      ownerUid: owner.uid,
+      hostUid: host ? host.uid : null,
+      characterId: summonData.id || "spirit",
+      name: summonData.name || "Spirit",
+      initials: summonData.initials || "SP",
+      element: summonData.element || owner.element,
+      base: { hp: 0, atk: 0, def: 0, spd: spd },
+      maxHp: 0,
+      hp: 0,
+      hasHp: false,
+      targetable: false,
+      av: 10000 / Math.max(1, spd),
+      alive: true,
+      kit: { talent: {}, empowerment: null },
+      critRate: owner.critRate,
+      critDmg: owner.critDmg,
+      luckyRate: owner.luckyRate,
+      luckyDmg: owner.luckyDmg,
+      buffs: [],
+      statuses: [],
+      damageVersion: 0
+    };
+    this.summons.push(summon);
+    this.units.push(summon);
+    this.writeLog(summon.name + " is summoned for " + (host ? host.name : owner.name) + ".");
+    return summon;
+  };
+
+  Battle.prototype.spiritTurn = function (summon) {
+    var owner = this.players.filter(function (player) {
+      return player.uid === summon.ownerUid;
+    })[0];
+    var host = this.players.filter(function (player) {
+      return player.uid === summon.hostUid;
+    })[0];
+    if (!owner || !owner.alive || !host || !host.alive) {
+      this.removeSummon(summon);
+      return;
+    }
+    var action = owner.kit.summon && owner.kit.summon.spiritAction;
+    if (!action) {
+      return;
+    }
+    var self = this;
+    var frontline = this.getFrontlinePlayers();
+    var cleansed = 0;
+    frontline.forEach(function (ally) {
+      cleansed += self.cleanseDebuffs(ally, action.cleanse === undefined ? 1 : action.cleanse);
+    });
+    if (cleansed > 0) {
+      this.writeLog(summon.name + " cleanses " + cleansed + " debuff(s) from the front line.");
+    }
+    if (action.shieldAtkPctByStar || action.shieldFlatByStar) {
+      var shield = this.getAtk(owner) *
+        byStar(action.shieldAtkPctByStar || [0], owner.star, 0) +
+        byStar(action.shieldFlatByStar || [0], owner.star, 0);
+      var cap = this.getBondmateShieldCap(owner);
+      var applied = 0;
+      frontline.forEach(function (ally) {
+        applied += self.addShieldCapped(ally, shield, cap);
+      });
+      this.writeLog(summon.name + " shields the front line for " + Math.floor(shield) +
+        " (" + applied + " applied).");
+    }
+    var enemies = this.getLiving("enemy");
+    if (enemies.length) {
+      this.writeLog(summon.name + " launches a follow-up attack.");
+      var physical = byStar(action.physicalAtkPctByStar || [1], owner.star, 1);
+      var bondmateMultiplier = byStar(action.bondmateAtkPctByStar || [1], owner.star, 1);
+      var toughness = action.toughnessDamage === undefined ? 20 : action.toughnessDamage;
+      enemies.forEach(function (enemy) {
+        self.hitEnemy(owner, enemy, physical, toughness, false);
+        if (host.alive) {
+          self.hitEnemy(host, enemy, bondmateMultiplier, 0, false);
+        }
+      });
+    }
+  };
+
   Battle.prototype.summonGarmentmaker = function (owner, healPct) {
     return this.summonCompanion(owner, healPct);
   };
@@ -1817,6 +1932,10 @@
   };
 
   Battle.prototype.summonTurn = function (summon) {
+    if (summon.summonKind === "spirit") {
+      this.spiritTurn(summon);
+      return;
+    }
     var owner = this.players.filter(function (player) {
       return player.uid === summon.ownerUid;
     })[0];
@@ -1920,6 +2039,9 @@
 
   Battle.prototype.canUseUltimate = function (unit) {
     var ultimate = unit.kit.ultimate;
+    if (!ultimate) {
+      return false;
+    }
     if (ultimate.type === "completeCombustion" && unit.completeCombustion) {
       return false;
     }
@@ -2017,7 +2139,7 @@
         id: "skill",
         name: skillName,
         available: canPaySkill,
-        needsTarget: ["summon", "buff", "shield", "heal", "tiles"].indexOf(skill.type) === -1,
+        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield"].indexOf(skill.type) === -1,
         reason: skillReason
       },
       {
@@ -2481,6 +2603,70 @@
       (buff.turns || 2) + " turns).");
   };
 
+  Battle.prototype.useBondmateShieldSkill = function (unit, skill, spCost) {
+    this.spendSkillPoints(unit, spCost);
+    this.gainEnergy(unit, skill.energyGain || 0);
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    var self = this;
+    var candidates = this.getFrontlinePlayers().slice().sort(function (a, b) {
+      return self.getAtk(b) - self.getAtk(a);
+    });
+    var bondmate = candidates[0] || null;
+    var previousUid = unit.bondmateUid;
+    this.players.forEach(function (player) {
+      if ((!bondmate || player.uid !== bondmate.uid) &&
+          self.hasStatus(player, "souldragon_bond")) {
+        self.removeStatus(player, "souldragon_bond");
+      }
+    });
+    if (previousUid && (!bondmate || previousUid !== bondmate.uid)) {
+      this.summons.filter(function (summon) {
+        return summon.summonKind === "spirit" && summon.ownerUid === unit.uid;
+      }).forEach(function (summon) {
+        self.removeSummon(summon);
+      });
+    }
+    if (bondmate) {
+      unit.bondmateUid = bondmate.uid;
+      var atkFlat = this.getAtk(unit) *
+        byStar(skill.bondmateAtkPctByStar || [0], unit.star, 0);
+      this.applyStatus(bondmate, {
+        id: "souldragon_bond",
+        name: "Bondmate",
+        kind: "buff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: null,
+        sourceUid: unit.uid,
+        data: { atkFlat: atkFlat }
+      });
+      this.writeLog(bondmate.name + " becomes the Bondmate (+" +
+        Math.floor(atkFlat) + " ATK).");
+      var spirit = this.summons.filter(function (summon) {
+        return summon.summonKind === "spirit" && summon.ownerUid === unit.uid &&
+          summon.alive;
+      })[0];
+      if (!spirit || spirit.hostUid !== bondmate.uid) {
+        if (spirit) {
+          this.removeSummon(spirit);
+        }
+        this.summonSpirit(unit, bondmate);
+      }
+    } else {
+      unit.bondmateUid = null;
+    }
+    var shield = this.getAtk(unit) *
+      byStar(skill.shieldAtkPctByStar || [0], unit.star, 0) +
+      byStar(skill.shieldFlatByStar || [0], unit.star, 0);
+    var cap = this.getBondmateShieldCap(unit);
+    var applied = 0;
+    this.getFrontlinePlayers().forEach(function (ally) {
+      applied += self.addShieldCapped(ally, shield, cap);
+    });
+    this.writeLog(unit.name + " shields the front line for " + Math.floor(shield) +
+      " (" + applied + " applied).");
+  };
+
   Battle.prototype.useSkill = function (unit, target) {
     var skill = unit.kit.skill;
     var spCost = (unit.position === "off" && skill.offFieldSpCost !== undefined)
@@ -2570,6 +2756,11 @@
       } else {
         this.applyBuffToTeam(unit, skillBuff);
       }
+      return;
+    }
+
+    if (skill.type === "bondmateShield") {
+      this.useBondmateShieldSkill(unit, skill, spCost);
       return;
     }
 
@@ -3289,8 +3480,12 @@
           isElation: isPlayer ? self.isElationUnit(unit) : undefined,
           characterId: isPlayer || isSummon ? unit.characterId : undefined,
           ownerUid: isSummon || isPuppet ? unit.ownerUid : undefined,
+          hostUid: isSummon ? unit.hostUid : undefined,
           isSummon: isSummon || undefined,
           summonKind: isSummon ? unit.summonKind : undefined,
+          hasHp: isSummon ? unit.hasHp !== false : undefined,
+          targetable: isSummon ? unit.targetable !== false : undefined,
+          bondmateUid: isPlayer ? unit.bondmateUid : undefined,
           isPuppet: isPuppet || undefined,
           actionsRemaining: isPuppet ? unit.actionsRemaining : undefined,
           isCountdown: isCountdown || undefined,
@@ -3309,6 +3504,7 @@
           av: Math.round(unit.av * 10) / 10,
           energy: isPlayer ? Math.round(unit.energy * 10) / 10 : undefined,
           maxEnergy: isPlayer ? unit.maxEnergy : undefined,
+          hasUltimate: isPlayer ? !!unit.kit.ultimate : undefined,
           resources: isPlayer ? (function () {
             var out = {};
             Object.keys(unit.resources || {}).forEach(function (key) {

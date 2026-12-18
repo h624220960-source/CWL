@@ -133,6 +133,16 @@ Mortenax Blade landed on 2026-12-19 as a 2-cost off-field Fire/Nihility unit. Te
 
 Used in the remake: Zone team/Ultimate/self bonuses by star, Balefire Bind 20%/30%/4 turns, Skill 15% max HP cost and 72% max-HP AoE, Charge 9 follow-up Skill with 25 Energy. Placeholders: Zone duration 3 turns, exact 4.6 values and the 4.6 Stellaron Hunters bond interaction; temporary equipment omitted.
 
+## Dan Heng • Permansor Terrae sources
+
+The biligame 零和博弈 page was fetched as raw wikitext on 2026-12-19, which gives the exact 4.6 kit:
+
+- https://wiki.biligame.com/sr/index.php?title=%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E4%B8%B9%E6%81%92%E2%80%A2%E8%85%BE%E8%8D%92&action=raw — 2-cost, off-field, Shield, Night Demigod + Shield. Skill `渊渟岳峙，地载八荒` acts at 200%/250%/300%/300% SPD, auto-selects a front-line Bondmate, grants 15%/20%/30%/40% of DHPT's ATK as flat ATK, and shields all front-line allies for 44%/66%/88%/110% ATK + 600/900/1200/1500 for 3 turns (stacks up to 300%). Talent `生生之德，品物流形` summons Souldragon at 220/280/340/400 SPD; Souldragon cleanses 1 debuff, shields the front line for 21%/31.5%/42%/52.5% ATK + 300/450/600/750, and follows up for 100%/200%/400%/600% DHPT ATK Physical plus the same scaling of Bondmate ATK in the Bondmate's element.
+- HoYoLab mode showcase: https://act.hoyolab.com/puzzle/hkrpg/pz_RlVztEGUpN/index.html — later-mode "Twin Dragons' Call" interactions, not the 4.6 zero-sum kit.
+- HSR base-kit references: https://wiki.hoyolab.com/pc/hsr/entry/3957 and community notes — Souldragon is a standard summon (not a memosprite), untargetable and without HP.
+
+Remake choices: highest-ATK front-line ally becomes Bondmate; shield expiry and source-specific caps are simplified; Souldragon removal on player incapacitation is not exercised.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

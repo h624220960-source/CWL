@@ -37,7 +37,8 @@
     argenti: [1046.50, "sawtooth", 0.24, 0.17, -45],
     hyacine: [1108.73, "sine", 0.14, 0.16, 30],
     evanescia: [1174.66, "sawtooth", 0.18, 0.15, 40],
-    mortenaxblade: [1244.51, "sawtooth", 0.24, 0.17, -35]
+    mortenaxblade: [1244.51, "sawtooth", 0.24, 0.17, -35],
+    danhengpt: [1318.51, "triangle", 0.16, 0.16, 25]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.

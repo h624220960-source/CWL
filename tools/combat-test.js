@@ -1403,6 +1403,102 @@ function runAutoBattle(options) {
     "The Skill should consume 15% of max HP");
 })();
 
+(function testPermansorTerraeSouldragon() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "danhengpt", position: "off" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 59,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var permansor = battle.players.filter(function (player) {
+    return player.characterId === "danhengpt";
+  })[0];
+  var state = battle.getState();
+  var permansorState = state.units.filter(function (unit) {
+    return unit.characterId === "danhengpt";
+  })[0];
+  assert.strictEqual(permansorState.hasUltimate, false,
+    "Permansor Terrae's skill-only kit should not show an Ultimate/Energy bar");
+  assert.strictEqual(battle.getSpd(permansor), 194,
+    "Off-field permansor speed should use the 200%/250%/300%/300% scale");
+
+  var spirit = battle.summons.filter(function (summon) {
+    return summon.summonKind === "spirit" && summon.name === "Souldragon";
+  })[0];
+  assert(spirit, "the Skill should summon Souldragon for the Bondmate");
+  assert.strictEqual(spirit.ownerUid, permansor.uid,
+    "Souldragon should be owned/scaled by Dan Heng");
+  assert.strictEqual(spirit.hostUid, aglaea.uid,
+    "Souldragon should be hosted by the Bondmate");
+  assert.strictEqual(spirit.targetable, false,
+    "Souldragon should be untargetable");
+  assert.strictEqual(spirit.hasHp, false, "Souldragon should have no HP");
+  assert.strictEqual(spirit.base.spd, 220,
+    "1-star Souldragon should have 220 SPD");
+  assert.strictEqual(battle.getTargetableAllies().indexOf(spirit), -1,
+    "Souldragon should be excluded from targeted ally pools");
+  assert(battle.hasStatus(aglaea, "souldragon_bond"),
+    "the highest-ATK front-line ally should become the Bondmate");
+  assert(battle.hasStatus(aglaea, "souldragon_bond") &&
+    battle.getStatus(aglaea, "souldragon_bond").data.atkFlat > 0,
+    "the Bondmate should gain flat ATK from Dan Heng");
+  assert(aglaea.shield > 0, "the Skill should shield front-line allies");
+  assert.strictEqual(permansor.shield, 0,
+    "the off-field Dan Heng should not receive his own front-line Shield");
+})();
+
+(function testSouldragonAction() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "danhengpt", position: "off" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 60,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var spirit = battle.summons.filter(function (summon) {
+    return summon.summonKind === "spirit";
+  })[0];
+  battle.enemies.forEach(function (enemy) {
+    enemy.hp = 99999;
+    enemy.maxHp = 99999;
+  });
+  aglaea.shield = 0;
+  battle.applyStatus(aglaea, {
+    id: "test_debuff",
+    name: "Test Debuff",
+    kind: "debuff",
+    turns: 2
+  });
+  var damageBefore = battle.damageEvents.length;
+  var logBefore = battle.log.length;
+  battle.spiritTurn(spirit);
+
+  assert(!battle.hasStatus(aglaea, "test_debuff"),
+    "Souldragon should cleanse one debuff from front-line allies");
+  assert(aglaea.shield > 0, "Souldragon should shield front-line allies");
+  assert(battle.log.slice(logBefore).some(function (entry) {
+    return entry.text.indexOf("Souldragon launches a follow-up attack") !== -1;
+  }), "Souldragon should launch a follow-up attack");
+  var newEvents = battle.damageEvents.slice(damageBefore);
+  assert(newEvents.some(function (event) {
+    return event.sourceCharacterId === "danhengpt";
+  }), "the Souldragon physical hit should use Dan Heng as its source");
+  assert(newEvents.some(function (event) {
+    return event.sourceCharacterId === "aglaea";
+  }), "the Souldragon extra hit should use the Bondmate as its source");
+})();
+
 console.log("Combat tests passed.");
 
 

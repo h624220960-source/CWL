@@ -17,6 +17,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Skill blast support (`skill.adjacentMultiplier`), shared Punchline gain on Basic/Skill (`punchlineGain`), off-field Skill SP override (`offFieldSpCost`) and per-extra-hit Toughness values.
 - Mortenax Blade as a 2-cost off-field Fire/Nihility unit: battle-start Zone, Balefire Bind, max-HP Skill, Charge-triggered follow-up Skill and Zone damage bonuses.
 - Generic Zone support (`kit.zone`, `deployZone`, `getZoneDamageBonus`, `getZoneUltimateDamageBonus`), `autoOffFieldUltimate`, `skill.maxHpDamagePct`, `skill.requireHpAbove` and max-HP-based Skill damage.
+- Dan Heng • Permansor Terrae as a 2-cost off-field shield support: skill-only kit, Bondmate flat ATK, front-line shields and the untargetable no-HP Souldragon standard summon.
+- Support for skill-only kits (`skillOnly`), standard summons (`summonKind: "spirit"`), `hostUid`/`hasHp`/`targetable` state, `hasUltimate` UI state, `getFrontlinePlayers`, `addShieldCapped`, `getBondmateShieldCap`, flat ATK status data and `atkFlat` in `getAtk`.
 
 ### Changed
 
@@ -26,6 +28,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Battle UI resets the SFX throttle on battle start.
 - `gainEnergy` now emits `energyGained` for conversion effects; Evanescia guards her own conversion so Certified Banger cannot loop forever.
 - Off-field Skill actions can be SP-free through `skill.offFieldSpCost`.
+- `validate-data` now permits `skillOnly` kits without Basic/Ultimate and requires their Skill; the battle UI hides the Energy bar and stats-overlay Energy line for units without an Ultimate.
+- The Souldragon is grouped under its Bondmate (`hostUid`) instead of Dan Heng (`ownerUid`), while still being owned/scaled by Dan Heng.
 
 ### Notes
 
@@ -34,6 +38,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Damage number tags may appear together (for example CRIT + LUCKY).
 - Evanescia's Master Fox is simplified to trigger after her 240-Energy Ultimate rather than from a separate 240-energy accumulation check. Elation DMG is approximated with ATK damage plus the Elation stat; her Elation Skill's Punchline scaling is a remake placeholder. The full Aha unit, Aha Instant, Aha equipment, Aha stat copy and the general 20-starting-Certified-Banger rule are not implemented.
 - Mortenax Blade's live 4.6 kit includes temporary pre-battle equipment (and a privilege upgrade if already equipped with 3 items); that is still deferred. The Zone, Balefire Bind, max-HP Skill and Charge follow-up work without it. Zone duration (3 turns), Balefire values, Charge threshold and the 4.6 Stellaron Hunters interaction are not fully pinned; the extra Skill bypasses the follow-up queue.
+- Dan Heng • Permansor Terrae's Skill auto-selects the highest-ATK front-line ally as a remake choice. Shield expiry (3 turns), shield source tracking, and Souldragon removal when the Bondmate or Dan Heng is incapacitated are not modelled. His Souldragon follow-up bypasses the follow-up queue. The zero-sum kit intentionally has no Basic or Ultimate.
 
 ## 2026-12-18
 

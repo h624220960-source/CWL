@@ -2042,6 +2042,66 @@
           ]
         }
       }
+    },
+    {
+      id: "danhengpt",
+      name: "Dan Heng • Permansor Terrae",
+      cost: 2,
+      element: "Physical",
+      path: "Preservation",
+      position: "off",
+      bonds: ["Night Demigod", "Shield"],
+      stats: { hp: 1200, atk: 600, def: 700, spd: 97 },
+      combat: {
+        initials: "PT",
+        role: "shield",
+        autoOffField: true,
+        autoOffFieldUltimate: false,
+        offFieldSpeedByStar: [2, 2.5, 3, 3],
+        skillOnly: true,
+        skill: {
+          name: "渊渟岳峙，地载八荒",
+          type: "bondmateShield",
+          shieldAtkPctByStar: [0.44, 0.66, 0.88, 1.10],
+          shieldFlatByStar: [600, 900, 1200, 1500],
+          shieldTurns: 3,
+          shieldCapMult: 3,
+          bondmateAtkPctByStar: [0.15, 0.20, 0.30, 0.40],
+          spCost: 0,
+          offFieldSpCost: 0,
+          energyGain: 0
+        },
+        summon: {
+          name: "Souldragon",
+          initials: "SD",
+          id: "souldragon",
+          element: "Physical",
+          spdByStar: [220, 280, 340, 400],
+          spiritAction: {
+            cleanse: 1,
+            shieldAtkPctByStar: [0.21, 0.315, 0.42, 0.525],
+            shieldFlatByStar: [300, 450, 600, 750],
+            shieldTurns: 3,
+            physicalAtkPctByStar: [1.0, 2.0, 4.0, 6.0],
+            bondmateAtkPctByStar: [1.0, 2.0, 4.0, 6.0],
+            toughnessDamage: 20
+          }
+        },
+        talent: {
+          bondmateAtkPctByStar: [0.15, 0.20, 0.30, 0.40]
+        }
+      },
+      note: "Position-locked off-field. The 4.6 zero-sum kit has only a Skill and Talent (skillOnly), no Basic or Ultimate. Souldragon is a standard untargetable summon hosted by the Bondmate, not a memosprite. The Skill auto-selects the highest-ATK front-line ally as Bondmate; shields and the Souldragon action follow the biligame 零和博弈 page. Values are remake templates where noted.",
+      slots: {
+        off: {
+          empowerment: "龙灵在天 (Souldragon): The Skill makes the highest-ATK front-line ally the Bondmate, grants them flat ATK equal to 15%/20%/30%/40% of Dan Heng's ATK, and shields all front-line allies for 44%/66%/88%/110% ATK + 600/900/1200/1500 (cap 300% of the Skill shield). The Bondmate's Souldragon acts at 220/280/340/400 SPD: it cleanses 1 debuff, shields the front line for 21%/31.5%/42%/52.5% ATK + 300/450/600/750, then follows up for 100%/200%/400%/600% Dan Heng ATK Physical DMG to all enemies plus 100%/200%/400%/600% Bondmate ATK of their element.",
+          abilities: [
+            { slot: "Skill", name: "渊渟岳峙，地载八荒", text: "Auto-targets the highest-ATK front-line ally as Bondmate. That ally gains flat ATK equal to 15%/20%/30%/40% of Dan Heng's ATK. Shields all front-line allies for 44%/66%/88%/110% ATK + 600/900/1200/1500 for 3 turns. Repeated shields stack up to 300% of the current Skill shield. Off-field auto-action." },
+            { slot: "Talent", name: "生生之德，品物流形", text: "When an ally becomes Bondmate, summon Souldragon for them at 220/280/340/400 SPD. When Souldragon acts, it cleanses 1 debuff from all front-line allies, shields them for 21%/31.5%/42%/52.5% ATK + 300/450/600/750 for 3 turns, and launches a follow-up attack dealing 100%/200%/400%/600% Dan Heng ATK Physical DMG to all enemies plus 100%/200%/400%/600% Bondmate ATK of their element. The latest Bondmate only is active; Souldragon is untargetable and has no HP." },
+            { slot: "Summon", name: "Souldragon", text: "A standard summon owned by the Bondmate and scaled from Dan Heng's and the Bondmate's ATK. It is not a memosprite." }
+          ]
+        }
+      }
     }
   ];
 
