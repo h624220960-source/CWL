@@ -507,6 +507,7 @@
       bondIds: bondIds,
       bonds: character.bonds.slice(),
       equipment: equipment.slice(),
+      passive: !!(kit.passive),
       role: kit.role || (position === "off" ? "buffer" : "attacker"),
       base: {
         hp: maxHp,
@@ -602,7 +603,7 @@
   Battle.prototype.resetAV = function () {
     var self = this;
     this.units.forEach(function (unit) {
-      unit.av = 10000 / self.getSpd(unit);
+      unit.av = unit.passive ? 0 : 10000 / self.getSpd(unit);
     });
   };
 
@@ -886,7 +887,7 @@
     }
 
     var living = this.units.filter(function (unit) {
-      return unit.alive;
+      return unit.alive && !unit.passive;
     });
     if (!living.length) {
       this.checkEnd();
@@ -2131,6 +2132,9 @@
     if (!unit) {
       return [];
     }
+    if (unit.passive) {
+      return [];
+    }
     var skill = unit.kit.skill;
     var ultimate = unit.kit.ultimate;
     var spCost = skill.spCost || 0;
@@ -3126,6 +3130,40 @@
     var ultimate = this.getUltimateVariant(unit, true);
     this.spendUltimate(unit, ultimate.energyCost);
 
+    if (ultimate.type === "giftOfRebirth") {
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      var giftFrontline = this.getFrontlinePlayers();
+      var giftHeal = unit.maxHp *
+        byStar(ultimate.healMaxHpPctByStar, unit.star, 0) +
+        byStar(ultimate.healFlatByStar, unit.star, 0);
+      var selfGift = this;
+      giftFrontline.forEach(function (ally) {
+        selfGift.healPlayer(ally, giftHeal);
+      });
+      var giftStacks = 1 + Math.floor(this.rng.next() * 3);
+      var giftData = {
+        dmgPct: byStar(ultimate.giftDmgPctByStar, unit.star, 0.20),
+        healPct: byStar(ultimate.giftHealPctByStar, unit.star, 0),
+        healFlat: byStar(ultimate.giftHealFlatByStar, unit.star, 0)
+      };
+      giftFrontline.forEach(function (ally) {
+        selfGift.applyStatus(ally, {
+          id: "natasha_gift",
+          name: "Gift",
+          kind: "buff",
+          stacks: giftStacks,
+          maxStacks: ultimate.giftMaxStacks || 5,
+          turns: ultimate.giftTurns || 2,
+          sourceUid: unit.uid,
+          data: giftData
+        });
+      });
+      this.writeLog(unit.name + " grants " + giftStacks +
+        " Gift to the front line.");
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
     if (ultimate.type === "buff") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
       this.applyBuffToTeam(unit, ultimate.buff || { dmgPct: 0.2, turns: 2 });
@@ -3595,7 +3633,7 @@
     limit = limit || 10;
     var self = this;
     var sim = this.units.filter(function (unit) {
-      return unit.alive;
+      return unit.alive && !unit.passive;
     }).map(function (unit) {
       return { unit: unit, av: unit.av };
     });
@@ -3719,6 +3757,7 @@
           energy: isPlayer ? Math.round(unit.energy * 10) / 10 : undefined,
           maxEnergy: isPlayer ? unit.maxEnergy : undefined,
           hasUltimate: isPlayer ? !!unit.kit.ultimate : undefined,
+          passive: isPlayer ? !!unit.passive : undefined,
           extraTurnActive: isPlayer ? !!unit.extraTurnActive : undefined,
           ashveilCharge: isPlayer ? (unit.ashveilCharge || 0) : undefined,
           gluttony: isPlayer ? (unit.gluttony || 0) : undefined,

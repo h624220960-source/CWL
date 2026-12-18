@@ -108,7 +108,11 @@ chars.list.forEach(function (character) {
     }
     kits.forEach(function (entry) {
       var kit = entry.kit;
-      if (kit.skillOnly) {
+      if (kit.passive) {
+        if (!kit.ultimate || (!(kit.ultimate.energyCost > 0) && !(kit.ultimate.resourceCost > 0))) {
+          fail(character.id + ": combat." + entry.label + ".passive needs an ultimate with energyCost or resourceCost.");
+        }
+      } else if (kit.skillOnly) {
         if (!kit.skill) {
           fail(character.id + ": combat." + entry.label + ".skillOnly needs a skill.");
         }

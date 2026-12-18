@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 37 / 71 (52%) | 34 characters |
-| Authored combat kits | 20 / 71 (28%) | 51 (incl. 17 generic profiles) |
+| Roster | 38 / 71 (54%) | 33 characters |
+| Authored combat kits | 21 / 71 (30%) | 50 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -66,13 +66,13 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Gilgamesh | yes | authored | Holy Grail of Destiny, Energy |
 | Pela | yes | authored | Belobog, Debuff |
 
-### 3-cost — 1 / 14 (7%)
+### 3-cost — 2 / 14 (14%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
 | Saber | no | — | Holy Grail of Destiny, Energy |
 | Seele | yes | authored | Belobog, Quantum Resonance |
-| Natasha | no | — | Belobog, Heal |
+| Natasha | yes | authored | Belobog, Heal |
 | Jingliu | no | — | Wolf Hunt, Bloodflame |
 | Fugue | no | — | Xianzhou, Break |
 | Dr. Ratio | no | — | Cosmic Scholar, Galactic Voyager, Follow-Up ATK |
@@ -125,7 +125,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Wolf Hunt | faction | no | 3 / 6 | documented |
 | Night Demigod | faction | no | 3 / 7 | documented |
 | Day Demigod | faction | yes | 3 / 6 | placeholder |
-| Belobog | faction | no | 1 / 4 | documented |
+| Belobog | faction | no | 2 / 4 | documented |
 | Express Cohort | faction | no | 2 / 10 | documented |
 | Cosmic Scholar | faction | yes | 3 / 5 | placeholder |
 | Galactic Voyager | faction | no | 2 / 6 | documented |
@@ -144,7 +144,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Skill Points | school | no | 3 / 6 | documented |
 | DoT | school | yes | 3 / 5 | placeholder |
 | Quantum Resonance | school | no | 3 / 4 | documented |
-| Heal | school | yes | 3 / 6 | placeholder |
+| Heal | school | yes | 4 / 6 | placeholder |
 | Shield | school | yes | 3 / 4 | placeholder |
 
 ### Independent bonds

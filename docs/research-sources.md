@@ -174,6 +174,17 @@ The biligame 零和博弈 page was fetched as raw wikitext on 2026-12-19:
 
 Used: Skill 360% plus 120/240/600% 迸发 bonus; Ultimate 720% plus 240/480/1200%; execution thresholds as listed; auto Skill once per action; extra turn/Amplified logic. Not modelled: Quantum Resonance stacks (so 0 Resonance), exact "once per round" timing, and dedicated extra-turn action-value interplay.
 
+## Natasha sources
+
+The biligame 零和博弈 page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E5%A8%9C%E5%A1%94%E8%8E%8E?action=raw — 3-cost, both positions, Belobog + Heal; 45/90 Energy; only Ultimate 新生之礼 for both positions. Front: heal 10.5/12.2/15.7% Max HP + 210/245/315, Gift 1-3 stacks, +20/30/40% DMG per stack, 2 turns, max 5, heal on action 5.2/6.1/7.8% Max HP + 105/122/157. Off-field: heal 12/14/18% + 240/280/360, Gift heal 6/7/9% + 120/140/180, enemy attacks restore 15(+5) Energy and the Ultimate casts at full Energy.
+- Fandom `Natasha (Currency Wars)`: https://honkai-star-rail.fandom.com/wiki/Natasha_(Currency_Wars) — Ultimate-only passive healer, on-field/off-field values, enemy-attack Energy and full-Energy auto-cast.
+- NGA player discussion: https://ngabbs.com/read.php?tid=47347391 — notes that Natasha does not run the action bar and only charges when allies are attacked.
+- Official V3.8 adjustment notes: https://sr.mihoyo.com/news/161414 — Natasha's Gift damage bonus and granted healing increases.
+
+Used: both position kits, 45/90 Energy, Ultimate-only passive behavior, 15 Energy per enemy action, full-Energy auto-cast, 1-3 Gift stacks with star-scaled damage/heal values, front-line targeting. Approximated: the 15(+5) Energy is base 15; Gift stacks are rolled once per cast; on-action Gift healing at turn start.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

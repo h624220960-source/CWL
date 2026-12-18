@@ -1754,6 +1754,78 @@ function runAutoBattle(options) {
   }), "Seele's Skill should apply its SPD buff");
 })();
 
+(function testNatashaPassiveEnergyAndGift() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "natasha", position: "off" },
+      { id: "kafka", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 68,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var natasha = battle.players.filter(function (player) {
+    return player.characterId === "natasha";
+  })[0];
+  var kafka = battle.players.filter(function (player) {
+    return player.characterId === "kafka";
+  })[0];
+  var enemy = battle.enemies[0];
+
+  assert(natasha.passive, "Natasha should be a passive unit");
+  assert(!battle.getTurnOrder(10).some(function (unit) {
+    return unit.uid === natasha.uid;
+  }), "Natasha should not appear in the turn order");
+  var stateNatasha = battle.getState().units.filter(function (unit) {
+    return unit.uid === natasha.uid;
+  })[0];
+  assert(stateNatasha && stateNatasha.passive === true,
+    "Passive state should be exposed to the UI");
+
+  natasha.energy = 45;
+  natasha.natashaEnergyAction = -1;
+  aglaea.hp = 100;
+  for (var i = 0; i < 3; i++) {
+    battle.actionCount++;
+    battle.emit("playerDamaged", {
+      target: aglaea,
+      amount: 0,
+      attacker: enemy
+    });
+  }
+  assert.strictEqual(natasha.energy, 0,
+    "Reaching 90 Energy should automatically cast and consume Natasha's Ultimate");
+  assert(battle.hasStatus(aglaea, "natasha_gift"),
+    "Natasha's Ultimate should grant Gift to front-line allies");
+  assert(!battle.hasStatus(kafka, "natasha_gift"),
+    "Gift should not be granted to off-field allies");
+  var gift = battle.getStatus(aglaea, "natasha_gift");
+  assert(gift.stacks >= 1 && gift.stacks <= 3,
+    "Gift should grant 1-3 stacks");
+  assert(Math.abs(gift.data.dmgPct - 0.20) < 0.001 &&
+    Math.abs(gift.data.healPct - 0.06) < 0.001 &&
+    gift.data.healFlat === 120,
+    "Off-field Gift should expose the star-1 damage and heal values");
+  assert(aglaea.hp > 100, "Natasha's Ultimate should heal front-line allies");
+
+  aglaea.hp = 500;
+  battle.emit("turnStart", { unit: aglaea });
+  assert(aglaea.hp > 500, "Gift should heal its holder at turn start");
+
+  var energyBefore = natasha.energy;
+  natasha.natashaEnergyAction = -1;
+  battle.actionCount++;
+  battle.emit("playerDamaged", { target: aglaea, amount: 0, attacker: enemy });
+  battle.emit("playerDamaged", { target: aglaea, amount: 0, attacker: enemy });
+  assert.strictEqual(natasha.energy, energyBefore + 15,
+    "Enemy attacks should restore 15 Energy once per enemy action");
+})();
+
 console.log("Combat tests passed.");
 
 

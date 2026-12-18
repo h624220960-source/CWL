@@ -246,11 +246,12 @@
       ? "<span class='unit-hotkey'>" + unit.slot + "</span>"
       : "";
     var status = isPlayer
-      ? (unit.extraTurnActive ? "Extra Turn" :
+      ? (unit.passive ? "Passive" :
+        (unit.extraTurnActive ? "Extra Turn" :
         (unit.completeCombustion ? "Complete Combustion" :
           (unit.supremeStance ? "Supreme Stance" :
             (unit.hiddenHand ? "Hidden Hand" :
-              (active ? "Acting" : (ready ? "Ult ready" : (unit.position === "off" ? "Off-Field" : "On-Field")))))))
+              (active ? "Acting" : (ready ? "Ult ready" : (unit.position === "off" ? "Off-Field" : "On-Field"))))))))
       : (unit.broken ? "Broken" : "Enemy");
 
     return (

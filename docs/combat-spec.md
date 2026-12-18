@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 37 implemented characters; 20 have authored combat kits. Other characters use a generic slice profile until ported.
+- 38 implemented characters; 21 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`) and Seele (`afterHit`, `unitDefeated`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`) and Natasha (`playerDamaged`, `energyGained`, `turnStart`).
 
 ### Statuses
 
@@ -472,6 +472,13 @@ The engine now separates two kinds of player-side companion:
 - His Skill grants `gilgamesh_king` (30% DEF ignore for 3 turns). Ultimate is a 6-hit/10-bounce star-scaled Enuma Elish. Cost 360; he starts at 180 Energy. `afterUltimate` handles Interest and energy: allied Ultimates grant 3 Interest, 30% of the consumed energy and `gilgamesh_ultimate_buff` (Ultimate DMG +25/30/35/40%, 2 turns); his own Ultimate grants 2 Interest. Other allied actions grant 1 Interest through `allyAction`.
 - Not implemented yet: the Saber joint follow-up, the Interest-enhanced "来兴致了" skill-only state and Interest clear, the initial auto Basic, the Energy bond, and any distinction between on-field and off-field equipment amplification.
 
+### Passive units, Natasha and Gift
+
+- A kit with `passive: true` is excluded from `resetAV`, `stepOnce`'s turn selection, and `getTurnOrder`; `getState().units[].passive` exposes it and the unit card shows "Passive". `getAvailableActions` returns `[]` for a passive unit. Passive units may have an Ultimate but no Basic/Skill.
+- `ultimate.type: "giftOfRebirth"` heals the current front-line players for `healMaxHpPctByStar` × Natasha Max HP + `healFlatByStar`, then grants `natasha_gift` to each front-line ally. The status carries per-stack `dmgPct`, `healPct`, `healFlat`, max 5 stacks and 2 turns. Gift stacks are rolled once per cast (1-3) and applied to all front-line targets.
+- Natasha's `playerDamaged` hook grants 15 Energy once per `actionCount` when the attacker is an enemy; her `energyGained` hook auto-casts the Ultimate at 90 Energy. Her `turnStart` hook heals Gift holders at the start of their turn using Natasha's Max HP and the stored Gift heal coefficients.
+- Passive energy gain is throttled once per enemy action; the source's 15(+5) is implemented as base 15. The Gift turn-start heal and once-per-cast roll are approximations of the source wording.
+
 ### Extra turns, executions and Seele
 
 - `grantExtraTurn(unit)` sets `extraTurnActive` and `av = 0` immediately, unless the unit is the current waiting player, in which case `extraTurns` is queued for the end of the current action. `stepOnce` prioritizes units with `extraTurnActive`, and `performAction` clears the flag when an extra-turn action ends. `getState().units[].extraTurnActive` and the unit status label expose it.
@@ -504,3 +511,4 @@ The engine now separates two kinds of player-side companion:
 - Ashveil's on-field Basic/Skill are inferred from the HSR base kit; his zero-sum on-field page is under construction and lists only Ultimate/Talent. Galaxy Ranger bond effects and the team follow-up CRIT DMG bonus are not modelled. The enhanced Ultimate follow-up hits directly (bypassing the follow-up queue), and Bait's DEF reduction/trigger logic is shared across both positions. The team CRIT DMG status is applied to players, not summons/memosprites.
 - Gilgamesh's Saber co-op follow-up, the Interest-enhanced skill-only state, initial auto Basic, Energy-bond rules and any on/off equipment-amplification differences are not modelled. His team aura and equipment-scaled Lucky Strike DMG are snapshotted at battle start, and the team aura is applied to players only.
 - Seele's Quantum Resonance stacks are not implemented, so the 斩决 threshold uses zero Resonance. Her auto-Skill is throttled to once per action as a stand-in for the source's "once per turn". The zero-sum page omits Basic/Ultimate; Basic 100% and the 4.2-enhanced 720% Ultimate base are taken from the HSR kit. Extra-turn ordering is prioritized, but the engine does not yet model normal HSR action-value interplay around extra turns.
+- Natasha's zero-sum page lists only Ultimate (no Basic/Skill); her passive implementation never acts. The 15(+5) Energy wording is implemented as base 15, the 1-3 Gift roll is shared across targets, and Gift's on-action heal fires at turn start. Passive units do not tick their own statuses because they never take turns; a passive on-field Natasha can still be targeted and healed by her own Ultimate.

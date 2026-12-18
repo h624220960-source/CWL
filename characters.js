@@ -392,6 +392,76 @@
     return values[index];
   }
 
+  function natashaKit(position) {
+    var onField = position === "on";
+    return {
+      initials: "NA",
+      role: "healer",
+      passive: true,
+      maxEnergy: 90,
+      startEnergy: 45,
+      ultimate: {
+        name: "新生之礼",
+        type: "giftOfRebirth",
+        energyCost: 90,
+        healMaxHpPctByStar: onField
+          ? [0.105, 0.122, 0.157]
+          : [0.12, 0.14, 0.18],
+        healFlatByStar: onField
+          ? [210, 245, 315]
+          : [240, 280, 360],
+        giftDmgPctByStar: [0.20, 0.30, 0.40],
+        giftHealPctByStar: onField
+          ? [0.052, 0.061, 0.078]
+          : [0.06, 0.07, 0.09],
+        giftHealFlatByStar: onField
+          ? [105, 122, 157]
+          : [120, 140, 180],
+        giftMaxStacks: 5,
+        giftTurns: 2
+      },
+      hooks: {
+        playerDamaged: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.attacker || ctx.attacker.side !== "enemy") {
+            return;
+          }
+          if (self.natashaEnergyAction === ctx.battle.actionCount) {
+            return;
+          }
+          self.natashaEnergyAction = ctx.battle.actionCount;
+          ctx.battle.gainEnergy(self, 15);
+        },
+        energyGained: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || ctx.unit !== self || self.natashaCasting) {
+            return;
+          }
+          if (self.energy >= self.maxEnergy) {
+            self.natashaCasting = true;
+            ctx.battle.useUltimateFree(self.uid, null);
+            self.natashaCasting = false;
+          }
+        },
+        turnStart: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.unit || ctx.unit.side !== "player") {
+            return;
+          }
+          var gift = ctx.battle.getStatus(ctx.unit, "natasha_gift");
+          if (!gift) {
+            return;
+          }
+          var amount = self.maxHp * (gift.data.healPct || 0) +
+            (gift.data.healFlat || 0);
+          if (amount > 0) {
+            ctx.battle.healPlayer(ctx.unit, amount);
+          }
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -2652,6 +2722,37 @@
             { slot: "Talent", name: "再现", text: "If Seele defeats an enemy with an attack, she gains an extra turn and enters Amplified (+80% DMG, 3 turns). This cannot trigger during the extra turn granted by 再现." },
             { slot: "Talent", name: "迸发", text: "Seele's Skill multiplier increases by 120%/240%/600% and her Ultimate multiplier increases by 240%/480%/1200%." },
             { slot: "Talent", name: "斩决", text: "After Seele attacks an enemy, if its current HP is below 9%/12%/15% of its Max HP (+3%/4%/5% per Quantum Resonance stack), she deals fixed Quantum DMG equal to its current HP. Once per enemy per attack; Quantum Resonance stacks are not yet modelled." }
+          ]
+        }
+      }
+    },
+    {
+      id: "natasha",
+      name: "Natasha",
+      cost: 3,
+      element: "Physical",
+      path: "Abundance",
+      position: "both",
+      bonds: ["Belobog", "Heal"],
+      stats: { hp: 1450, atk: 500, def: 500, spd: 100 },
+      combat: {
+        on: natashaKit("on"),
+        off: natashaKit("off")
+      },
+      note: "Ultimate-only passive healer; the zero-sum page lists only 新生之礼 for both positions. Natasha does not take turns. Energy is gained when an enemy attacks (throttled once per enemy action using base 15; the source's +5 is treated as an eidolon/extra), and her Ultimate auto-casts at 90 Energy. Gift stack count is 1-3 rolled once per cast for all front-line allies. Gift's on-action heal triggers at turn start. Passive units are excluded from AV and turn order.",
+      slots: {
+        on: {
+          empowerment: "Gift of Love: 新生之礼 heals all front-line allies for 10.5%/12.2%/15.7% Max HP + 210/245/315 and grants 1~3 Gift. Each Gift stack grants +20%/30%/40% DMG for 2 turns (max 5 stacks) and heals its holder for 5.2%/6.1%/7.8% Max HP + 105/122/157 when they begin a turn. Natasha is passive, never takes turns, gains 15 Energy after enemy attacks, and automatically casts at 90 Energy.",
+          abilities: [
+            { slot: "Ultimate", name: "新生之礼", text: "Costs 90 Energy. Heals all front-line allies for 10.5%/12.2%/15.7% of Natasha's Max HP + 210/245/315, grants 1~3 Gift stacks (max 5, 2 turns), and each stack gives +20%/30%/40% DMG. Gift holders heal for 5.2%/6.1%/7.8% Max HP + 105/122/157 at the start of their turns." },
+            { slot: "Passive", name: "爱的礼物", text: "Natasha has no Basic or Skill and never enters the action order. After an enemy attack she gains 15 Energy (once per enemy action). At 90 Energy her Ultimate is cast automatically." }
+          ]
+        },
+        off: {
+          empowerment: "Gift of Love (Off-Field): 新生之礼 heals all front-line allies for 12%/14%/18% Max HP + 240/280/360 and grants 1~3 Gift. Each Gift stack grants +20%/30%/40% DMG for 2 turns (max 5) and heals 6%/7%/9% Max HP + 120/140/180 when its holder begins a turn. Natasha gains 15 Energy after enemy attacks and automatically casts at 90 Energy.",
+          abilities: [
+            { slot: "Ultimate", name: "新生之礼", text: "Costs 90 Energy. At full Energy, heals all front-line allies for 12%/14%/18% of Natasha's Max HP + 240/280/360, grants 1~3 Gift stacks (max 5, 2 turns), and each stack gives +20%/30%/40% DMG. Gift holders heal for 6%/7%/9% Max HP + 120/140/180 at turn start." },
+            { slot: "Passive", name: "爱的礼物", text: "Natasha does not take turns. After enemy attacks she restores 15 Energy (once per enemy action); at 90 Energy she automatically casts her Ultimate." }
           ]
         }
       }

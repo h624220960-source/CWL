@@ -26,6 +26,9 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Seele as a 3-cost On-Field Quantum DPS: Skill/Ultimate multiplier boosts, SPD buff, automatic free Skill at 70% HP, low-HP execution, Resurgence extra turns and Amplified.
 - Generic extra-turn support (`grantExtraTurn`, `extraTurnActive`, priority turn ordering), `ultimate.selfStatus`, free Skill casts (`useSkill(..., {free:true})`), `executeEnemy` and the EXECUTE damage-number tag.
 - Started the 3-cost tier.
+- Natasha as a 3-cost Both-position passive healer: Ultimate-only kit, Gift stacks, enemy-attack Energy, auto-cast at full Energy, and front-line-only healing/buffs.
+- Passive-unit engine support: exclusion from AV/turn order, `passive` state/UI, and Ultimate-only validation.
+- Gift support in `useUltimate` (`giftOfRebirth`) and the `natasha_gift` status with damage/heal data.
 
 ### Changed
 
@@ -49,6 +52,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Ashveil's on-field Basic/Skill are inferred from the HSR base kit; the zero-sum on-field page is under construction. Galaxy Ranger bond effects and the team follow-up CRIT DMG bonus are not modelled. The enhanced Ultimate follow-up bypasses the follow-up queue, and the Bait-attack trigger is throttled to once per action.
 - Gilgamesh's Saber co-op follow-up, Interest-enhanced skill-only state and Interest clear, initial auto Basic, Energy bond and exact on/off equipment-amplification differences are not modelled. Team auras and equipment Lucky Strike DMG are snapshotted at battle start.
 - Seele's Quantum Resonance stacks are not implemented (execution uses 0 Resonance); her auto Skill is throttled once per action; Basic/Ultimate base values come from the HSR 4.2 kit because the zero-sum page omits them.
+- Natasha's 15(+5) Energy is implemented as base 15; Gift stacks roll once per cast; Gift's on-action heal triggers at turn start. Passive units never tick their own statuses because they do not take turns.
 
 ## 2026-12-18
 
