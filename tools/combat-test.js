@@ -78,7 +78,7 @@ function runAutoBattle(options) {
   var qingque = battle.players.filter(function (player) {
     return player.characterId === "qingque";
   })[0];
-  qingque.energy = 100;
+  qingque.energy = qingque.maxEnergy;
   var waitingBefore = battle.waitingForPlayer ? battle.waitingForPlayer.uid : null;
   var after = battle.useUltimateFree(qingque.uid, null);
   var qingqueState = after.units.filter(function (unit) {
@@ -104,37 +104,69 @@ function runAutoBattle(options) {
   })[0];
   assert.strictEqual(skill.available, true, "Qingque Skill should be available with temporary SP");
 
+  var tilesBefore = qingque.tiles;
   battle.performAction("skill", enemy.uid, { autoStep: false });
+  assert.strictEqual(battle.waitingForPlayer && battle.waitingForPlayer.uid, qingque.uid, "Qingque's Skill should not end her turn");
   assert.strictEqual(battle.sp, 0, "temporary SP should not change team SP");
   assert.strictEqual(qingque.tempSp, 1, "Qingque should spend one temporary SP");
-  assert.strictEqual(qingque.tiles, 1, "Qingque Skill should add a Tile");
+  assert.strictEqual(qingque.tiles, Math.min(4, tilesBefore + 2), "Qingque Skill should draw two Tiles");
 })();
 
-(function testFireflyBurn() {
+(function testFireflyCompleteCombustion() {
   var battle = Combat.createBattle({
     party: ["firefly"],
     enemies: ["debtCollector"],
-    seed: 4
+    seed: 4,
+    startSp: 5,
+    turnLimitAV: 5000
   });
   var firefly = battle.players[0];
   var enemy = battle.enemies[0];
   enemy.hp = 99999;
   enemy.maxHp = 99999;
-  firefly.energy = 100;
+  firefly.energy = firefly.maxEnergy;
+  var speedBefore = battle.getSpd(firefly);
   battle.useUltimateFree(firefly.uid, enemy.uid);
-  assert.strictEqual(enemy.dots.length, 1, "Firefly Ultimate should apply Burn");
+  assert.strictEqual(firefly.completeCombustion, true, "Ultimate should enter Complete Combustion");
+  assert.strictEqual(firefly.av, 0, "Ultimate should advance Firefly's action by 100%");
+  assert(battle.units.some(function (unit) {
+    return unit.isCountdown && unit.countdownKind === "completeCombustion";
+  }), "Complete Combustion should add its countdown");
+  assert(battle.getSpd(firefly) >= speedBefore + 60, "Complete Combustion should grant +60 SPD");
 
-  battle.performAction("basic", enemy.uid, { autoStep: false });
-  var hpBeforeTick = enemy.hp;
+  firefly.hp = Math.floor(firefly.maxHp * 0.5);
+  var hpBefore = firefly.hp;
+  battle.useBasic(firefly, enemy);
+  assert(firefly.hp > hpBefore, "Enhanced Basic should restore HP");
+
+  enemy.weakness = ["Ice"];
+  battle.useSkill(firefly, enemy);
+  assert(battle.hasStatus(enemy, "weakness_fire"), "Enhanced Skill should implant Fire Weakness");
+
+  firefly.energy = firefly.maxEnergy;
+  assert.strictEqual(battle.canUseUltimate(firefly), false,
+    "Ultimate should be locked while Complete Combustion is active");
+
+  var countdown = battle.units.filter(function (unit) {
+    return unit.isCountdown && unit.countdownKind === "completeCombustion";
+  })[0];
+  battle.waitingForPlayer = null;
+  battle.units.forEach(function (unit) {
+    if (unit !== countdown) {
+      unit.av = 9999;
+    }
+  });
+  countdown.av = 0;
   battle.stepOnce();
-  assert(enemy.hp < hpBeforeTick, "Burn should deal damage at the start of the enemy turn");
+  assert.strictEqual(firefly.completeCombustion, false, "Countdown should end Complete Combustion");
 })();
 
-(function testFeixiaoPreyFollowUp() {
+(function testFeixiaoFlyingAureusAndThunderhunt() {
   var battle = Combat.createBattle({
     party: ["aglaea", "feixiao"],
     enemies: ["debtCollector"],
-    seed: 5
+    seed: 5,
+    turnLimitAV: 5000
   });
   var aglaea = battle.players.filter(function (player) {
     return player.characterId === "aglaea";
@@ -143,12 +175,32 @@ function runAutoBattle(options) {
     return player.characterId === "feixiao";
   })[0];
   var enemy = battle.enemies[0];
+  enemy.hp = 99999;
+  enemy.maxHp = 99999;
 
   battle.useSkill(feixiao, enemy);
-  assert.strictEqual(feixiao.preyUid, enemy.uid, "Feixiao Skill should mark Prey");
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("Thunderhunt") !== -1;
+  }), "Feixiao Skill should launch Thunderhunt");
+  assert(feixiao.followUps >= 1, "the Skill follow-up should count");
+  var followUpsAfterSkill = feixiao.followUps;
+
   battle.useBasic(aglaea, enemy);
-  assert.strictEqual(feixiao.rays, 1, "Ally attack on Prey should grant a Flying Ray");
-  assert.strictEqual(feixiao.followUps, 1, "Ally attack on Prey should trigger a follow-up");
+  assert.strictEqual(feixiao.resources.flyingAureus, 0, "one ally attack should not grant Flying Aureus yet");
+  assert(feixiao.followUps > followUpsAfterSkill,
+    "an ally attack should trigger the once-per-turn Thunderhunt follow-up");
+  var followUpsAfterAlly = feixiao.followUps;
+
+  battle.useBasic(aglaea, enemy);
+  assert.strictEqual(feixiao.resources.flyingAureus, 1, "two ally attacks should grant 1 Flying Aureus");
+  assert.strictEqual(feixiao.followUps, followUpsAfterAlly,
+    "the talent follow-up should only trigger once per turn");
+
+  var hpBefore = enemy.hp;
+  feixiao.resources.flyingAureus = 6;
+  battle.useUltimateFree(feixiao.uid, enemy.uid);
+  assert.strictEqual(feixiao.resources.flyingAureus, 0, "Terrasplit should consume 6 Flying Aureus");
+  assert(enemy.hp < hpBefore, "Terrasplit should deal damage");
 })();
 
 (function testTurnOrderForecast() {
@@ -611,6 +663,34 @@ function runAutoBattle(options) {
   battle.rng.next = function () { return 0; };
   battle.spendSkillPoints(sparkle, 1);
   assert.strictEqual(battle.sp, 3, "a successful refund should restore the spent Skill Point");
+  assert(sparkle.buffs.some(function (buff) {
+    return buff.stat === "dmgPct";
+  }), "an SP-bond prize draw should grant a prize when the roll succeeds");
+})();
+
+(function testSparkleSkillTargetsHighestAtk() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "sparkle", position: "off" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 36,
+    startSp: 3
+  });
+  var sparkle = battle.players.filter(function (player) {
+    return player.characterId === "sparkle";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  battle.useSkill(sparkle, null);
+  assert(aglaea.buffs.some(function (buff) {
+    return buff.stat === "critDmg";
+  }), "Sparkle Skill should buff the highest-ATK ally");
+  assert(!sparkle.buffs.some(function (buff) {
+    return buff.stat === "critDmg";
+  }), "Sparkle Skill should not buff herself");
 })();
 
 (function testPelaExposedDebuff() {
@@ -629,6 +709,74 @@ function runAutoBattle(options) {
   assert(battle.hasStatus(enemy, "exposed"), "Pela's Exposed should apply a debuff status");
   var after = battle.calculateDamage(pela, enemy, 1, "Ice").amount;
   assert(after > before, "Exposed should lower DEF and raise damage taken");
+})();
+
+(function testAglaeaSeamStitchAndSummonSpeed() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "aglaea", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 33,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players[0];
+  var enemy = battle.enemies[0];
+  battle.useSkill(aglaea, enemy);
+  assert.strictEqual(battle.summons.length, 1, "Aglaea Skill should summon Garmentmaker");
+  var summon = battle.summons[0];
+
+  battle.useBasic(aglaea, enemy);
+  assert(battle.hasStatus(enemy, "seam_stitch"), "Aglaea should apply Seam Stitch while Garmentmaker is alive");
+  var logBefore = battle.log.length;
+  battle.useBasic(aglaea, enemy);
+  assert(battle.log.slice(logBefore).some(function (entry) {
+    return entry.text.indexOf("Seam Stitch deals") !== -1;
+  }), "attacking a Seam Stitch target should deal extra Lightning DMG");
+
+  var speedBefore = battle.getSpd(summon);
+  battle.summonTurn(summon);
+  assert(summon.spdStacks >= 1, "Garmentmaker should gain a SPD stack against a Seam Stitch target");
+  assert(battle.getSpd(summon) > speedBefore, "Garmentmaker's SPD stack should raise its SPD");
+})();
+
+(function testQingqueHiddenHand() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "qingque", position: "on" }],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 34,
+    turnLimitAV: 5000
+  });
+  var qingque = battle.players[0];
+  var enemy = battle.enemies[0];
+  battle.clearTiles(qingque);
+  battle.drawTiles(qingque, 4, 1);
+  battle.emit("turnStart", { unit: qingque });
+  assert.strictEqual(qingque.hiddenHand, true, "four matching tiles should enter Hidden Hand");
+  assert.strictEqual(qingque.tiles, 0, "Hidden Hand should consume the tiles");
+
+  var logBefore = battle.log.length;
+  battle.useBasic(qingque, enemy);
+  assert(battle.log.slice(logBefore).some(function (entry) {
+    return entry.text.indexOf("Cherry on Top!") !== -1;
+  }), "Hidden Hand should turn Flower Pick into Cherry on Top!");
+  assert.strictEqual(qingque.hiddenHand, false, "Hidden Hand should end after Cherry on Top!");
+})();
+
+(function testQingqueUltimateTiles() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "qingque", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 35,
+    turnLimitAV: 5000
+  });
+  var qingque = battle.players[0];
+  battle.enemies[0].hp = 99999;
+  battle.enemies[0].maxHp = 99999;
+  qingque.energy = qingque.maxEnergy;
+  battle.useUltimateFree(qingque.uid, null);
+  assert.strictEqual(qingque.tileSuits.length, 4, "Qingque Ultimate should grant four tiles");
+  assert(qingque.tileSuits.every(function (suit) {
+    return suit === qingque.tileSuits[0];
+  }), "Qingque Ultimate tiles should all share a suit");
 })();
 
 console.log("Combat tests passed.");

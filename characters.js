@@ -71,31 +71,67 @@
       stats: { hp: 1250, atk: 620, def: 780, spd: 105 },
       combat: {
         initials: "FI",
-        maxEnergy: 100,
-        startEnergy: 50,
-        basic: { name: "Order: Flare Propulsion", multiplier: 0.5, targets: 1, energyGain: 20, spGain: 1, toughnessDamage: 20 },
+        maxEnergy: 240,
+        startEnergy: 120,
+        basic: {
+          name: "Order: Flare Propulsion",
+          multiplier: 0.5,
+          targets: 1,
+          energyGain: 20,
+          spGain: 1,
+          toughnessDamage: 20,
+          enhanced: {
+            name: "Fyrefly Type-IV: Pyrogenic Decimation",
+            multiplier: 1.0,
+            targets: 1,
+            energyGain: 20,
+            spGain: 1,
+            toughnessDamage: 20,
+            healPct: 0.2
+          }
+        },
         skill: {
           name: "Order: Aerial Bombardment",
-          multiplier: 1.3,
+          multiplier: 2.0,
           targets: 1,
-          energyGain: 30,
+          energyGainPct: 0.6,
           spCost: 1,
           toughnessDamage: 20,
           hpCostPct: 0.4,
-          lowHpThreshold: 0.5,
-          lowHpMultiplier: 1.8,
-          lowHpTargets: "all"
+          actionAdvance: 0.25,
+          enhanced: {
+            name: "Fyrefly Type-IV: Deathstar Overload",
+            multiplier: 2.0,
+            adjacentMultiplier: 1.0,
+            breakEffectTargetPct: 0.2,
+            breakEffectAdjacentPct: 0.1,
+            breakEffectCap: 3.6,
+            healPct: 0.25,
+            implantWeakness: "Fire",
+            weaknessTurns: 2,
+            spCost: 1,
+            energyGain: 30,
+            toughnessDamage: 20
+          }
         },
         ultimate: {
           name: "Fyrefly Type-IV: Complete Combustion",
-          multiplier: 2.2,
-          targets: "all",
-          energyCost: 100,
-          toughnessDamage: 20,
-          enhancedFirst: 1.5,
-          burn: { type: "Burn", multiplier: 0.6, turns: 2, element: "Fire" }
+          type: "completeCombustion",
+          energyCost: 240,
+          spdBonus: 60,
+          breakEfficiencyBonus: 0.5,
+          breakDmgPctBonus: 0.2,
+          countdownSpd: 70,
+          countdownName: "Complete Combustion"
         },
-        talent: { breakEffect: 0.3, superBreakMaxHpPct: 0.05 },
+        talent: {
+          breakEffect: 0.3,
+          superBreakMaxHpPct: 0.05,
+          dmgReductionMax: 0.4,
+          dmgReductionThresholdHpPct: 0.2,
+          minStartEnergyPct: 0.5,
+          dispelOnMaxEnergy: true
+        },
         empowerment: {
           breaksToAutoUlt: 3,
           autoAttack: { name: "Supernova Overload", multiplier: 2.0, targets: "all", toughnessDamage: 20 }
@@ -165,9 +201,66 @@
           conversionPerSpdBuff: 0.02,
           summonHpPct: 0.66,
           summonHpFlat: 720,
-          summonSpdPct: 0.35
+          summonSpdPct: 0.35,
+          seamStitchMultiplier: 0.3,
+          summonSpdStack: 55,
+          summonSpdStackMax: 6
         },
         empowerment: { maxThreads: 5, atkPerThread: 0.06, spdPerThread: 2, extraTargetsAt: 5 },
+        hooks: {
+          afterHit: function (ctx) {
+            if (!ctx.self.alive) {
+              return;
+            }
+            var target = ctx.target;
+            var attacker = ctx.attacker;
+            var battle = ctx.battle;
+            if (!target || !target.alive) {
+              return;
+            }
+            var summon = battle.summons.filter(function (candidate) {
+              return candidate.ownerUid === ctx.self.uid && candidate.alive;
+            })[0];
+            var hadStitch = battle.hasStatus(target, "seam_stitch");
+            if (!hadStitch) {
+              if (attacker.uid === ctx.self.uid && summon) {
+                battle.applyStatus(target, {
+                  id: "seam_stitch",
+                  name: "Seam Stitch",
+                  kind: "mark",
+                  sourceUid: ctx.self.uid,
+                  turns: null
+                });
+              }
+              return;
+            }
+            if (attacker.side !== "player" && attacker.side !== "summon") {
+              return;
+            }
+            var extra = Math.max(1, Math.floor(battle.getAtk(ctx.self) *
+              (ctx.self.kit.talent.seamStitchMultiplier || 0.3)));
+            target.damageVersion = (target.damageVersion || 0) + 1;
+            target.hp = Math.max(0, target.hp - extra);
+            battle.writeLog("Seam Stitch deals " + extra + " Lightning DMG to " + target.name + ".");
+            battle.recordDamage(target.uid, extra, "Lightning", null, "seam_stitch");
+            battle.recordBondDamage(ctx.self, extra);
+            if (!target.infiniteHp && target.hp === 0) {
+              target.alive = false;
+              battle.writeLog(target.name + " is defeated.");
+              battle.emit("unitDefeated", { unit: target, killer: ctx.self });
+              battle.clearPreyIfDead(target);
+              return;
+            }
+            if (attacker.side === "summon" && attacker.ownerUid === ctx.self.uid) {
+              var maxStacks = ctx.self.kit.talent.summonSpdStackMax || 0;
+              if (maxStacks && attacker.lastSeamAction !== battle.actionCount) {
+                attacker.spdStacks = Math.min(maxStacks, (attacker.spdStacks || 0) + 1);
+                attacker.lastSeamAction = battle.actionCount;
+                battle.writeLog(attacker.name + " gains a SPD stack (" + attacker.spdStacks + "/" + maxStacks + ").");
+              }
+            }
+          }
+        },
         summon: {
           name: "Garmentmaker",
           initials: "GM",
@@ -280,33 +373,82 @@
         initials: "FE",
         maxEnergy: 100,
         startEnergy: 50,
-        basic: { name: "Boltsunder", multiplier: 0.5, targets: 1, energyGain: 20, spGain: 1, toughnessDamage: 20 },
+        basic: { name: "Boltsunder", multiplier: 1.0, targets: 1, energyGain: 20, spGain: 1, toughnessDamage: 20 },
         skill: {
           name: "Waraxe",
-          multiplier: 1.1,
+          multiplier: 2.0,
           targets: 1,
           energyGain: 30,
           spCost: 1,
           toughnessDamage: 20,
-          mark: "prey"
+          followUp: { name: "Thunderhunt", multiplier: 1.1, toughnessDamage: 10 }
         },
         ultimate: {
           name: "Terrasplit",
-          multiplier: 2.0,
-          allMultiplier: 1.0,
-          targets: "single_or_all",
+          multiplier: 1.0,
+          hits: 6,
+          hitMultiplier: 1.0,
+          finalMultiplier: 1.0,
+          targets: "single",
           energyCost: 100,
-          toughnessDamage: 20
+          resource: "flyingAureus",
+          resourceCost: 6,
+          resourceLabel: "Flying Aureus",
+          resourceMax: 12,
+          toughnessDamage: 20,
+          breakEfficiencyIfNotBroken: 1.0
         },
         talent: {
-          followUpsForEnhanced: 3,
-          enhancedBasicMultiplier: 0.9
+          flyingAureusMax: 12,
+          flyingAureusPerAttack: 2,
+          followUpMultiplier: 1.1,
+          followUpDmgPct: 0.6,
+          followUpDmgTurns: 2
         },
-        empowerment: { rayThreshold: 6, followUpMultiplier: 0.6 },
         hooks: {
           afterHit: function (ctx) {
-            if (ctx.attacker.side === "player" && ctx.attacker.uid !== ctx.self.uid) {
-              ctx.battle.triggerPreyFollowUp(ctx.attacker, ctx.target);
+            if (!ctx.self.alive) {
+              return;
+            }
+            if (ctx.attacker.side !== "player" || ctx.attacker.uid === ctx.self.uid) {
+              return;
+            }
+            ctx.self.allyAttackCounter = (ctx.self.allyAttackCounter || 0) + 1;
+            var perAttack = (ctx.self.kit.talent && ctx.self.kit.talent.flyingAureusPerAttack) || 2;
+            if (ctx.self.allyAttackCounter >= perAttack) {
+              ctx.self.allyAttackCounter -= perAttack;
+              var maxAureus = (ctx.self.kit.talent && ctx.self.kit.talent.flyingAureusMax) || 12;
+              ctx.self.resources.flyingAureus = Math.min(maxAureus,
+                (ctx.self.resources.flyingAureus || 0) + 1);
+              ctx.battle.writeLog(ctx.self.name + " gains 1 Flying Aureus (" +
+                ctx.self.resources.flyingAureus + "/" + maxAureus + ").");
+            }
+            if (!ctx.self.followUpUsedThisTurn && ctx.target && ctx.target.alive) {
+              ctx.self.followUpUsedThisTurn = true;
+              ctx.battle.queueFollowUp({
+                source: ctx.self,
+                target: ctx.target,
+                multiplier: (ctx.self.kit.talent && ctx.self.kit.talent.followUpMultiplier) || 1.1,
+                toughnessDamage: 10,
+                allowExtra: false,
+                log: ctx.self.name + " launches Thunderhunt."
+              });
+              ctx.self.buffs.push({
+                stat: "dmgPct",
+                amount: (ctx.self.kit.talent && ctx.self.kit.talent.followUpDmgPct) || 0.6,
+                turns: (ctx.self.kit.talent && ctx.self.kit.talent.followUpDmgTurns) || 2,
+                appliedOnAction: ctx.battle.actionCount
+              });
+            }
+          },
+          turnStart: function (ctx) {
+            if (ctx.unit.uid === ctx.self.uid) {
+              ctx.self.followUpUsedThisTurn = false;
+            }
+          },
+          afterFollowUp: function (ctx) {
+            if (ctx.source && ctx.source.uid === ctx.self.uid) {
+              ctx.self.followUps = (ctx.self.followUps || 0) + 1;
             }
           }
         }
@@ -556,7 +698,7 @@
       stats: { hp: 1020, atk: 640, def: 390, spd: 104 },
       combat: {
         initials: "QQ",
-        maxEnergy: 100,
+        maxEnergy: 140,
         startEnergy: 50,
         basic: {
           name: "Flower Pick",
@@ -565,28 +707,59 @@
           energyGain: 20,
           spGain: 1,
           toughnessDamage: 20,
-          enhanced: { multiplier: 3.0, adjacentMultiplier: 1.0, tilesCost: 4 }
+          discardTileFromLeast: true,
+          enhanced: {
+            name: "Cherry on Top!",
+            multiplier: 3.0,
+            adjacentMultiplier: 1.0,
+            energyGain: 0,
+            spGain: 0,
+            toughnessDamage: 20
+          }
         },
         skill: {
           name: "A Scoop of Moon",
-          multiplier: 0.8,
-          targets: 1,
+          type: "tiles",
           energyGain: 30,
           spCost: 1,
-          toughnessDamage: 20,
-          tilesGain: 1,
-          maxTiles: 4
+          tilesGain: 2,
+          maxTiles: 4,
+          doesNotEndTurn: true,
+          dmgStackPerUse: 0.15,
+          dmgStackMax: 4
         },
         ultimate: {
           name: "A Quartet? Woo-hoo!",
           multiplier: 1.8,
           targets: "all",
-          energyCost: 100,
+          energyCost: 140,
           toughnessDamage: 20,
-          tilesGain: 1
+          tilesGain: 4,
+          sameSuit: true
         },
-        talent: { enhancedAtTiles: 4 },
-        empowerment: { tempSp: 2 }
+        talent: { hiddenHandAtkPct: 0.3 },
+        empowerment: { tempSp: 2 },
+        hooks: {
+          turnStart: function (ctx) {
+            if (!ctx.self.alive || ctx.unit.side !== "player") {
+              return;
+            }
+            if ((ctx.self.tileSuits || []).length < 4) {
+              ctx.battle.drawTiles(ctx.self, 1);
+            }
+            if (ctx.unit.uid === ctx.self.uid && !ctx.self.hiddenHand) {
+              var suits = ctx.self.tileSuits || [];
+              var allSame = suits.length === 4 && suits.every(function (suit) {
+                return suit === suits[0];
+              });
+              if (allSame) {
+                ctx.self.hiddenHand = true;
+                ctx.battle.clearTiles(ctx.self);
+                ctx.battle.writeLog(ctx.self.name + " enters Hidden Hand.");
+              }
+            }
+          }
+        }
       },
       note: "Position-locked. On-Field Qingque is the 1-cost Skill Point gambler who can keep spending past Hidden Hand with temporary SP.",
       slots: {
@@ -906,6 +1079,7 @@
         skill: {
           name: "Dreamdiver",
           type: "buff",
+          buffTarget: "highestAtk",
           buff: { dmgPct: 0.20, critDmg: 0.20, turns: 2 },
           energyGain: 30,
           spCost: 1
@@ -917,7 +1091,41 @@
           energyCost: 110
         },
         talent: { spRefundChance: 0.25 },
-        empowerment: { maxSpBonus: 2 }
+        empowerment: { maxSpBonus: 2, spPrizeChance: 0.25 },
+        hooks: {
+          spSpent: function (ctx) {
+            if (!ctx.self.alive || !ctx.unit || !ctx.unit.bonds) {
+              return;
+            }
+            if (ctx.unit.bonds.indexOf("Skill Points") === -1) {
+              return;
+            }
+            var chance = (ctx.self.kit.empowerment && ctx.self.kit.empowerment.spPrizeChance) || 0;
+            if (ctx.battle.rng.next() >= chance) {
+              return;
+            }
+            var prizes = ["dmg", "sp", "energy", "advance"];
+            var prize = prizes[Math.floor(ctx.battle.rng.next() * prizes.length)];
+            if (prize === "dmg") {
+              ctx.unit.buffs.push({
+                stat: "dmgPct",
+                amount: 0.1,
+                turns: 2,
+                appliedOnAction: ctx.battle.actionCount
+              });
+              ctx.battle.writeLog(ctx.unit.name + " wins a prize: +10% DMG for 2 turns.");
+            } else if (prize === "sp") {
+              ctx.battle.sp = Math.min(ctx.battle.maxSp, ctx.battle.sp + 1);
+              ctx.battle.writeLog(ctx.unit.name + " wins a prize: +1 Skill Point.");
+            } else if (prize === "energy") {
+              ctx.battle.gainEnergy(ctx.unit, 20);
+              ctx.battle.writeLog(ctx.unit.name + " wins a prize: +20 Energy.");
+            } else {
+              ctx.unit.av = 0;
+              ctx.battle.writeLog(ctx.unit.name + " wins a prize: action advanced by 100%.");
+            }
+          }
+        }
       },
       note: "Position-locked. Off-Field Sparkle is the 2-cost Skill Point/Quantum support who can raise the squad's SP ceiling.",
       slots: {
@@ -955,7 +1163,7 @@
           toughnessDamage: 20,
           dot: {
             type: "Exposed",
-            multiplier: 0.5,
+            noDamage: true,
             turns: 2,
             element: "Ice",
             debuff: { id: "exposed", name: "Exposed", kind: "debuff", turns: 2, defReduction: 0.2, dmgTakenPct: 0.1 }
@@ -969,7 +1177,7 @@
           toughnessDamage: 20,
           dot: {
             type: "Exposed",
-            multiplier: 0.5,
+            noDamage: true,
             turns: 2,
             element: "Ice",
             debuff: { id: "exposed", name: "Exposed", kind: "debuff", turns: 2, defReduction: 0.2, dmgTakenPct: 0.1 }

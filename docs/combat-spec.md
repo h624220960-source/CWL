@@ -1,4 +1,4 @@
-# Combat Spec v0.4
+# Combat Spec v0.5
 
 Combat model for the remake. This is a documented simplification of Currency Wars, not a reverse-engineered copy of the live game's formulas. Values marked `placeholder` in `data/cw-4.6.js` are remake numbers.
 
@@ -330,17 +330,17 @@ Enemy AI:
 - On victory the run grants Gold, interest, EXP and equipment; on defeat it removes Squad HP. When Squad HP reaches 0 the run ends.
 - The combat engine never mutates run state directly; `run.finishBattle(result)` applies the outcome.
 
-## 15. Combat event and status framework (v0.4)
+## 15. Combat event, status and kit framework (v0.5)
 
-Added 2026-12-18 as the Phase 2 hook layer. Existing kits keep their behavior; new kits should declare behavior through these APIs instead of adding `characterId` branches to `combat.js`.
+Added 2026-12-18 as the Phase 2 hook layer. The nine authored kits now run through kit fields and hooks; new kits should declare behavior this way instead of adding `characterId` branches to `combat.js`.
 
 ### Events
 
 - `battle.on(event, handler)` registers a listener and returns an unsubscribe function. `battle.off(event, handler)` removes one.
 - `battle.emit(event, payload)` calls global listeners first, then `kit.hooks[event]` on each unit in `battle.units`.
 - A handler receives `{ battle, event, self, ...payload }`. `self` is the unit that owns a kit hook; it is absent on global listeners.
-- Events currently emitted: `battleStart`, `turnStart`, `turnEnd`, `attackStart`, `afterHit`, `afterBreak`, `afterUltimate`, `allyAction`, `unitDefeated`, `statusApplied` and `statusExpired`.
-- `battleStart` fires after the roster and enemies exist and before the first `step()`. `attackStart` fires before a hit resolves; `afterHit` fires after damage, Super Break and Toughness processing for that hit.
+- Events currently emitted: `battleStart`, `turnStart`, `turnEnd`, `attackStart`, `afterHit`, `afterBreak`, `afterUltimate`, `afterFollowUp`, `allyAction`, `spSpent`, `unitDefeated`, `statusApplied` and `statusExpired`.
+- `battleStart` fires after the roster and enemies exist and before the first `step()`. `attackStart` fires before a hit resolves; `afterHit` fires after damage, Super Break and Toughness processing for that hit. `afterFollowUp` fires after a queued follow-up or an Ultimate follow-up resolves. `spSpent` fires when team Skill Points are spent.
 - Emission depth is capped at 32 frames so a broken hook loop cannot recurse forever.
 
 ### Kit hooks
@@ -355,7 +355,7 @@ hooks: {
 }
 ```
 
-The Feixiao Prey follow-up now lives in her `afterHit` hook (`characters.js`) rather than in `hitEnemy`. `triggerPreyFollowUp` is now generic over any unit with `preyUid` and `empowerment.rayThreshold`.
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`) and Sparkle (`spSpent`). The old generic `triggerPreyFollowUp` helper remains in `combat.js` but no current kit uses it.
 
 ### Statuses
 
@@ -366,9 +366,9 @@ The Feixiao Prey follow-up now lives in her `afterHit` hook (`characters.js`) ra
 
 ### Follow-up queue
 
-- `queueFollowUp({ source, target, multiplier, toughnessDamage, allowExtra })` adds a follow-up; `drainFollowUps()` resolves the queue.
-- The queue drains synchronously before an attack call returns, but a follow-up triggered while another follow-up is resolving waits for the current hit to finish.
-- Feixiao's Prey follow-up and ray counter run through this queue.
+- `queueFollowUp({ source, target, multiplier, toughnessDamage, allowExtra, targets, log })` adds a follow-up; `drainFollowUps()` resolves the queue. `targets: "all"` hits every living enemy. `afterFollowUp` fires per resolved entry.
+- The queue drains synchronously before an attack call returns, but a follow-up triggered while another follow-up is resolving waits for the current hit to finish (`hitDepth` guards the outermost hit).
+- Feixiao's Thunderhunt follow-ups, Aventurine's ally-attack follow-up and Firefly's Supernova Overload use this queue.
 
 ### Generic mechanics replacing hardcoded characters
 
@@ -377,20 +377,23 @@ The Feixiao Prey follow-up now lives in her `afterHit` hook (`characters.js`) ra
 - Team buffs support `dmgPct`, `atkPct`, `def`, `spd`, `critDmg`, `critRate`, `luckyRate`, `luckyDmg`, `breakEffect`, `breakEfficiency` and `dmgReduction`. Damage, Toughness and break math read those buffs.
 - Ruan Mei's `empowerment.buffBreakEfficiency` adds Break Efficiency to her team buffs; her Skill's Break Effect buff and that Break Efficiency now affect break/toughness math.
 
-### Kit semantics from the slot text (v0.4.1)
+### Kit semantics from the slot text (v0.5)
 
-- Firefly: `empowerment.breaksToAutoUlt` counts player-side Weakness Breaks. At the threshold, `empowerment.autoAttack` fires through the follow-up queue as an out-of-turn move. The name and multiplier currently stored there are remake values.
-- Kafka: Shock spread lives in her `turnStart` hook. When an enemy with her `Shock` acts, she applies Shock to the next living enemy. DoTs now record `sourceUid` and `multiplier` so the spread reuses the applied Shock.
+- Aglaea: Seam Stitch is a permanent mark applied by her attacks while Garmentmaker is alive. Any player-side attack on a Seam Stitch target deals additional Lightning DMG equal to 30% of Aglaea's ATK. Garmentmaker gains +55 SPD per Seam Stitch attack, capped at 6 stacks.
+- Firefly: `ultimate.type === "completeCombustion"` with 240 Energy enters Complete Combustion, advances her action by 100%, adds the +60 SPD / +50% Break Efficiency / +20% Break DMG state, and spawns a 70 SPD countdown. Basic and Skill swap to their enhanced forms: Enhanced Basic heals 20% max HP and deals 100% ATK; Enhanced Skill heals 25% max HP, implants Fire Weakness for 2 turns and scales with Break Effect (capped at 360%). Her base Skill costs 40% max HP, restores 60% max Energy, deals 200% ATK and advances her next action by 25%. Ultimate is locked while the state is active. Talent handles the HP-missing damage reduction, minimum 50% starting Energy and debuff dispel on reaching max Energy. `empowerment.breaksToAutoUlt` still triggers the out-of-turn Supernova Overload at 3 Weakness Breaks.
+- Feixiao: Flying Aureus is a separate resource (0-12, 1 per 2 ally attacks). Her Ultimate costs 6 Flying Aureus, makes 6 hits plus a final strike (100% ATK each, 700% total) and grants +100% Break Efficiency while the target is not Broken. Her Skill launches one Thunderhunt follow-up. After an ally attacks she launches one Thunderhunt follow-up per turn and gains +60% DMG for 2 turns.
+- Kafka: Shock spread lives in her `turnStart` hook. When an enemy with her `Shock` acts, she applies Shock to the next living enemy. DoTs record `sourceUid` and `multiplier` so the spread reuses the applied Shock.
 - Ruan Mei: `empowerment.brokenExtraTurns` extends Broken durations. `target.brokenTurns` decrements on skipped turns; the enemy recovers only when it reaches zero.
 - Aventurine: Skill shield uses `skill.shieldDefPct` (20% DEF). His `afterHit` hook counts ally attacks and queues a follow-up at three. `afterFollowUp` grants the squad a DEF-based Shield (`empowerment.followUpShieldDefPct`), and shielded allies get `empowerment.shieldedDmgReduction` (10% less DMG).
-- Sparkle: `talent.spRefundChance` rolls on team-SP spending. The current 25% is a remake value.
-- Pela: Exposed now applies a debuff status through `dot.debuff`. `data.defReduction` lowers defence in `calculateDamage`; `data.dmgTakenPct` raises damage taken from all sources. The 20% DEF reduction is a remake value; the 10% damage taken is from her talent text.
+- Sparkle: Skill buffs only the highest-ATK ally, Ultimate buffs the squad and restores 2 SP. `talent.spRefundChance` rolls on team-SP spending; SP-bond allies trigger a prize draw through the `spSpent` hook.
+- Pela: Exposed is a pure debuff applied through `dot.debuff` (`noDamage: true`). `data.defReduction` lowers defence in `calculateDamage`; `data.dmgTakenPct` raises damage taken from all sources. The 20% DEF reduction is a remake value; the 10% damage taken is from her talent text.
+- Qingque: Tiles are tracked as suits (3 suits, max 4). Any ally's turn start draws 1 tile; starting her turn with 4 matching suits consumes them and enters Hidden Hand (ATK boost). Hidden Hand turns Basic into Cherry on Top! (300% target / 100% adjacent, no SP recovery) and ends after that attack. Skill draws 2 tiles, adds up to 4 stacks of temporary DMG and does not end her turn. Ultimate costs 140 Energy and grants 4 tiles of one suit. Basic discards one tile from the least-held suit.
+- Feixiao's old Prey follow-up and `rayThreshold` fields were removed from her kit.
 
-### Known gaps after the v0.4 pass
+### Known gaps after the v0.5 pass
 
-- Feixiao's Flying Aureus / full Terrasplit model; the slice still uses the ray counter and Energy.
-- Aglaea's Seam Stitch and Garmentmaker SPD-stack talent.
-- Qingque's suit-based tiles, draw-2, non-ending turns and Hidden Hand ATK boost; the slice uses a single tile counter.
-- Sparkle's SP-bond prize draw; the SP refund chance is implemented, the bond draw is not.
-- Firefly's Complete Combustion state and Enhanced Basic/Skill; the slice keeps her original attacks.
-- Exact v4.6 numbers for any of the above; the values are remake placeholders until the sources in `docs/research-sources.md` are pinned and extracted.
+- Technique abilities are not modeled: Feixiao's Stormborn, Firefly's Meteoric Incineration and Qingque's Game Solitaire have no battle-start hook in the run or combat layer.
+- Effect RES / Effect Hit Rate do not exist in the engine; Firefly's Effect RES +30% during Complete Combustion is not modeled.
+- Exact v4.6 numbers for the following are remake placeholders: Firefly's Supernova Overload multiplier, Sparkle's refund/prize chance and prize table, Pela's DEF reduction, Aventurine's follow-up Shield ratio, Qingque's per-Skill DMG stack and Hidden Hand ATK boost, and Firefly's damage-reduction curve.
+- Feixiao's "up to 700%" Ultimate is modeled as seven equal 100% ATK hits; the final-strike distribution needs verification.
+- The legacy `triggerPreyFollowUp`/`clearPreyIfDead` helpers and player fields (`rays`, `preyUid`) remain in `combat.js` unused.

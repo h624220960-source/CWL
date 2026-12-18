@@ -451,6 +451,9 @@
     var spd = character.stats.spd * starMult * (1 + equipMods.spdPct + this.bondMods.spdPct);
     var maxEnergy = kit.maxEnergy || 100;
     var startEnergy = (kit.startEnergy || 0) + equipMods.initialEnergy + this.bondMods.startEnergy;
+    if (kit.talent && kit.talent.minStartEnergyPct) {
+      startEnergy = Math.max(startEnergy, maxEnergy * kit.talent.minStartEnergyPct);
+    }
 
     var onFieldCount = 0;
     var offFieldCount = 0;
@@ -462,6 +465,10 @@
       }
     });
     var slot = position === "on" ? onFieldCount + 1 : this.maxOnField + offFieldCount + 1;
+    var resources = {};
+    if (kit.ultimate && kit.ultimate.resource) {
+      resources[kit.ultimate.resource] = 0;
+    }
 
     return {
       uid: "p" + (++this.uidCounter),
@@ -474,6 +481,7 @@
       element: character.element,
       star: star,
       bondIds: bondIds,
+      bonds: character.bonds.slice(),
       equipment: equipment.slice(),
       role: kit.role || (position === "off" ? "buffer" : "attacker"),
       base: {
@@ -495,12 +503,17 @@
       dmgReduction: equipMods.dmgReduction,
       breakEfficiency: equipMods.breakEfficiency,
       maxSpBonus: kit.empowerment && kit.empowerment.maxSpBonus ? kit.empowerment.maxSpBonus : 0,
+      resources: resources,
       kit: kit,
       buffs: [],
       statuses: [],
       threads: 0,
       spdBuffEvents: 0,
       tiles: 0,
+      tileSuits: [],
+      hiddenHand: false,
+      tempDmgStacks: 0,
+      tempDmgPct: 0,
       tempSp: kit.empowerment && kit.empowerment.tempSp ? kit.empowerment.tempSp : 0,
       followUps: 0,
       rays: 0,
@@ -510,6 +523,7 @@
       autoUltCount: 0,
       allyAttackCount: 0,
       supremeStance: false,
+      completeCombustion: false,
       summonTurns: 0,
       summonFreshAction: -1,
       revives: 0,
@@ -721,6 +735,46 @@
       return status.id !== id;
     });
     this.emit("statusExpired", { target: target, status: removed });
+    return true;
+  };
+
+  Battle.prototype.drawTiles = function (unit, count, forcedSuit) {
+    unit.tileSuits = unit.tileSuits || [];
+    for (var i = 0; i < count; i++) {
+      if (unit.tileSuits.length >= 4) {
+        break;
+      }
+      var suit = forcedSuit === undefined ? Math.floor(this.rng.next() * 3) : forcedSuit;
+      unit.tileSuits.push(suit);
+    }
+    unit.tiles = unit.tileSuits.length;
+  };
+
+  Battle.prototype.clearTiles = function (unit) {
+    unit.tileSuits = [];
+    unit.tiles = 0;
+  };
+
+  Battle.prototype.discardLeastTile = function (unit) {
+    var suits = unit.tileSuits || [];
+    if (!suits.length) {
+      return false;
+    }
+    var counts = [0, 0, 0];
+    suits.forEach(function (suit) {
+      counts[suit] = (counts[suit] || 0) + 1;
+    });
+    var least = 0;
+    for (var i = 1; i < counts.length; i++) {
+      if (counts[i] < counts[least]) {
+        least = i;
+      }
+    }
+    var index = suits.indexOf(least);
+    if (index !== -1) {
+      suits.splice(index, 1);
+    }
+    unit.tiles = suits.length;
     return true;
   };
 
@@ -1010,11 +1064,18 @@
     }
 
     var raw = this.getAtk(attacker) * multiplier;
-    var bonuses = 1 + sumBuff(attacker, "dmgPct") + (attacker.dmgPct || 0);
+    var bonuses = 1 + sumBuff(attacker, "dmgPct") + (attacker.dmgPct || 0) + (attacker.tempDmgPct || 0);
     var defReduction = clamp(sumStatusData(target, "defReduction"), 0, 0.9);
     var dmgTakenPct = sumStatusData(target, "dmgTakenPct");
     var defense = 1000 / (1000 + this.getDef(target) * (1 - defReduction));
     var elemental = target.weakness && target.weakness.indexOf(element) !== -1 ? 1.25 : 1.0;
+    if (elemental === 1.0 && target.statuses) {
+      target.statuses.forEach(function (status) {
+        if (status.kind === "weakness" && status.data && status.data.element === element) {
+          elemental = 1.25;
+        }
+      });
+    }
     var broken = target.broken ? 1.1 : 1.0;
     var amount = raw * bonuses * defense * elemental * broken * (1 + dmgTakenPct);
 
@@ -1080,6 +1141,9 @@
     if (unit.kit.empowerment && unit.kit.empowerment.atkPerThread) {
       atkPct += unit.threads * unit.kit.empowerment.atkPerThread;
     }
+    if (unit.hiddenHand && unit.kit.talent && unit.kit.talent.hiddenHandAtkPct) {
+      atkPct += unit.kit.talent.hiddenHandAtkPct;
+    }
     return atk * (1 + atkPct);
   };
 
@@ -1090,6 +1154,12 @@
     var flat = sumBuff(unit, "spd");
     if (unit.kit.empowerment && unit.kit.empowerment.spdPerThread) {
       flat += unit.threads * unit.kit.empowerment.spdPerThread;
+    }
+    if (unit.side === "summon" && unit.spdStacks && unit.spdStackAmount) {
+      flat += unit.spdStacks * unit.spdStackAmount;
+    }
+    if (unit.completeCombustion && unit.kit.ultimate && unit.kit.ultimate.spdBonus) {
+      flat += unit.kit.ultimate.spdBonus;
     }
     return unit.base.spd + flat;
   };
@@ -1104,6 +1174,10 @@
     }
     var efficiency = 1 + (attacker && attacker.breakEfficiency ? attacker.breakEfficiency : 0) +
       sumBuff(attacker, "breakEfficiency");
+    if (attacker && attacker.completeCombustion && attacker.kit.ultimate &&
+        attacker.kit.ultimate.breakEfficiencyBonus) {
+      efficiency += attacker.kit.ultimate.breakEfficiencyBonus;
+    }
     target.toughness = Math.max(0, target.toughness - amount * efficiency);
     if (target.toughness === 0) {
       target.broken = true;
@@ -1117,8 +1191,10 @@
         attacker.kit.talent.breakEffect ? attacker.kit.talent.breakEffect : 0;
       breakEffect += this.bondMods.breakEffect;
       breakEffect += sumBuff(attacker, "breakEffect");
+      var breakDmgBonus = attacker && attacker.completeCombustion && attacker.kit.ultimate &&
+        attacker.kit.ultimate.breakDmgPctBonus ? attacker.kit.ultimate.breakDmgPctBonus : 0;
       var breakDamage = isFinite(target.maxHp)
-        ? Math.floor(target.maxHp * 0.10 * (1 + breakEffect))
+        ? Math.floor(target.maxHp * 0.10 * (1 + breakEffect + breakDmgBonus))
         : 0;
       if (breakDamage > 0) {
         target.damageVersion = (target.damageVersion || 0) + 1;
@@ -1193,7 +1269,19 @@
         }
       });
     }
-    var reduction = clamp((target.dmgReduction || 0) + sumBuff(target, "dmgReduction") + shieldedReduction, 0, 0.9);
+    var talentReduction = 0;
+    if (target.kit && target.kit.talent && target.kit.talent.dmgReductionMax) {
+      if (target.completeCombustion) {
+        talentReduction = target.kit.talent.dmgReductionMax;
+      } else {
+        var threshold = target.kit.talent.dmgReductionThresholdHpPct || 0.2;
+        var missingHpPct = Math.max(0, 1 - target.hp / target.maxHp);
+        talentReduction = Math.min(target.kit.talent.dmgReductionMax,
+          missingHpPct * target.kit.talent.dmgReductionMax / Math.max(0.01, 1 - threshold));
+      }
+    }
+    var reduction = clamp((target.dmgReduction || 0) + sumBuff(target, "dmgReduction") +
+      shieldedReduction + talentReduction, 0, 0.9);
     var reduced = Math.max(1, Math.floor(amount * (1 - reduction)));
     if (target.shield > 0) {
       var absorbed = Math.min(target.shield, reduced);
@@ -1226,7 +1314,20 @@
       return;
     }
     var gain = amount * (1 + this.bondMods.energyGainPct);
+    var before = unit.energy;
     unit.energy = clamp(unit.energy + gain, 0, unit.maxEnergy);
+    if (unit.energy >= unit.maxEnergy && before < unit.maxEnergy &&
+        unit.kit.talent && unit.kit.talent.dispelOnMaxEnergy) {
+      var hadDebuff = (unit.statuses || []).some(function (status) {
+        return status.kind === "debuff";
+      });
+      if (hadDebuff) {
+        unit.statuses = unit.statuses.filter(function (status) {
+          return status.kind !== "debuff";
+        });
+        this.writeLog(unit.name + " dispels debuffs.");
+      }
+    }
   };
 
   Battle.prototype.healPlayer = function (unit, amount) {
@@ -1294,7 +1395,7 @@
     }
     owner.supremeStance = false;
     this.units = this.units.filter(function (unit) {
-      return !unit.isCountdown;
+      return !(unit.isCountdown && unit.countdownOwnerUid === owner.uid);
     });
     this.writeLog(owner.name + "'s Supreme Stance ends.");
 
@@ -1312,7 +1413,7 @@
   Battle.prototype.startSupremeStance = function (owner) {
     owner.supremeStance = true;
     var countdown = this.units.filter(function (unit) {
-      return unit.isCountdown;
+      return unit.isCountdown && unit.countdownOwnerUid === owner.uid;
     })[0];
 
     if (!countdown) {
@@ -1330,8 +1431,11 @@
         av: 10000 / 100,
         alive: true,
         isCountdown: true,
+        countdownKind: "supremeStance",
+        countdownOwnerUid: owner.uid,
         kit: { talent: {}, empowerment: null },
-        buffs: []
+        buffs: [],
+        statuses: []
       };
       this.units.push(countdown);
     } else {
@@ -1339,6 +1443,55 @@
       countdown.av = 10000 / 100;
     }
     this.writeLog(owner.name + " enters Supreme Stance.");
+  };
+
+  Battle.prototype.startCompleteCombustion = function (owner) {
+    owner.completeCombustion = true;
+    var ultimate = owner.kit.ultimate;
+    var countdown = this.units.filter(function (unit) {
+      return unit.isCountdown && unit.countdownOwnerUid === owner.uid &&
+        unit.countdownKind === "completeCombustion";
+    })[0];
+    var spd = ultimate.countdownSpd || 70;
+    if (!countdown) {
+      countdown = {
+        uid: "c" + (++this.uidCounter),
+        side: "countdown",
+        name: ultimate.countdownName || "Complete Combustion",
+        initials: "CC",
+        element: "Fire",
+        color: "#ff6b4a",
+        base: { hp: 1, atk: 0, def: 0, spd: spd },
+        maxHp: 1,
+        hp: 1,
+        spd: spd,
+        av: 10000 / spd,
+        alive: true,
+        isCountdown: true,
+        countdownKind: "completeCombustion",
+        countdownOwnerUid: owner.uid,
+        kit: { talent: {}, empowerment: null },
+        buffs: [],
+        statuses: []
+      };
+      this.units.push(countdown);
+    } else {
+      countdown.alive = true;
+      countdown.av = 10000 / spd;
+    }
+    this.writeLog(owner.name + " enters Complete Combustion.");
+  };
+
+  Battle.prototype.endCompleteCombustion = function (owner) {
+    if (!owner || !owner.completeCombustion) {
+      return;
+    }
+    owner.completeCombustion = false;
+    this.units = this.units.filter(function (unit) {
+      return !(unit.isCountdown && unit.countdownOwnerUid === owner.uid &&
+        unit.countdownKind === "completeCombustion");
+    });
+    this.writeLog(owner.name + " exits Complete Combustion.");
   };
 
   Battle.prototype.summonCompanion = function (owner, healPct) {
@@ -1381,6 +1534,10 @@
       luckyDmg: owner.luckyDmg,
       buffs: [],
       statuses: [],
+      spdStacks: 0,
+      spdStackAmount: talent.summonSpdStack || 0,
+      spdStackMax: talent.summonSpdStackMax || 0,
+      lastSeamAction: -1,
       damageVersion: 0
     };
 
@@ -1420,12 +1577,47 @@
   };
 
   Battle.prototype.countdownTurn = function (countdown) {
+    if (countdown.countdownKind === "completeCombustion") {
+      this.writeLog("The Complete Combustion countdown reaches zero.");
+      var owner = this.players.filter(function (player) {
+        return player.uid === countdown.countdownOwnerUid;
+      })[0];
+      countdown.alive = false;
+      this.units = this.units.filter(function (unit) {
+        return unit.uid !== countdown.uid;
+      });
+      if (owner) {
+        this.endCompleteCombustion(owner);
+      }
+      return;
+    }
     this.writeLog("The Supreme Stance countdown reaches zero.");
     countdown.alive = false;
     this.units = this.units.filter(function (unit) {
       return unit.uid !== countdown.uid;
     });
     this.endSupremeStance(true);
+  };
+
+  Battle.prototype.canUseUltimate = function (unit) {
+    var ultimate = unit.kit.ultimate;
+    if (ultimate.type === "completeCombustion" && unit.completeCombustion) {
+      return false;
+    }
+    if (ultimate.resource) {
+      return (unit.resources[ultimate.resource] || 0) >= (ultimate.resourceCost || 0);
+    }
+    return unit.energy >= (ultimate.energyCost || 0);
+  };
+
+  Battle.prototype.spendUltimate = function (unit) {
+    var ultimate = unit.kit.ultimate;
+    if (ultimate.resource) {
+      unit.resources[ultimate.resource] = Math.max(0,
+        (unit.resources[ultimate.resource] || 0) - (ultimate.resourceCost || 0));
+      return;
+    }
+    unit.energy = clamp(unit.energy - (ultimate.energyCost || 0), 0, unit.maxEnergy);
   };
 
   Battle.prototype.getAvailableActions = function () {
@@ -1436,10 +1628,23 @@
     var skill = unit.kit.skill;
     var ultimate = unit.kit.ultimate;
     var spCost = skill.spCost || 0;
+    var ultimateReady = this.canUseUltimate(unit);
     var canPaySkill = this.sp >= spCost || (spCost > 0 && unit.tempSp > 0);
     var basicName = unit.kit.basic.name || "Basic ATK";
     var skillName = skill.name || "Skill";
     var skillReason = canPaySkill ? "" : "Not enough Skill Points.";
+
+    if (unit.completeCombustion) {
+      if (unit.kit.basic.enhanced) {
+        basicName = unit.kit.basic.enhanced.name || basicName;
+      }
+      if (skill.enhanced) {
+        skillName = skill.enhanced.name || skillName;
+        var enhancedCost = skill.enhanced.spCost !== undefined ? skill.enhanced.spCost : spCost;
+        canPaySkill = this.sp >= enhancedCost || (enhancedCost > 0 && unit.tempSp > 0);
+        skillReason = canPaySkill ? "" : "Not enough Skill Points.";
+      }
+    }
 
     if (unit.supremeStance && unit.kit.basic.enhanced) {
       basicName = unit.kit.basic.enhanced.name;
@@ -1458,15 +1663,15 @@
         id: "skill",
         name: skillName,
         available: canPaySkill,
-        needsTarget: ["summon", "buff", "shield", "heal"].indexOf(skill.type) === -1,
+        needsTarget: ["summon", "buff", "shield", "heal", "tiles"].indexOf(skill.type) === -1,
         reason: skillReason
       },
       {
         id: "ultimate",
         name: unit.kit.ultimate.name || "Ultimate",
-        available: unit.energy >= (ultimate.energyCost || 0),
+        available: ultimateReady,
         needsTarget: false,
-        reason: unit.energy >= (ultimate.energyCost || 0) ? "" : "Not enough Energy."
+        reason: ultimateReady ? "" : "Ultimate not ready."
       }
     ];
   };
@@ -1506,10 +1711,22 @@
     }
 
     this.emit("allyAction", { actor: unit, actionId: actionId, target: target });
+    var turnContinues = actionId === "skill" && unit.kit.skill && unit.kit.skill.doesNotEndTurn &&
+      unit.alive && this.status === "active";
+    if (turnContinues) {
+      if (options.autoStep === false) {
+        return this.getState();
+      }
+      return this.step();
+    }
+    var actionAdvance = actionId === "skill" && unit.kit.skill.actionAdvance
+      ? clamp(unit.kit.skill.actionAdvance, 0, 1) : 0;
     this.tickBuffs(unit);
     this.tickStatuses(unit);
+    unit.tempDmgPct = 0;
+    unit.tempDmgStacks = 0;
     this.actionCount++;
-    unit.av = 10000 / this.getSpd(unit);
+    unit.av = (10000 / this.getSpd(unit)) * (1 - actionAdvance);
     this.waitingForPlayer = null;
     this.emit("turnEnd", { unit: unit });
     this.checkEnd();
@@ -1540,6 +1757,20 @@
     }
     var basic = unit.kit.basic;
 
+    if (unit.completeCombustion && basic.enhanced) {
+      var combustionBasic = basic.enhanced;
+      this.sp = clamp(this.sp + (combustionBasic.spGain || 0), 0, this.maxSp);
+      this.gainEnergy(unit, combustionBasic.energyGain || 0);
+      if (combustionBasic.healPct) {
+        var healedSelf = this.healPlayer(unit, unit.maxHp * combustionBasic.healPct);
+        this.writeLog(unit.name + " restores " + healedSelf + " HP.");
+      }
+      this.writeLog(unit.name + " uses " + (combustionBasic.name || "an Enhanced Basic ATK") + ".");
+      this.hitEnemy(unit, target, combustionBasic.multiplier,
+        combustionBasic.toughnessDamage || basic.toughnessDamage, false);
+      return;
+    }
+
     if (unit.supremeStance && basic.enhanced) {
       var enhanced = basic.enhanced;
       this.sp = clamp(this.sp + (enhanced.spGain || 0), 0, this.maxSp);
@@ -1566,21 +1797,26 @@
       return;
     }
 
-    this.sp = clamp(this.sp + (basic.spGain || 0), 0, this.maxSp);
-    this.gainEnergy(unit, basic.energyGain || 0);
-
-    if (basic.enhanced && unit.tiles >= basic.enhanced.tilesCost) {
-      unit.tiles = Math.max(0, unit.tiles - basic.enhanced.tilesCost);
-      this.writeLog(unit.name + " uses an Enhanced Basic ATK.");
-      this.hitEnemy(unit, target, basic.enhanced.multiplier, basic.toughnessDamage, false);
-      var adjacent = this.getLiving("enemy").filter(function (enemy) {
+    if (basic.enhanced && unit.hiddenHand) {
+      var hiddenBasic = basic.enhanced;
+      this.sp = clamp(this.sp + (hiddenBasic.spGain || 0), 0, this.maxSp);
+      this.gainEnergy(unit, hiddenBasic.energyGain || 0);
+      this.writeLog(unit.name + " uses " + (hiddenBasic.name || "an Enhanced Basic ATK") + ".");
+      this.hitEnemy(unit, target, hiddenBasic.multiplier,
+        hiddenBasic.toughnessDamage || basic.toughnessDamage, false);
+      var hiddenAdjacent = this.getLiving("enemy").filter(function (enemy) {
         return enemy.uid !== target.uid;
       })[0];
-      if (adjacent) {
-        this.hitEnemy(unit, adjacent, basic.enhanced.adjacentMultiplier, basic.toughnessDamage, false);
+      if (hiddenAdjacent && hiddenBasic.adjacentMultiplier) {
+        this.hitEnemy(unit, hiddenAdjacent, hiddenBasic.adjacentMultiplier,
+          hiddenBasic.toughnessDamage || basic.toughnessDamage, false);
       }
+      unit.hiddenHand = false;
       return;
     }
+
+    this.sp = clamp(this.sp + (basic.spGain || 0), 0, this.maxSp);
+    this.gainEnergy(unit, basic.energyGain || 0);
 
     if (unit.kit.talent && unit.kit.talent.followUpsForEnhanced &&
         unit.followUps >= unit.kit.talent.followUpsForEnhanced) {
@@ -1595,6 +1831,9 @@
 
     this.writeLog(unit.name + " uses " + basic.name + ".");
     this.hitEnemy(unit, target, basic.multiplier, basic.toughnessDamage);
+    if (basic.discardTileFromLeast) {
+      this.discardLeastTile(unit);
+    }
   };
 
   Battle.prototype.spendSkillPoints = function (unit, spCost) {
@@ -1619,10 +1858,10 @@
       this.sp = clamp(this.sp + 1, 0, this.maxSp);
       this.writeLog(refundSource.name + " refunds 1 Skill Point.");
     }
+    this.emit("spSpent", { unit: unit });
   };
 
-  Battle.prototype.applyBuffToTeam = function (source, buff) {
-    var self = this;
+  Battle.prototype.buffEffective = function (source, buff) {
     var effective = {};
     Object.keys(buff).forEach(function (key) {
       effective[key] = buff[key];
@@ -1630,22 +1869,10 @@
     if (source.kit.empowerment && source.kit.empowerment.buffBreakEfficiency) {
       effective.breakEfficiency = (effective.breakEfficiency || 0) + source.kit.empowerment.buffBreakEfficiency;
     }
-    this.getLiving("player").forEach(function (ally) {
-      BUFF_STATS.forEach(function (stat) {
-        if (typeof effective[stat] === "number" && effective[stat] !== 0) {
-          ally.buffs.push({ stat: stat, amount: effective[stat], turns: buff.turns || 2, appliedOnAction: self.actionCount });
-        }
-      });
-      if (effective.spd) {
-        ally.spdBuffEvents++;
-        if (ally.kit.empowerment && ally.kit.empowerment.maxThreads) {
-          ally.threads = Math.min(ally.kit.empowerment.maxThreads, ally.threads + 1);
-        }
-      }
-    });
-    if (buff.spGain) {
-      this.sp = clamp(this.sp + buff.spGain, 0, this.maxSp);
-    }
+    return effective;
+  };
+
+  Battle.prototype.buffParts = function (effective, buff) {
     var parts = [];
     BUFF_STATS.forEach(function (stat) {
       if (typeof effective[stat] === "number" && effective[stat] !== 0) {
@@ -1659,6 +1886,35 @@
     if (buff.spGain) {
       parts.push("+" + buff.spGain + " SP");
     }
+    return parts;
+  };
+
+  Battle.prototype.applyBuffToUnit = function (source, ally, buff) {
+    var self = this;
+    var effective = this.buffEffective(source, buff);
+    BUFF_STATS.forEach(function (stat) {
+      if (typeof effective[stat] === "number" && effective[stat] !== 0) {
+        ally.buffs.push({ stat: stat, amount: effective[stat], turns: buff.turns || 2, appliedOnAction: self.actionCount });
+      }
+    });
+    if (effective.spd) {
+      ally.spdBuffEvents++;
+      if (ally.kit.empowerment && ally.kit.empowerment.maxThreads) {
+        ally.threads = Math.min(ally.kit.empowerment.maxThreads, ally.threads + 1);
+      }
+    }
+  };
+
+  Battle.prototype.applyBuffToTeam = function (source, buff) {
+    var self = this;
+    this.getLiving("player").forEach(function (ally) {
+      self.applyBuffToUnit(source, ally, buff);
+    });
+    if (buff.spGain) {
+      this.sp = clamp(this.sp + buff.spGain, 0, this.maxSp);
+    }
+    var effective = this.buffEffective(source, buff);
+    var parts = this.buffParts(effective, buff);
     this.writeLog(source.name + " buffs the squad: " + parts.join(", ") + " (" +
       (buff.turns || 2) + " turns).");
   };
@@ -1667,11 +1923,89 @@
     var skill = unit.kit.skill;
     var spCost = skill.spCost || 0;
 
+    if (skill.type === "tiles") {
+      this.spendSkillPoints(unit, spCost);
+      this.gainEnergy(unit, skill.energyGain || 0);
+      this.writeLog(unit.name + " uses " + skill.name + ".");
+      this.drawTiles(unit, skill.tilesGain || 2);
+      if (skill.dmgStackPerUse) {
+        unit.tempDmgStacks = Math.min(skill.dmgStackMax || 4, (unit.tempDmgStacks || 0) + 1);
+        unit.tempDmgPct = unit.tempDmgStacks * skill.dmgStackPerUse;
+        this.writeLog(unit.name + " gains +" + Math.round(unit.tempDmgPct * 100) +
+          "% DMG this turn (" + unit.tempDmgStacks + "/" + (skill.dmgStackMax || 4) + ").");
+      }
+      return;
+    }
+
+    if (unit.completeCombustion && skill.enhanced) {
+      var combustionSkill = skill.enhanced;
+      var combustionCost = combustionSkill.spCost !== undefined ? combustionSkill.spCost : spCost;
+      this.spendSkillPoints(unit, combustionCost);
+      this.gainEnergy(unit, combustionSkill.energyGain || 0);
+      if (combustionSkill.healPct) {
+        var combustionHeal = this.healPlayer(unit, unit.maxHp * combustionSkill.healPct);
+        this.writeLog(unit.name + " restores " + combustionHeal + " HP.");
+      }
+      this.writeLog(unit.name + " uses " + combustionSkill.name + ".");
+      var breakEffect = (unit.kit.talent && unit.kit.talent.breakEffect ? unit.kit.talent.breakEffect : 0) +
+        this.bondMods.breakEffect + sumBuff(unit, "breakEffect");
+      breakEffect = clamp(breakEffect, 0, combustionSkill.breakEffectCap || 3.6);
+      var skillTarget = target && target.alive ? target : null;
+      if (!skillTarget) {
+        return;
+      }
+      var adjacent = this.getLiving("enemy").filter(function (enemy) {
+        return enemy.uid !== skillTarget.uid;
+      })[0];
+      if (combustionSkill.implantWeakness) {
+        var weakness = {
+          id: "weakness_" + combustionSkill.implantWeakness.toLowerCase(),
+          name: combustionSkill.implantWeakness + " Weakness",
+          kind: "weakness",
+          turns: combustionSkill.weaknessTurns || 2,
+          sourceUid: unit.uid,
+          data: { element: combustionSkill.implantWeakness }
+        };
+        this.applyStatus(skillTarget, weakness);
+        if (adjacent && adjacent.alive) {
+          this.applyStatus(adjacent, weakness);
+        }
+      }
+      var targetMultiplier = combustionSkill.multiplier +
+        (combustionSkill.breakEffectTargetPct || 0) * breakEffect;
+      var adjacentMultiplier = combustionSkill.adjacentMultiplier +
+        (combustionSkill.breakEffectAdjacentPct || 0) * breakEffect;
+      this.hitEnemy(unit, skillTarget, targetMultiplier, combustionSkill.toughnessDamage, false);
+      if (adjacent && adjacent.alive) {
+        this.hitEnemy(unit, adjacent, adjacentMultiplier, combustionSkill.toughnessDamage, false);
+      }
+      return;
+    }
+
     if (skill.type === "buff") {
       this.spendSkillPoints(unit, spCost);
       this.gainEnergy(unit, skill.energyGain || 0);
       this.writeLog(unit.name + " uses " + skill.name + ".");
-      this.applyBuffToTeam(unit, skill.buff || { dmgPct: 0.15, turns: 2 });
+      var skillBuff = skill.buff || { dmgPct: 0.15, turns: 2 };
+      if (skill.buffTarget === "highestAtk") {
+        var battleRef = this;
+        var candidates = this.getLiving("player").slice().sort(function (a, b) {
+          return battleRef.getAtk(b) - battleRef.getAtk(a);
+        });
+        var chosen = candidates[0];
+        if (chosen) {
+          this.applyBuffToUnit(unit, chosen, skillBuff);
+          if (skillBuff.spGain) {
+            this.sp = clamp(this.sp + skillBuff.spGain, 0, this.maxSp);
+          }
+          var effective = this.buffEffective(unit, skillBuff);
+          var parts = this.buffParts(effective, skillBuff);
+          this.writeLog(unit.name + " buffs " + chosen.name + ": " + parts.join(", ") + " (" +
+            (skillBuff.turns || 2) + " turns).");
+        }
+      } else {
+        this.applyBuffToTeam(unit, skillBuff);
+      }
       return;
     }
 
@@ -1720,10 +2054,11 @@
     }
 
     this.spendSkillPoints(unit, spCost);
-    this.gainEnergy(unit, skill.energyGain || 0);
+    this.gainEnergy(unit, (skill.energyGain || 0) +
+      (skill.energyGainPct ? unit.maxEnergy * skill.energyGainPct : 0));
 
     if (skill.hpCostPct) {
-      var hpCost = Math.max(1, Math.floor(unit.hp * skill.hpCostPct));
+      var hpCost = Math.max(1, Math.floor(unit.maxHp * skill.hpCostPct));
       unit.hp = Math.max(1, unit.hp - hpCost);
       this.writeLog(unit.name + " consumes " + hpCost + " HP.");
     }
@@ -1773,11 +2108,22 @@
     if (skill.selfSpdBuff) {
       this.grantSpdBuff(unit, skill.selfSpdBuff.amount, skill.selfSpdBuff.turns);
     }
+
+    if (skill.followUp && target && target.alive) {
+      this.queueFollowUp({
+        source: unit,
+        target: target,
+        multiplier: skill.followUp.multiplier,
+        toughnessDamage: skill.followUp.toughnessDamage,
+        allowExtra: false,
+        log: unit.name + " launches " + (skill.followUp.name || "a follow-up attack") + "."
+      });
+    }
   };
 
   Battle.prototype.useUltimate = function (unit, target) {
     var ultimate = unit.kit.ultimate;
-    unit.energy = clamp(unit.energy - (ultimate.energyCost || 0), 0, unit.maxEnergy);
+    this.spendUltimate(unit);
 
     if (ultimate.type === "buff") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
@@ -1819,7 +2165,19 @@
       return;
     }
 
-    var multiplier = ultimate.multiplier;
+    if (ultimate.type === "completeCombustion") {
+      if (unit.completeCombustion) {
+        return;
+      }
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      this.startCompleteCombustion(unit);
+      unit.av = 0;
+      this.writeLog(unit.name + "'s action is advanced by 100%.");
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
+    var multiplier = ultimate.multiplier || 1;
     if (ultimate.enhancedFirst && !unit.ultimateUsed) {
       multiplier *= ultimate.enhancedFirst;
       unit.ultimateUsed = true;
@@ -1830,7 +2188,30 @@
     var living = this.getLiving("enemy");
 
     var ultimateDots = [];
-    if (ultimate.targets === "all") {
+    if (ultimate.hits) {
+      var hitTarget = target && target.alive ? target : living[0];
+      if (hitTarget) {
+        var totalHits = ultimate.hits + 1;
+        var hitMultiplier = ultimate.hitMultiplier || 1;
+        var finalMultiplier = ultimate.finalMultiplier || hitMultiplier;
+        var breakEff = ultimate.breakEfficiencyIfNotBroken || 0;
+        for (var h = 0; h < totalHits; h++) {
+          if (!hitTarget.alive) {
+            break;
+          }
+          var hitValue = h === totalHits - 1 ? finalMultiplier : hitMultiplier;
+          var restoredBreak = 0;
+          if (breakEff && !hitTarget.broken) {
+            unit.breakEfficiency += breakEff;
+            restoredBreak = breakEff;
+          }
+          this.hitEnemy(unit, hitTarget, hitValue, ultimate.toughnessDamage, false);
+          if (restoredBreak) {
+            unit.breakEfficiency -= restoredBreak;
+          }
+        }
+      }
+    } else if (ultimate.targets === "all") {
       for (var i = 0; i < living.length; i++) {
         this.hitEnemy(unit, living[i], multiplier, ultimate.toughnessDamage, false);
         if (ultimate.burn && living[i].alive) {
@@ -1876,7 +2257,12 @@
     }
 
     if (ultimate.tilesGain) {
-      unit.tiles = clamp(unit.tiles + ultimate.tilesGain, 0, 4);
+      if (ultimate.sameSuit) {
+        this.clearTiles(unit);
+        this.drawTiles(unit, ultimate.tilesGain, Math.floor(this.rng.next() * 3));
+      } else {
+        this.drawTiles(unit, ultimate.tilesGain);
+      }
       this.writeLog(unit.name + " gains " + ultimate.tilesGain + " Tile(s) (" + unit.tiles + "/4).");
     }
 
@@ -1899,7 +2285,7 @@
     var unit = this.players.filter(function (player) {
       return player.uid === unitUid && player.alive;
     })[0];
-    if (!unit || unit.energy < (unit.kit.ultimate.energyCost || 0)) {
+    if (!unit || !this.canUseUltimate(unit)) {
       return this.getState();
     }
     var target = this.resolveTarget(targetUid);
@@ -1913,21 +2299,23 @@
     if (!target.alive) {
       return;
     }
-    var talentDot = source && source.kit && source.kit.talent && source.kit.talent.dotDmgPct
-      ? source.kit.talent.dotDmgPct : 0;
-    var damage = Math.max(1, Math.floor(this.getAtk(source) * dot.multiplier *
-      (1 + this.bondMods.dotDmgPct) * (1 + talentDot)));
-    target.dots = target.dots || [];
-    target.dots.push({
-      type: dot.type || "DoT",
-      damage: damage,
-      turns: dot.turns || 2,
-      element: dot.element || source.element,
-      sourceUid: source ? source.uid : null,
-      multiplier: dot.multiplier
-    });
-    this.writeLog(target.name + " gains " + (dot.type || "DoT") + " (" + damage +
-      " DMG per turn for " + (dot.turns || 2) + " turns).");
+    if (!dot.noDamage) {
+      var talentDot = source && source.kit && source.kit.talent && source.kit.talent.dotDmgPct
+        ? source.kit.talent.dotDmgPct : 0;
+      var damage = Math.max(1, Math.floor(this.getAtk(source) * dot.multiplier *
+        (1 + this.bondMods.dotDmgPct) * (1 + talentDot)));
+      target.dots = target.dots || [];
+      target.dots.push({
+        type: dot.type || "DoT",
+        damage: damage,
+        turns: dot.turns || 2,
+        element: dot.element || source.element,
+        sourceUid: source ? source.uid : null,
+        multiplier: dot.multiplier
+      });
+      this.writeLog(target.name + " gains " + (dot.type || "DoT") + " (" + damage +
+        " DMG per turn for " + (dot.turns || 2) + " turns).");
+    }
 
     if (dot.debuff) {
       var debuff = dot.debuff;
@@ -2278,12 +2666,26 @@
           av: Math.round(unit.av * 10) / 10,
           energy: isPlayer ? Math.round(unit.energy * 10) / 10 : undefined,
           maxEnergy: isPlayer ? unit.maxEnergy : undefined,
+          resources: isPlayer ? (function () {
+            var out = {};
+            Object.keys(unit.resources || {}).forEach(function (key) {
+              out[key] = unit.resources[key];
+            });
+            return out;
+          })() : undefined,
+          resource: isPlayer && unit.kit.ultimate && unit.kit.ultimate.resource ? {
+            key: unit.kit.ultimate.resource,
+            label: unit.kit.ultimate.resourceLabel || unit.kit.ultimate.resource,
+            value: unit.resources[unit.kit.ultimate.resource] || 0,
+            max: unit.kit.ultimate.resourceMax || 12
+          } : undefined,
           critRate: unit.critRate,
           critDmg: unit.critDmg,
           luckyRate: unit.luckyRate,
           luckyDmg: unit.luckyDmg,
-          ultReady: isPlayer ? unit.energy >= unit.maxEnergy : undefined,
+          ultReady: isPlayer ? self.canUseUltimate(unit) : undefined,
           supremeStance: isPlayer ? unit.supremeStance : undefined,
+          completeCombustion: isPlayer ? unit.completeCombustion : undefined,
           toughness: isEnemy ? unit.toughness : undefined,
           maxToughness: isEnemy ? unit.maxToughness : undefined,
           weakness: isEnemy ? unit.weakness.slice() : undefined,
@@ -2294,6 +2696,7 @@
           }) : undefined,
           threads: isPlayer ? unit.threads : undefined,
           tiles: isPlayer ? unit.tiles : undefined,
+          hiddenHand: isPlayer ? unit.hiddenHand : undefined,
           tempSp: isPlayer ? unit.tempSp : undefined,
           followUps: isPlayer ? unit.followUps : undefined,
           rays: isPlayer ? unit.rays : undefined,

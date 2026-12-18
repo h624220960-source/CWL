@@ -143,13 +143,15 @@
       return "Threads " + unit.threads + "/5";
     }
     if (unit.characterId === "firefly") {
-      return "Break +30% · Super Break";
+      return unit.completeCombustion ? "Complete Combustion · Break +30%" : "Break +30% · Super Break";
     }
     if (unit.characterId === "feixiao") {
-      return "Rays " + unit.rays + "/6 · Follow-ups " + unit.followUps;
+      return "Flying Aureus " + (unit.resource ? unit.resource.value : 0) + "/" +
+        (unit.resource ? unit.resource.max : 12) + " · Follow-ups " + unit.followUps;
     }
     if (unit.characterId === "qingque") {
-      return "Tiles " + unit.tiles + "/4 · Temp SP " + unit.tempSp;
+      return "Tiles " + unit.tiles + "/4 · Temp SP " + unit.tempSp +
+        (unit.hiddenHand ? " · Hidden Hand" : "");
     }
     return unit.position === "off" ? "Support" : "On-Field";
   }
@@ -198,14 +200,22 @@
     }
 
     var above = barMarkup("HP", unit.hp, unit.maxHp, "unit-bar-hp");
-    var below = isPlayer
-      ? barMarkup("Energy", unit.energy, unit.maxEnergy, "unit-bar-energy")
-      : barMarkup("Toughness", unit.toughness, unit.maxToughness, "unit-bar-toughness");
+    var below;
+    if (isPlayer) {
+      below = unit.resource
+        ? barMarkup(unit.resource.label, unit.resource.value, unit.resource.max, "unit-bar-energy")
+        : barMarkup("Energy", unit.energy, unit.maxEnergy, "unit-bar-energy");
+    } else {
+      below = barMarkup("Toughness", unit.toughness, unit.maxToughness, "unit-bar-toughness");
+    }
     var hotkey = isPlayer && unit.position === "on"
       ? "<span class='unit-hotkey'>" + unit.slot + "</span>"
       : "";
     var status = isPlayer
-      ? (unit.supremeStance ? "Supreme Stance" : (active ? "Acting" : (ready ? "Ult ready" : (unit.position === "off" ? "Off-Field" : "On-Field"))))
+      ? (unit.completeCombustion ? "Complete Combustion" :
+        (unit.supremeStance ? "Supreme Stance" :
+          (unit.hiddenHand ? "Hidden Hand" :
+            (active ? "Acting" : (ready ? "Ult ready" : (unit.position === "off" ? "Off-Field" : "On-Field"))))))
       : (unit.broken ? "Broken" : "Enemy");
 
     return (
@@ -493,6 +503,39 @@
       }
       return "Supreme Stance · " + kit.ultimate.energyCost + " Energy";
     }
+    if (characterId === "firefly") {
+      if (actionId === "basic") {
+        return action && kit.basic.enhanced && action.name === kit.basic.enhanced.name
+          ? "Enhanced Basic · Heal 20% HP · 100% ATK"
+          : "50% ATK · +1 SP";
+      }
+      if (actionId === "skill") {
+        return action && kit.skill.enhanced && action.name === kit.skill.enhanced.name
+          ? "Enhanced Skill · Break scaling · -1 SP"
+          : "200% ATK · -1 SP · 60% Energy · -40% HP";
+      }
+      return "Complete Combustion · " + kit.ultimate.energyCost + " Energy";
+    }
+    if (characterId === "feixiao") {
+      if (actionId === "basic") {
+        return "100% ATK · +1 SP";
+      }
+      if (actionId === "skill") {
+        return "200% ATK + Thunderhunt · -1 SP";
+      }
+      return "Terrasplit · " + kit.ultimate.resourceCost + " Flying Aureus";
+    }
+    if (characterId === "qingque") {
+      if (actionId === "basic") {
+        return action && kit.basic.enhanced && action.name === kit.basic.enhanced.name
+          ? "Cherry on Top! · 300% + 100% ATK · no SP"
+          : "50% ATK · +1 SP";
+      }
+      if (actionId === "skill") {
+        return "Draw 2 tiles · stacking DMG · -1 SP";
+      }
+      return "A Quartet? Woo-hoo! · " + kit.ultimate.energyCost + " Energy";
+    }
     if (actionId === "basic") {
       return Math.round(kit.basic.multiplier * 100) + "% ATK · +" + kit.basic.spGain + " SP";
     }
@@ -752,7 +795,9 @@
     var slotKit = character.slots[unit.position] || character.slots.on || character.slots.off;
     var abilities = slotKit.abilities;
     var resources = [
-      { label: "Energy", value: unit.energy + " / " + unit.maxEnergy }
+      unit.resource
+        ? { label: unit.resource.label, value: unit.resource.value + " / " + unit.resource.max }
+        : { label: "Energy", value: unit.energy + " / " + unit.maxEnergy }
     ];
 
     if (unit.characterId === "aglaea") {
@@ -766,16 +811,15 @@
         value: garmentmaker ? formatNumber(garmentmaker.hp) + " / " + formatNumber(garmentmaker.maxHp) + " HP" : "None"
       });
     } else if (unit.characterId === "firefly") {
+      resources.push({ label: "Complete Combustion", value: unit.completeCombustion ? "Active" : "Inactive" });
       resources.push({ label: "Break Effect", value: "+30%" });
       resources.push({ label: "Super Break", value: "5% max HP" });
     } else if (unit.characterId === "feixiao") {
-      resources.push({ label: "Flying Rays", value: unit.rays + " / 6" });
-      resources.push({ label: "Follow-Ups", value: unit.followUps + " / 3" });
-      var prey = unit.preyUid ? unitByUid(state, unit.preyUid) : null;
-      resources.push({ label: "Prey", value: prey ? prey.name : "None" });
+      resources.push({ label: "Follow-Ups", value: String(unit.followUps) });
     } else if (unit.characterId === "qingque") {
       resources.push({ label: "Tiles", value: unit.tiles + " / 4" });
       resources.push({ label: "Temporary SP", value: String(unit.tempSp) });
+      resources.push({ label: "Hidden Hand", value: unit.hiddenHand ? "Active" : "Inactive" });
     }
 
     var buffMarkup = "";
@@ -983,8 +1027,10 @@
       return;
     }
     if (!unit.ultReady) {
-      flashHint(unit.name + "'s Ultimate is not ready (" +
-        Math.floor(unit.energy) + "/" + unit.maxEnergy + " Energy).");
+      flashHint(unit.name + "'s Ultimate is not ready" +
+        (unit.resource
+          ? " (" + unit.resource.value + "/" + unit.resource.max + " " + unit.resource.label + ")."
+          : " (" + Math.floor(unit.energy) + "/" + unit.maxEnergy + " Energy)."));
       return;
     }
     if (autoTimer) {

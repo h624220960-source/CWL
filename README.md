@@ -153,7 +153,7 @@ That is roughly 4-7 weeks of full-time work, or 10-16 weeks at 20 h/week, assumi
 
 ### Progress
 
-- 2026-12-18: roadmap and gap ledger committed; combat event bus, kit hooks, status API, follow-up queue and generic summon/Supreme Stance wiring added; Firefly/Kafka/Ruan Mei/Aventurine/Sparkle/Pela kit semantics wired; run slots exposed through bonus fields for future equipment; 4.6 research sources catalogued.
+- 2026-12-18: roadmap and gap ledger committed; combat event bus, kit hooks, status API, follow-up queue and generic summon/Supreme Stance wiring added; all nine authored kits aligned with their slot text (including Aglaea Seam Stitch, Firefly Complete Combustion, Feixiao Flying Aureus, Qingque suits/Hidden Hand and Sparkle's SP draw); run slots exposed through bonus fields for future equipment; 4.6 research sources catalogued.
 
 ### Working conventions
 

@@ -19,20 +19,22 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 
 - Unknown Bond members are reported once per Bond instead of once per member.
 - Fixed stale mode-card and Character Lab copy; updated the authored-kit list in `docs/character-research.md`.
-- Feixiao's Prey follow-up moved from an engine branch into a kit `afterHit` hook; `triggerPreyFollowUp` is now generic.
+- Feixiao's kit reworked to Flying Aureus / Thunderhunt; the old Prey follow-up hook and fields were removed from her kit.
 - Summons, Supreme Stance and summon-type skills are driven by kit fields instead of `characterId` checks.
 - Team buffs cover `atkPct`, `def`, CRIT Rate, Lucky Strike stats, Break Effect, Break Efficiency and DMG Reduction; damage and Toughness math read those stats.
 - Ruan Mei's `empowerment.buffBreakEfficiency` now adds Break Efficiency to her buffs.
 - Firefly's 3-Break Supernova Overload, Kafka's Shock spread, Ruan Mei's extra Broken turn, Aventurine's ally-attack follow-up plus squad Shield, Sparkle's SP refund chance and Pela's Exposed DEF/damage debuff are wired from the slot text.
-- Follow-ups can target all enemies, emit `afterFollowUp`, and defer until the current hit finishes; `hitDepth` prevents nested resolution.
+- Aglaea's Seam Stitch mark/extra damage and Garmentmaker SPD stacks, Qingque's suit tiles/Hidden Hand/140-Energy Ultimate and non-ending Skill, Feixiao's Flying Aureus resource and 7-hit Terrasplit, Firefly's Complete Combustion state and enhanced actions, Sparkle's highest-ATK Skill and SP prize draw, and Pela's pure Exposed debuff are wired.
+- Ultimates can use a kit resource (`ultimate.resource`) instead of Energy; Feixiao uses Flying Aureus and the battle UI shows the resource.
+- Follow-ups can target all enemies, emit `afterFollowUp`, and defer until the current hit finishes; `hitDepth` prevents nested resolution. `spSpent` was added for Skill Point triggers.
 - Run engine exposes `offFieldBonus`, `teamSizeBonus`, `maxOnFieldSlots()` and `maxOffFieldSlots()`, and passes slot limits into battle configuration so equipment can add slots later.
 - Expanded `tools/combat-test.js` and `tools/run-test.js` for the new kit behavior.
 
 ### Notes
 
 - Level 10 is the shop-odds cap by design. Scale Management's raised cap still has no effect because the XP table ends at 10; extra deployment is planned through equipment (Wealth Gem / Off-Field slots), which is not implemented yet.
-- Remaining kit gaps are listed in `docs/combat-spec.md` section 15 (Feixiao Flying Aureus/Terrasplit, Aglaea Seam Stitch, Qingque suits/Hidden Hand, Sparkle bond prize draw, Firefly Complete Combustion).
-- Values not given by the slot text are remake placeholders: Firefly's auto-attack multiplier, Aventurine's follow-up Shield ratio, Sparkle's refund chance and Pela's DEF reduction.
+- Remaining kit gaps are listed in `docs/combat-spec.md` section 15: Technique abilities, Effect RES, and a few exact value distributions.
+- Values not given by the slot text are remake placeholders: Firefly's auto-attack multiplier, Aventurine's follow-up Shield ratio, Sparkle's refund/prize chance and prize table, Pela's DEF reduction, Qingque's Skill DMG stack and Hidden Hand ATK boost.
 
 ## 2026-11-17
 
