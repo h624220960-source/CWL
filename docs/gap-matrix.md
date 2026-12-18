@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 29 / 71 (41%) | 42 characters |
-| Authored combat kits | 11 / 71 (15%) | 60 (incl. 18 generic profiles) |
+| Roster | 30 / 71 (42%) | 41 characters |
+| Authored combat kits | 12 / 71 (17%) | 59 (incl. 18 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -46,14 +46,14 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Moze | yes | generic profile | Wolf Hunt, Follow-Up ATK |
 | Gallagher | yes | generic profile | Break, The Planet of Festivities, Heal |
 
-### 2-cost — 8 / 15 (53%)
+### 2-cost — 9 / 15 (60%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
 | Kafka | yes | authored | Stellaron Hunters, DoT |
 | Dan Heng • Imbibitor Lunae | yes | authored | Express Cohort, Xianzhou, Skill Points |
 | Lingsha | yes | authored | Wolf Hunt, Break, Heal |
-| Argenti | no | — | Galactic Voyager, AoE ATK |
+| Argenti | yes | authored | Galactic Voyager, AoE ATK |
 | Ruan Mei | yes | authored | Break, Cosmic Scholar |
 | Aventurine | yes | authored | IPC, Follow-Up ATK, Shield |
 | Sparkle | yes | authored | The Planet of Festivities, Skill Points, Quantum Resonance |
@@ -128,7 +128,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Belobog | faction | no | 0 / 4 | documented |
 | Express Cohort | faction | no | 2 / 10 | documented |
 | Cosmic Scholar | faction | yes | 3 / 5 | placeholder |
-| Galactic Voyager | faction | no | 0 / 6 | documented |
+| Galactic Voyager | faction | no | 1 / 6 | documented |
 | The Planet of Festivities | faction | no | 2 / 5 | documented |
 | Stellaron Hunters | faction | no | 2 / 4 | documented |
 | Holy Grail of Destiny | faction | no | 1 / 4 | documented |
@@ -137,7 +137,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Break | school | yes | 5 / 7 | placeholder |
 | Follow-Up ATK | school | yes | 3 / 7 | placeholder |
 | Energy | school | yes | 2 / 11 | placeholder |
-| AoE ATK | school | no | 3 / 7 | documented |
+| AoE ATK | school | no | 4 / 7 | documented |
 | Bloodflame | school | no | 1 / 7 | documented |
 | Elation | school | no | 1 / 5 | documented |
 | Debuff | school | no | 2 / 6 | documented |

@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 29 implemented characters; 11 have authored combat kits. Other characters use a generic slice profile until ported.
+- 30 implemented characters; 12 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -390,6 +390,14 @@ The engine now separates two kinds of player-side companion:
 - A kit declares its extra action with `combat.puppet` (`name`, `maxCount`, `speed`, `actions`, `teamDmgPct`, `teamDmgReductionPct`, `action` descriptor). `summonPuppet(owner, refresh)` obeys the max count and refreshes the lowest-action puppet when `refresh` is true. `performPuppetAction` resolves AoE/extra hits, healing, cleanse and Energy gain, then decrements the action count.
 - Lingsha's `playerDamaged` hook triggers up to 1/1/2/2 Fuyuan (by star) when an On-Field ally is below 50% HP, at most twice per Lingsha turn. Fuyuan grant the squad `teamDmgPct` and `teamDmgReductionPct` while alive.
 - Lingsha's Basic/Skill/Ultimate values are remake placeholders. Her Fuyuan values (speed, actions, healing, damage and cleanse) follow the 零和博弈 biligame page. Basic/Skill/Ultimate text uses HSR-style values until verified.
+
+### Ultimate tiers, off-field kits and status-scaled buffs
+
+- An ultimate can define `ultimate.enhanced` with its own `energyCost`, name and attack fields. The engine picks it when the unit has enough Energy; `luckyRateScale` turns it into a roll based on the unit's Lucky Strike Rate instead (off-field Argenti).
+- `ultimate.perEnemyMultiplier` adds its value per living enemy to an all-target Ultimate; `ultimate.extraHits` resolves repeated extra hits against `random` or `highestHp` targets. Argenti's base/empowered Ultimates use both.
+- `autoOffField: true` makes an off-field unit use its kit automatically: Ultimate when ready, otherwise Skill. `offFieldSpeedByStar` multiplies that unit's off-field SPD by its star tier.
+- Statuses can carry stat values in `status.data`; `sumStatusData` is multiplied by `stacks`. `getAtk` reads `atkPct`, and damage calculation reads `dmgPct`, `critRate` and `critDmg`. Argenti's Uplift is a permanent stacking status (CRIT Rate and ATK per stack, max 10).
+- Argenti's `afterHit` hook restores 3 Energy and adds one Uplift stack to every living ally for each enemy hit. His off-field kit also restores 5 Energy on `battleStart`.
 
 ### Kit semantics from the slot text (v0.5)
 

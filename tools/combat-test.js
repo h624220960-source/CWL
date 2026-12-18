@@ -990,6 +990,98 @@ function runAutoBattle(options) {
     "the emergency trigger should consume one use");
 })();
 
+(function testArgentiUpliftAndTieredUltimate() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "argenti", position: "on" }],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 45,
+    startSp: 5,
+    turnLimitAV: 5000
+  });
+  var argenti = battle.players[0];
+  var enemy = battle.enemies[0];
+  battle.enemies.forEach(function (target) {
+    target.hp = 99999;
+    target.maxHp = 99999;
+  });
+
+  battle.useBasic(argenti, enemy);
+  var uplift = battle.getStatus(argenti, "uplift");
+  assert(uplift && uplift.stacks >= 1, "Argenti's hits should grant Uplift");
+  assert(argenti.energy > 90, "Argenti's hits should restore Energy");
+
+  argenti.energy = 90;
+  var logBefore = battle.log.length;
+  battle.useUltimateFree(argenti.uid, enemy.uid);
+  assert(battle.log.slice(logBefore).some(function (entry) {
+    return entry.text.indexOf("驻于花庭，赐与尽美") !== -1;
+  }), "90 Energy should cast the base Ultimate");
+
+  argenti.energy = 180;
+  logBefore = battle.log.length;
+  battle.useUltimateFree(argenti.uid, enemy.uid);
+  assert(battle.log.slice(logBefore).some(function (entry) {
+    return entry.text.indexOf("驻「我」华庭，授予至勋") !== -1;
+  }), "180 Energy should cast the enhanced Ultimate");
+})();
+
+(function testArgentiOffFieldAutoAction() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "argenti", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 46,
+    turnLimitAV: 5000,
+    infiniteEnemyHp: true
+  });
+  var argenti = battle.players.filter(function (player) {
+    return player.characterId === "argenti";
+  })[0];
+  assert(battle.getSpd(argenti) > argenti.base.spd, "off-field Argenti should use off-field action speed");
+
+  battle.waitingForPlayer = null;
+  argenti.energy = 0;
+  battle.units.forEach(function (unit) {
+    unit.av = 9999;
+  });
+  argenti.av = 0;
+  var logBefore = battle.log.length;
+  battle.stepOnce();
+  assert(battle.log.slice(logBefore).some(function (entry) {
+    return entry.text.indexOf("公正，此处盛放") !== -1;
+  }), "off-field Argenti should act with his off-field skill");
+})();
+
+(function testArgentiOffFieldLuckyUltimate() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "argenti", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 47,
+    turnLimitAV: 5000,
+    infiniteEnemyHp: true
+  });
+  var argenti = battle.players.filter(function (player) {
+    return player.characterId === "argenti";
+  })[0];
+  battle.waitingForPlayer = null;
+  argenti.energy = 90;
+  battle.rng.next = function () { return 0; };
+  battle.units.forEach(function (unit) {
+    unit.av = 9999;
+  });
+  argenti.av = 0;
+  var logBefore = battle.log.length;
+  battle.stepOnce();
+  assert(battle.log.slice(logBefore).some(function (entry) {
+    return entry.text.indexOf("驻「我」华庭，授予至勋") !== -1;
+  }), "off-field Argenti's Lucky Strike roll should upgrade the Ultimate");
+})();
+
 console.log("Combat tests passed.");
 
 

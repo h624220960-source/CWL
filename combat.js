@@ -105,7 +105,7 @@
     var total = 0;
     (unit && unit.statuses ? unit.statuses : []).forEach(function (status) {
       if (status.data && typeof status.data[key] === "number") {
-        total += status.data[key];
+        total += status.data[key] * (status.stacks || 1);
       }
     });
     return total;
@@ -995,6 +995,10 @@
   };
 
   Battle.prototype.offFieldTurn = function (unit) {
+    if (unit.kit.autoOffField) {
+      this.offFieldAutoAction(unit);
+      return;
+    }
     var livingAllies = this.getLiving("player");
     var livingEnemies = this.getLiving("enemy");
     var role = unit.role || "buffer";
@@ -1044,6 +1048,25 @@
       this.writeLog(unit.name + " assists against " + attackTarget.name + " for " + hit.amount + " DMG.");
       this.damageEnemy(attackTarget, hit.amount, unit.element, 10, unit, hit);
     }
+  };
+
+  Battle.prototype.offFieldAutoAction = function (unit) {
+    var target = this.resolveTarget(null);
+    if (!target) {
+      return;
+    }
+    if (this.canUseUltimate(unit)) {
+      this.useUltimate(unit, target);
+      this.emit("allyAction", { actor: unit, actionId: "ultimate", target: target });
+      return;
+    }
+    if (unit.kit.skill) {
+      this.useSkill(unit, target);
+      this.emit("allyAction", { actor: unit, actionId: "skill", target: target });
+      return;
+    }
+    this.useBasic(unit, target);
+    this.emit("allyAction", { actor: unit, actionId: "basic", target: target });
   };
 
   Battle.prototype.enemyTurn = function (unit) {
@@ -1109,7 +1132,7 @@
     }
     var raw = this.getAtk(attacker) * multiplier;
     var bonuses = 1 + sumBuff(attacker, "dmgPct") + (attacker.dmgPct || 0) +
-      (attacker.tempDmgPct || 0) + puppetDmgPct;
+      (attacker.tempDmgPct || 0) + puppetDmgPct + sumStatusData(attacker, "dmgPct");
     var defReduction = clamp(sumStatusData(target, "defReduction"), 0, 0.9);
     var dmgTakenPct = sumStatusData(target, "dmgTakenPct");
     var defense = 1000 / (1000 + this.getDef(target) * (1 - defReduction));
@@ -1124,9 +1147,11 @@
     var broken = target.broken ? 1.1 : 1.0;
     var amount = raw * bonuses * defense * elemental * broken * (1 + dmgTakenPct);
 
-    var crit = this.rng.next() < ((roller.critRate || 0) + sumBuff(roller, "critRate"));
+    var crit = this.rng.next() < ((roller.critRate || 0) + sumBuff(roller, "critRate") +
+      sumStatusData(roller, "critRate"));
     if (crit) {
-      amount *= 1 + (roller.critDmg || 0) + sumBuff(roller, "critDmg");
+      amount *= 1 + (roller.critDmg || 0) + sumBuff(roller, "critDmg") +
+        sumStatusData(roller, "critDmg");
     }
     var lucky = this.rng.next() < ((roller.luckyRate || 0) + sumBuff(roller, "luckyRate"));
     if (lucky) {
@@ -1189,6 +1214,7 @@
     if (unit.hiddenHand && unit.kit.talent && unit.kit.talent.hiddenHandAtkPct) {
       atkPct += unit.kit.talent.hiddenHandAtkPct;
     }
+    atkPct += sumStatusData(unit, "atkPct");
     return atk * (1 + atkPct);
   };
 
@@ -1206,7 +1232,11 @@
     if (unit.completeCombustion && unit.kit.ultimate && unit.kit.ultimate.spdBonus) {
       flat += unit.kit.ultimate.spdBonus;
     }
-    return unit.base.spd + flat;
+    var total = unit.base.spd + flat;
+    if (unit.position === "off" && unit.kit.offFieldSpeedByStar) {
+      total *= byStar(unit.kit.offFieldSpeedByStar, unit.star, 1);
+    }
+    return total;
   };
 
   Battle.prototype.getDef = function (unit) {
@@ -1815,14 +1845,43 @@
     return unit.energy >= (ultimate.energyCost || 0);
   };
 
-  Battle.prototype.spendUltimate = function (unit) {
+  Battle.prototype.spendUltimate = function (unit, costOverride) {
     var ultimate = unit.kit.ultimate;
     if (ultimate.resource) {
       unit.resources[ultimate.resource] = Math.max(0,
         (unit.resources[ultimate.resource] || 0) - (ultimate.resourceCost || 0));
       return;
     }
-    unit.energy = clamp(unit.energy - (ultimate.energyCost || 0), 0, unit.maxEnergy);
+    var cost = costOverride !== undefined ? costOverride : (ultimate.energyCost || 0);
+    unit.energy = clamp(unit.energy - cost, 0, unit.maxEnergy);
+  };
+
+  Battle.prototype.getUltimateVariant = function (unit, roll) {
+    var ultimate = unit.kit.ultimate;
+    var enhanced = ultimate.enhanced;
+    if (!enhanced) {
+      return ultimate;
+    }
+    var takeEnhanced = false;
+    if (enhanced.luckyRateScale !== undefined) {
+      if (roll) {
+        var scale = byStar(enhanced.luckyRateScale, unit.star, 1);
+        takeEnhanced = this.rng.next() < (unit.luckyRate || 0) * scale;
+      }
+    } else if (enhanced.energyCost !== undefined) {
+      takeEnhanced = unit.energy >= enhanced.energyCost;
+    }
+    if (!takeEnhanced) {
+      return ultimate;
+    }
+    var variant = {};
+    Object.keys(ultimate).forEach(function (key) {
+      variant[key] = ultimate[key];
+    });
+    Object.keys(enhanced).forEach(function (key) {
+      variant[key] = enhanced[key];
+    });
+    return variant;
   };
 
   Battle.prototype.getAvailableActions = function () {
@@ -1879,7 +1938,7 @@
       },
       {
         id: "ultimate",
-        name: unit.kit.ultimate.name || "Ultimate",
+        name: this.getUltimateVariant(unit, false).name || unit.kit.ultimate.name || "Ultimate",
         available: ultimateReady,
         needsTarget: false,
         reason: ultimateReady ? "" : "Ultimate not ready."
@@ -2380,8 +2439,8 @@
   };
 
   Battle.prototype.useUltimate = function (unit, target) {
-    var ultimate = unit.kit.ultimate;
-    this.spendUltimate(unit);
+    var ultimate = this.getUltimateVariant(unit, true);
+    this.spendUltimate(unit, ultimate.energyCost);
 
     if (ultimate.type === "buff") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
@@ -2470,8 +2529,10 @@
         }
       }
     } else if (ultimate.targets === "all") {
+      var allMultiplier = multiplier + (ultimate.perEnemyMultiplier
+        ? living.length * ultimate.perEnemyMultiplier : 0);
       for (var i = 0; i < living.length; i++) {
-        this.hitEnemy(unit, living[i], multiplier, ultimate.toughnessDamage, false);
+        this.hitEnemy(unit, living[i], allMultiplier, ultimate.toughnessDamage, false);
         if (ultimate.burn && living[i].alive) {
           this.applyDot(living[i], ultimate.burn, unit);
         }
@@ -2494,6 +2555,29 @@
       this.hitEnemy(unit, target, multiplier, ultimate.toughnessDamage, false);
       if (ultimate.dot && target.alive) {
         ultimateDots.push(target);
+      }
+    }
+
+    if (ultimate.extraHits) {
+      for (var groupIndex = 0; groupIndex < ultimate.extraHits.length; groupIndex++) {
+        var extraGroup = ultimate.extraHits[groupIndex];
+        for (var extraIndex = 0; extraIndex < extraGroup.count; extraIndex++) {
+          var extraPool = this.getLiving("enemy");
+          if (!extraPool.length) {
+            break;
+          }
+          var extraTarget;
+          if (extraGroup.target === "highestHp") {
+            extraTarget = extraPool.slice().sort(function (a, b) {
+              return b.hp - a.hp;
+            })[0];
+          } else {
+            extraTarget = this.rng.pick(extraPool);
+          }
+          if (extraTarget) {
+            this.hitEnemy(unit, extraTarget, extraGroup.multiplier, ultimate.toughnessDamage, false);
+          }
+        }
       }
     }
 

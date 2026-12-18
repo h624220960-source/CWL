@@ -1422,6 +1422,192 @@
           ]
         }
       }
+    },
+    {
+      id: "argenti",
+      name: "Argenti",
+      cost: 2,
+      element: "Physical",
+      path: "Erudition",
+      position: "both",
+      bonds: ["Galactic Voyager", "AoE ATK"],
+      stats: { hp: 1200, atk: 620, def: 440, spd: 104 },
+      combat: {
+        on: {
+          initials: "AR",
+          maxEnergy: 180,
+          startEnergy: 90,
+          basic: {
+            name: "Spear of the Beauty",
+            multiplier: 0.5,
+            targets: 1,
+            energyGain: 20,
+            spGain: 1,
+            toughnessDamage: 20
+          },
+          skill: {
+            name: "Heritage of the Baroque",
+            multiplier: 1.0,
+            targets: "all",
+            energyGain: 30,
+            spCost: 1,
+            toughnessDamage: 20
+          },
+          ultimate: {
+            name: "驻于花庭，赐与尽美",
+            energyCost: 90,
+            targets: "all",
+            multiplier: 1.44,
+            perEnemyMultiplier: 0.22,
+            toughnessDamage: 20,
+            enhanced: {
+              name: "驻「我」华庭，授予至勋",
+              energyCost: 180,
+              targets: "all",
+              multiplier: 2.52,
+              perEnemyMultiplier: 0,
+              toughnessDamage: 20,
+              extraHits: [
+                { count: 6, multiplier: 0.85, target: "random" },
+                { count: 6, multiplier: 0.85, target: "highestHp" }
+              ]
+            }
+          },
+          talent: {
+            upliftMax: 10,
+            upliftCritRate: 0.021,
+            upliftAtkPctByStar: [0.042, 0.063, 0.085, 0.106],
+            energyOnHit: 3
+          },
+          hooks: {
+            afterHit: function (ctx) {
+              if (!ctx.self.alive || ctx.attacker.uid !== ctx.self.uid) {
+                return;
+              }
+              var talent = ctx.self.kit.talent;
+              ctx.battle.gainEnergy(ctx.self, talent.energyOnHit || 3);
+              var atkValues = talent.upliftAtkPctByStar || [0.042];
+              var atkIndex = Math.max(0, Math.min(atkValues.length - 1, (ctx.self.star || 1) - 1));
+              var atkPct = atkValues[atkIndex];
+              var critRate = talent.upliftCritRate || 0.021;
+              var max = talent.upliftMax || 10;
+              ctx.battle.getLiving("player").forEach(function (ally) {
+                ctx.battle.applyStatus(ally, {
+                  id: "uplift",
+                  name: "Uplift",
+                  kind: "buff",
+                  stacks: 1,
+                  maxStacks: max,
+                  turns: null,
+                  sourceUid: ctx.self.uid,
+                  data: { critRate: critRate, atkPct: atkPct }
+                });
+              });
+            }
+          }
+        },
+        off: {
+          initials: "AR",
+          role: "attacker",
+          maxEnergy: 180,
+          startEnergy: 90,
+          autoOffField: true,
+          offFieldSpeedByStar: [2.0, 2.5, 3.0, 3.5],
+          basic: {
+            name: "Spear of the Beauty",
+            multiplier: 0.5,
+            targets: 1,
+            energyGain: 20,
+            spGain: 1,
+            toughnessDamage: 20
+          },
+          skill: {
+            name: "公正，此处盛放",
+            multiplier: 1.2,
+            targets: "all",
+            energyGain: 30,
+            spCost: 0,
+            toughnessDamage: 20
+          },
+          ultimate: {
+            name: "驻于花庭，赐与尽美",
+            energyCost: 90,
+            targets: "all",
+            multiplier: 1.2,
+            toughnessDamage: 20,
+            enhanced: {
+              name: "驻「我」华庭，授予至勋",
+              energyCost: 90,
+              luckyRateScale: [0.6, 0.8, 1.0, 1.0],
+              targets: "all",
+              multiplier: 1.2,
+              toughnessDamage: 20,
+              extraHits: [
+                { count: 5, multiplier: 1.0, target: "random" }
+              ]
+            }
+          },
+          talent: {
+            upliftMax: 10,
+            upliftCritRate: 0.025,
+            upliftAtkPctByStar: [0.05, 0.075, 0.10, 0.125],
+            energyOnHit: 3
+          },
+          hooks: {
+            battleStart: function (ctx) {
+              if (ctx.self.position === "off") {
+                ctx.battle.gainEnergy(ctx.self, 5);
+              }
+            },
+            afterHit: function (ctx) {
+              if (!ctx.self.alive || ctx.attacker.uid !== ctx.self.uid) {
+                return;
+              }
+              var talent = ctx.self.kit.talent;
+              ctx.battle.gainEnergy(ctx.self, talent.energyOnHit || 3);
+              var atkValues = talent.upliftAtkPctByStar || [0.05];
+              var atkIndex = Math.max(0, Math.min(atkValues.length - 1, (ctx.self.star || 1) - 1));
+              var atkPct = atkValues[atkIndex];
+              var critRate = talent.upliftCritRate || 0.025;
+              var max = talent.upliftMax || 10;
+              ctx.battle.getLiving("player").forEach(function (ally) {
+                ctx.battle.applyStatus(ally, {
+                  id: "uplift",
+                  name: "Uplift",
+                  kind: "buff",
+                  stacks: 1,
+                  maxStacks: max,
+                  turns: null,
+                  sourceUid: ctx.self.uid,
+                  data: { critRate: critRate, atkPct: atkPct }
+                });
+              });
+            }
+          }
+        }
+      },
+      note: "Both positions. Argenti's on-field kit uses two Ultimate tiers; his off-field kit acts automatically and has a Lucky Strike Rate chance to upgrade its Ultimate. The kit follows the biligame 零和博弈 page; Basic/Skill and star-scaled multipliers are remake placeholders.",
+      slots: {
+        on: {
+          empowerment: "美美与共 (Shared Beauty): Basic, Skill and Ultimate hits grant the whole squad 1 Uplift stack (CRIT Rate +2.1%, ATK +4.2% per stack, max 10) and restore 3 Energy per enemy hit. At 180 Energy, Ultimate becomes 驻「我」华庭，授予至勋.",
+          abilities: [
+            { slot: "Basic ATK", name: "Spear of the Beauty", text: "Deals 50% ATK Physical DMG to one enemy." },
+            { slot: "Skill", name: "Heritage of the Baroque", text: "Deals 100% ATK Physical DMG to all enemies." },
+            { slot: "Ultimate", name: "驻于花庭，赐与尽美", text: "Costs 90 Energy. Deals 144% ATK Physical DMG to all enemies; the multiplier increases by 22% for each attackable enemy on the field." },
+            { slot: "Ultimate", name: "驻「我」华庭，授予至勋", text: "Costs 180 Energy. Deals 252% ATK Physical DMG to all enemies, then 6 hits of 85% ATK to random enemies and 6 hits of 85% ATK to the highest-HP enemy." },
+            { slot: "Talent", name: "崇高的客体", text: "Each enemy hit by Basic, Skill or Ultimate restores 3 Energy and grants the squad 1 Uplift stack (CRIT Rate +2.1%, ATK +4.2%/6.3%/8.5%/10.6%, max 10 stacks)." }
+          ]
+        },
+        off: {
+          empowerment: "美美与共 (Shared Beauty): Acts automatically, using 公正，此处盛放 and casting an Ultimate at 90 Energy. The Ultimate has a Lucky Strike Rate ×60/80/100/100% chance to become 驻「我」华庭，授予至勋. Hits grant Uplift (CRIT Rate +2.5%, ATK +5.0%/7.5%/10.0%/12.5%, max 10 stacks) and restore 3 Energy; entering battle restores 5 Energy.",
+          abilities: [
+            { slot: "Skill", name: "公正，此处盛放", text: "Acts at 200%/250%/300%/350% SPD. Deals 120% ATK Physical DMG to all enemies." },
+            { slot: "Ultimate", name: "驻于花庭，赐与尽美", text: "At 90 Energy, deals 120% ATK Physical DMG to all enemies." },
+            { slot: "Ultimate", name: "驻「我」华庭，授予至勋", text: "Lucky Strike Rate ×60/80/100/100% chance to replace the base Ultimate. Deals 120% ATK Physical DMG to all enemies plus 5 hits of 100% ATK to random enemies." },
+            { slot: "Talent", name: "崇高的客体", text: "Each enemy hit by Skill or Ultimate restores 3 Energy and grants the squad 1 Uplift stack (CRIT Rate +2.5%, ATK +5.0%/7.5%/10.0%/12.5%, max 10 stacks). On enemy entry, restores 5 Energy." }
+          ]
+        }
+      }
     }
   ];
 

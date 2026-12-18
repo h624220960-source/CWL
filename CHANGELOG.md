@@ -18,6 +18,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Dan Heng • Imbibitor Lunae as a 2-cost On-Field character with authored kit (Squama Sacrosancta resource, enhanced Basic and ally SP triggers).
 - Lingsha as a 2-cost On-Field Heal/Break character with a Fuyuan extra-action system (statless puppets, speed/actions, team damage/damage-reduction buffs, emergency Fuyuan actions).
 - Memosprite vs extra-action distinction: memosprites are tagged `summonKind: "memosprite"` and keep HP/SPD/turns/targetability; Fuyuan live in a separate `battle.puppets` list with no stats of their own.
+- Argenti as a 2-cost Both-position character: on-field kit with base/enhanced Ultimates (90/180 Energy), off-field automatic kit with Lucky Strike Ultimate upgrade, and Uplift stacking buffs.
 
 ### Changed
 
@@ -38,6 +39,9 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Battle UI resolves position-specific kits and exposes kit resources; Dan Heng's Squama count is displayed.
 - Battle UI shows Fuyuan as small extra-action icons with remaining action counts and no HP bars; turn order labels them Actions. Memosprite circles are labelled "Memosprite".
 - Added `playerDamaged` event, puppet summon/refresh/action helpers, debuff cleanse helper and generic team damage/damage-reduction reads from living puppets.
+- Ultimates support an `enhanced` tier (energy threshold or Lucky Strike roll), `perEnemyMultiplier` and `extraHits`.
+- Authored off-field units can use `autoOffField`, `offFieldSpeedByStar` and kit hooks; `battleStart`/`afterHit` drive Argenti's off-field Energy and Uplift.
+- Status data values are multiplied by stacks and read as `atkPct`, `dmgPct`, `critRate` and `critDmg` stat contributions.
 
 ### Notes
 
@@ -47,6 +51,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Dan Heng • Imbibitor Lunae's kit is a remake template from the biligame 零和博弈 page; exact SP sequencing and the 4.6 talent additions still need verification. His SPD/HP/ATK/DEF stats and some multipliers are placeholders.
 - Lingsha's Fuyuan values follow the biligame 零和博弈 page; her Basic/Skill/Ultimate damage and healing values are remake placeholders. The "Fuyuan disappears if Lingsha is incapacitated" rule is not exercised because player units currently revive instead of permanently dying.
 - Remembrance memosprites and extra actions are deliberately separate. Do not model Fuyuan as HP-having summons, and do not model Garmentmaker as a statless action.
+- Argenti's Basic/Skill damage, stats and star-scaled ability percentages are remake placeholders; his Uplift values, Energy thresholds and Ultimate structure follow the biligame 零和博弈 page. Off-field action speed for other characters is not yet implemented globally.
 
 ## 2026-11-17
 

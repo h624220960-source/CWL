@@ -460,9 +460,17 @@
   function ultimateName(unit) {
     var character = unit.characterId ? DATA.byId(unit.characterId) : null;
     var kit = kitFor(character, unit.position);
-    return kit && kit.ultimate
-      ? kit.ultimate.name
-      : (unit.name + "'s Ultimate");
+    if (!kit || !kit.ultimate) {
+      return unit.name + "'s Ultimate";
+    }
+    var ultimate = kit.ultimate;
+    if (ultimate.enhanced && ultimate.enhanced.energyCost &&
+        ultimate.enhanced.luckyRateScale === undefined &&
+        typeof unit.energy === "number" && unit.maxEnergy &&
+        unit.energy >= ultimate.enhanced.energyCost) {
+      return ultimate.enhanced.name || ultimate.name;
+    }
+    return ultimate.name;
   }
 
   function renderEnemies(state) {
