@@ -911,6 +911,9 @@
     var ready = living.filter(function (unit) {
       return unit.av <= EPSILON;
     }).sort(function (a, b) {
+      if (!!a.extraTurnActive !== !!b.extraTurnActive) {
+        return a.extraTurnActive ? -1 : 1;
+      }
       var speedDiff = self.getSpd(b) - self.getSpd(a);
       if (Math.abs(speedDiff) > EPSILON) {
         return speedDiff;
@@ -1380,6 +1383,23 @@
       return;
     }
     this.applyToughnessDamage(target, toughnessDamage || 0, attacker);
+  };
+
+  Battle.prototype.executeEnemy = function (unit, target) {
+    if (!unit || !target || !target.alive || target.infiniteHp ||
+        !isFinite(target.maxHp)) {
+      return 0;
+    }
+    var amount = target.hp;
+    target.damageVersion = (target.damageVersion || 0) + 1;
+    target.hp = 0;
+    target.alive = false;
+    this.recordDamage(target.uid, amount, unit.element, null, "execute", unit);
+    this.recordBondDamage(unit, amount);
+    this.writeLog(unit.name + " executes " + target.name + " for " + amount + " DMG.");
+    this.emit("unitDefeated", { unit: target, killer: unit });
+    this.checkEnd();
+    return amount;
   };
 
   Battle.prototype.damagePlayer = function (target, amount, attacker, meta) {
@@ -2174,6 +2194,7 @@
       return this.getState();
     }
     var unit = this.waitingForPlayer;
+    var wasExtraTurn = !!unit.extraTurnActive;
     var action = this.getAvailableActions().filter(function (candidate) {
       return candidate.id === actionId;
     })[0];
@@ -2219,6 +2240,16 @@
     unit.tempDmgStacks = 0;
     this.actionCount++;
     unit.av = (10000 / this.getSpd(unit)) * (1 - actionAdvance);
+    if (wasExtraTurn) {
+      unit.extraTurnActive = false;
+    }
+    if (unit.extraTurns > 0) {
+      unit.extraTurns--;
+      unit.extraTurnActive = true;
+      unit.av = 0;
+    } else if (!wasExtraTurn && unit.extraTurnActive) {
+      unit.av = 0;
+    }
     this.waitingForPlayer = null;
     this.emit("turnEnd", { unit: unit });
     this.checkEnd();
@@ -2615,6 +2646,22 @@
       unit.interest + "/10).");
   };
 
+  Battle.prototype.grantExtraTurn = function (unit) {
+    if (!unit || !unit.alive) {
+      return;
+    }
+    if (this.waitingForPlayer && this.waitingForPlayer.uid === unit.uid) {
+      unit.extraTurns = (unit.extraTurns || 0) + 1;
+      this.writeLog(unit.name + " gains an extra turn.");
+      return;
+    }
+    if (!unit.extraTurnActive) {
+      unit.extraTurnActive = true;
+      unit.av = 0;
+      this.writeLog(unit.name + " gains an extra turn.");
+    }
+  };
+
   Battle.prototype.getCertifiedBanger = function (unit) {
     var status = this.getStatus(unit, "certified_banger");
     return status ? (status.stacks || 0) : 0;
@@ -2799,11 +2846,15 @@
     }
   };
 
-  Battle.prototype.useSkill = function (unit, target) {
+  Battle.prototype.useSkill = function (unit, target, options) {
     var skill = unit.kit.skill;
+    var freeSkill = !!(options && options.free);
     var spCost = (unit.position === "off" && skill.offFieldSpCost !== undefined)
       ? skill.offFieldSpCost
       : (skill.spCost || 0);
+    if (freeSkill) {
+      spCost = 0;
+    }
 
     if (skill.type === "tiles") {
       this.spendSkillPoints(unit, spCost);
@@ -2968,8 +3019,10 @@
     }
 
     this.spendSkillPoints(unit, spCost);
-    this.gainEnergy(unit, (skill.energyGain || 0) +
-      (skill.energyGainPct ? unit.maxEnergy * skill.energyGainPct : 0));
+    if (!freeSkill) {
+      this.gainEnergy(unit, (skill.energyGain || 0) +
+        (skill.energyGainPct ? unit.maxEnergy * skill.energyGainPct : 0));
+    }
 
     if (skill.hpCostPct) {
       var hpCost = Math.max(1, Math.floor(unit.maxHp * skill.hpCostPct));
@@ -3141,6 +3194,9 @@
       return;
     }
 
+    if (ultimate.selfStatus) {
+      this.applyStatus(unit, ultimate.selfStatus);
+    }
     var multiplier = ultimate.multiplier || 1;
     if (ultimate.multiplierByStar) {
       multiplier = byStar(ultimate.multiplierByStar, unit.star, multiplier);
@@ -3663,6 +3719,7 @@
           energy: isPlayer ? Math.round(unit.energy * 10) / 10 : undefined,
           maxEnergy: isPlayer ? unit.maxEnergy : undefined,
           hasUltimate: isPlayer ? !!unit.kit.ultimate : undefined,
+          extraTurnActive: isPlayer ? !!unit.extraTurnActive : undefined,
           ashveilCharge: isPlayer ? (unit.ashveilCharge || 0) : undefined,
           gluttony: isPlayer ? (unit.gluttony || 0) : undefined,
           interest: isPlayer ? (unit.interest || 0) : undefined,

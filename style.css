@@ -2147,6 +2147,11 @@ button.battle-unit:hover:not(:disabled) {
   color: #5fd3a0;
 }
 
+.damage-tag-execute {
+  color: #ff6b6b;
+}
+
+
 .damage-value {
   font-size: 1.05rem;
 }

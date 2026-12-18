@@ -23,6 +23,9 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Engine support for Bait helpers (`getAshveilBaitTarget`, `setAshveilBait`, `ensureAshveilBait`, `getBaitDefReduction`), `skill.type: "baitStrike"`, `ultimate.multiplierByStar`, off-field preferred target status, and Ashveil UI state/resources.
 - Gilgamesh as a 2-cost Both-position Lightning unit: equipment-scaled Lucky Strike DMG, team ATK/CRIT DMG aura, Interest (SPD/CRIT stacks), King's Recognition DEF ignore, Enuma Elish and allied-Ultimate energy/Interest effects.
 - Engine support for star-scaled Basic/Skill/adjacent/extra-hit multipliers, `skill.selfStatus`, `defIgnore`, `luckyRate`/`luckyDmg` status data, `ultimateDmgPct`, and `addInterest`.
+- Seele as a 3-cost On-Field Quantum DPS: Skill/Ultimate multiplier boosts, SPD buff, automatic free Skill at 70% HP, low-HP execution, Resurgence extra turns and Amplified.
+- Generic extra-turn support (`grantExtraTurn`, `extraTurnActive`, priority turn ordering), `ultimate.selfStatus`, free Skill casts (`useSkill(..., {free:true})`), `executeEnemy` and the EXECUTE damage-number tag.
+- Started the 3-cost tier.
 
 ### Changed
 
@@ -45,6 +48,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Dan Heng • Permansor Terrae's Skill auto-selects the highest-ATK front-line ally as a remake choice. Shield expiry (3 turns), shield source tracking, and Souldragon removal when the Bondmate or Dan Heng is incapacitated are not modelled. His Souldragon follow-up bypasses the follow-up queue. The zero-sum kit intentionally has no Basic or Ultimate.
 - Ashveil's on-field Basic/Skill are inferred from the HSR base kit; the zero-sum on-field page is under construction. Galaxy Ranger bond effects and the team follow-up CRIT DMG bonus are not modelled. The enhanced Ultimate follow-up bypasses the follow-up queue, and the Bait-attack trigger is throttled to once per action.
 - Gilgamesh's Saber co-op follow-up, Interest-enhanced skill-only state and Interest clear, initial auto Basic, Energy bond and exact on/off equipment-amplification differences are not modelled. Team auras and equipment Lucky Strike DMG are snapshotted at battle start.
+- Seele's Quantum Resonance stacks are not implemented (execution uses 0 Resonance); her auto Skill is throttled once per action; Basic/Ultimate base values come from the HSR 4.2 kit because the zero-sum page omits them.
 
 ## 2026-12-18
 

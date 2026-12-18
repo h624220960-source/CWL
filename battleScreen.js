@@ -246,10 +246,11 @@
       ? "<span class='unit-hotkey'>" + unit.slot + "</span>"
       : "";
     var status = isPlayer
-      ? (unit.completeCombustion ? "Complete Combustion" :
-        (unit.supremeStance ? "Supreme Stance" :
-          (unit.hiddenHand ? "Hidden Hand" :
-            (active ? "Acting" : (ready ? "Ult ready" : (unit.position === "off" ? "Off-Field" : "On-Field"))))))
+      ? (unit.extraTurnActive ? "Extra Turn" :
+        (unit.completeCombustion ? "Complete Combustion" :
+          (unit.supremeStance ? "Supreme Stance" :
+            (unit.hiddenHand ? "Hidden Hand" :
+              (active ? "Acting" : (ready ? "Ult ready" : (unit.position === "off" ? "Off-Field" : "On-Field")))))))
       : (unit.broken ? "Broken" : "Enemy");
 
     return (
@@ -405,6 +406,8 @@
         tags.push("<span class='damage-tag damage-tag-superbreak'>SUPER BREAK</span>");
       } else if (event.kind === "dot") {
         tags.push("<span class='damage-tag damage-tag-dot'>DOT</span>");
+      } else if (event.kind === "execute") {
+        tags.push("<span class='damage-tag damage-tag-execute'>EXECUTE</span>");
       }
       number.innerHTML = (tags.length
         ? "<span class='damage-tags'>" + tags.join("") + "</span>"

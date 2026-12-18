@@ -164,6 +164,16 @@ The biligame 零和博弈 page was fetched as raw wikitext on 2026-12-19:
 
 Used: Basic 100/125/180/280%, Skill 300/375/540/840% + adjacent 150/187/270/420%, Ultimate 600/750/1080/1680% with 10 × 60/75/108/168% bounces; team ATK/CRIT DMG +30% plus up to +60% from Max Energy over 140; 2% Lucky Strike DMG per squad equipment with 200/300/400/500% self amplification; Interest cap 10, +5% SPD per Interest, CRIT DMG +20/25/30/35% per gained point up to 6 stacks; Skill 30% DEF ignore for 3 turns. Not modelled: Saber joint follow-up, Interest-enhanced skill-only state, initial auto Basic, Energy bond and exact on/off amplification differences.
 
+## Seele sources
+
+The biligame 零和博弈 page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E5%B8%8C%E5%84%BF?action=raw — 3-cost, on-field, Belobog + Quantum Resonance; Skill 归刃 at 360%, SPD +25% for 3 turns, auto Skill when an allied attack leaves the target at 70% HP or less; Talent 再现 extra turn + 80% Amplified for 3 turns; Talent 迸发 Skill +120/240/600% and Ultimate +240/480/1200%; Talent 斩决 execute below 9/12/15% Max HP + 3/4/5% per Quantum Resonance stack.
+- Official V4.2 season notes: https://sr.mihoyo.com/news/163610 — Seele adjustments that brought the 4.2 enhanced HSR kit into 零和博弈.
+- HSR 4.2 Seele enhancement references: https://news.17173.com/content/04182026/101742782.shtml and Icy Veins Seele profile https://www.icy-veins.com/honkai-star-rail/seele-profile — Ultimate base raised from 425% to 720%, Basic 100% and Ultimate 120 Energy.
+
+Used: Skill 360% plus 120/240/600% 迸发 bonus; Ultimate 720% plus 240/480/1200%; execution thresholds as listed; auto Skill once per action; extra turn/Amplified logic. Not modelled: Quantum Resonance stacks (so 0 Resonance), exact "once per round" timing, and dedicated extra-turn action-value interplay.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

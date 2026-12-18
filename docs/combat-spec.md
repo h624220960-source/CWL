@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 36 implemented characters; 19 have authored combat kits. Other characters use a generic slice profile until ported.
+- 37 implemented characters; 20 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`) and Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`) and Seele (`afterHit`, `unitDefeated`).
 
 ### Statuses
 
@@ -472,6 +472,14 @@ The engine now separates two kinds of player-side companion:
 - His Skill grants `gilgamesh_king` (30% DEF ignore for 3 turns). Ultimate is a 6-hit/10-bounce star-scaled Enuma Elish. Cost 360; he starts at 180 Energy. `afterUltimate` handles Interest and energy: allied Ultimates grant 3 Interest, 30% of the consumed energy and `gilgamesh_ultimate_buff` (Ultimate DMG +25/30/35/40%, 2 turns); his own Ultimate grants 2 Interest. Other allied actions grant 1 Interest through `allyAction`.
 - Not implemented yet: the Saber joint follow-up, the Interest-enhanced "来兴致了" skill-only state and Interest clear, the initial auto Basic, the Energy bond, and any distinction between on-field and off-field equipment amplification.
 
+### Extra turns, executions and Seele
+
+- `grantExtraTurn(unit)` sets `extraTurnActive` and `av = 0` immediately, unless the unit is the current waiting player, in which case `extraTurns` is queued for the end of the current action. `stepOnce` prioritizes units with `extraTurnActive`, and `performAction` clears the flag when an extra-turn action ends. `getState().units[].extraTurnActive` and the unit status label expose it.
+- `executeEnemy(unit, target)` sets the target's HP to 0, records a damage event of kind `execute`, emits `unitDefeated`, and skips infinite-HP targets. `useSkill(unit, target, { free: true })` sets SP/Energy gain to zero while still applying the Skill's damage and self-buffs.
+- Seele uses these for 再现 and 斩决. Every attack that kills grants her an extra turn and `seele_amplified` (+80% DMG, 3 turns) unless she is already in an extra turn. Her attacks check the execution threshold (9/12/15% of Max HP plus 3/4/5% per Quantum Resonance stack); Quantum Resonance stacks are currently always 0.
+- After any allied attack, if the attacked enemy remains alive at 70% HP or less, Seele auto-casts her Skill for free. The engine throttles this once per `actionCount` and uses a reentrancy guard so the auto-cast cannot trigger itself.
+- Seele's Skill and Ultimate `multiplierByStar` arrays include the 迸发 bonus over their base values (Skill 360% + 120/240/600%, Ultimate 720% + 240/480/1200%). Her Ultimate grants `seele_amplified` through `ultimate.selfStatus`.
+
 ### Damage events, floating numbers, and SFX
 
 - `recordDamage(..., source)` stores `sourceUid`, `sourceCharacterId` and `sourceSide` alongside amount, element, crit, lucky and kind. Summons and puppets resolve `sourceCharacterId` to their owner; DoTs use the stored `sourceUid`.
@@ -495,3 +503,4 @@ The engine now separates two kinds of player-side companion:
 - Dan Heng • Permansor Terrae's Skill auto-target rule is implemented as "highest-ATK front-line ally"; the source only says the Skill auto-selects. Shield expiry (3 turns), source-specific shield caps, and the disappearance of Souldragon when the Bondmate or Dan Heng is incapacitated are not modelled. His Souldragon follow-up hits directly instead of going through the follow-up queue.
 - Ashveil's on-field Basic/Skill are inferred from the HSR base kit; his zero-sum on-field page is under construction and lists only Ultimate/Talent. Galaxy Ranger bond effects and the team follow-up CRIT DMG bonus are not modelled. The enhanced Ultimate follow-up hits directly (bypassing the follow-up queue), and Bait's DEF reduction/trigger logic is shared across both positions. The team CRIT DMG status is applied to players, not summons/memosprites.
 - Gilgamesh's Saber co-op follow-up, the Interest-enhanced skill-only state, initial auto Basic, Energy-bond rules and any on/off equipment-amplification differences are not modelled. His team aura and equipment-scaled Lucky Strike DMG are snapshotted at battle start, and the team aura is applied to players only.
+- Seele's Quantum Resonance stacks are not implemented, so the 斩决 threshold uses zero Resonance. Her auto-Skill is throttled to once per action as a stand-in for the source's "once per turn". The zero-sum page omits Basic/Ultimate; Basic 100% and the 4.2-enhanced 720% Ultimate base are taken from the HSR kit. Extra-turn ordering is prioritized, but the engine does not yet model normal HSR action-value interplay around extra turns.

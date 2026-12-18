@@ -387,6 +387,11 @@
     };
   }
 
+  function seeleStarValue(values, unit) {
+    var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+    return values[index];
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -2519,6 +2524,134 @@
             { slot: "Ultimate", name: "天地乖离•开辟之星", text: "Costs 360 Energy. Deals 600%/750%/1080%/1680% ATK Lightning DMG to all enemies, plus 10 hits of 60%/75%/108%/168% ATK to random enemies." },
             { slot: "Talent", name: "王律键", text: "Equipment-based team Lucky Strike DMG and 3/4/5/6 starting Interest." },
             { slot: "Talent", name: "「尽情取悦本王吧」", text: "Other allies' actions grant 1 Interest. Other allies' Ultimates grant 3 Interest, restore 30% of the Energy consumed, and grant King's Burden (Ultimate DMG +25%/30%/35%/40%, 2 turns). Gilgamesh's own Ultimate grants 2 Interest. Interest grants +5% SPD each and +20%/25%/30%/35% CRIT DMG per stack gained, max 6." }
+          ]
+        }
+      }
+    },
+    {
+      id: "seele",
+      name: "Seele",
+      cost: 3,
+      element: "Quantum",
+      path: "The Hunt",
+      position: "on",
+      bonds: ["Belobog", "Quantum Resonance"],
+      stats: { hp: 1100, atk: 680, def: 380, spd: 115 },
+      combat: {
+        initials: "SE",
+        role: "attacker",
+        maxEnergy: 120,
+        startEnergy: 60,
+        basic: {
+          name: "Sheathed Blade",
+          multiplier: 1.0,
+          targets: 1,
+          energyGain: 20,
+          spGain: 1,
+          toughnessDamage: 20
+        },
+        skill: {
+          name: "归刃",
+          multiplier: 4.8,
+          multiplierByStar: [4.8, 6.0, 9.6],
+          targets: 1,
+          energyGain: 30,
+          spCost: 1,
+          toughnessDamage: 30,
+          selfSpdBuff: { amount: 0.25, turns: 3 }
+        },
+        ultimate: {
+          name: "Butterfly Flurry",
+          energyCost: 120,
+          targets: "single",
+          multiplier: 9.6,
+          multiplierByStar: [9.6, 12.0, 19.2],
+          toughnessDamage: 20,
+          selfStatus: {
+            id: "seele_amplified",
+            name: "Amplified",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: 3,
+            data: { dmgPct: 0.80 }
+          }
+        },
+        talent: {
+          autoSkillHpThreshold: 0.70,
+          executeBaseByStar: [0.09, 0.12, 0.15],
+          executeResonanceByStar: [0.03, 0.04, 0.05],
+          ampDmgPct: 0.80,
+          ampTurns: 3
+        },
+        hooks: {
+          afterHit: function (ctx) {
+            var self = ctx.self;
+            if (!self.alive || !ctx.target || ctx.target.side !== "enemy") {
+              return;
+            }
+            if (ctx.attacker && ctx.attacker.uid === self.uid &&
+                ctx.target.alive && isFinite(ctx.target.maxHp)) {
+              var base = seeleStarValue(self.kit.talent.executeBaseByStar, self);
+              var resonance = self.quantumResonance || 0;
+              var threshold = base + resonance *
+                seeleStarValue(self.kit.talent.executeResonanceByStar, self);
+              if (ctx.target.hp / ctx.target.maxHp < threshold) {
+                ctx.battle.executeEnemy(self, ctx.target);
+              }
+            }
+            if (self.seeleAutoSkillGuard || !ctx.attacker ||
+                ctx.attacker.side === "enemy") {
+              return;
+            }
+            if (!ctx.target.alive || !isFinite(ctx.target.maxHp)) {
+              return;
+            }
+            if (ctx.target.hp / ctx.target.maxHp >
+                (self.kit.talent.autoSkillHpThreshold || 0.70)) {
+              return;
+            }
+            if (self.seeleAutoSkillAction === ctx.battle.actionCount) {
+              return;
+            }
+            self.seeleAutoSkillAction = ctx.battle.actionCount;
+            self.seeleAutoSkillGuard = true;
+            ctx.battle.useSkill(self, ctx.target, { free: true });
+            self.seeleAutoSkillGuard = false;
+          },
+          unitDefeated: function (ctx) {
+            var self = ctx.self;
+            if (!self.alive || !ctx.killer || ctx.killer.uid !== self.uid) {
+              return;
+            }
+            if (self.extraTurnActive) {
+              return;
+            }
+            ctx.battle.grantExtraTurn(self);
+            ctx.battle.applyStatus(self, {
+              id: "seele_amplified",
+              name: "Amplified",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: self.kit.talent.ampTurns || 3,
+              sourceUid: self.uid,
+              data: { dmgPct: self.kit.talent.ampDmgPct || 0.80 }
+            });
+          }
+        }
+      },
+      note: "On-field only. The zero-sum page lists Skill and Talents and references the Ultimate through the 迸发 Talent but omits Basic/Ultimate entries; Basic 100% and the 4.2-enhanced 720% Ultimate base come from the HSR kit. Quantum Resonance stacks are not implemented, so 斩决 currently uses 0 Resonance. The automatic Skill is throttled to once per action as the engine approximation of 'once per turn'.",
+      slots: {
+        on: {
+          empowerment: "Slay the Weak: Skill multiplier +120%/240%/600% and Ultimate +240%/480%/1200% over their 360%/720% bases. Seele's attacks execute targets below 9%/12%/15% Max HP (+3%/4%/5% per Quantum Resonance stack). After any allied attack leaves the target at 70% HP or less, Seele automatically casts her Skill once per action without SP or Energy cost. A kill grants an extra turn and Amplified (+80% DMG for 3 turns); this cannot chain during that extra turn.",
+          abilities: [
+            { slot: "Basic ATK", name: "Sheathed Blade", text: "Deals 100% ATK Quantum DMG to one enemy." },
+            { slot: "Skill", name: "归刃", text: "Increases Seele's SPD by 25% for 3 turns and deals 360% ATK Quantum DMG to one enemy. After any allied attack, if the damaged enemy is at 70% HP or less, Seele automatically uses this Skill once per action; the automatic cast costs no Skill Points and restores no Energy." },
+            { slot: "Ultimate", name: "Butterfly Flurry", text: "Costs 120 Energy. Enters Amplified for 3 turns (+80% DMG) and deals 720% ATK Quantum DMG to one enemy." },
+            { slot: "Talent", name: "再现", text: "If Seele defeats an enemy with an attack, she gains an extra turn and enters Amplified (+80% DMG, 3 turns). This cannot trigger during the extra turn granted by 再现." },
+            { slot: "Talent", name: "迸发", text: "Seele's Skill multiplier increases by 120%/240%/600% and her Ultimate multiplier increases by 240%/480%/1200%." },
+            { slot: "Talent", name: "斩决", text: "After Seele attacks an enemy, if its current HP is below 9%/12%/15% of its Max HP (+3%/4%/5% per Quantum Resonance stack), she deals fixed Quantum DMG equal to its current HP. Once per enemy per attack; Quantum Resonance stacks are not yet modelled." }
           ]
         }
       }

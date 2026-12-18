@@ -67,7 +67,7 @@ Star scaling and exact per-level stats remain an open question in `INIT.txt` sec
 }
 ```
 
-The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Yao Guang, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil and Gilgamesh; the Character Lab ignores it.
+The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Yao Guang, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh and Seele; the Character Lab ignores it.
 
 Rules used by the lab:
 
@@ -128,6 +128,7 @@ Element assignments for late-4.x units (The Dahlia, Yao Guang, Cipher, Mydei, Ri
 | Dan Heng • Permansor Terrae | 2 | Physical | Off-Field | Night Demigod, Shield |
 | Ashveil | 2 | Lightning | Both | Galaxy Ranger, Follow-Up ATK |
 | Gilgamesh | 2 | Lightning | Both | Holy Grail of Destiny, Energy |
+| Seele | 3 | Quantum | On-Field | Belobog, Quantum Resonance |
 
 The fourteen 2-cost characters above (Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil and Gilgamesh) ship with authored combat profiles for the run slice; Tribbie still uses the generic profile. Characters without authored combat data use a generic role profile (`healer`, `buffer`, `debuff`, `shield` or `attacker`) until their kits are ported; that profile is explicitly not 4.6 parity.
 
@@ -138,7 +139,7 @@ Lingsha's Fuyuan are extra actions, not memosprites. They have no HP or stats of
 Continue by cost tier:
 
 - **Silver Wolf LV.999 / Sparxie** - Elation, shared Punchline and Certified Banger.
-- **3-cost tier** - Saber, Seele, Natasha, Jingliu, Fugue, Dr. Ratio, Acheron, Sunday, Anaxa, Cerydra, Phainon, Himeko • Nova, Silver Wolf LV.999, Himeko.
+- **3-cost tier** - Saber, Natasha, Jingliu, Fugue, Dr. Ratio, Acheron, Sunday, Anaxa, Cerydra, Phainon, Himeko • Nova, Silver Wolf LV.999, Himeko.
 - **Generic-profile upgrades** - Tribbie and the other 16 existing generic profiles.
 - **Dr. Ratio / Robin** - Follow-Up ATK and Cosmic Scholar.
 - **Sunday** - Energy and Express Cohort.

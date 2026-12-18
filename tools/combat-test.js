@@ -1677,6 +1677,83 @@ function runAutoBattle(options) {
     "Gilgamesh's own Ultimate should grant 2 Interest");
 })();
 
+(function testSeeleExecuteAndExtraTurn() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "seele", position: "on" }],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 66,
+    turnLimitAV: 5000
+  });
+  var seele = battle.players[0];
+  var target = battle.enemies[0];
+  target.infiniteHp = false;
+  target.maxHp = 1000000;
+  target.hp = 80000;
+  assert(battle.waitingForPlayer && battle.waitingForPlayer.uid === seele.uid,
+    "Seele should be the first waiting player in this test");
+  battle.performAction("skill", target.uid, { autoStep: false });
+
+  assert(!target.alive, "斩决 should execute a target below the threshold");
+  var executeEvents = battle.damageEvents.filter(function (event) {
+    return event.kind === "execute";
+  });
+  assert(executeEvents.length >= 1, "The execute should be recorded as execute DMG");
+  assert(seele.extraTurnActive, "An attack kill should grant Seele an extra turn");
+  assert(battle.hasStatus(seele, "seele_amplified"),
+    "A kill should grant Seele Amplified");
+  assert(Math.abs(battle.getStatus(seele, "seele_amplified").data.dmgPct - 0.80) < 0.001,
+    "Amplified should grant +80% DMG");
+})();
+
+(function testSeeleAutoSkill() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "seele", position: "on" },
+      { id: "herta", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 67,
+    turnLimitAV: 5000
+  });
+  var seele = battle.players.filter(function (player) {
+    return player.characterId === "seele";
+  })[0];
+  var herta = battle.players.filter(function (player) {
+    return player.characterId === "herta";
+  })[0];
+  var target = battle.enemies[0];
+  target.infiniteHp = false;
+  target.maxHp = 1000000;
+  target.hp = 600000;
+  seele.seeleAutoSkillAction = -1;
+  seele.seeleAutoSkillGuard = false;
+  var spBefore = battle.sp;
+  var energyBefore = seele.energy;
+  var hpBefore = target.hp;
+  var logBefore = battle.log.length;
+
+  battle.emit("afterHit", {
+    attacker: herta,
+    target: target,
+    amount: 0,
+    hit: {},
+    wasBroken: false
+  });
+
+  assert(target.hp < hpBefore,
+    "Seele should automatically cast Skill when an ally leaves the target at 70% HP or less");
+  assert(battle.log.slice(logBefore).some(function (entry) {
+    return entry.text.indexOf("Seele uses 归刃") !== -1;
+  }), "The automatic action should be Seele's Skill");
+  assert.strictEqual(battle.sp, spBefore,
+    "Seele's automatic Skill should not spend Skill Points");
+  assert.strictEqual(seele.energy, energyBefore,
+    "Seele's automatic Skill should not restore Energy");
+  assert(seele.buffs.some(function (buff) {
+    return buff.stat === "spd" && Math.abs(buff.amount - 0.25) < 0.001;
+  }), "Seele's Skill should apply its SPD buff");
+})();
+
 console.log("Combat tests passed.");
 
 
