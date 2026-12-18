@@ -248,7 +248,6 @@
               target.alive = false;
               battle.writeLog(target.name + " is defeated.");
               battle.emit("unitDefeated", { unit: target, killer: ctx.self });
-              battle.clearPreyIfDead(target);
               return;
             }
             if (attacker.side === "summon" && attacker.ownerUid === ctx.self.uid) {
@@ -586,10 +585,70 @@
       position: "off",
       bonds: ["Xianzhou", "Elation"],
       stats: { hp: 1030, atk: 600, def: 430, spd: 105 },
-      note: "Position-locked. Off-Field Yao Guang is the documented Elation core and a Xianzhou bridge piece.",
+      combat: {
+        initials: "YG",
+        role: "debuff",
+        autoOffField: true,
+        maxEnergy: 100,
+        startEnergy: 50,
+        basic: {
+          name: "A Spark of Mirth",
+          multiplier: 0.5,
+          targets: 1,
+          energyGain: 20,
+          spGain: 1,
+          toughnessDamage: 20
+        },
+        skill: {
+          name: "Joke's on You",
+          multiplier: 0.9,
+          targets: "all",
+          energyGain: 30,
+          spCost: 0,
+          toughnessDamage: 20,
+          dot: {
+            type: "Grin",
+            noDamage: true,
+            turns: 2,
+            element: "Lightning",
+            debuff: { id: "grin", name: "Grin", kind: "debuff", turns: 2, dmgTakenPct: 0.08 }
+          }
+        },
+        ultimate: {
+          name: "Cosmic Punchline",
+          multiplier: 1.6,
+          targets: "all",
+          energyCost: 100,
+          toughnessDamage: 20,
+          spGain: 1
+        },
+        empowerment: { elationFollowUpDmgPct: 0.15 },
+        hooks: {
+          allyAction: function (ctx) {
+            if (!ctx.self.alive || !ctx.actor || ctx.actor.side !== "player") {
+              return;
+            }
+            ctx.self.punchlineActionCounter = (ctx.self.punchlineActionCounter || 0) + 1;
+            if (ctx.self.punchlineActionCounter >= 3) {
+              ctx.self.punchlineActionCounter = 0;
+              ctx.battle.gainPunchline(ctx.self, 20);
+            }
+            if (ctx.battle.punchline >= 100) {
+              ctx.battle.spendPunchline(ctx.self, 100);
+              var enemies = ctx.battle.getLiving("enemy");
+              for (var i = 0; i < enemies.length; i++) {
+                ctx.battle.hitEnemy(ctx.self, enemies[i], 1.5, 20, false);
+              }
+              ctx.battle.sp = Math.min(ctx.battle.maxSp, ctx.battle.sp + 1);
+              ctx.battle.writeLog(ctx.self.name + " triggers Aha Instant.");
+            }
+          }
+        }
+      },
+      note: "Position-locked. Off-Field Yao Guang is the documented Elation core and a Xianzhou bridge piece. Punchline is a shared Elation pool; any Elation unit can read it through the battle helpers.",
       slots: {
         off: {
-          empowerment: "Aha's Favorite: Yao Guang banks Punchline whenever an ally attacks or uses an Ultimate. At 100 Punchline she triggers Aha Instant, dealing 150% ATK Lightning DMG to all enemies and restoring 1 Skill Point.",
+          empowerment: "Aha's Favorite: Punchline is a shared Elation pool. At 100 Punchline Yao Guang spends it to trigger Aha Instant, dealing 150% ATK Lightning DMG to all enemies and restoring 1 Skill Point.",
           abilities: [
             { slot: "Basic ATK", name: "A Spark of Mirth", text: "Deals 50% ATK Lightning DMG to one enemy." },
             { slot: "Skill", name: "Joke's on You", text: "Deals 90% ATK Lightning DMG to all enemies and applies Grin, increasing DMG taken by 8% for 2 turns." },

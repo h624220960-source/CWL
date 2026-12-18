@@ -77,6 +77,33 @@ Search snippets confirm the table shape: for Himeko • Nova, HP Amplification 3
 
 The 4.6 notes confirm the season end, double ascension-point mode and at least one bug fix (Moze with the Elation emblem). They are context, not numeric tables.
 
+## Hyacine alternatives (4.6)
+
+The biligame `货币战争/风堇` page is marked 施工中 (under construction), and its 零和博弈 section currently only confirms 2-cost, Front, Heal/Output, Day Demigod / Heal / Bloodflame, and the talent summary:
+
+- https://wiki.biligame.com/sr?curid=25473
+
+Other sources found:
+
+- namu.wiki character page (search-indexed; direct fetch failed here): https://en.namu.wiki/w/붕괴:%20스타레일/화폐%20전쟁/제로섬%20게임/캐릭터 — its Hyacine section describes the memosprite Ika recording the squad's cumulative healing and dealing Wind damage based on it.
+- Baidu Baike: https://baike.baidu.com/item/雅辛忒丝/65695681 — confirms 2-cost, Front, Heal/Output, Day Demigod / Heal / Bloodflame, and the Ika healing-record talent.
+- Miyoushe general Hyacine guide: https://www.miyoushe.com/planet/article/77969262 — base-kit behavior and details, not a 4.6 Currency Wars-specific table.
+- Fandom: https://honkai-star-rail.fandom.com/wiki/Hyacine_(Voyage_Into_the_Canvas) — this is the later Voyage Into the Canvas (4-cost) version, **not** 4.6 zero-sum.
+- Community notes: Hyacine's damage scales from accumulated healing; SPD converts into healing, so SPD, healing and damage are linked. Ika is a memoria/memosprite with its own health, so Hyacine falls under the Remembrance-memosprite rules, not the statless-extra-action rules.
+
+Still needed: a pinned 4.6 table for her Basic/Skill/Ultimate, memosprite HP/SPD scaling and memosprite-targeted buff interactions.
+
+## Elation / Punchline sources
+
+- Official V4.2 season expansion notes: https://sr.mihoyo.com/news/163610 — Elation bond, Aha on the bench, Aha Instant triggered from Aha SPD, Elation Skills triggering Aha's equipment, and Punchline.
+- MEmuplay 4.2 overview: https://www.memuplay.com/blog/honkai-star-rail-currency-wars-4-2.html — Aha summons, Punchline and lottery, Evanescia's Certified Banger interaction.
+- 17173 4.2 overview: https://news.17173.com/content/04212026/121733387.shtml — Aha Instant opening the lottery, random Punchline and increased Lucky Strike.
+- Baidu Baike Aha Instant: https://baike.baidu.com/item/阿哈时刻/67423404 — Punchline is a shared team resource mainly gained from skills; different Elation units apply different "Certified Banger" effects.
+- Fandom Bonds page: https://honkai-star-rail.fandom.com/wiki/Currency_Wars:_Zero-Sum_Game/Bonds — Elation thresholds/effects and Aha mechanics.
+- Biligame character pages (e.g. https://wiki.biligame.com/sr?curid=28971 for Sparkle) show the later "Aha Instant" and "Certified Banger" interactions.
+
+Design used in the remake: `battle.punchline` is a shared pool; Elation units are detected by the `Elation` bond tag; `gainPunchline`/`spendPunchline` reject non-Elation units; Yao Guang is the first Elation unit wired to it. Full Aha equipment and lottery mechanics are still future work.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 30 implemented characters; 12 have authored combat kits. Other characters use a generic slice profile until ported.
+- 30 implemented characters; 13 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -132,18 +132,20 @@ Durations are measured in the affected unit's own turns. A buff applied during t
 - Lasts 2 enemy turns.
 - Burn can defeat an enemy before it acts.
 
-### Prey, Follow-Ups and Flying Rays (Feixiao)
+### Flying Aureus and Thunderhunt (Feixiao)
 
-- Formlessness marks one enemy as Prey.
-- When any other ally attacks Prey, Feixiao launches a follow-up for 60% ATK Wind DMG and gains 1 Flying Ray.
-- Flying Rays cap at 6. In this slice, reaching 6 immediately fills Feixiao's Energy so her Ultimate is ready.
-- Every third follow-up upgrades Feixiao's next Basic ATK to hit all enemies for 90% ATK.
+- Flying Aureus is a 0-12 kit resource, gained at 1 per 2 ally attacks.
+- Skill launches a Thunderhunt follow-up (110% ATK).
+- After an ally attacks, Feixiao launches one Thunderhunt follow-up per turn and gains +60% DMG for 2 turns.
+- Ultimate costs 6 Flying Aureus, makes 6 hits plus a final strike (700% total), and grants +100% Break Efficiency while the target is not Broken.
 
-### Tiles and Temporary SP (Qingque)
+### Suit tiles and Hidden Hand (Qingque)
 
-- Qingque starts with 2 temporary SP and gains 1 Tile per Skill use (max 4).
-- At 4 Tiles, her next Basic ATK becomes Enhanced: 300% ATK to the target and 100% ATK to an adjacent enemy, then consumes all Tiles.
-- Her Ultimate also grants 1 Tile.
+- Tiles are suits (3 suits, max 4). Any ally's turn start draws 1 tile.
+- Starting Qingque's turn with 4 matching suits consumes them and enters Hidden Hand (ATK boost).
+- Hidden Hand turns Basic into Cherry on Top! (300% target / 100% adjacent, no SP recovery) and ends after use.
+- Skill draws 2 tiles, adds up to 4 temporary DMG stacks and does not end her turn.
+- Basic discards one tile from the least-held suit. Ultimate costs 140 Energy and grants 4 tiles of one suit.
 
 ### Revive
 
@@ -152,7 +154,7 @@ Durations are measured in the affected unit's own turns. A buff applied during t
 - Each revive adds 200 AV to the elapsed total, representing the lost turn limit.
 - Revives do not reset Energy, buffs or Golden Thread.
 
-## 8. Characters v0.3
+## 8. Characters (v0.5)
 
 ### Aglaea
 
@@ -183,7 +185,7 @@ Garmentmaker:
 - When Garmentmaker disappears, Aglaea gains 20 Energy.
 - In the UI it appears as a small dashed circle with an HP bar next to Aglaea.
 
-Seam Stitch and the memosprite SPD-stack talent are not implemented in v0.2.
+Seam Stitch and the memosprite SPD-stack talent are implemented (see section 15).
 
 Stat calculation order:
 
@@ -207,7 +209,7 @@ Base stats: HP 1250, ATK 620, DEF 780, SPD 105. Element: Fire.
 | Ultimate | Fyrefly Type-IV: Complete Combustion | Costs 240 Energy. Enters Complete Combustion, advances action by 100%, grants Enhanced Basic/Skill, +60 SPD, 50% Weakness Break Efficiency and 20% Break DMG, and starts a 70 SPD countdown. Cannot use Ultimate during the state. |
 | Talent | Chrysalid Pyronexus | Damage reduction up to 40% based on missing HP; during Complete Combustion it is always maxed and Effect RES +30%. At battle start, Energy below 50% is set to 50%. At max Energy, dispels debuffs. |
 | CW Empowerment | Supernova Overload | After Break allies trigger 3 Weakness Breaks, Firefly immediately uses a Supernova Overload-style move outside her turn. |
-| Engine status | — | Simplified: Complete Combustion, enhanced actions, Fire Weakness, Break Efficiency and Super Break are not fully implemented yet. |
+| Engine status | — | Complete Combustion, enhanced actions, Fire Weakness, Break Efficiency and Super Break are implemented; Effect RES +30% is not modelled. |
 
 ### Feixiao
 
@@ -221,7 +223,7 @@ Base stats: HP 1000, ATK 650, DEF 380, SPD 110. Element: Wind.
 | Talent | Thunderhunt | Gains 1 Flying Aureus per 2 ally attacks. After an ally attacks, launches a 110% ATK follow-up once per turn and gains 60% DMG for 2 turns. |
 | Technique | Stormborn | Onrush; gains 1 Flying Aureus and deals 200% ATK Wind to all enemies at the start of each wave, scaling with additional pulled enemies. |
 | CW Empowerment | Undocumented | No unique Currency Wars empowerment is documented for Feixiao in the 4.6 snapshot. |
-| Engine status | — | Simplified: the sandbox still uses Energy and a Prey/follow-up approximation instead of Flying Aureus and Terrasplit. |
+| Engine status | — | Flying Aureus, Thunderhunt follow-ups and Terrasplit are implemented; Technique Stormborn is not modelled. |
 
 ### Qingque
 
@@ -236,7 +238,7 @@ Base stats: HP 1020, ATK 640, DEF 390, SPD 104. Element: Quantum.
 | Talent | Celestial Jade | Draws 1 tile from 3 suits at ally turn start, max 4. Starting a turn with 4 matching tiles enters Hidden Hand: ATK increases and Flower Pick becomes Cherry on Top!. |
 | Technique | Game Solitaire | Draws jade tiles when battle starts. |
 | CW Empowerment | Hidden Hand | Gains temporary Skill Points and can keep using Skill past Hidden Hand. |
-| Engine status | — | Simplified: the sandbox uses a single tile counter instead of suits, draw-2, non-ending turns and Hidden Hand's ATK boost. |
+| Engine status | — | Suit tiles, draw-2, non-ending Skill, Hidden Hand and the 140-Energy Ultimate are implemented; Technique Game Solitaire is not modelled. |
 
 ## 9. Generic enemies
 
@@ -355,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`) and Sparkle (`spSpent`). The old generic `triggerPreyFollowUp` helper remains in `combat.js` but no current kit uses it.
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`) and Yao Guang (`allyAction`).
 
 ### Statuses
 
@@ -399,6 +401,15 @@ The engine now separates two kinds of player-side companion:
 - Statuses can carry stat values in `status.data`; `sumStatusData` is multiplied by `stacks`. `getAtk` reads `atkPct`, and damage calculation reads `dmgPct`, `critRate` and `critDmg`. Argenti's Uplift is a permanent stacking status (CRIT Rate and ATK per stack, max 10).
 - Argenti's `afterHit` hook restores 3 Energy and adds one Uplift stack to every living ally for each enemy hit. His off-field kit also restores 5 Energy on `battleStart`.
 
+### Elation and Punchline
+
+- `battle.punchline` is a team-wide shared Elation resource. `isElationUnit(unit)` checks the unit's `bonds` for "Elation".
+- `gainPunchline(unit, amount)` / `spendPunchline(unit, amount)` / `getPunchline()` are the shared API. A non-Elation unit is rejected when it carries a unit argument; passing `null` lets non-unit sources (for example a future Aha lottery) add Punchline.
+- `getState()` exposes `punchline`, `punchlineActive`, and a per-unit `isElation` flag. The battle HUD shows a Punchline block when an Elation unit is present.
+- Yao Guang is the first authored Elation unit. Every 3 player actions grants 20 shared Punchline through the `allyAction` hook. At 100 Punchline she spends it to trigger Aha Instant (150% ATK Lightning DMG to all enemies and +1 Skill Point).
+- Elation follow-ups apply Yao Guang's `empowerment.elationFollowUpDmgPct` (+15%) when the follow-up source has the Elation bond.
+- Generic off-field turns now emit `allyAction` too (as `support`), so Elation action counters and similar triggers see off-field turns. Off-field units default to the star-scaled 200%/250%/300%/350% action speed unless a kit overrides `offFieldSpeedByStar`.
+
 ### Kit semantics from the slot text (v0.5)
 
 - Aglaea: Seam Stitch is a permanent mark applied by her attacks while Garmentmaker is alive. Any player-side attack on a Seam Stitch target deals additional Lightning DMG equal to 30% of Aglaea's ATK. Garmentmaker gains +55 SPD per Seam Stitch attack, capped at 6 stacks.
@@ -418,4 +429,5 @@ The engine now separates two kinds of player-side companion:
 - Effect RES / Effect Hit Rate do not exist in the engine; Firefly's Effect RES +30% during Complete Combustion is not modeled.
 - Exact v4.6 numbers for the following are remake placeholders: Firefly's Supernova Overload multiplier, Sparkle's refund/prize chance and prize table, Pela's DEF reduction, Aventurine's follow-up Shield ratio, Qingque's per-Skill DMG stack and Hidden Hand ATK boost, and Firefly's damage-reduction curve.
 - Feixiao's "up to 700%" Ultimate is modeled as seven equal 100% ATK hits; the final-strike distribution needs verification.
-- The legacy `triggerPreyFollowUp`/`clearPreyIfDead` helpers and player fields (`rays`, `preyUid`) remain in `combat.js` unused.
+- Lingsha's Fuyuan disappearance on Lingsha incapacitation is not exercised because players revive instead of staying down.
+- The full Elation bond (Aha unit, random equipment, lottery and Certified Banger state) is future work; the shared Punchline pool is implemented.

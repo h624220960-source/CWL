@@ -1,0 +1,26 @@
+# Design Notes and Backlog
+
+Running notes that should survive across implementation sessions. These are design decisions and reminders, not a substitute for the roadmap in `README.md` or the gap ledger in `docs/gap-matrix.md`.
+
+## Pinned reminders
+
+- **Mortenax Blade equipment deferral (2026-12-18):** Mortenax Blade can be implemented first without his temporary-equipment/Zone mechanics. Keep the character's kit functional without that dependency, and come back to the temporary equipment/Zone once the equipment system exists. Do not forget this linkage.
+
+- **Hyacine alternative guides (2026-12-18):** the biligame 零和博弈 page is under construction. Secondary sources found:
+  - namu.wiki character page has a Currency Wars / Zero-Sum section describing Ika as a memosprite that records the squad's cumulative healing and deals Wind damage based on that healing.
+  - Baidu Baike has a Hyacine page confirming 2-cost, Front, Heal/Output, Day Demigod / Heal / Bloodflame, and the Ika healing-record talent.
+  - Miyoushe's "记忆是梦的开场白·各论——风堇" is a general Hyacine guide (useful for base-kit behavior) rather than a 4.6 Currency Wars-specific table.
+  - Fandom's Hyacine page is for the later Voyage Into the Canvas (4-cost) mode and is not usable as a 4.6 zero-sum reference.
+  - Community notes say Hyacine's damage scales from accumulated healing (and SPD converts into healing), so her memosprite should track cumulative healing rather than use a fixed damage multiplier.
+
+- **Punchline is shared:** `battle.punchline` is a team-wide Elation resource. Elation units are detected from `unit.bonds` containing "Elation". Any future Elation character should use `gainPunchline(unit, amount)`, `spendPunchline(unit, amount)` and `getPunchline()` rather than adding a private counter. Non-Elation units are rejected. Aha's lottery or other bond effects can call `gainPunchline(null, amount)` to add without an acting unit. Yao Guang is the first unit wired to the pool.
+
+- **Remembrance memosprites vs extra actions:** memosprites (Aglaea's Garmentmaker, Hyacine's Ika) have their own HP, SPD, turn slot, targetability and future memosprite-only buff targeting. Lingsha's Fuyuan are statless extra actions (side `puppet`) with their own action count and no HP. Never model Fuyuan as a memosprite.
+
+- **Off-field action speed:** every off-field unit now uses the default 200%/250%/300%/350% star-scaled action-speed multiplier unless a kit overrides `offFieldSpeedByStar`. Argenti explicitly uses that scale. This is a balance change relative to the earlier slice.
+
+- **Known unexercised rule:** Lingsha's Fuyuan should disappear when Lingsha is incapacitated. Player units currently always revive, so the incapacitation condition is not exercised; revisit if a downed/dead state is added.
+
+- **Argenti approximation:** his 1-star percentages are used directly; star scaling is handled by the generic stat multiplier, not by star-specific ability tables. Basic/Skill values are remake placeholders. His off-field Lucky Strike Ultimate upgrade is implemented.
+
+- **Dan Heng • Imbibitor Lunae approximation:** the 4.6 talent additions (shared follow-up on allied SP spending) are not implemented; the current kit uses Squama stacks and the 600%/216% enhanced Basic. Revisit against pinned 4.6 data.

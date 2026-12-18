@@ -9,7 +9,7 @@ A missing character is listed by roster name. `Generic profile` means the charac
 | Track | Done | Remaining |
 | --- | --- | --- |
 | Roster | 30 / 71 (42%) | 41 characters |
-| Authored combat kits | 12 / 71 (17%) | 59 (incl. 18 generic profiles) |
+| Authored combat kits | 13 / 71 (18%) | 58 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -35,7 +35,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Aglaea | yes | authored | Day Demigod, Energy |
 | Mydei | yes | generic profile | Night Demigod, Bloodflame |
 | Cipher | yes | generic profile | Night Demigod, Follow-Up ATK, Debuff |
-| Yao Guang | yes | generic profile | Xianzhou, Elation |
+| Yao Guang | yes | authored | Xianzhou, Elation |
 | Rin Tohsaka | yes | generic profile | Holy Grail of Destiny, Skill Points |
 | The Hunt March 7th | yes | generic profile | Express Cohort, Shield |
 | Asta | yes | generic profile | Cosmic Scholar, DoT |

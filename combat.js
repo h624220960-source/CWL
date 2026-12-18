@@ -328,6 +328,7 @@
     this.difficulty = options.difficulty || 1;
     this.bondLevels = {};
     this.bondDamage = {};
+    this.punchline = 0;
     this.eventHandlers = {};
     this.eventDepth = 0;
     this.followUpQueue = [];
@@ -538,9 +539,6 @@
       tempDmgPct: 0,
       tempSp: kit.empowerment && kit.empowerment.tempSp ? kit.empowerment.tempSp : 0,
       followUps: 0,
-      rays: 0,
-      raysPrimed: false,
-      preyUid: null,
       ultimateUsed: false,
       autoUltCount: 0,
       allyAttackCount: 0,
@@ -999,6 +997,11 @@
       this.offFieldAutoAction(unit);
       return;
     }
+    this.offFieldGenericTurn(unit);
+    this.emit("allyAction", { actor: unit, actionId: "support", target: null });
+  };
+
+  Battle.prototype.offFieldGenericTurn = function (unit) {
     var livingAllies = this.getLiving("player");
     var livingEnemies = this.getLiving("enemy");
     var role = unit.role || "buffer";
@@ -1233,8 +1236,9 @@
       flat += unit.kit.ultimate.spdBonus;
     }
     var total = unit.base.spd + flat;
-    if (unit.position === "off" && unit.kit.offFieldSpeedByStar) {
-      total *= byStar(unit.kit.offFieldSpeedByStar, unit.star, 1);
+    if (unit.position === "off") {
+      var offFieldSpeed = unit.kit.offFieldSpeedByStar || [2, 2.5, 3, 3.5];
+      total *= byStar(offFieldSpeed, unit.star, 1);
     }
     return total;
   };
@@ -2166,6 +2170,54 @@
     return spCost - remaining;
   };
 
+  Battle.prototype.isElationUnit = function (unit) {
+    return !!(unit && unit.bonds && unit.bonds.indexOf("Elation") !== -1);
+  };
+
+  Battle.prototype.getPunchline = function () {
+    return this.punchline;
+  };
+
+  Battle.prototype.getElationFollowUpBonus = function (source) {
+    if (!source || !this.isElationUnit(source)) {
+      return 0;
+    }
+    var bonus = 0;
+    this.getLiving("player").forEach(function (player) {
+      if (player.kit.empowerment && player.kit.empowerment.elationFollowUpDmgPct) {
+        bonus = Math.max(bonus, player.kit.empowerment.elationFollowUpDmgPct);
+      }
+    });
+    return bonus;
+  };
+
+  Battle.prototype.gainPunchline = function (unit, amount, reason) {
+    if (!(amount > 0)) {
+      return this.punchline;
+    }
+    if (unit && !this.isElationUnit(unit)) {
+      this.writeLog((unit.name || "Unit") + " cannot generate Punchline without an Elation bond.");
+      return this.punchline;
+    }
+    this.punchline += amount;
+    this.writeLog((unit ? unit.name + " gains " : "Team gains ") + amount + " Punchline (" +
+      this.punchline + " total)." + (reason ? " " + reason : ""));
+    return this.punchline;
+  };
+
+  Battle.prototype.spendPunchline = function (unit, amount) {
+    if (!(amount > 0) || this.punchline < amount) {
+      return false;
+    }
+    if (unit && !this.isElationUnit(unit)) {
+      return false;
+    }
+    this.punchline -= amount;
+    this.writeLog((unit ? unit.name + " spends " : "Team spends ") + amount + " Punchline (" +
+      this.punchline + " left).");
+    return true;
+  };
+
   Battle.prototype.buffEffective = function (source, buff) {
     var effective = {};
     Object.keys(buff).forEach(function (key) {
@@ -2403,13 +2455,6 @@
       this.writeLog(unit.name + " gains " + skill.tilesGain + " Tile(s) (" + unit.tiles + "/4).");
     }
 
-    if (skill.mark === "prey") {
-      unit.preyUid = target.alive ? target.uid : null;
-      if (unit.preyUid) {
-        this.writeLog(unit.name + " marks " + target.name + " as Prey.");
-      }
-    }
-
     if (skill.selfSpdBuff) {
       this.grantSpdBuff(unit, skill.selfSpdBuff.amount, skill.selfSpdBuff.turns);
     }
@@ -2628,6 +2673,11 @@
         this.writeLog(unit.name + " heals the squad for " + ultimateHealed + " HP.");
       }
     }
+    if (ultimate.spGain) {
+      this.sp = clamp(this.sp + ultimate.spGain, 0, this.maxSp);
+      this.writeLog(unit.name + " restores " + ultimate.spGain + " Skill Point" +
+        (ultimate.spGain === 1 ? "" : "s") + ".");
+    }
     this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
   };
 
@@ -2729,7 +2779,6 @@
       this.damageEnemy(target, hit.amount, unit.element, toughnessDamage, unit, hit);
 
       if (!target.alive) {
-        this.clearPreyIfDead(target);
         this.emit("afterHit", { attacker: unit, target: target, amount: hit.amount, hit: hit, wasBroken: wasBroken });
         return;
       }
@@ -2747,7 +2796,6 @@
           target.alive = false;
           this.writeLog(target.name + " is defeated.");
           this.emit("unitDefeated", { unit: target, killer: unit });
-          this.clearPreyIfDead(target);
           this.emit("afterHit", { attacker: unit, target: target, amount: hit.amount, hit: hit, wasBroken: wasBroken });
           return;
         }
@@ -2776,47 +2824,6 @@
     }
   };
 
-  Battle.prototype.clearPreyIfDead = function (target) {
-    this.players.forEach(function (player) {
-      if (player.preyUid === target.uid) {
-        player.preyUid = null;
-      }
-    });
-  };
-
-  Battle.prototype.triggerPreyFollowUp = function (attacker, target) {
-    if (!target || !target.alive) {
-      return;
-    }
-    var hunter = this.players.filter(function (player) {
-      return player.alive && player.preyUid === target.uid &&
-        player.kit.empowerment && player.kit.empowerment.rayThreshold;
-    })[0];
-    if (!hunter || attacker.uid === hunter.uid) {
-      return;
-    }
-
-    var threshold = hunter.kit.empowerment.rayThreshold || 6;
-    hunter.rays = Math.min(threshold, hunter.rays + 1);
-    hunter.followUps++;
-    this.writeLog(hunter.name + " follows up on Prey (" + hunter.rays + "/" + threshold + " Flying Rays).");
-    var followMultiplier = (hunter.kit.empowerment.followUpMultiplier || 0.6) *
-      (1 + this.bondMods.followUpDmgPct);
-    this.queueFollowUp({
-      source: hunter,
-      target: target,
-      multiplier: followMultiplier,
-      toughnessDamage: 10,
-      allowExtra: false
-    });
-
-    if (hunter.rays >= threshold && !hunter.raysPrimed) {
-      hunter.raysPrimed = true;
-      hunter.energy = hunter.maxEnergy;
-      this.writeLog(hunter.name + " reaches " + threshold + " Flying Rays: Ultimate ready.");
-    }
-  };
-
   Battle.prototype.queueFollowUp = function (entry) {
     if (!entry) {
       return;
@@ -2842,14 +2849,15 @@
           this.writeLog(entry.log);
         }
         var toughness = entry.toughnessDamage === undefined ? 10 : entry.toughnessDamage;
+        var followMultiplier = entry.multiplier * (1 + this.getElationFollowUpBonus(entry.source));
         if (entry.targets === "all") {
           var targets = this.getLiving("enemy");
           for (var i = 0; i < targets.length; i++) {
-            this.hitEnemy(entry.source, targets[i], entry.multiplier, toughness, entry.allowExtra);
+            this.hitEnemy(entry.source, targets[i], followMultiplier, toughness, entry.allowExtra);
           }
           this.emit("afterFollowUp", { source: entry.source, target: null, entry: entry });
         } else if (entry.target && entry.target.alive) {
-          this.hitEnemy(entry.source, entry.target, entry.multiplier, toughness, entry.allowExtra);
+          this.hitEnemy(entry.source, entry.target, followMultiplier, toughness, entry.allowExtra);
           this.emit("afterFollowUp", { source: entry.source, target: entry.target, entry: entry });
         }
       }
@@ -2972,6 +2980,10 @@
       turnLimitAV: this.turnLimitAV,
       sp: this.sp,
       maxSp: this.maxSp,
+      punchline: this.punchline,
+      punchlineActive: this.players.some(function (player) {
+        return self.isElationUnit(player);
+      }),
       bondLevels: this.bondLevels,
       bondDamage: Object.keys(this.bondLevels).map(function (id) {
         var def = DATASET && DATASET.bondById ? DATASET.bondById(id) : null;
@@ -3001,6 +3013,7 @@
           star: isPlayer ? unit.star : undefined,
           equipment: isPlayer ? unit.equipment.slice() : undefined,
           role: isPlayer ? unit.role : undefined,
+          isElation: isPlayer ? self.isElationUnit(unit) : undefined,
           characterId: isPlayer || isSummon ? unit.characterId : undefined,
           ownerUid: isSummon || isPuppet ? unit.ownerUid : undefined,
           isSummon: isSummon || undefined,
@@ -3056,8 +3069,6 @@
           hiddenHand: isPlayer ? unit.hiddenHand : undefined,
           tempSp: isPlayer ? unit.tempSp : undefined,
           followUps: isPlayer ? unit.followUps : undefined,
-          rays: isPlayer ? unit.rays : undefined,
-          preyUid: isPlayer ? unit.preyUid : undefined,
           summonTurns: isPlayer ? unit.summonTurns : undefined,
           revives: isPlayer ? unit.revives : undefined,
           statuses: (unit.statuses || []).map(function (status) {

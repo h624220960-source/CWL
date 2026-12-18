@@ -20,6 +20,8 @@
   var battleAVBar = document.getElementById("battleAVBar");
   var battleSP = document.getElementById("battleSP");
   var battleSPPips = document.getElementById("battleSPPips");
+  var battlePunchlineBlock = document.getElementById("battlePunchlineBlock");
+  var battlePunchline = document.getElementById("battlePunchline");
   var battleTurn = document.getElementById("battleTurn");
   var battleResult = document.getElementById("battleResult");
   var battleEnemies = document.getElementById("battleEnemies");
@@ -259,6 +261,13 @@
       pips += "<span class='sp-pip" + (i < state.sp ? " filled" : "") + "'></span>";
     }
     battleSPPips.innerHTML = pips;
+
+    if (battlePunchlineBlock) {
+      battlePunchlineBlock.hidden = !state.punchlineActive;
+      if (battlePunchline) {
+        battlePunchline.textContent = state.punchline;
+      }
+    }
 
     if (state.status === "victory") {
       battleTurn.textContent = "Victory";
@@ -691,7 +700,7 @@
     if (text.indexOf("Weakness-Broken") !== -1 || text.indexOf("Super Break") !== -1) {
       return " battle-log-break";
     }
-    if (text.indexOf("Golden Thread") !== -1 || text.indexOf("Flying Rays") !== -1) {
+    if (text.indexOf("Golden Thread") !== -1) {
       return " battle-log-buff";
     }
     if (text.indexOf("summoned") !== -1) {

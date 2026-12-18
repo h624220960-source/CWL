@@ -671,7 +671,7 @@ function runAutoBattle(options) {
 (function testSparkleSkillTargetsHighestAtk() {
   var battle = Combat.createBattle({
     roster: [
-      { id: "sparkle", position: "off" },
+      { id: "sparkle", position: "on" },
       { id: "aglaea", position: "on" }
     ],
     enemies: ["debtCollector"],
@@ -1080,6 +1080,88 @@ function runAutoBattle(options) {
   assert(battle.log.slice(logBefore).some(function (entry) {
     return entry.text.indexOf("驻「我」华庭，授予至勋") !== -1;
   }), "off-field Argenti's Lucky Strike roll should upgrade the Ultimate");
+})();
+
+(function testPunchlineSharedPool() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "yaoguang", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 48,
+    turnLimitAV: 5000,
+    infiniteEnemyHp: true
+  });
+  var yaoGuang = battle.players.filter(function (player) {
+    return player.characterId === "yaoguang";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  battle.punchline = 0;
+  yaoGuang.punchlineActionCounter = 0;
+
+  assert(battle.isElationUnit(yaoGuang), "Yao Guang should be recognised as an Elation unit");
+  assert(!battle.isElationUnit(aglaea), "Aglaea is not an Elation unit");
+  battle.gainPunchline(yaoGuang, 20);
+  assert.strictEqual(battle.punchline, 20, "Elation units should add to the shared Punchline pool");
+  assert.strictEqual(battle.getState().punchline, 20, "getState should expose Punchline");
+  assert.strictEqual(battle.getState().punchlineActive, true, "an Elation unit should activate the pool");
+
+  battle.gainPunchline(aglaea, 20);
+  assert.strictEqual(battle.punchline, 20, "non-Elation units should not generate Punchline");
+  assert.strictEqual(battle.spendPunchline(yaoGuang, 20), true,
+    "Elation units should spend shared Punchline");
+  assert.strictEqual(battle.punchline, 0, "Punchline should decrease after spending");
+})();
+
+(function testYaoGuangAhaInstant() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "yaoguang", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 49,
+    turnLimitAV: 5000,
+    infiniteEnemyHp: true
+  });
+  var yaoGuang = battle.players.filter(function (player) {
+    return player.characterId === "yaoguang";
+  })[0];
+  battle.punchline = 0;
+  yaoGuang.punchlineActionCounter = 0;
+  for (var i = 0; i < 3; i++) {
+    battle.emit("allyAction", { actor: battle.players[0], actionId: "basic", target: null });
+  }
+  assert.strictEqual(battle.punchline, 20, "three ally actions should add 20 Punchline");
+
+  battle.punchline = 100;
+  battle.sp = 2;
+  var logBefore = battle.log.length;
+  battle.emit("allyAction", { actor: battle.players[0], actionId: "basic", target: null });
+  assert(battle.log.slice(logBefore).some(function (entry) {
+    return entry.text.indexOf("triggers Aha Instant") !== -1;
+  }), "100 Punchline should trigger Aha Instant");
+  assert.strictEqual(battle.punchline, 0, "Aha Instant should spend 100 Punchline");
+  assert.strictEqual(battle.sp, 3, "Aha Instant should restore 1 Skill Point");
+})();
+
+(function testOffFieldSpeedRule() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "kafka", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 50
+  });
+  var kafka = battle.players.filter(function (player) {
+    return player.characterId === "kafka";
+  })[0];
+  assert(battle.getSpd(kafka) >= kafka.base.spd * 2,
+    "1-star off-field units should use the 200% off-field speed multiplier");
 })();
 
 console.log("Combat tests passed.");
