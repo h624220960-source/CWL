@@ -467,11 +467,11 @@ input[type="text"].invalid {
   white-space: nowrap;
 }
 
-.cost-1 { background: #9aa0b0; }
-.cost-2 { background: #6fcf97; }
-.cost-3 { background: #6ea1ff; }
-.cost-4 { background: #b085f5; }
-.cost-5 { background: #f5c451; }
+.cost-1 { --cost-color: #9aa0b0; background: #9aa0b0; }
+.cost-2 { --cost-color: #6fcf97; background: #6fcf97; }
+.cost-3 { --cost-color: #6ea1ff; background: #6ea1ff; }
+.cost-4 { --cost-color: #b085f5; background: #b085f5; }
+.cost-5 { --cost-color: #f5c451; background: #f5c451; }
 
 .rarity-tag {
   font-size: 0.72rem;
@@ -4162,4 +4162,20 @@ input.cw-search {
 .cw-sell-zone.cw-drop-active {
   border-color: #fff;
   box-shadow: 0 0 0 2px #fff, 0 0 30px rgba(255, 100, 130, 0.8);
+}
+
+/* Cost-tinted card backgrounds ------------------------------------------ */
+/* Use a muted mix of the cost colour instead of the bright cost badge. */
+.char-card[class*="cost-"],
+.cw-shop-card[class*="cost-"],
+.cw-unit-card[class*="cost-"] {
+  background: var(--surface);
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--cost-color) 26%, var(--surface)),
+      color-mix(in srgb, var(--cost-color) 8%, var(--bg)));
+}
+
+.char-card[class*="cost-"]:hover {
+  filter: brightness(1.08);
 }

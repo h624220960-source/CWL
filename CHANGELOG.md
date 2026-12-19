@@ -56,6 +56,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 
 ### Changed
 
+- Character Lab, shop and run unit cards now use muted cost-tinted backgrounds: 1-cost gray, 2-cost green, 3-cost blue, 4-cost purple and 5-cost gold, mixed into the dark surface instead of bright cost-badge colours.
+- Fixed Experience purchase semantics: 4 Gold buys 4 XP per purchase (not 4 payments of 4 Gold). Level thresholds are now 4/6/16/36/48/60/72 XP for levels 3→10, so the 0/4 bar is XP and one 4-Gold purchase fills it at level 3.
 - `summonTurn` supports all-target actions, damage scaling from the healing tally, healing-tally clearing and optional summon healing.
 - Skill heal branches support max-HP healing, summon healing and companion summoning; fixed a latent `self` reference bug in the heal branch.
 - Damage events now carry their source through hits, break damage, Super Break, DoTs and damage to summons.

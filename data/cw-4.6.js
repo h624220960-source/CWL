@@ -519,7 +519,7 @@
     shopSize: 5,
     refreshCost: 2,
     buyXpCost: 4,
-    xpPerBuy: 1,
+    xpPerBuy: 4,
     interestPer: 10,
     interestMax: 5,
     battleWinXp: 2,
@@ -532,7 +532,7 @@
     nodeGold: { reward: 3, battle: 5, supply: 2, encounter: 8, boss: 12 },
     turnLimits: { reward: 1200, battle: 1500, supply: 1200, encounterEasy: 1500, encounterHard: 1200, boss: 1800 },
     encounterHardBonusGold: 6,
-    xpToNext: { 3: 2, 4: 4, 5: 6, 6: 8, 7: 10, 8: 12, 9: 14, 10: null },
+    xpToNext: { 3: 4, 4: 6, 5: 16, 6: 36, 7: 48, 8: 60, 9: 72, 10: null },
     shopOdds: {
       1: { 1: 1.00 }, 2: { 1: 1.00 }, 3: { 1: 1.00 },
       4: { 1: 0.65, 2: 0.25, 3: 0.10 },

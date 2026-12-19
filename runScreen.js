@@ -280,7 +280,8 @@
     var character = CHARS.byId(unit.id);
     var positionLabel = unit.position === "on" ? "On-Field"
       : unit.position === "off" ? "Off-Field" : "Bench";
-    return "<div class='cw-unit-card" + (compact ? " compact" : "") +
+    return "<div class='cw-unit-card cost-" + unit.cost +
+      (compact ? " compact" : "") +
       (unit.position ? " deployed" : " benched") + "' draggable='true' data-uid='" + unit.uid +
       "' data-run-action='unit' data-position='" + (unit.position || "") + "' style='--el:" +
       elementColor(unit.element) + "'>" +

@@ -84,7 +84,8 @@
 
   function card(character) {
     return (
-      "<button type='button' class='char-card' data-char='" + character.id + "'>" +
+      "<button type='button' class='char-card cost-" + character.cost +
+      "' data-char='" + character.id + "'>" +
       "<div class='char-card-top'>" +
       "<span class='char-el' style='--el:" + elementStyle(character.element) + "'>" +
       elementIcon(character.element) + "</span>" +

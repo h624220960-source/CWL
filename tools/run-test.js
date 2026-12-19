@@ -79,6 +79,37 @@ function playRun(seed) {
   assert.strictEqual(run.interest(), 5, "interest should cap at 5");
 })();
 
+(function testExperiencePurchase() {
+  var run = RunEngine.createRun({ seed: 11 });
+  run.chooseEnvironment(run.getState().environmentOffer[0].id);
+  run.phase = "map";
+  run.level = 3;
+  run.xp = 0;
+  run.gold = 4;
+  assert.strictEqual(run.xpToNext(), 4,
+    "Level 3 should need 4 XP to level up");
+  assert.strictEqual(run.buyXp(), true,
+    "4 Gold should buy one Experience purchase");
+  assert.strictEqual(run.gold, 0,
+    "One Experience purchase should cost 4 Gold, not 4 payments");
+  assert.strictEqual(run.level, 4,
+    "One 4-XP purchase should fill the 0/4 level-3 bar");
+  assert.strictEqual(run.xp, 0,
+    "The level-3 purchase should leave no leftover XP");
+
+  run.level = 4;
+  run.xp = 0;
+  run.gold = 8;
+  assert.strictEqual(run.buyXp(), true, "First level-4 purchase should succeed");
+  assert.strictEqual(run.gold, 4, "Each purchase should charge 4 Gold");
+  assert.strictEqual(run.xp, 4, "Each purchase should grant 4 XP");
+  assert.strictEqual(run.level, 4, "4/6 XP should not level up");
+  assert.strictEqual(run.buyXp(), true, "Second level-4 purchase should succeed");
+  assert.strictEqual(run.gold, 0, "Two purchases should cost 8 Gold total");
+  assert.strictEqual(run.level, 5, "8 XP should cross the 6-XP level-4 threshold");
+  assert.strictEqual(run.xp, 2, "The level-4 purchase pair should carry 2 XP over");
+})();
+
 (function testDeploymentRules() {
   var run = RunEngine.createRun({ seed: 7 });
   run.chooseEnvironment(run.getState().environmentOffer[0].id);
