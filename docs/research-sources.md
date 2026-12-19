@@ -489,6 +489,11 @@ The biligame 5-cost zero-sum Cyrene page was fetched on 2026-12-19 and is marked
 
 Used: 5-cost Talent/Skill wording, 9/9/27 starting Remembrance, 1/2/99 Golden Epic stacks, +3 Skill gain, 24-cost Ultimate, 21/26/31% True DMG and the twelve-character Golden Blood list. Eleven per-character table rows are wired (Castorice, Hysilens, Trailblazer, Anaxa, Phainon, Cerydra, Evernight, Tribbie, Hyacine, Dan Heng and Aglaea); Cipher's recorded-damage row remains pending because her 1-cost kit is generic. Demiurge summon, Ultimate once-per-battle, DoT True DMG and exact off-field wording are not modelled.
 
+## Equipment sources
+
+- [HSR Knowledge Base equipment index](https://ganmayou2333.github.io/hsr-knowledge-base/pages/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E8%A3%85%E5%A4%87%E5%9B%BE%E9%89%B4.html) — 10 basic items, all 36 advanced recipes and their stat/effect table. Used for the full advanced catalog and recipe ingredients; unique effects beyond the stat component are documented as text-only.
+- [Biligame Currency Wars index](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89) — season rules and earlier equipment/bond references.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

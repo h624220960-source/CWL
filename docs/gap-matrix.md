@@ -13,8 +13,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 | Bonds | 9 / 25 (36%) | 16 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
-| Basic equipment | 8 defined | synthesis paths not wired |
-| Advanced equipment | 10 defined, 4 incomplete | 4 missing recipe/effect |
+| Basic equipment | 10 defined | synthesis paths not wired |
+| Advanced equipment | 36 defined, 0 incomplete | 0 missing recipe/effect |
 | Enemies | 4 templates, 4 placeholder | verified stats |
 
 Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map) are tracked in the README roadmap.
@@ -241,21 +241,49 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Batch Produced Armor | DMG Mitigation | +5% | documented |
 | Aether Drill | Break Efficiency | +10% | documented |
 | Photon Cell | Initial Energy | +15 | documented |
+| Red Gem | Crafting Material | — | documented |
+| Blue Gem | Crafting Material | — | documented |
 
 ### Advanced
 
 | Item | Recipe | Effect | Provenance |
 | --- | --- | --- | --- |
-| High-frequency Chainsaw | Folding Knife + Lucky Star | big Lucky Strike for on-field units | documented |
-| Analgesia Chip | Flower of Life + Batch Produced Armor | heal target takes reduced DMG | documented |
-| Anti-Grav Boots | Upgraded Roller Skates | stacks SPD (core Aglaea item) | documented |
-| Ring of Life | Flower of Life + Flower of Life | HP | documented |
-| Wormhole Drill | Aether Drill + Aether Drill | Break Efficiency | documented |
-| Perpetual Engine | Photon Cell + Photon Cell | energy | documented |
-| Decapitation | _(missing)_ | _(missing)_ | documented |
-| Confidence Injector | _(missing)_ | _(missing)_ | documented |
-| Molecular Solvent | _(missing)_ | _(missing)_ | documented |
-| Victory Banner | _(missing)_ | _(missing)_ | documented |
+| Anti-Grav Boots | Roller Skates + Roller Skates | Each turn, gain +15% SPD. | documented |
+| Firestorm Tide | Roller Skates + Folding Knife | After attacking, stack +5% front/back strength. | documented |
+| Electromagnetic Catapult | Roller Skates + Peace Pistol | At battle start, advance action by 50%. | documented |
+| Star Chaser | Roller Skates + Lucky Star | After attacking, apply 35% Vulnerability. | documented |
+| Step Bloom | Roller Skates + Flower of Life | Front-line allies gain +70% HP and +30% DMG. | documented |
+| Meteor Wing | Roller Skates + Batch Produced Armor | Ultimate restores 1 SP; squad gains +15% SPD. | documented |
+| Light Speed Propeller | Roller Skates + Aether Drill | Every 10 SPD grants +2% On-Field Strength. | documented |
+| Electric Boots | Roller Skates + Photon Cell | Each turn restore 5% Energy (Unique). | documented |
+| Star Cleaver | Folding Knife + Folding Knife | High base stats. | documented |
+| Weapon Master | Folding Knife + Peace Pistol | Squad front/back strength +25%. | documented |
+| High-frequency Chainsaw | Folding Knife + Lucky Star | On-field characters gain +10% Lucky Strike DMG. | documented |
+| Berserk | Folding Knife + Flower of Life | After defeating 5 enemies, gain +25% DMG. | documented |
+| Confidence Injector | Folding Knife + Batch Produced Armor | Allies gain +10% DMG mitigation and +30% On-Field Strength. | documented |
+| Kinetic Sword | Folding Knife + Aether Drill | After spending SP, restore 1 SP (3 per turn). | documented |
+| Evolution Manual | Folding Knife + Photon Cell | Each star grants +10% SPD and +10% DMG. | documented |
+| Orbital Cannon | Peace Pistol + Peace Pistol | High base stats. | documented |
+| Anti-Satellite Sniper | Peace Pistol + Lucky Star | Off-field characters gain +10% Lucky Strike DMG. | documented |
+| Cover Generator | Peace Pistol + Flower of Life | Front-line allies gain a shield equal to 30% Max HP. | documented |
+| Adaptive Exoskeleton | Peace Pistol + Batch Produced Armor | Front-line 25% mitigation, off-field +20% strength. | documented |
+| Decapitation | Peace Pistol + Aether Drill | Deals +25% DMG to elites and bosses; Break Efficiency. | documented |
+| Charge Sail | Peace Pistol + Photon Cell | Restore 2 Energy per action point. | documented |
+| Random Dice | Lucky Star + Lucky Star | Each node gives the holder 2 random equipment pieces. | documented |
+| Boiling Fist | Lucky Star + Flower of Life | Above 5,000 HP, each 1,000 HP grants +2% Lucky. | documented |
+| Eye for an Eye | Lucky Star + Batch Produced Armor | Team shield 300% and counter damage. | documented |
+| Victory Banner | Lucky Star + Aether Drill | Squad +12% Lucky and resist 4 control effects. | documented |
+| Cold Joke Engine | Lucky Star + Photon Cell | Ultimate grants +10% Lucky (max 40). | documented |
+| Ring of Life | Flower of Life + Flower of Life | Team Max HP +15%. | documented |
+| Analgesia Chip | Flower of Life + Batch Produced Armor | After healing/shielding, gain 15% mitigation. | documented |
+| Molecular Solvent | Flower of Life + Aether Drill | After each attack, random 3% true DMG. | documented |
+| Absolute Heat | Flower of Life + Photon Cell | Each squad action restores 20% HP (Unique). | documented |
+| Hard Armor | Batch Produced Armor + Batch Produced Armor | Squad gains 18% mitigation. | documented |
+| Flash Grenade | Batch Produced Armor + Aether Drill | Enemies deal 20% less DMG after battle start. | documented |
+| Light Shield | Batch Produced Armor + Photon Cell | Front-line shield when HP falls below 50%. | documented |
+| Wormhole Drill | Aether Drill + Aether Drill | Break Effect +150%. | documented |
+| Planetary Drill | Aether Drill + Photon Cell | After attacking, apply 35% Vulnerability. | documented |
+| Perpetual Engine | Photon Cell + Photon Cell | Enter battle with Ultimate ready; every 3rd activation extra. | documented |
 
 ### Special and consumables
 

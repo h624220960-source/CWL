@@ -4,6 +4,7 @@ var assert = require("assert");
 var path = require("path");
 var RunEngine = require(path.join(__dirname, "..", "run.js"));
 var Combat = require(path.join(__dirname, "..", "combat.js"));
+var DATA = require(path.join(__dirname, "..", "data", "cw-4.6.js"));
 
 function playRun(seed) {
   var run = RunEngine.createRun({ seed: seed });
@@ -448,6 +449,26 @@ function playRun(seed) {
     "Two Flowers of Life should merge into Ring of Life");
   assert.strictEqual(run.mergeEquipment("folding_knife", "photon_cell"), null,
     "An unknown pair should not merge");
+})();
+
+(function testCompleteEquipmentCatalog() {
+  assert.strictEqual(DATA.equipment.basic.length, 10,
+    "The catalog should include ten basic equipment items, including both gems");
+  assert.strictEqual(DATA.equipment.advanced.length, 36,
+    "The catalog should include all 36 advanced equipment items");
+  DATA.equipment.advanced.forEach(function (item) {
+    assert(item.icon, item.name + " should have an icon");
+    assert(item.ingredients && item.ingredients.length === 2,
+      item.name + " should have a two-item recipe");
+    var run = RunEngine.createRun({ seed: 23 });
+    run.inventory = [];
+    item.ingredients.forEach(function (ingredient) {
+      run.addEquipment(ingredient);
+    });
+    var merged = run.mergeEquipment(item.ingredients[0], item.ingredients[1]);
+    assert.strictEqual(merged, item.id,
+      item.name + " should merge from " + item.ingredients.join(" + "));
+  });
 })();
 
 console.log("Run tests passed.");

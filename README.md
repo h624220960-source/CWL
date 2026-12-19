@@ -74,15 +74,12 @@ The combat implementation notes are in `docs/combat-spec.md`; design rationale a
 
 - Equipment now has icon metadata and is shown in a visible **Equipment** bar under the bench.
 - Drag an item from the bar onto a unit card to equip it (max 3 per unit).
-- Drag an item onto another item in the bar to merge by recipe. Current recipes:
-  - Folding Knife + Lucky Star → High-frequency Chainsaw
-  - Flower of Life + Batch Produced Armor → Analgesia Chip
-  - Roller Skates + Roller Skates → Anti-Grav Boots
-  - Flower of Life + Flower of Life → Ring of Life
-  - Aether Drill + Aether Drill → Wormhole Drill
-  - Photon Cell + Photon Cell → Perpetual Engine
-- Six advanced items have approximate combat stats and are `placeholder` data. The four advanced items with no documented recipe/effect, special equipment (Privileged/Emblem/gems/Wealth Gem) and consumables are not yet fully wired.
+- Drag an item onto another item in the bar to merge by recipe.
+- The data catalog now covers **10 basic items** (eight regular items plus Red Gem and Blue Gem) and **all 36 advanced items**, each with two ingredients and an icon. Every advanced recipe is registered in `Run.mergeEquipment`.
+- Basic stats are applied through the engine. Advanced items apply their stat component (SPD, front/back strength, Lucky, HP, mitigation, Break Efficiency, Break Effect, energy and initial energy); many unique advanced effects are still text-only and are marked below.
+- Special equipment (Privileged/Emblem/Wealth Gem), bond-emblem crafting and consumables are not yet fully wired. Bond effects remain the main run-meta gap.
 - Equipment icons also appear on unit gear chips.
+- Source for the 36-item table: [HSR Knowledge Base equipment index](https://ganmayou2333.github.io/hsr-knowledge-base/pages/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E8%A3%85%E5%A4%87%E5%9B%BE%E9%89%B4.html).
 
 ## Run locally
 
@@ -115,10 +112,10 @@ This section is the forward plan. It was written after an audit of the repositor
 | --- | --- | --- | --- |
 | Roster | 71 characters (`costRoster`) | 71 in `characters.js` | 0 missing |
 | Combat kits | 71 need authored kits | 50 authored (Cyrene, Yunli, Bronya, Jing Yuan, Black Swan, Topaz & Numby, Welt, Archer, Firefly, Aglaea, Feixiao, Qingque, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh, Seele, Natasha, Jingliu, Himeko, Saber, Anaxa, Dr. Ratio, Sunday, Acheron, Himeko • Nova, Cerydra, Fugue, Phainon, Luocha, Yanqing, Gepard, Fu Xuan, Silver Wolf, Robin, Boothill, Evernight, Hysilens, The Herta, Remembrance Trailblazer, Castorice) | 21: 0 new characters plus 17 existing characters on the generic profile plus 4 deferred Elation kits (Yao Guang, Evanescia, Silver Wolf LV.999, Sparxie) |
-| Bonds | 25 regular + 4 independent | 8 wired (Day Demigod, Cosmic Scholar, Break, Follow-Up ATK, Energy, DoT, Heal, Shield) | 17 regular bonds and all 4 independent bonds |
+| Bonds | 25 regular + 4 independent | 9 wired (Day Demigod, Cosmic Scholar, Holy Grail of Destiny, Break, Follow-Up ATK, Energy, DoT, Heal, Shield) | 16 regular bonds and all 4 independent bonds |
 | Investment Strategies | 40 | 4 have run/combat effects | 36 |
 | Investment Environments | 17 | 8 have run/combat effects | 9, including the Age environments and Expert Advisor unlock environments |
-| Equipment | 8 basic, 10 advanced, special items, 5 consumables | Basic drops, 3 slots, equip/unequip | Advanced and privileged synthesis, Emblems, Gems, Wealth Gem, consumables, recommendations |
+| Equipment | 10 basic, 36 advanced, special items, 5 consumables | Basic drops, 3 slots, equip/unequip, icons, visible bar, drag-equip, all 36 recipe merges and stat components | Unique advanced effects, privileged synthesis, Emblems, Emblem crafting, Wealth Gem, consumables, recommendations |
 | Enemies | 4 templates | 4 used by the run, all placeholder numbers | Verified values, more competitor/boss variety, difficulty affixes |
 | Run structure | Standard Gambit slice | 3 planes x 5 fixed nodes, economy, shop, merge, rating | Overclock Gambit, rank ladder A0-A8, saved/resumable runs, optional branching map |
 | Dev tools | Sandbox, Character Lab, Itinerary | Working | Keep green as the roster grows |

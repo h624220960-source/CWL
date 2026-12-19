@@ -424,6 +424,8 @@
       initialEnergy: 0,
       dmgReduction: 0,
       breakEfficiency: 0,
+      breakEffect: 0,
+      luckyDmg: 0,
       dmgPct: 0
     };
     var equipment = (spec.equipment || []).filter(Boolean);
@@ -450,6 +452,12 @@
       }
       if (combat.breakEfficiency) {
         equipMods.breakEfficiency += combat.breakEfficiency;
+      }
+      if (combat.breakEffect) {
+        equipMods.breakEffect += combat.breakEffect;
+      }
+      if (combat.luckyDmg) {
+        equipMods.luckyDmg += combat.luckyDmg;
       }
       if (position === "on" && combat.onFieldDmgPct) {
         equipMods.dmgPct += combat.onFieldDmgPct;
@@ -530,10 +538,11 @@
       critRate: 0.05,
       critDmg: 0.5,
       luckyRate: 0.05 + equipMods.luckyRate,
-      luckyDmg: 0.5,
+      luckyDmg: 0.5 + equipMods.luckyDmg,
       dmgPct: equipMods.dmgPct,
       dmgReduction: equipMods.dmgReduction,
       breakEfficiency: equipMods.breakEfficiency,
+      breakEffect: equipMods.breakEffect,
       maxSpBonus: kit.empowerment && kit.empowerment.maxSpBonus ? kit.empowerment.maxSpBonus : 0,
       resources: resources,
       kit: kit,
