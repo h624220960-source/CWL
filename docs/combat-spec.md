@@ -727,6 +727,10 @@ The engine now separates two kinds of player-side companion:
 - First Ultimate (`cyreneUltimate`) calls `activateOffFieldUltimates`: every off-field ally's energy/resource is filled to its Ultimate cost and `useUltimateFree` is invoked. The Ultimate also makes Cyrene's zone permanent (`turns: null`). Later Ultimates keep the permanent zone.
 - HSR-base Demiurge summon, Cipher's recorded-damage row, Ultimate-once-per-battle restriction and the off-field-only talent wording are not fully modelled.
 
+### Equipment hooks
+
+`makePlayer` applies equipment stat blocks and `Battle.emit` dispatches item-specific hooks from the `EQUIPMENT_HOOKS` table. The first wired unique effects are Weapon Master (team +25% DMG), Hard Armor (team +18% mitigation), Flash Grenade (enemies -20% DMG), Cover Generator (front-line 30% Max HP shield), Firestorm Tide (on-hit stacking +5% DMG), Star Chaser (after-hit 35% Vulnerability), Anti-Grav Boots (turn-start +15% SPD stack), Electric Boots (turn-start 5% Energy) and Cold Joke Engine (Ultimate +10% Lucky, max 4 stacks). Other advanced items still expose only stats plus text.
+
 ### Extra turns, executions and Seele
 
 - `grantExtraTurn(unit)` sets `extraTurnActive` and `av = 0` immediately, unless the unit is the current waiting player, in which case `extraTurns` is queued for the end of the current action. `stepOnce` prioritizes units with `extraTurnActive`, and `performAction` clears the flag when an extra-turn action ends. `getState().units[].extraTurnActive` and the unit status label expose it.

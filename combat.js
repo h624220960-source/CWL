@@ -303,6 +303,136 @@
     });
   }
 
+  var EQUIPMENT_HOOKS = {
+    weapon_master: {
+      battleStart: function (ctx) {
+        ctx.battle.getLiving("player").forEach(function (ally) {
+          ctx.battle.applyStatus(ally, {
+            id: "equip_weapon_master",
+            name: "Weapon Master",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 10,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { dmgPct: 0.25 }
+          });
+        });
+      }
+    },
+    hard_armor: {
+      battleStart: function (ctx) {
+        ctx.battle.getLiving("player").forEach(function (ally) {
+          ctx.battle.applyStatus(ally, {
+            id: "equip_hard_armor",
+            name: "Hard Armor",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 10,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { dmgReduction: 0.18 }
+          });
+        });
+      }
+    },
+    flash_grenade: {
+      battleStart: function (ctx) {
+        ctx.battle.getLiving("enemy").forEach(function (enemy) {
+          ctx.battle.applyStatus(enemy, {
+            id: "equip_flash_grenade",
+            name: "Flash Grenade",
+            kind: "debuff",
+            stacks: 1,
+            maxStacks: 10,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { dmgPct: -0.20 }
+          });
+        });
+      }
+    },
+    cover_gun: {
+      battleStart: function (ctx) {
+        ctx.battle.getFrontlinePlayers().forEach(function (ally) {
+          ctx.battle.addShield(ally, ally.maxHp * 0.30);
+        });
+      }
+    },
+    firestorm: {
+      afterHit: function (ctx) {
+        if (ctx.attacker && ctx.attacker.uid === ctx.self.uid) {
+          ctx.battle.applyStatus(ctx.self, {
+            id: "equip_firestorm",
+            name: "Firestorm Tide",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 20,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { dmgPct: 0.05 }
+          });
+        }
+      }
+    },
+    star_chaser: {
+      afterHit: function (ctx) {
+        if (ctx.attacker && ctx.attacker.uid === ctx.self.uid &&
+            ctx.target && ctx.target.side === "enemy" && ctx.target.alive) {
+          ctx.battle.applyStatus(ctx.target, {
+            id: "equip_star_chaser",
+            name: "Star Chaser",
+            kind: "debuff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: 2,
+            sourceUid: ctx.self.uid,
+            data: { dmgTakenPct: 0.35 }
+          });
+        }
+      }
+    },
+    anti_grav_boots: {
+      turnStart: function (ctx) {
+        if (ctx.unit && ctx.unit.uid === ctx.self.uid) {
+          ctx.battle.applyStatus(ctx.self, {
+            id: "equip_anti_grav",
+            name: "Anti-Grav Boots",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 99,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { spdPct: 0.15 }
+          });
+        }
+      }
+    },
+    electric_boots: {
+      turnStart: function (ctx) {
+        if (ctx.unit && ctx.unit.uid === ctx.self.uid) {
+          ctx.battle.gainEnergy(ctx.self, Math.max(1, ctx.self.maxEnergy * 0.05));
+        }
+      }
+    },
+    cold_joke_engine: {
+      afterUltimate: function (ctx) {
+        if (ctx.unit && ctx.unit.uid === ctx.self.uid) {
+          ctx.battle.applyStatus(ctx.self, {
+            id: "equip_cold_joke",
+            name: "Cold Joke Engine",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 4,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { luckyRate: 0.10 }
+          });
+        }
+      }
+    }
+  };
+
   function Battle(options) {
     options = options || {};
     this.turnLimitAV = options.turnLimitAV || 1500;
@@ -703,6 +833,19 @@
           hookContext.self = units[j];
           hooks[event].call(units[j], hookContext);
         }
+        (units[j].equipment || []).forEach(function (equipmentId) {
+          var equipmentSet = EQUIPMENT_HOOKS[equipmentId];
+          var equipmentHook = equipmentSet && equipmentSet[event];
+          if (typeof equipmentHook !== "function") {
+            return;
+          }
+          var equipmentContext = {};
+          Object.keys(base).forEach(function (key) {
+            equipmentContext[key] = base[key];
+          });
+          equipmentContext.self = units[j];
+          equipmentHook.call(units[j], equipmentContext);
+        });
       }
     } finally {
       this.eventDepth--;

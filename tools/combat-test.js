@@ -4837,6 +4837,32 @@ function runAutoBattle(options) {
     "Night Demigod level 2 should grant its members +60% front/back strength");
 })();
 
+(function testAdvancedEquipmentHooks() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on", equipment: ["weapon_master", "anti_grav_boots"] },
+      { id: "tribbie", position: "on", equipment: ["weapon_master"] }
+    ],
+    enemies: ["debtCollector"],
+    seed: 344,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var tribbie = battle.players.filter(function (player) {
+    return player.characterId === "tribbie";
+  })[0];
+  var buff = battle.getStatus(tribbie, "equip_weapon_master");
+  assert(buff && Math.abs(buff.data.dmgPct - 0.25) < 0.001,
+    "Weapon Master should give the squad +25% DMG");
+  battle.emit("turnStart", { unit: aglaea });
+  var boots = battle.getStatus(aglaea, "equip_anti_grav");
+  assert(boots && Math.abs(boots.data.spdPct - 0.15) < 0.001,
+    "Anti-Grav Boots should grant +15% SPD on turn start");
+})();
+
 (function testGalaxyRangerBondScaling() {
   var battle = Combat.createBattle({
     roster: [

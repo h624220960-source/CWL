@@ -76,7 +76,7 @@ The combat implementation notes are in `docs/combat-spec.md`; design rationale a
 - Drag an item from the bar onto a unit card to equip it (max 3 per unit).
 - Drag an item onto another item in the bar to merge by recipe.
 - The data catalog now covers **10 basic items** (eight regular items plus Red Gem and Blue Gem) and **all 36 advanced items**, each with two ingredients and an icon. Every advanced recipe is registered in `Run.mergeEquipment`.
-- Basic stats are applied through the engine. Advanced items apply their stat component (SPD, front/back strength, Lucky, HP, mitigation, Break Efficiency, Break Effect, energy and initial energy); many unique advanced effects are still text-only and are marked below.
+- Basic stats are applied through the engine. Advanced items apply their stat component (SPD, front/back strength, Lucky, HP, mitigation, Break Efficiency, Break Effect, energy and initial energy). An equipment-hook path now wires these unique effects: Weapon Master, Hard Armor, Flash Grenade, Cover Generator, Firestorm Tide, Star Chaser, Anti-Grav Boots, Electric Boots and Cold Joke Engine. The remaining advanced effects are still text-only.
 - **Wealth Gem** is wired: Red Gem + Blue Gem merges into it, and equipping it raises the team size and off-field cap by 1.
 - Privileged equipment, bond-emblem crafting/equipping, the remaining special equipment and consumables are not yet fully wired. Bond effects remain the main run-meta gap.
 - Equipment icons also appear on unit gear chips.
@@ -116,7 +116,7 @@ This section is the forward plan. It was written after an audit of the repositor
 | Bonds | 25 regular + 4 independent, each with icon metadata | 11 wired (Day Demigod, Night Demigod, Galaxy Ranger, Cosmic Scholar, Holy Grail of Destiny, Break, Follow-Up ATK, Energy, DoT, Heal, Shield); bond rail uses icons and marks unwired bonds | 14 regular bonds and the remaining independent effects |
 | Investment Strategies | 40 | 4 have run/combat effects | 36 |
 | Investment Environments | 17 | 8 have run/combat effects | 9, including the Age environments and Expert Advisor unlock environments |
-| Equipment | 10 basic, 36 advanced, special items, 5 consumables | Basic drops, 3 slots, equip/unequip, icons, visible bar, drag-equip, all 36 recipe merges and stat components, Wealth Gem team-size bonus | Unique advanced effects, privileged synthesis, Emblems, Emblem crafting, consumables, recommendations |
+| Equipment | 10 basic, 36 advanced, special items, 5 consumables | Basic drops, 3 slots, equip/unequip, icons, visible bar, drag-equip, all 36 recipe merges and stat components, Wealth Gem team-size bonus, 9 advanced unique-effect hooks | Remaining advanced unique effects, privileged synthesis, Emblems, Emblem crafting, consumables, recommendations |
 | Enemies | 4 templates | 4 used by the run, all placeholder numbers | Verified values, more competitor/boss variety, difficulty affixes |
 | Run structure | Standard Gambit slice | 3 planes x 5 fixed nodes, economy, shop, merge, rating | Overclock Gambit, rank ladder A0-A8, saved/resumable runs, optional branching map |
 | Dev tools | Sandbox, Character Lab, Itinerary | Working | Keep green as the roster grows |

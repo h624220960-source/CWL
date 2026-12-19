@@ -17,6 +17,8 @@ Running notes that should survive across implementation sessions. These are desi
 
 - **Wealth Gem:** Red Gem + Blue Gem merge and equipping the result raises the team size/off-field cap; the source's gold-over-time component is not modelled.
 
+- **Equipment unique hooks:** nine advanced effects are wired through equipment-event dispatch (Weapon Master, Hard Armor, Flash Grenade, Cover Generator, Firestorm Tide, Star Chaser, Anti-Grav Boots, Electric Boots, Cold Joke Engine). The rest remain stat-only/text-only.
+
 - **Equipment UI foundation:** equipment has icons; a visible inventory bar; drag equipment onto unit cards; drag one item onto another to merge via recipes. The catalog now has 10 basic items and all 36 advanced items with recipes. Advanced stat components are applied; most unique advanced effects are text-only. Special equipment, bond-emblem crafting and consumables still need full data/effects.
 
 - **Night Demigod:** member-only front/back strength is wired at 30/60/120/240% for bond levels 2/4/7/9. The Lunar Essence reward track is not modelled.
