@@ -134,9 +134,17 @@
       type: "faction",
       members: ["The Dahlia", "Sparkle", "Sunday", "Robin", "Black Swan"],
       advisors: ["Gallagher"],
-      effect: "Penacony faction buff; can be paired with Break (achievement asks to activate Break + Planet of Festivities together).",
-      thresholds: [2, 4, 6],
-      implemented: false,
+      effect: "Choose a Planet of Festivities member as the Superstar. Effects: Black Swan +5/10/15/20/28% team DMG per 5-cost member; Robin +10/20/30/40/55% team Lucky Rate; The Dahlia +12/24/36/48/66% Break Effect and +4/8/12/16/22% healing; Sparkle +1/2/3/4/5 starting SP and +12/24/36/48/66% team DMG; Sunday +24/48/72/96/132% to the first front-line and first off-field member. Selection is currently automatic (highest-cost member).",
+      thresholds: [2, 3, 4, 5, 6],
+      implemented: true,
+      combat: { planetSuperstar: true },
+      planetSuperstarEffects: {
+        "Black Swan": { dmgPctPer5CostByLevel: [0.05, 0.10, 0.15, 0.20, 0.28] },
+        "Robin": { luckyRateByLevel: [0.10, 0.20, 0.30, 0.40, 0.55] },
+        "The Dahlia": { breakEffectByLevel: [0.12, 0.24, 0.36, 0.48, 0.66], healPctByLevel: [0.04, 0.08, 0.12, 0.16, 0.22] },
+        "Sparkle": { startSpByLevel: [1, 2, 3, 4, 5], dmgPctByLevel: [0.12, 0.24, 0.36, 0.48, 0.66] },
+        "Sunday": { firstFrontDmgPctByLevel: [0.24, 0.48, 0.72, 0.96, 1.32], firstOffDmgPctByLevel: [0.24, 0.48, 0.72, 0.96, 1.32] }
+      },
       provenance: "documented"
     },
     {

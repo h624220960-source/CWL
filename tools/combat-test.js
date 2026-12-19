@@ -5006,6 +5006,47 @@ function runAutoBattle(options) {
     "Off-field ally damage to the Old Patron should record 50%");
 })();
 
+(function testPlanetOfFestivitiesSuperstars() {
+  var blackSwanBattle = Combat.createBattle({
+    roster: [
+      { id: "blackswan", position: "on" },
+      { id: "robin", position: "off" }
+    ],
+    bonds: [{ id: "planet_of_festivities", level: 1 }],
+    enemies: ["debtCollector"],
+    seed: 361,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var robin = blackSwanBattle.players.filter(function (player) {
+    return player.characterId === "robin";
+  })[0];
+  assert.strictEqual(blackSwanBattle.planetSuperstar, "Black Swan",
+    "The highest-cost Planet member should be auto-selected as Superstar");
+  var blackSwanStatus = blackSwanBattle.getStatus(robin, "planet_black_swan");
+  assert(blackSwanStatus && Math.abs(blackSwanStatus.data.dmgPct - 0.05) < 0.001,
+    "Black Swan Superstar should grant 5% DMG per 5-cost squad member");
+
+  var robinBattle = Combat.createBattle({
+    roster: [
+      { id: "blackswan", position: "on" },
+      { id: "robin", position: "off" }
+    ],
+    bonds: [{ id: "planet_of_festivities", level: 1 }],
+    planetSuperstar: "Robin",
+    enemies: ["debtCollector"],
+    seed: 362,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var selectedRobin = robinBattle.players.filter(function (player) {
+    return player.characterId === "robin";
+  })[0];
+  var robinStatus = robinBattle.getStatus(selectedRobin, "planet_robin");
+  assert(robinStatus && Math.abs(robinStatus.data.luckyRate - 0.10) < 0.001,
+    "Robin Superstar should grant +10% team Lucky Rate");
+})();
+
 (function testExpressCohortBond() {
   var battle = Combat.createBattle({
     roster: [

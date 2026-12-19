@@ -842,6 +842,7 @@
     this.goldenCipherUid = null;
     this.goldenCipherOldPatronUid = null;
     this.goldenCipherRecorded = 0;
+    this.planetSuperstar = options.planetSuperstar || null;
     this.runSpdBonus = options.runSpdBonus || 0;
     this.bronyaForm = options.bronyaForm || "belobog";
     this.actionCount = 0;
@@ -918,6 +919,8 @@
       }
       this.players.push(this.makePlayer(spec));
     }
+
+    this.applyPlanetSuperstarEffects();
 
     var spBonus = 0;
     this.players.forEach(function (player) {
@@ -1132,7 +1135,8 @@
       path: character.path,
       star: star,
       bondIds: bondIds,
-      bonds: character.bonds.slice(),
+      cost: character.cost,
+      bonds: (spec.bonds || character.bonds).slice(),
       equipment: equipment.slice(),
       passive: !!(kit.passive),
       role: kit.role || (position === "off" ? "buffer" : "attacker"),
@@ -1182,6 +1186,110 @@
       av: 10000 / spd,
       alive: true
     };
+  };
+
+  Battle.prototype.applyPlanetSuperstarEffects = function () {
+    if (!this.bondLevels.planet_of_festivities) {
+      return;
+    }
+    var candidates = this.players.filter(function (player) {
+      return (player.bonds || []).indexOf("The Planet of Festivities") !== -1;
+    });
+    if (!candidates.length) {
+      return;
+    }
+    var chosen = this.planetSuperstar ? candidates.filter(function (player) {
+      return player.name === this.planetSuperstar;
+    }, this)[0] : null;
+    if (!chosen) {
+      chosen = candidates.slice().sort(function (a, b) {
+        return (b.cost || 0) - (a.cost || 0);
+      })[0];
+    }
+    this.planetSuperstar = chosen.name;
+    var def = DATASET && DATASET.bondById ? DATASET.bondById("planet_of_festivities") : null;
+    var effects = def && def.planetSuperstarEffects
+      ? def.planetSuperstarEffects[chosen.name] : null;
+    if (!effects) {
+      return;
+    }
+    var level = this.bondLevels.planet_of_festivities;
+    var battle = this;
+    function atLevel(key) {
+      var values = effects[key];
+      if (!values || !values.length) {
+        return 0;
+      }
+      return values[Math.min(level, values.length) - 1] || 0;
+    }
+    function applyTeamStatus(id, name, data) {
+      battle.players.forEach(function (ally) {
+        battle.applyStatus(ally, {
+          id: id,
+          name: name,
+          kind: "buff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: null,
+          sourceUid: chosen.uid,
+          data: data
+        });
+      });
+    }
+    if (effects.dmgPctPer5CostByLevel) {
+      var fiveCosts = this.players.filter(function (ally) {
+        return ally.cost === 5;
+      }).length;
+      applyTeamStatus("planet_black_swan", "Superstar: Black Swan",
+        { dmgPct: atLevel("dmgPctPer5CostByLevel") * fiveCosts });
+    }
+    if (effects.luckyRateByLevel) {
+      applyTeamStatus("planet_robin", "Superstar: Robin",
+        { luckyRate: atLevel("luckyRateByLevel") });
+    }
+    if (effects.breakEffectByLevel || effects.healPctByLevel) {
+      applyTeamStatus("planet_dahlia", "Superstar: The Dahlia", {
+        breakEffect: atLevel("breakEffectByLevel"),
+        healPct: atLevel("healPctByLevel")
+      });
+    }
+    if (effects.startSpByLevel) {
+      this.sp = clamp(this.sp + atLevel("startSpByLevel"), 0, this.maxSp);
+    }
+    if (effects.dmgPctByLevel) {
+      applyTeamStatus("planet_sparkle", "Superstar: Sparkle",
+        { dmgPct: atLevel("dmgPctByLevel") });
+    }
+    if (effects.firstFrontDmgPctByLevel) {
+      var front = this.getFrontlinePlayers()[0];
+      if (front) {
+        this.applyStatus(front, {
+          id: "planet_sunday_front",
+          name: "Superstar: Sunday (Front)",
+          kind: "buff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: null,
+          sourceUid: chosen.uid,
+          data: { dmgPct: atLevel("firstFrontDmgPctByLevel") }
+        });
+      }
+      var offField = this.players.filter(function (ally) {
+        return ally.position === "off";
+      })[0];
+      if (offField) {
+        this.applyStatus(offField, {
+          id: "planet_sunday_off",
+          name: "Superstar: Sunday (Off)",
+          kind: "buff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: null,
+          sourceUid: chosen.uid,
+          data: { dmgPct: atLevel("firstOffDmgPctByLevel") }
+        });
+      }
+    }
   };
 
   Battle.prototype.makeEnemy = function (id, index) {
@@ -7910,6 +8018,7 @@
       goldenEpicStacks: this.goldenEpicStacks,
       goldenCipherRecorded: this.goldenCipherRecorded,
       goldenCipherOldPatronUid: this.goldenCipherOldPatronUid,
+      planetSuperstar: this.planetSuperstar,
       sp: this.sp,
       maxSp: this.maxSp,
       punchline: this.punchline,
