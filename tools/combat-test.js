@@ -3488,6 +3488,69 @@ function runAutoBattle(options) {
   }), "The counter should appear in the battle log");
 })();
 
+(function testFuxuanDamageShareAndFlip() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "fuxuan", position: "off" },
+      { id: "seele", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 170,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var fuxuan = battle.players.filter(function (player) {
+    return player.characterId === "fuxuan";
+  })[0];
+  var seele = battle.players.filter(function (player) {
+    return player.characterId === "seele";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var enemy = battle.enemies[0];
+  var stateFuxuan = battle.getState().units.filter(function (unit) {
+    return unit.uid === fuxuan.uid;
+  })[0];
+  assert(stateFuxuan.passive === true && stateFuxuan.hasUltimate === false,
+    "Fu Xuan should be passive with no Ultimate");
+  var array = battle.getStatus(aglaea, "fuxuan_array");
+  assert(array && Math.abs(array.data.luckyDmg - 0.30) < 0.001,
+    "Great Divination Array should grant 18% + 6% × 2 Quantum Resonance allies at 1 star");
+
+  seele.hp = seele.maxHp;
+  aglaea.hp = aglaea.maxHp;
+  seele.shield = 0;
+  aglaea.shield = 0;
+  var seeleMax = seele.maxHp;
+  var aglaeaMax = aglaea.maxHp;
+  battle.damagePlayer(aglaea, 100, enemy);
+  assert.strictEqual(seeleMax - seele.hp, 45,
+    "Damage should be reduced by 10% and split evenly between front-line allies");
+  assert.strictEqual(aglaeaMax - aglaea.hp, 45,
+    "The original target should receive its half of the shared damage");
+
+  fuxuan.fuxuanFlips = 0;
+  fuxuan.fuxuanKillCount = 4;
+  battle.emit("unitDefeated", { unit: enemy });
+  assert.strictEqual(fuxuan.fuxuanFlips, 1,
+    "Five enemy defeats at 1 star should grant 1 Flip");
+
+  fuxuan.fuxuanFlips = 2;
+  seele.hp = 10;
+  aglaea.hp = 10;
+  seele.shield = 0;
+  aglaea.shield = 0;
+  battle.damagePlayer(aglaea, 1000, enemy);
+  assert(seele.alive && aglaea.alive,
+    "Flips should prevent lethal damage to players");
+  assert(seele.hp > 1 && aglaea.hp > 1,
+    "A low-HP front-line ally should consume a Flip and heal the front line");
+  assert.strictEqual(fuxuan.fuxuanFlips, 1,
+    "The low-HP heal should consume exactly 1 Flip for the shared damage event");
+})();
+
 console.log("Combat tests passed.");
 
 

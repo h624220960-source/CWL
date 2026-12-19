@@ -1725,6 +1725,73 @@
     };
   }
 
+  function fuxuanKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    return {
+      initials: "FX",
+      role: "shield",
+      passive: true,
+      talent: {
+        damageShareReductionByStar: [0.10, 0.15, 0.20],
+        luckyDmgBaseByStar: [0.18, 0.24, 0.30],
+        luckyDmgPerFreqByStar: [0.06, 0.08, 0.10],
+        flipMax: 3,
+        flipGainThresholdByStar: [5, 3, 1],
+        flipHealMissingPctByStar: [0.60, 0.80, 1.00],
+        lowHpThreshold: 0.30
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          self.fuxuanFlips = 0;
+          self.fuxuanKillCount = 0;
+          var synchronizedFrequency = ctx.battle.players.filter(function (player) {
+            return player.bonds && player.bonds.indexOf("Quantum Resonance") !== -1;
+          }).length;
+          var luckyDmg = starValue(self.kit.talent.luckyDmgBaseByStar, self) +
+            starValue(self.kit.talent.luckyDmgPerFreqByStar, self) *
+              synchronizedFrequency;
+          ctx.battle.getLiving("player").forEach(function (ally) {
+            ctx.battle.applyStatus(ally, {
+              id: "fuxuan_array",
+              name: "Great Divination Array",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: self.uid,
+              data: { luckyDmg: luckyDmg }
+            });
+          });
+        },
+        unitDefeated: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.unit || ctx.unit.side !== "enemy") {
+            return;
+          }
+          self.fuxuanKillCount = (self.fuxuanKillCount || 0) + 1;
+          var threshold = starValue(self.kit.talent.flipGainThresholdByStar, self);
+          if (self.fuxuanKillCount >= threshold) {
+            self.fuxuanKillCount = 0;
+            self.fuxuanFlips = Math.min(self.kit.talent.flipMax || 3,
+              (self.fuxuanFlips || 0) + 1);
+          }
+        },
+        playerDamaged: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.target || ctx.target.side !== "player" ||
+              ctx.target.position !== "on" || !ctx.target.alive) {
+            return;
+          }
+          ctx.battle.checkFuxuanLowHp();
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -4379,6 +4446,27 @@
           abilities: [
             { slot: "Talent", name: "Winter Counterattack", text: "At battle start, grant every front-line ally a shield equal to 40%/60%/80% of Gepard's DEF + 200/300/400. After an enemy attacks, gain 1 Charge; at 4 Charge, immediately consume all Charge and deal 600%/960%/1800% DEF + 200%/250%/300% of the squad's total shields to all enemies. The source's wave-start/boss-phase trigger and 3-turn shield duration are not implemented." },
             { slot: "Talent", name: "Proud Bearing", text: "Any player whose current shield exceeds their Max HP gains +40%/80%/120% ATK." }
+          ]
+        }
+      }
+    },
+    {
+      id: "fuxuan",
+      name: "Fu Xuan",
+      cost: 4,
+      element: "Quantum",
+      path: "Preservation",
+      position: "off",
+      bonds: ["Xianzhou", "Heal", "Quantum Resonance"],
+      stats: { hp: 1150, atk: 650, def: 650, spd: 100 },
+      combat: fuxuanKit(),
+      note: "Off-field passive support with no Basic, Skill or Ultimate. The zero-sum page is under construction and lists two Talents. Great Divination Array reduces damage taken by front-line characters by 10%/15%/20% and splits it evenly among all living front-line allies; team Lucky Strike DMG is +18%/24%/30% + 6%/8%/10% × Synchronized Frequency. Synchronized Frequency is approximated as the count of squad members with the Quantum Resonance bond; the bond's own enemy-damage-taken effect is not modelled and the team Lucky DMG is snapshotted at battle start. Flips start at 0, gain 1 per 5/3/1 enemy defeats by star (boss phase changes not modelled), and cap at 3. While any Flip exists, players cannot be reduced below 1 HP; a front-line ally below 30% HP consumes 1 Flip to heal every front-line ally for 60%/80%/100% of their missing HP. No Basic, Ultimate or Energy. The damage share is an equal split; target-specific reductions apply after the split, and the low-HP heal is not throttled.",
+      slots: {
+        off: {
+          empowerment: "Great Divination Array: At battle start, front-line characters take 10%/15%/20% less damage and that damage is split among all living front-line allies. Team Lucky Strike DMG increases by 18%/24%/30% + 6%/8%/10% × Synchronized Frequency (approximated by the number of Quantum Resonance bond members). Flips start at 0, max 3, and are gained after every 5/3/1 enemy defeats by star. While Fu Xuan has a Flip, players cannot fall below 1 HP. When a front-line ally is below 30% HP, consume 1 Flip to heal every front-line ally for 60%/80%/100% of their missing HP. Fu Xuan is passive, never takes turns, and has no Basic, Skill, Ultimate or Energy.",
+          abilities: [
+            { slot: "Talent", name: "Universal Matrix of Prescience", text: "At battle start, open the Great Divination Array: front-line characters take 10%/15%/20% less damage, damage is shared evenly among living front-line allies, and team Lucky Strike DMG increases by 18%/24%/30% + 6%/8%/10% × Synchronized Frequency. Synchronized Frequency is approximated by the number of Quantum Resonance members." },
+            { slot: "Talent", name: "The Dao Moves in Reverse", text: "Gain 1 Flip for every 5/3/1 enemy targets defeated (by star) or on a boss phase change, up to 3; boss phase changes are not modelled. While Fu Xuan has a Flip, players cannot be reduced below 1 HP. When a front-line ally's HP falls below 30%, consume 1 Flip and heal all front-line allies for 60%/80%/100% of their missing HP." }
           ]
         }
       }

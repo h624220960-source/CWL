@@ -1690,7 +1690,74 @@
     return amount;
   };
 
-  Battle.prototype.damagePlayer = function (target, amount, attacker, meta) {
+  Battle.prototype.hasFuxuanFlips = function () {
+    return this.players.some(function (player) {
+      return player.alive && (player.fuxuanFlips || 0) > 0;
+    });
+  };
+
+  Battle.prototype.checkFuxuanLowHp = function () {
+    if (this.fuxuanShareActive) {
+      return;
+    }
+    var source = this.players.filter(function (player) {
+      return player.alive && player.kit.talent &&
+        player.kit.talent.flipHealMissingPctByStar &&
+        (player.fuxuanFlips || 0) > 0;
+    })[0];
+    if (!source) {
+      return;
+    }
+    var threshold = source.kit.talent.lowHpThreshold || 0.30;
+    var anyLow = this.getFrontlinePlayers().some(function (ally) {
+      return ally.hp / Math.max(1, ally.maxHp) < threshold;
+    });
+    if (!anyLow) {
+      return;
+    }
+    source.fuxuanFlips--;
+    var pct = byStar(source.kit.talent.flipHealMissingPctByStar,
+      source.star, 0);
+    this.getFrontlinePlayers().forEach(function (ally) {
+      var missing = Math.max(0, ally.maxHp - ally.hp);
+      if (missing > 0) {
+        this.healPlayer(ally, missing * pct);
+      }
+    }, this);
+    this.writeLog(source.name + " consumes a Flip to restore the front line.");
+  };
+
+  Battle.prototype.damagePlayer = function (target, amount, attacker, meta, skipShare) {
+    if (!skipShare && target.side === "player" && target.position === "on") {
+      var shareSource = this.players.filter(function (player) {
+        return player.alive && player.kit.talent &&
+          player.kit.talent.damageShareReductionByStar;
+      })[0];
+      if (shareSource) {
+        var shareReduction = byStar(
+          shareSource.kit.talent.damageShareReductionByStar,
+          shareSource.star, 0);
+        var sharedTotal = Math.max(1, Math.floor(amount * (1 - shareReduction)));
+        var front = this.getFrontlinePlayers();
+        if (front.length) {
+          var baseShare = Math.floor(sharedTotal / front.length);
+          var remainder = sharedTotal - baseShare * front.length;
+          this.fuxuanShareActive = true;
+          try {
+            for (var f = 0; f < front.length; f++) {
+              this.damagePlayer(front[f],
+                baseShare + (front[f].uid === target.uid ? remainder : 0),
+                attacker, meta, true);
+            }
+          } finally {
+            this.fuxuanShareActive = false;
+          }
+          this.checkFuxuanLowHp();
+          return;
+        }
+      }
+    }
+
     var shieldedReduction = 0;
     if (target.shield > 0) {
       this.getLiving("player").forEach(function (ally) {
@@ -1730,6 +1797,10 @@
     }
     target.damageVersion = (target.damageVersion || 0) + 1;
     target.hp = Math.max(0, target.hp - reduced);
+    if (target.hp === 0 && this.hasFuxuanFlips()) {
+      target.hp = 1;
+      this.writeLog(target.name + " is protected from lethal damage by Fu Xuan's Flip.");
+    }
     this.gainEnergy(target, 10);
     var tags = (meta && meta.crit ? " [CRIT]" : "") + (meta && meta.lucky ? " [LUCKY]" : "");
     this.writeLog(target.name + " takes " + reduced + " DMG" + tags + " (" + target.hp + "/" +
@@ -4859,6 +4930,7 @@
             : undefined,
           luochaFirstAid: isPlayer ? (unit.luochaFirstAid || 0) : undefined,
           gepardCharge: isPlayer ? (unit.gepardCharge || 0) : undefined,
+          fuxuanFlips: isPlayer ? (unit.fuxuanFlips || 0) : undefined,
           cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,

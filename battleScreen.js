@@ -195,6 +195,9 @@
     if (unit.characterId === "gepard") {
       return "Charge " + (unit.gepardCharge || 0) + "/4";
     }
+    if (unit.characterId === "fuxuan") {
+      return "Flip " + (unit.fuxuanFlips || 0) + "/3";
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +

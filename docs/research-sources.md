@@ -328,6 +328,14 @@ The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: all listed zero-sum values and the passive reaction-only structure. Only battle start is implemented (the engine has no wave/boss-phase trigger), shield expiry is not modelled, and the counter is converted to an ATK multiplier internally.
 
+## Fu Xuan sources
+
+The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19; it is marked 施工中:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%AC%A6%E7%8E%84?action=raw — 4-cost, off-field, Xianzhou + Heal + Quantum Resonance, Quantum/Preservation. Talent 寰宇穷观: at battle start open the Great Divination Array; front-line characters take 10%/15%/20% less DMG, shared among all front-line characters; team Lucky Strike DMG +18%/24%/30% + 6%/8%/10% × 同频. Talent 反者道之动: every 5/3/1 enemy defeats or boss phase change grants 1 Flip (max 3); players cannot take lethal DMG while Flips exist; when a front-line character falls below 30% HP, consume 1 Flip to heal all front-line characters for 60%/80%/100% of their missing HP.
+
+Used: damage-reduction values, sharing, Lucky DMG formula, Flip cap/thresholds and missing-HP heal values. 同频 is approximated as the count of Quantum Resonance bond members; the bond's enemy-damage-taken effect and the boss-phase trigger are not modelled. Damage is split equally and target-specific reductions apply after the split; shared damage defers the low-HP Flip heal until all shares resolve.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

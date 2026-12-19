@@ -57,7 +57,8 @@
     phainon: [3322.44, "sawtooth", 0.22, 0.18, 60],
     luocha: [3520.00, "sine", 0.20, 0.17, -30],
     yanqing: [3720.00, "triangle", 0.21, 0.18, 40],
-    gepard: [3951.07, "square", 0.24, 0.20, -25]
+    gepard: [3951.07, "square", 0.24, 0.20, -25],
+    fuxuan: [4186.01, "sine", 0.22, 0.19, 35]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.
