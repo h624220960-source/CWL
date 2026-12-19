@@ -244,6 +244,16 @@ The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: both position Ultimate/talent values, off-field Skill, energy restoration, Blessed/Grace, off-field slot 1, and target/summon action advance. On-field Skill is inferred from the off-field Skill plus HSR base; Basic is HSR base. Ally targeting is auto-targeted in the remake.
 
+## Acheron sources
+
+The biligame zero-sum page was fetched as raw wikitext on 2026-12-19; it is marked 施工中:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E9%BB%84%E6%B3%89?action=raw — 3-cost, on-field, Galaxy Ranger + Debuff. Talent 紫电断空: enemies entering a debuff gain 1 飞雷紫 (max 9 per target), Acheron's Ultimate removes 飞雷紫 for 30%/45%/75% ATK per stack, and 飞雷紫 cannot be applied during the Ultimate; The Abyss trace counts off-field Nihility characters.
+- HSR Acheron profile and guides for the base kit: https://www.icy-veins.com/honkai-star-rail/acheron-profile, https://wiki.hoyolab.com/m/hsr/entry/1919, https://www.prydwen.gg/star-rail/characters/acheron — Slashed Dream 0-9 replaces Energy, Basic 100% and +1 Slashed Dream, Skill 160% main/100% adjacent plus Crimson Knot and Slashed Dream, Ultimate 372% main/300% other targets and Crimson Knot removal, The Abyss 115%/160% damage with 1/2 other Nihility characters.
+- Biligame HSR Acheron page for base skill/traces: https://wiki.biligame.com/sr/%E9%BB%84%E6%B3%89
+
+Used: zero-sum 飞雷紫 mechanic and trace note; HSR base active kit, Slashed Dream/Crimson Knot, Ultimate values and The Abyss scale. 飞雷紫/Crimson Knot application is throttled to once per action/per target per action; the HSR multi-hit Ultimate is simplified.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

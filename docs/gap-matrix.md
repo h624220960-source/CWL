@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 44 / 71 (62%) | 27 characters |
-| Authored combat kits | 27 / 71 (38%) | 44 (incl. 17 generic profiles) |
+| Roster | 45 / 71 (63%) | 26 characters |
+| Authored combat kits | 28 / 71 (39%) | 43 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -66,7 +66,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Gilgamesh | yes | authored | Holy Grail of Destiny, Energy |
 | Pela | yes | authored | Belobog, Debuff |
 
-### 3-cost — 8 / 14 (57%)
+### 3-cost — 9 / 14 (64%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -76,7 +76,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Jingliu | yes | authored | Wolf Hunt, Bloodflame |
 | Fugue | no | — | Xianzhou, Break |
 | Dr. Ratio | yes | authored | Cosmic Scholar, Galactic Voyager, Follow-Up ATK |
-| Acheron | no | — | Galaxy Ranger, Debuff |
+| Acheron | yes | authored | Galaxy Ranger, Debuff |
 | Sunday | yes | authored | Express Cohort, The Planet of Festivities, Energy |
 | Anaxa | yes | authored | Day Demigod, AoE ATK |
 | Cerydra | no | — | Night Demigod, Skill Points |
@@ -132,7 +132,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | The Planet of Festivities | faction | no | 3 / 5 | documented |
 | Stellaron Hunters | faction | no | 3 / 4 | documented |
 | Holy Grail of Destiny | faction | no | 3 / 4 | documented |
-| Galaxy Ranger | faction | no | 2 / 4 | documented |
+| Galaxy Ranger | faction | no | 3 / 4 | documented |
 | IPC | faction | no | 2 / 3 | documented |
 | Break | school | yes | 5 / 7 | placeholder |
 | Follow-Up ATK | school | yes | 5 / 7 | placeholder |
@@ -140,7 +140,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | AoE ATK | school | no | 5 / 7 | documented |
 | Bloodflame | school | no | 4 / 7 | documented |
 | Elation | school | no | 2 / 5 | documented |
-| Debuff | school | no | 3 / 6 | documented |
+| Debuff | school | no | 4 / 6 | documented |
 | Skill Points | school | no | 3 / 6 | documented |
 | DoT | school | yes | 3 / 5 | placeholder |
 | Quantum Resonance | school | no | 3 / 4 | documented |

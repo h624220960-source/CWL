@@ -2535,6 +2535,190 @@ function runAutoBattle(options) {
     "The Harmony self-target should still receive the base DMG buff");
 })();
 
+(function testAcheronSlashedDreamAndMarks() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "acheron", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 92,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var acheron = battle.players[0];
+  var enemy = battle.enemies[0];
+  var stateAcheron = battle.getState().units.filter(function (unit) {
+    return unit.uid === acheron.uid;
+  })[0];
+  assert(stateAcheron.resource &&
+    stateAcheron.resource.label === "Slashed Dream" &&
+    stateAcheron.resource.max === 9,
+    "Acheron should expose a 9-point Slashed Dream resource bar");
+  acheron.resources.slashedDream = 0;
+  battle.performAction("skill", enemy.uid, { autoStep: false });
+  assert.strictEqual(acheron.resources.slashedDream, 2,
+    "The Skill should grant 1 Slashed Dream directly and 1 from its Crimson Knot debuff");
+  assert(battle.getStatus(enemy, "crimson_knot"),
+    "The Skill should apply Crimson Knot");
+  assert.strictEqual(battle.getStatus(enemy, "feileizi").stacks, 1,
+    "Entering a debuff state should apply 1 飞雷紫");
+
+  battle.waitingForPlayer = acheron;
+  battle.performAction("basic", enemy.uid, { autoStep: false });
+  assert.strictEqual(acheron.resources.slashedDream, 3,
+    "The Basic should grant 1 Slashed Dream");
+})();
+
+(function testAcheronUltimateMarkBonus() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "acheron", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 93,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var acheron = battle.players[0];
+  var enemy = battle.enemies[0];
+  acheron.critRate = 0;
+  acheron.luckyRate = 0;
+  acheron.resources.slashedDream = 9;
+  enemy.statuses = [];
+  enemy.dots = [];
+  enemy.broken = false;
+  enemy.toughness = enemy.maxToughness;
+  var eventsBefore = battle.damageEvents.length;
+  battle.useUltimateFree(acheron.uid, enemy.uid);
+  var firstEvents = battle.damageEvents.slice(eventsBefore).filter(function (event) {
+    return event.sourceUid === acheron.uid && event.uid === enemy.uid;
+  });
+  assert.strictEqual(acheron.resources.slashedDream, 0,
+    "The Ultimate should consume all 9 Slashed Dream");
+  assert(firstEvents.length >= 1, "The Ultimate should hit the target");
+
+  enemy.statuses = [];
+  enemy.dots = [];
+  enemy.broken = false;
+  enemy.toughness = enemy.maxToughness;
+  battle.applyStatus(enemy, {
+    id: "feileizi",
+    name: "飞雷紫",
+    kind: "marker",
+    stacks: 3,
+    maxStacks: 9,
+    turns: null,
+    data: {}
+  });
+  acheron.resources.slashedDream = 9;
+  eventsBefore = battle.damageEvents.length;
+  battle.useUltimateFree(acheron.uid, enemy.uid);
+  var secondEvents = battle.damageEvents.slice(eventsBefore).filter(function (event) {
+    return event.sourceUid === acheron.uid && event.uid === enemy.uid;
+  });
+  assert(secondEvents.length >= 1, "The second Ultimate should hit the target");
+  assert(secondEvents[secondEvents.length - 1].amount >
+    firstEvents[firstEvents.length - 1].amount,
+    "Each 飞雷紫 stack should add 30% ATK damage at 1 star");
+  assert(!battle.getStatus(enemy, "feileizi"),
+    "The Ultimate should remove 飞雷紫 after dealing its bonus damage");
+})();
+
+(function testAcheronDebuffThrottle() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "acheron", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 95,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var acheron = battle.players[0];
+  var enemy = battle.enemies[0];
+  acheron.resources.slashedDream = 0;
+  acheron.acheronStackAction = -1;
+  enemy.acheronMarkAction = -1;
+  enemy.statuses = [];
+  enemy.dots = [];
+  battle.applyStatus(enemy, {
+    id: "test_debuff_1",
+    name: "Test Debuff 1",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 2,
+    data: {}
+  });
+  battle.applyStatus(enemy, {
+    id: "test_debuff_2",
+    name: "Test Debuff 2",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 2,
+    data: {}
+  });
+  assert.strictEqual(acheron.resources.slashedDream, 1,
+    "Debuff-triggered Slashed Dream should be limited to once per action");
+  assert.strictEqual(battle.getStatus(enemy, "feileizi").stacks, 1,
+    "飞雷紫 should be limited to once per target per action");
+  battle.actionCount++;
+  battle.applyStatus(enemy, {
+    id: "test_debuff_3",
+    name: "Test Debuff 3",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 2,
+    data: {}
+  });
+  assert.strictEqual(acheron.resources.slashedDream, 2,
+    "A new action should allow another debuff-triggered Slashed Dream");
+  assert.strictEqual(battle.getStatus(enemy, "feileizi").stacks, 2,
+    "A new action should allow another 飞雷紫 stack");
+  battle.actionCount++;
+  battle.applyDot(enemy, {
+    type: "Test DoT",
+    multiplier: 0.5,
+    turns: 2,
+    element: "Lightning"
+  }, acheron);
+  assert.strictEqual(acheron.resources.slashedDream, 3,
+    "A newly applied DoT should count as a debuff for Slashed Dream");
+  assert.strictEqual(battle.getStatus(enemy, "feileizi").stacks, 3,
+    "A newly applied DoT should add 飞雷紫");
+})();
+
+(function testAcheronAbyssTrace() {
+  var oneNihility = Combat.createBattle({
+    roster: [
+      { id: "acheron", position: "on" },
+      { id: "kafka", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 94,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var acheronOne = oneNihility.players.filter(function (player) {
+    return player.characterId === "acheron";
+  })[0];
+  assert.strictEqual(acheronOne.acheronAbyssScale, 1.15,
+    "One other Nihility character should set The Abyss to 115%");
+
+  var twoNihility = Combat.createBattle({
+    roster: [
+      { id: "acheron", position: "on" },
+      { id: "kafka", position: "off" },
+      { id: "pela", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 96,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var acheronTwo = twoNihility.players.filter(function (player) {
+    return player.characterId === "acheron";
+  })[0];
+  assert.strictEqual(acheronTwo.acheronAbyssScale, 1.60,
+    "Two other Nihility characters should set The Abyss to 160%");
+})();
+
 console.log("Combat tests passed.");
 
 

@@ -1291,6 +1291,9 @@
     }
     var broken = target.broken ? 1.1 : 1.0;
     var amount = raw * bonuses * defense * elemental * broken * (1 + dmgTakenPct);
+    if (attacker.acheronAbyssScale) {
+      amount *= attacker.acheronAbyssScale;
+    }
 
     var crit = this.rng.next() < ((roller.critRate || 0) + sumBuff(roller, "critRate") +
       sumStatusData(roller, "critRate"));
@@ -3370,6 +3373,69 @@
       " and restores the squad's Energy.");
   };
 
+  Battle.prototype.useAcheronSkill = function (unit, skill, target, spCost, freeSkill) {
+    if (!target || !target.alive) {
+      return;
+    }
+    this.spendSkillPoints(unit, spCost);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 0);
+    }
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    this.hitEnemy(unit, target, skill.multiplier, skill.toughnessDamage);
+    if (skill.adjacentMultiplier) {
+      var adjacent = this.getLiving("enemy").filter(function (enemy) {
+        return enemy.uid !== target.uid;
+      })[0];
+      if (adjacent) {
+        this.hitEnemy(unit, adjacent, skill.adjacentMultiplier,
+          skill.adjacentToughnessDamage !== undefined
+            ? skill.adjacentToughnessDamage
+            : skill.toughnessDamage);
+      }
+    }
+    if (target.alive) {
+      this.applyStatus(target, {
+        id: "crimson_knot",
+        name: "Crimson Knot",
+        kind: "debuff",
+        stacks: 1,
+        maxStacks: 9,
+        turns: null,
+        sourceUid: unit.uid,
+        data: {}
+      });
+    }
+  };
+
+  Battle.prototype.useAcheronUltimate = function (unit, ultimate, target) {
+    var living = this.getLiving("enemy");
+    if (!living.length) {
+      return;
+    }
+    var mainTarget = target && target.alive ? target : living[0];
+    unit.acheronUltimateActive = true;
+    for (var i = 0; i < living.length; i++) {
+      var enemy = living[i];
+      if (!enemy.alive) {
+        continue;
+      }
+      var mark = this.getStatus(enemy, "feileizi");
+      var stacks = mark ? mark.stacks || 0 : 0;
+      var base = enemy.uid === mainTarget.uid
+        ? (ultimate.baseMainMultiplier || 3.72)
+        : (ultimate.baseOtherMultiplier || 3.00);
+      var multiplier = base + stacks *
+        byStar(ultimate.markDmgByStar, unit.star, 0);
+      this.hitEnemy(unit, enemy, multiplier, ultimate.toughnessDamage || 20, false);
+    }
+    this.enemies.forEach(function (enemy) {
+      this.removeStatus(enemy, "feileizi");
+      this.removeStatus(enemy, "crimson_knot");
+    }, this);
+    unit.acheronUltimateActive = false;
+  };
+
   Battle.prototype.useSkill = function (unit, target, options) {
     var skill = unit.kit.skill;
     var freeSkill = !!(options && options.free);
@@ -3378,6 +3444,11 @@
       : (skill.spCost || 0);
     if (freeSkill) {
       spCost = 0;
+    }
+
+    if (skill.type === "acheronSkill") {
+      this.useAcheronSkill(unit, skill, target, spCost, freeSkill);
+      return;
     }
 
     if (skill.type === "sundaySkill") {
@@ -3673,6 +3744,13 @@
   Battle.prototype.useUltimate = function (unit, target) {
     var ultimate = this.getUltimateVariant(unit, true);
     this.spendUltimate(unit, ultimate.energyCost);
+
+    if (ultimate.type === "acheronUltimate") {
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      this.useAcheronUltimate(unit, ultimate, target);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
 
     if (ultimate.type === "sundayBlessing") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
@@ -4051,6 +4129,7 @@
       });
       this.writeLog(target.name + " gains " + (dot.type || "DoT") + " (" + damage +
         " DMG per turn for " + (dot.turns || 2) + " turns).");
+      this.emit("dotApplied", { target: target, dot: dot, source: source || null });
     }
 
     if (dot.debuff) {

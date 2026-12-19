@@ -595,6 +595,15 @@
     if (!kit) {
       return "Generic action";
     }
+    if (characterId === "acheron") {
+      if (actionId === "basic") {
+        return "100% ATK · +1 Slashed Dream · +1 SP";
+      }
+      if (actionId === "skill") {
+        return "160%/100% ATK · 1 SP · Crimson Knot";
+      }
+      return "9 Slashed Dream · 372%/300% + 飞雷紫 bonus";
+    }
     if (characterId === "sunday") {
       if (actionId === "basic") {
         return "100% ATK · +1 SP";

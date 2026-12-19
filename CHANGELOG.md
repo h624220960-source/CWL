@@ -41,6 +41,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Engine support for `countDebuffs`, random retargeting of dead follow-up targets, and Dr. Ratio's skill/mark/follow-up hooks.
 - Sunday as a 3-cost Both-position Harmony unit: ally action advance, Energy restoration, Blessed CRIT DMG, off-field slot 1 Blessing and off-field DMG support.
 - Engine support for player `path`, `getCritDmg`, `getSummonsFor`, `getFirstOffFieldPlayer`, `pickSundayAlly`, `sundaySkill`/`sundayBlessing`, and no-target skill actions.
+- Acheron as a 3-cost On-Field Lightning unit: Slashed Dream resource, Basic/Skill generation, Crimson Knot, 飞雷紫 markers, 9-stack Ultimate bonus damage, and The Abyss Nihility damage scaling.
+- Engine support for `dotApplied`, Acheron's `acheronSkill`/`acheronUltimate`, and the separate Abyss damage scale.
 
 ### Changed
 
@@ -71,6 +73,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Anaxa's "bond members receive double" team DMG is approximated by any shared bond name; Qualitative Exposure is computed dynamically; extra Skills do not count as additional ally actions.
 - Dr. Ratio's zero-sum page lists only the enhanced talent; Basic/Skill/Ultimate, 140/70 Energy, Wiseman's Folly and 5 Energy per follow-up are HSR-derived. Follow-up count uses floor(chance/100) with only sub-100% rolls; this interpretation is flagged.
 - Sunday's on-field section omits a Skill; the off-field Skill and HSR Basic are used for both positions. Ally targets are auto-selected instead of player-chosen. Blessed/Grace use 3-turn holder statuses instead of decrementing on Sunday's turn; the off-field DMG buff shares that duration. Energy 65/130 and the 30-Energy Skill are HSR base.
+- Acheron's zero-sum page is 施工中 and lists only 飞雷紫/trace; Basic/Skill/Ultimate, Slashed Dream, Crimson Knot and the 9-stack requirement are HSR base. The multi-hit Ultimate is simplified to one hit per enemy; 飞雷紫/Crimson Knot application is throttled; The Abyss is a separate 115%/160% damage scale counting off-field Nihility allies.
 
 ## 2026-12-18
 

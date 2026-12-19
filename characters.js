@@ -972,6 +972,108 @@
     };
   }
 
+  function acheronKit() {
+    function handleDebuff(battle, self, target) {
+      if (!self.alive || !target || target.side !== "enemy" ||
+          self.acheronUltimateActive) {
+        return;
+      }
+      var resources = self.resources || (self.resources = {});
+      var maxDream = (self.kit.talent && self.kit.talent.maxSlashedDream) || 9;
+      if (self.acheronStackAction !== battle.actionCount) {
+        self.acheronStackAction = battle.actionCount;
+        resources.slashedDream = Math.min(maxDream,
+          (resources.slashedDream || 0) + 1);
+      }
+      if (target.acheronMarkAction !== battle.actionCount) {
+        target.acheronMarkAction = battle.actionCount;
+        battle.applyStatus(target, {
+          id: "feileizi",
+          name: "飞雷紫",
+          kind: "marker",
+          stacks: 1,
+          maxStacks: (self.kit.talent && self.kit.talent.maxFeileizi) || 9,
+          turns: null,
+          sourceUid: self.uid,
+          data: {}
+        });
+      }
+    }
+
+    return {
+      initials: "AC",
+      role: "attacker",
+      basic: {
+        name: "Trilateral Wiltcross",
+        multiplier: 1.0,
+        targets: 1,
+        energyGain: 0,
+        spGain: 1,
+        toughnessDamage: 20
+      },
+      skill: {
+        name: "Octobolt Flash",
+        type: "acheronSkill",
+        multiplier: 1.6,
+        targets: 1,
+        spCost: 1,
+        energyGain: 0,
+        adjacentMultiplier: 1.0,
+        toughnessDamage: 30,
+        adjacentToughnessDamage: 15
+      },
+      ultimate: {
+        name: "Slashed Dream Cries in Red",
+        type: "acheronUltimate",
+        resource: "slashedDream",
+        resourceCost: 9,
+        resourceMax: 9,
+        resourceLabel: "Slashed Dream",
+        targets: "all",
+        baseMainMultiplier: 3.72,
+        baseOtherMultiplier: 3.00,
+        markDmgByStar: [0.30, 0.45, 0.75],
+        toughnessDamage: 20
+      },
+      talent: {
+        maxSlashedDream: 9,
+        maxFeileizi: 9
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          var nihility = ctx.battle.players.filter(function (player) {
+            return player.uid !== self.uid && player.path === "Nihility";
+          }).length;
+          self.acheronAbyssScale = nihility >= 2 ? 1.60
+            : (nihility === 1 ? 1.15 : 1.0);
+        },
+        statusApplied: function (ctx) {
+          if (!ctx.status || ctx.status.kind !== "debuff") {
+            return;
+          }
+          handleDebuff(ctx.battle, ctx.self, ctx.target);
+        },
+        dotApplied: function (ctx) {
+          handleDebuff(ctx.battle, ctx.self, ctx.target);
+        },
+        allyAction: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.actor || ctx.actor.uid !== self.uid) {
+            return;
+          }
+          if (ctx.actionId !== "basic" && ctx.actionId !== "skill") {
+            return;
+          }
+          var resources = self.resources || (self.resources = {});
+          var maxDream = (self.kit.talent && self.kit.talent.maxSlashedDream) || 9;
+          resources.slashedDream = Math.min(maxDream,
+            (resources.slashedDream || 0) + 1);
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -3420,6 +3522,30 @@
             { slot: "Ultimate", name: "轻与伤痕的赞颂", text: "Costs 130 Energy. Restores 20% Max Energy (minimum 40) to the target, 10% Max Energy to other front-line allies, and to off-field slot 1. Makes the target, their summons, and off-field slot 1 Blessed with CRIT DMG +30%/40%/50% of Sunday's CRIT DMG + 12%/16%/20%. While Blessed exists, off-field allies deal +30%/45%/60% DMG, bond members double." },
             { slot: "Talent", name: "光与我等同在", text: "After the Ultimate, off-field slot 1 becomes Blessed and restores energy. While any Blessed exists, off-field allies deal +30%/45%/60% DMG; bond members double." },
             { slot: "Talent", name: "倾诉之肉身", text: "The Skill grants +20% CRIT Rate for 3 turns and dispels 1 debuff. The Ultimate's energy restore has a minimum of 40." }
+          ]
+        }
+      }
+    },
+    {
+      id: "acheron",
+      name: "Acheron",
+      cost: 3,
+      element: "Lightning",
+      path: "Nihility",
+      position: "on",
+      bonds: ["Galaxy Ranger", "Debuff"],
+      stats: { hp: 1200, atk: 750, def: 450, spd: 105 },
+      combat: acheronKit(),
+      note: "On-field only. The zero-sum page is marked 施工中 and lists the 飞雷紫 talent plus a note about The Abyss trace; Basic 100%, Skill 160%/100%, Ultimate 372%/300%, Slashed Dream (0-9), Crimson Knot and 9-stack Ultimate requirement are HSR base. Debuff-based Slashed Dream and 飞雷紫 are throttled to once per action and once per target per action respectively. The Ultimate removes 飞雷紫 and Crimson Knot and adds each target's 飞雷紫 stack bonus to that target's hit multiplier; the HSR multi-hit Rainblade/Stygian sequence is simplified to one hit per enemy. The Abyss trace counts off-field Nihility allies and is applied as a separate 115%/160% damage multiplier.",
+      slots: {
+        on: {
+          empowerment: "Violet Skybreaker: Enemies entering a debuff state gain 1 飞雷紫 (max 9); Acheron gains 1 Slashed Dream (max 9, once per action). When enemies enter a debuff, each target can gain one 飞雷紫 per action. At 9 Slashed Dream she can cast her Ultimate, dealing 372% ATK to the main target and 300% to other enemies, plus 30%/45%/75% ATK per 飞雷紫 stack on each target, then removing all 飞雷紫 and Crimson Knot. 飞雷紫 cannot be applied during the Ultimate. If 1/2 other Nihility characters are present (including off-field), Acheron's Basic/Skill/Ultimate damage is multiplied by 115%/160%.",
+          abilities: [
+            { slot: "Basic ATK", name: "Trilateral Wiltcross", text: "Deals 100% ATK Lightning DMG to one enemy and gains 1 Slashed Dream." },
+            { slot: "Skill", name: "Octobolt Flash", text: "Deals 160% ATK Lightning DMG to one enemy and 100% to adjacent enemies, gains 1 Slashed Dream, and applies 1 Crimson Knot stack (a debuff) to the main target. Enemies entering a debuff state gain 飞雷紫; Acheron gains Slashed Dream from such debuffs once per action." },
+            { slot: "Ultimate", name: "Slashed Dream Cries in Red", text: "Requires 9 Slashed Dream. Deals 372% ATK Lightning DMG to the selected target and 300% to other enemies, plus 30%/45%/75% ATK per 飞雷紫 stack on each target. Removes all 飞雷紫 and Crimson Knot from enemies. 飞雷紫 cannot be applied during the Ultimate." },
+            { slot: "Talent", name: "紫电断空", text: "When an enemy enters a debuff state, it gains 1 飞雷紫 (max 9) and Acheron gains 1 Slashed Dream (once per action). 飞雷紫 is a marker, not a debuff. During the Ultimate, no 飞雷紫 can be applied." },
+            { slot: "Talent", name: "The Abyss", text: "For each other Nihility character in the squad (including off-field), Acheron's Basic, Skill and Ultimate damage is multiplied by 115% with 1 such ally, up to 160% with 2 or more." }
           ]
         }
       }
