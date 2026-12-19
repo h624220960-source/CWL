@@ -4967,6 +4967,45 @@ function runAutoBattle(options) {
     "Debuff level 1 (2 members) should grant +20% front/back strength");
 })();
 
+(function testCyreneGoldenCipher() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "cyrene", position: "on" },
+      { id: "cipher", position: "on" },
+      { id: "tribbie", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 358,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var cipher = battle.players.filter(function (player) {
+    return player.characterId === "cipher";
+  })[0];
+  var tribbie = battle.players.filter(function (player) {
+    return player.characterId === "tribbie";
+  })[0];
+  var enemy = battle.enemies[0];
+  assert(battle.getStatus(enemy, "old_patron"),
+    "Cyrene should mark the highest-HP enemy as Cipher's Old Patron");
+  assert.strictEqual(battle.goldenCipherRecorded, 40000,
+    "Golden Epic should give Cipher 40,000 starting recorded damage");
+  battle.emit("afterHit", {
+    attacker: cipher,
+    target: enemy,
+    amount: 10000
+  });
+  assert.strictEqual(battle.goldenCipherRecorded, 100000,
+    "Cipher attacking the Old Patron should add 10,000 + 50,000 per stack");
+  battle.emit("afterHit", {
+    attacker: tribbie,
+    target: enemy,
+    amount: 100000
+  });
+  assert.strictEqual(battle.goldenCipherRecorded, 150000,
+    "Off-field ally damage to the Old Patron should record 50%");
+})();
+
 (function testXianzhouAndWolfHuntBonds() {
   var xianzhouBattle = Combat.createBattle({
     roster: [

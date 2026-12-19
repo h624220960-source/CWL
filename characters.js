@@ -3303,6 +3303,30 @@
               data: { dmgPct: starValue([2.16, 2.43, 2.70, 3.00], tribbie) }
             });
           }
+          var cipher = battle.getLiving("player").filter(function (ally) {
+            return ally.name === "Cipher";
+          })[0];
+          if (cipher && stacks > 0) {
+            var enemies = battle.getLiving("enemy").slice().sort(function (a, b) {
+              return (b.maxHp || 0) - (a.maxHp || 0);
+            });
+            battle.goldenCipherUid = cipher.uid;
+            battle.goldenCipherRecorded = starValue(
+              [40000, 200000, 1000000, 2000000], cipher);
+            if (enemies.length) {
+              battle.goldenCipherOldPatronUid = enemies[0].uid;
+              battle.applyStatus(enemies[0], {
+                id: "old_patron",
+                name: "Old Patron",
+                kind: "debuff",
+                stacks: 1,
+                maxStacks: 1,
+                turns: null,
+                sourceUid: cipher.uid,
+                data: {}
+              });
+            }
+          }
         },
         afterUltimate: function (ctx) {
           var self = ctx.self;
@@ -3336,6 +3360,17 @@
               ctx.target.side !== "enemy" || !ctx.target.alive ||
               !(ctx.amount > 0)) {
             return;
+          }
+          if (ctx.battle.goldenCipherUid && ctx.battle.goldenEpicStacks > 0 &&
+              ctx.target.uid === ctx.battle.goldenCipherOldPatronUid) {
+            if (ctx.attacker.uid === ctx.battle.goldenCipherUid) {
+              ctx.battle.goldenCipherRecorded +=
+                starValue([10000, 50000, 250000, 500000], ctx.attacker) +
+                50000 * ctx.battle.goldenEpicStacks;
+            } else if (ctx.attacker.side === "player" &&
+                ctx.attacker.position === "off") {
+              ctx.battle.goldenCipherRecorded += Math.floor(ctx.amount * 0.50);
+            }
           }
           var attackerSide = ctx.attacker.side;
           if (attackerSide !== "player" && attackerSide !== "summon") {
@@ -6430,15 +6465,15 @@
       bonds: ["Night Demigod", "Day Demigod", "Beloved One"],
       stats: { hp: 1100, atk: 620, def: 450, spd: 100 },
       combat: cyreneKit(),
-      note: "On-field 5-cost Remembrance support. The zero-sum page lists Talent and Skill; HSR-base Basic and the resource Ultimate are included. Talent: Golden Blood characters (Castorice, Hysilens, Remembrance Trailblazer, Anaxa, Phainon, Cerydra, Evernight, Tribbie, Hyacine, Dan Heng • Permansor Terrae, Aglaea, Cipher) get Golden Epic stacks 1/2/99 by Cyrene star. The Golden Epic table is now applied for eleven of the twelve rows: Castorice (20/30/40 +5%n), Hysilens Echo (+20%n), Trailblazer repeat chance (+5%n), Anaxa skill (+30%n), Phainon per-front-star strength (+5%n), Cerydra extra damage (+60%n), Evernight team CRIT DMG (+1%n), Tribbie's Golden Epic follow-up/RES PEN, Hyacine's healing-tally damage, Dan Heng's Bondmate ATK (+5%n) and Aglaea's per-thread damage (+2%n). Cipher's recorded-damage row is not yet active because her 1-cost kit is still generic. Cyrene starts with 9/9/27 Remembrance; the first Ultimate activates all off-field Ultimates. Skill gains 3 Remembrance and opens a 2-turn Paradise zone; while it is active, each damage instance adds 21%/26%/31% True DMG. The Ultimate makes the zone permanent. HSR-base Basic, Demiurge summon/Ultimate-once-per-battle, Cipher's row and the source's off-field-only talent wording are not fully modelled.",
+      note: "On-field 5-cost Remembrance support. The zero-sum page lists Talent and Skill; HSR-base Basic and the resource Ultimate are included. Talent: Golden Blood characters (Castorice, Hysilens, Remembrance Trailblazer, Anaxa, Phainon, Cerydra, Evernight, Tribbie, Hyacine, Dan Heng • Permansor Terrae, Aglaea, Cipher) get Golden Epic stacks 1/2/99 by Cyrene star. The Golden Epic table is now applied for all twelve rows: Castorice (20/30/40 +5%n), Hysilens Echo (+20%n), Trailblazer repeat chance (+5%n), Anaxa skill (+30%n), Phainon per-front-star strength (+5%n), Cerydra extra damage (+60%n), Evernight team CRIT DMG (+1%n), Tribbie's Golden Epic follow-up/RES PEN, Hyacine's healing-tally damage, Dan Heng's Bondmate ATK (+5%n), Aglaea's per-thread damage (+2%n) and Cipher's recorded-damage/Old-Patron row. Cipher's 1-cost base kit remains generic, but her Golden Epic row is active. Cyrene starts with 9/9/27 Remembrance; the first Ultimate activates all off-field Ultimates. Skill gains 3 Remembrance and opens a 2-turn Paradise zone; while it is active, each damage instance adds 21%/26%/31% True DMG. The Ultimate makes the zone permanent. HSR-base Basic, Demiurge summon/Ultimate-once-per-battle and the source's off-field-only talent wording are not fully modelled.",
       slots: {
         on: {
-          empowerment: "Golden Epic: Golden Blood characters gain 1/2/99 stacks by Cyrene star. Eleven of the twelve table rows are wired to their kits (Castorice, Hysilens, Trailblazer, Anaxa, Phainon, Cerydra, Evernight, Tribbie, Hyacine, Dan Heng and Aglaea); Cipher's recorded-damage row remains pending because her 1-cost kit is generic. Cyrene starts with 9/9/27 Remembrance; the first Ultimate activates all off-field Ultimates. Skill gains 3 Remembrance and opens a 2-turn Paradise zone; while active, every damage instance adds 21%/26%/31% True DMG. Ultimate makes the Zone permanent.",
+          empowerment: "Golden Epic: Golden Blood characters gain 1/2/99 stacks by Cyrene star. All twelve table rows are wired, including Cipher's recorded-damage/Old-Patron row. Cipher's own 1-cost base kit remains generic. Cyrene starts with 9/9/27 Remembrance; the first Ultimate activates all off-field Ultimates. Skill gains 3 Remembrance and opens a 2-turn Paradise zone; while active, every damage instance adds 21%/26%/31% True DMG. Ultimate makes the Zone permanent.",
           abilities: [
             { slot: "Basic", name: "Reunion at First Sight", text: "HSR-base: deals 100% ATK Ice DMG to one enemy." },
             { slot: "Skill", name: "Bloom, Paradise of Future Rebirth", text: "Gains 3 Remembrance and opens a 2-turn Paradise zone. While active, every squad damage instance deals extra True DMG equal to 21%/26%/31% of that instance." },
             { slot: "Ultimate", name: "Verse · Vow ∞", text: "Costs 24 Remembrance. On the first use, activates every off-field ally's Ultimate and makes the Paradise zone permanent. HSR-base Ultimate; Demiurge summon is not modelled." },
-            { slot: "Talent", name: "Golden Epic", text: "All Golden Blood characters gain 1/2/99 Golden Epic stacks by Cyrene star. Eleven of the twelve table rows are applied as kit-specific modifiers (Castorice, Hysilens, Trailblazer, Anaxa, Phainon, Cerydra, Evernight, Tribbie, Hyacine, Dan Heng and Aglaea); Cipher's recorded-damage row remains pending. Cyrene starts with 9/9/27 Remembrance." }
+            { slot: "Talent", name: "Golden Epic", text: "All Golden Blood characters gain 1/2/99 Golden Epic stacks by Cyrene star. All twelve table rows are applied, including Cipher's recorded-damage/Old-Patron row. Cyrene starts with 9/9/27 Remembrance." }
           ]
         }
       }

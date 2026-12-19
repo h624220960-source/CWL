@@ -839,6 +839,9 @@
     this.allyDefeated = false;
     this.divination = options.divination || {};
     this.goldenEpicStacks = 0;
+    this.goldenCipherUid = null;
+    this.goldenCipherOldPatronUid = null;
+    this.goldenCipherRecorded = 0;
     this.runSpdBonus = options.runSpdBonus || 0;
     this.bronyaForm = options.bronyaForm || "belobog";
     this.actionCount = 0;
@@ -7873,6 +7876,8 @@
       bonusGold: this.bonusGold,
       allyDefeated: this.allyDefeated,
       goldenEpicStacks: this.goldenEpicStacks,
+      goldenCipherRecorded: this.goldenCipherRecorded,
+      goldenCipherOldPatronUid: this.goldenCipherOldPatronUid,
       sp: this.sp,
       maxSp: this.maxSp,
       punchline: this.punchline,
