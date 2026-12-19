@@ -183,6 +183,9 @@
     if (unit.characterId === "anaxa") {
       return "5+ Weaknesses = Exposure";
     }
+    if (unit.characterId === "cerydra") {
+      return "Charge " + (unit.cerydraCharge || 0) + "/10";
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +
@@ -597,6 +600,9 @@
     }
     if (characterId === "himekonova") {
       return "Navigator's Banner · Squad +100%/150%/200% DMG · Self extra";
+    }
+    if (characterId === "cerydra") {
+      return "Grant Merit · +1/2/3 Charge · Nobility at 6";
     }
     if (characterId === "acheron") {
       if (actionId === "basic") {

@@ -45,6 +45,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Engine support for `dotApplied`, Acheron's `acheronSkill`/`acheronUltimate`, and the separate Abyss damage scale.
 - Himeko • Nova as a flagged partial 3-cost template: Navigator's Banner squad/self DMG buff only; Assist Skills, Starblazer and full base kit absent.
 - Engine support for optional Basic/Ultimate actions and the targetless `himekoNovaSkill`.
+- Cerydra as a flagged 3-cost both-position skill-only support: Merit/Nobility, 10-point Charge, 奇袭 Skill/Basic copying, SP restore, extra Wind damage, off-field CRIT stats.
+- Engine support for `cerydraSkill`, `pickCerydraAlly`, `tryUpgradeCerydraTitle`, `cerydraCharge` state/UI and the Cerydra hooks.
 
 ### Changed
 
@@ -77,6 +79,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Sunday's on-field section omits a Skill; the off-field Skill and HSR Basic are used for both positions. Ally targets are auto-selected instead of player-chosen. Blessed/Grace use 3-turn holder statuses instead of decrementing on Sunday's turn; the off-field DMG buff shares that duration. Energy 65/130 and the 30-Energy Skill are HSR base.
 - Acheron's zero-sum page is 施工中 and lists only 飞雷紫/trace; Basic/Skill/Ultimate, Slashed Dream, Crimson Knot and the 9-stack requirement are HSR base. The multi-hit Ultimate is simplified to one hit per enemy; 飞雷紫/Crimson Knot application is throttled; The Abyss is a separate 115%/160% damage scale counting off-field Nihility allies.
 - Himeko • Nova is a flagged partial template. The Assist Skill system, Starblazer/Territory, Navigator bond, full HSR base kit and any Basic/Ultimate are not implemented; skill SP cost is 0 because the template has no Basic.
+- Cerydra is a flagged partial template: no Basic/Ultimate, auto-targeted Skill, 奇袭 effect inferred from HSR base plus the zero-sum Basic-trigger clause. RES PEN is approximated as `dmgPct`, Skill CRIT DMG as general CRIT DMG, and the Nobility control cleanse is omitted. The front group's 荣光属于凯撒 effects are applied in both positions; off-field CRIT/SP values may make off-field stronger than the raw front section.
 
 ## 2026-12-18
 

@@ -2760,6 +2760,249 @@ function runAutoBattle(options) {
     "Himeko • Nova should receive both the squad buff and its extra self buff");
 })();
 
+(function testCerydraChargeAndNobility() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "cerydra", position: "on" },
+      { id: "drratio", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 101,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var cerydra = battle.players.filter(function (player) {
+    return player.characterId === "cerydra";
+  })[0];
+  var ratio = battle.players.filter(function (player) {
+    return player.characterId === "drratio";
+  })[0];
+  battle.waitingForPlayer = cerydra;
+  var stateCerydra = battle.getState().units.filter(function (unit) {
+    return unit.uid === cerydra.uid;
+  })[0];
+  assert(stateCerydra.hasUltimate === false,
+    "Cerydra should have no Ultimate/Energy bar in this template");
+  var actions = battle.getAvailableActions();
+  assert(actions.length === 1 && actions[0].id === "skill" &&
+    actions[0].needsTarget === false,
+    "Cerydra should expose only the auto-targeted Skill");
+  battle.sp = battle.maxSp;
+  battle.useSkill(cerydra, null);
+  assert.strictEqual(cerydra.cerydraCharge, 1,
+    "The first Skill should grant 1 Charge");
+  assert.strictEqual(battle.getStatus(ratio, "cerydra_merit").data.atkFlat,
+    117, "Merit should grant 18% of Cerydra's ATK at 1 star");
+  battle.useSkill(cerydra, null);
+  assert.strictEqual(cerydra.cerydraCharge, 3,
+    "A repeat Skill should grant 1 base + 1 extra Charge at 1 star");
+  battle.useSkill(cerydra, null);
+  assert.strictEqual(cerydra.cerydraCharge, 5,
+    "Charge should continue accumulating on the same Merit target");
+  battle.useSkill(cerydra, null);
+  assert.strictEqual(cerydra.cerydraCharge, 7,
+    "The fourth Skill should cross the 6-Charge threshold");
+  var title = battle.getStatus(ratio, "cerydra_title");
+  assert(title && Math.abs(title.data.critDmg - 0.63) < 0.001 &&
+    Math.abs(title.data.dmgPct - 0.095) < 0.001,
+    "Nobility should grant +63% Skill CRIT DMG and the 9.5% RES approximation on-field");
+})();
+
+(function testCerydraAssaultCopy() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "cerydra", position: "on" },
+      { id: "drratio", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 102,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var cerydra = battle.players.filter(function (player) {
+    return player.characterId === "cerydra";
+  })[0];
+  var ratio = battle.players.filter(function (player) {
+    return player.characterId === "drratio";
+  })[0];
+  var enemy = battle.enemies[0];
+  battle.sp = battle.maxSp;
+  for (var i = 0; i < 4; i++) {
+    battle.useSkill(cerydra, null);
+  }
+  assert.strictEqual(cerydra.cerydraCharge, 7,
+    "Setup should leave Cerydra at 7 Charge");
+  assert(battle.getStatus(ratio, "cerydra_title"),
+    "Setup should give Dr. Ratio Nobility");
+  var hitsBefore = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === ratio.uid;
+  }).length;
+  battle.emit("allyAction", {
+    actor: ratio,
+    actionId: "skill",
+    target: enemy
+  });
+  var hitsAfter = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === ratio.uid;
+  }).length;
+  assert(hitsAfter > hitsBefore,
+    "奇袭 should cast the Nobility holder's Skill again");
+  assert(!battle.getStatus(ratio, "cerydra_title"),
+    "奇袭 should revert Nobility to Merit");
+  assert(battle.getStatus(ratio, "cerydra_merit"),
+    "The Merit status should remain after Nobility reverts");
+  assert.strictEqual(cerydra.cerydraCharge, 2,
+    "奇袭 should gain 1 Charge from the action, then consume 6");
+})();
+
+(function testCerydraExtraDamageAndSp() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "cerydra", position: "on" },
+      { id: "drratio", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 103,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var cerydra = battle.players.filter(function (player) {
+    return player.characterId === "cerydra";
+  })[0];
+  var ratio = battle.players.filter(function (player) {
+    return player.characterId === "drratio";
+  })[0];
+  var enemy = battle.enemies[0];
+  battle.sp = battle.maxSp;
+  battle.useSkill(cerydra, null);
+  assert(battle.getStatus(ratio, "cerydra_merit"),
+    "The Skill should mark Dr. Ratio with Merit");
+  var cerydraHitsBefore = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === cerydra.uid;
+  }).length;
+  battle.emit("afterHit", {
+    attacker: ratio,
+    target: enemy,
+    amount: 1,
+    hit: { amount: 1 },
+    wasBroken: false
+  });
+  var cerydraHitsAfter = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === cerydra.uid;
+  }).length;
+  assert(cerydraHitsAfter > cerydraHitsBefore,
+    "A Merit holder's attack should trigger Cerydra's additional Wind damage");
+
+  battle.sp = 0;
+  battle.emit("turnStart", { unit: cerydra });
+  assert.strictEqual(battle.sp, 1,
+    "On-field Cerydra should restore 1 SP at her turn start at 1 star");
+
+  var offFieldBattle = Combat.createBattle({
+    roster: [
+      { id: "cerydra", position: "off" },
+      { id: "drratio", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 104,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var offCerydra = offFieldBattle.players.filter(function (player) {
+    return player.characterId === "cerydra";
+  })[0];
+  offFieldBattle.sp = 0;
+  offFieldBattle.emit("allyAction", {
+    actor: offCerydra,
+    actionId: "skill",
+    target: offFieldBattle.enemies[0]
+  });
+  assert.strictEqual(offFieldBattle.sp, 1,
+    "Off-field Cerydra should restore 1 SP after acting at 1 star");
+  assert(offFieldBattle.getStatus(offCerydra, "cerydra_off_crit"),
+    "Off-field Cerydra should have her CRIT stat status");
+})();
+
+(function testCerydraTargetChangeAndBasicCopy() {
+  var resetBattle = Combat.createBattle({
+    roster: [
+      { id: "cerydra", position: "on" },
+      { id: "drratio", position: "on" },
+      { id: "kafka", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 105,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var resetCerydra = resetBattle.players.filter(function (player) {
+    return player.characterId === "cerydra";
+  })[0];
+  var resetRatio = resetBattle.players.filter(function (player) {
+    return player.characterId === "drratio";
+  })[0];
+  var kafka = resetBattle.players.filter(function (player) {
+    return player.characterId === "kafka";
+  })[0];
+  resetCerydra.cerydraCharge = 5;
+  resetBattle.applyStatus(kafka, {
+    id: "cerydra_merit",
+    name: "Merit",
+    kind: "buff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: null,
+    data: { atkFlat: 10 }
+  });
+  resetBattle.sp = resetBattle.maxSp;
+  resetBattle.useSkill(resetCerydra, null);
+  assert(!resetBattle.getStatus(kafka, "cerydra_merit"),
+    "Changing the Merit target should clear the old target's Merit");
+  assert(resetBattle.getStatus(resetRatio, "cerydra_merit"),
+    "The new target should receive Merit");
+  assert.strictEqual(resetCerydra.cerydraCharge, 1,
+    "Changing the Merit target should reset Charge before granting the new Skill's Charge");
+
+  var basicBattle = Combat.createBattle({
+    roster: [
+      { id: "cerydra", position: "on" },
+      { id: "qingque", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 106,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var basicCerydra = basicBattle.players.filter(function (player) {
+    return player.characterId === "cerydra";
+  })[0];
+  var qingque = basicBattle.players.filter(function (player) {
+    return player.characterId === "qingque";
+  })[0];
+  var basicEnemy = basicBattle.enemies[0];
+  basicBattle.sp = basicBattle.maxSp;
+  for (var i = 0; i < 4; i++) {
+    basicBattle.useSkill(basicCerydra, null);
+  }
+  assert(basicBattle.getStatus(qingque, "cerydra_title"),
+    "Setup should give Qingque Nobility");
+  var basicHitsBefore = basicBattle.damageEvents.filter(function (event) {
+    return event.sourceUid === qingque.uid;
+  }).length;
+  basicBattle.emit("allyAction", {
+    actor: qingque,
+    actionId: "basic",
+    target: basicEnemy
+  });
+  var basicHitsAfter = basicBattle.damageEvents.filter(function (event) {
+    return event.sourceUid === qingque.uid;
+  }).length;
+  assert(basicHitsAfter > basicHitsBefore,
+    "A Skill Points bond original member with Nobility should copy their Basic");
+  assert.strictEqual(basicCerydra.cerydraCharge, 2,
+    "The Basic copy should also gain 1 Charge and consume 6");
+})();
+
 console.log("Combat tests passed.");
 
 

@@ -900,6 +900,63 @@
     return candidates[0] || null;
   };
 
+  Battle.prototype.pickCerydraAlly = function (unit) {
+    var front = this.getFrontlinePlayers().filter(function (player) {
+      return !player.passive;
+    });
+    if (!front.length) {
+      front = this.getFrontlinePlayers();
+    }
+    if (!front.length) {
+      return null;
+    }
+    var merit = front.filter(function (player) {
+      return this.hasStatus(player, "cerydra_merit") ||
+        this.hasStatus(player, "cerydra_title");
+    }, this)[0];
+    if (merit) {
+      return merit;
+    }
+    return this.pickSundayAlly(unit);
+  };
+
+  Battle.prototype.tryUpgradeCerydraTitle = function (unit) {
+    if (!unit || !unit.alive) {
+      return null;
+    }
+    var threshold = (unit.kit.talent && unit.kit.talent.upgradeThreshold) || 6;
+    if ((unit.cerydraCharge || 0) < threshold) {
+      return null;
+    }
+    var holder = this.players.filter(function (player) {
+      return player.alive &&
+        (this.hasStatus(player, "cerydra_merit") ||
+          this.hasStatus(player, "cerydra_title"));
+    }, this)[0];
+    if (!holder) {
+      return null;
+    }
+    if (this.hasStatus(holder, "cerydra_title")) {
+      return holder;
+    }
+    var skill = unit.kit.skill;
+    this.applyStatus(holder, {
+      id: "cerydra_title",
+      name: "Nobility",
+      kind: "buff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: null,
+      sourceUid: unit.uid,
+      data: {
+        critDmg: byStar(skill.titleCritDmgByStar, unit.star, 0),
+        dmgPct: byStar(skill.titleDmgPctByStar, unit.star, 0)
+      }
+    });
+    this.writeLog(holder.name + " is elevated to Nobility.");
+    return holder;
+  };
+
   Battle.prototype.countDebuffs = function (target) {
     if (!target) {
       return 0;
@@ -2349,7 +2406,7 @@
         id: "skill",
         name: skillName,
         available: canPaySkill,
-        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill", "himekoNovaSkill"].indexOf(skill.type) === -1,
+        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill", "himekoNovaSkill", "cerydraSkill"].indexOf(skill.type) === -1,
         reason: skillReason
       });
     }
@@ -3473,6 +3530,53 @@
     this.writeLog(unit.name + " raises the Navigator's Banner.");
   };
 
+  Battle.prototype.useCerydraSkill = function (unit, skill, spCost, freeSkill) {
+    var target = this.pickCerydraAlly(unit);
+    if (!target) {
+      return;
+    }
+    var self = this;
+    this.spendSkillPoints(unit, spCost);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 0);
+    }
+    this.writeLog(unit.name + " grants Merit to " + target.name + ".");
+    var targetHasMerit = this.hasStatus(target, "cerydra_merit") ||
+      this.hasStatus(target, "cerydra_title");
+    var meritOthers = this.players.filter(function (player) {
+      return player.uid !== target.uid &&
+        (self.hasStatus(player, "cerydra_merit") ||
+          self.hasStatus(player, "cerydra_title"));
+    });
+    if (!targetHasMerit || meritOthers.length) {
+      this.players.forEach(function (player) {
+        self.removeStatus(player, "cerydra_merit");
+        self.removeStatus(player, "cerydra_title");
+      });
+      unit.cerydraCharge = 0;
+    }
+    var atkFlat = this.getAtk(unit) *
+      byStar(skill.meritAtkPctByStar, unit.star, 0);
+    this.applyStatus(target, {
+      id: "cerydra_merit",
+      name: "Merit",
+      kind: "buff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: null,
+      sourceUid: unit.uid,
+      data: { atkFlat: atkFlat }
+    });
+    var baseCharge = skill.chargeGain || 1;
+    var extraCharge = targetHasMerit
+      ? byStar(skill.repeatChargeByStar, unit.star, 0)
+      : 0;
+    var maxCharge = (unit.kit.talent && unit.kit.talent.maxCharge) || 10;
+    unit.cerydraCharge = Math.min(maxCharge,
+      (unit.cerydraCharge || 0) + baseCharge + extraCharge);
+    this.tryUpgradeCerydraTitle(unit);
+  };
+
   Battle.prototype.useSkill = function (unit, target, options) {
     var skill = unit.kit.skill;
     var freeSkill = !!(options && options.free);
@@ -3481,6 +3585,11 @@
       : (skill.spCost || 0);
     if (freeSkill) {
       spCost = 0;
+    }
+
+    if (skill.type === "cerydraSkill") {
+      this.useCerydraSkill(unit, skill, spCost, freeSkill);
+      return;
     }
 
     if (skill.type === "himekoNovaSkill") {
@@ -4515,6 +4624,7 @@
             : undefined,
           ashveilCharge: isPlayer ? (unit.ashveilCharge || 0) : undefined,
           himekoCharge: isPlayer ? (unit.himekoCharge || 0) : undefined,
+          cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,
           saberOverflow: isPlayer ? (unit.saberOverflow || 0) : undefined,

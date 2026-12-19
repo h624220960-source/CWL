@@ -1091,6 +1091,156 @@
     };
   }
 
+  function cerydraKit(position) {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+
+    var offField = position === "off";
+    var targetlessTypes = [
+      "buff", "shield", "heal", "summon", "tiles", "bondmateShield",
+      "sundaySkill", "himekoNovaSkill", "cerydraSkill"
+    ];
+    return {
+      initials: "CE",
+      role: "buffer",
+      skillOnly: true,
+      autoOffField: true,
+      offFieldSpeedByStar: [2, 2.5, 3],
+      skill: {
+        name: "升变，士皆可帅",
+        type: "cerydraSkill",
+        spCost: 1,
+        offFieldSpCost: 0,
+        energyGain: 0,
+        chargeGain: 1,
+        repeatChargeByStar: [1, 2, 3],
+        meritAtkPctByStar: [0.18, 0.24, 0.30],
+        titleCritDmgByStar: offField
+          ? [0.72, 0.96, 1.20]
+          : [0.63, 0.84, 1.05],
+        titleDmgPctByStar: offField
+          ? [0.10, 0.10, 0.10]
+          : [0.095, 0.095, 0.095]
+      },
+      talent: {
+        maxCharge: 10,
+        upgradeThreshold: 6,
+        assaultCost: 6,
+        extraDmgByStar: [1.20, 1.80, 3.60],
+        spRestoreOnByStar: [1, 1, 2],
+        spRestoreOffByStar: [1, 2, 4],
+        offCritRate: 1.0,
+        offCritDmgByStar: [3.60, 4.00, 4.40]
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          self.cerydraCharge = self.cerydraCharge || 0;
+          if (offField) {
+            ctx.battle.applyStatus(self, {
+              id: "cerydra_off_crit",
+              name: "Sovereign's Poise",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: self.uid,
+              data: {
+                critRate: self.kit.talent.offCritRate || 1.0,
+                critDmg: starValue(self.kit.talent.offCritDmgByStar, self)
+              }
+            });
+          }
+        },
+        turnStart: function (ctx) {
+          var self = ctx.self;
+          if (self.position !== "on" || !ctx.unit ||
+              ctx.unit.uid !== self.uid) {
+            return;
+          }
+          var amount = starValue(self.kit.talent.spRestoreOnByStar, self);
+          ctx.battle.sp = Math.min(ctx.battle.maxSp, ctx.battle.sp + amount);
+        },
+        allyAction: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive) {
+            return;
+          }
+          var actor = ctx.actor;
+          if (offField && actor && actor.uid === self.uid) {
+            var spAmount = starValue(self.kit.talent.spRestoreOffByStar, self);
+            ctx.battle.sp = Math.min(ctx.battle.maxSp,
+              ctx.battle.sp + spAmount);
+          }
+          if (!actor || (ctx.actionId !== "basic" && ctx.actionId !== "skill")) {
+            return;
+          }
+          var battle = ctx.battle;
+          var target = ctx.target;
+          var enemyTargeted = actionIdIsEnemyTargeted(actor, ctx.actionId);
+          var basicCopyAllowed = ctx.actionId === "basic" && actor.bonds &&
+            actor.bonds.indexOf("Skill Points") !== -1;
+          var copyAllowed = ctx.actionId === "skill"
+            ? enemyTargeted
+            : (ctx.actionId === "basic" && enemyTargeted && basicCopyAllowed);
+          var hadTitle = battle.hasStatus(actor, "cerydra_title");
+          var hasMerit = battle.hasStatus(actor, "cerydra_merit") || hadTitle;
+          if (!hasMerit) {
+            return;
+          }
+          var maxCharge = self.kit.talent.maxCharge || 10;
+          self.cerydraCharge = Math.min(maxCharge,
+            (self.cerydraCharge || 0) + 1);
+          battle.tryUpgradeCerydraTitle(self);
+          if (!self.cerydraAssaultGuard && hadTitle && copyAllowed &&
+              target && target.side === "enemy" && target.alive) {
+            self.cerydraAssaultGuard = true;
+            battle.writeLog(self.name + " triggers an Assist attack (奇袭).");
+            if (ctx.actionId === "skill") {
+              battle.useSkill(actor, target, { free: true });
+            } else {
+              battle.useBasic(actor, target);
+            }
+            self.cerydraAssaultGuard = false;
+            self.cerydraCharge = Math.max(0,
+              (self.cerydraCharge || 0) - (self.kit.talent.assaultCost || 6));
+            battle.removeStatus(actor, "cerydra_title");
+          }
+        },
+        afterHit: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.attacker || !ctx.target ||
+              self.cerydraAssaultGuard || self.cerydraExtraGuard ||
+              self.cerydraExtraAction === ctx.battle.actionCount) {
+            return;
+          }
+          if (!ctx.battle.hasStatus(ctx.attacker, "cerydra_merit") &&
+              !ctx.battle.hasStatus(ctx.attacker, "cerydra_title")) {
+            return;
+          }
+          self.cerydraExtraAction = ctx.battle.actionCount;
+          self.cerydraExtraGuard = true;
+          ctx.battle.hitEnemy(self, ctx.target,
+            starValue(self.kit.talent.extraDmgByStar, self), 0, false);
+          self.cerydraExtraGuard = false;
+        }
+      }
+    };
+
+    function actionIdIsEnemyTargeted(actor, actionId) {
+      if (actionId === "basic") {
+        return true;
+      }
+      if (actionId !== "skill") {
+        return false;
+      }
+      var skill = actor.kit.skill;
+      return !!(skill && targetlessTypes.indexOf(skill.type) === -1);
+    }
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -3584,6 +3734,36 @@
           abilities: [
             { slot: "Skill", name: "升起领航的烽火", text: "Restores all Assist Skill uses (not modelled), then grants Navigator's Banner for 3 turns: squad DMG +100%/150%/200% and Himeko • Nova an additional +100%/150%/200% DMG. Each turn restores 1 Assist Skill use (not modelled)." },
             { slot: "Talent", name: "银轨同行", text: "Off-field Express Cohort characters can also use Assist Skills while acting. This Assist Skill system is not implemented in the current remake." }
+          ]
+        }
+      }
+    },
+    {
+      id: "cerydra",
+      name: "Cerydra",
+      cost: 3,
+      element: "Wind",
+      path: "Harmony",
+      position: "both",
+      bonds: ["Night Demigod", "Skill Points"],
+      stats: { hp: 1200, atk: 650, def: 450, spd: 105 },
+      combat: { on: cerydraKit("on"), off: cerydraKit("off") },
+      note: "Both positions. The zero-sum page lists only Skill and Talents; Basic/Ultimate are HSR base and are not implemented, so this is a skill-only template. The Skill auto-targets the current Merit/Nobility holder, otherwise a front-line ally (pickSundayAlly). Merit is unique to the latest target; changing target clears Merit/Nobility and resets Charge to 0. Charge upgrades to Nobility at 6, including from a holder's Basic/Skill. 奇袭 copies the holder's enemy-targeted Skill, or a Skill Points bond original member's enemy-targeted Basic, once; it is free, does not re-trigger, and Cerydra's extra damage is suppressed during the copy. After 奇袭 it consumes 6 Charge and reverts Nobility to Merit. HSR's 奇袭 effect is inferred from the base kit plus the zero-sum Basic-trigger clause; the 入画-only extensions are not used. RES PEN is approximated as +DMG%, Skill CRIT DMG as general CRIT DMG, and control-debuff cleanse on Nobility is omitted. The front group omits 荣光属于凯撒; its Merit/Charge/extra-damage effects are applied in both positions for consistency. On-field SP cost is 1, off-field 0; on-field turn start restores 1/1/2 SP, off-field after-action restores 1/2/4 SP. Off-field CRIT Rate +100% and CRIT DMG +360%/400%/440% are applied; the front template does not receive them. Off-field CRIT stats and SP restore may make her stronger off-field than the raw front section.",
+      slots: {
+        on: {
+          empowerment: "Levée en Masse: The Skill grants Merit to a front-line ally. Merit gives ATK +18%/24%/30% of Cerydra's ATK. If the target already has Merit, the Skill grants an extra 1/2/3 Charge; Charge reaches 6 -> Nobility (Skill CRIT DMG +63%/84%/105%, All-Type RES PEN +9.5%, counts as Merit). A Nobility holder's enemy-targeted Skill triggers 奇袭, which copies that Skill and then consumes 6 Charge and reverts Nobility to Merit. A Skill Points bond original member with Nobility can trigger the same on an enemy-targeted Basic. At Cerydra's turn start, restore 1/1/2 SP. Changing the Merit target clears Merit/Nobility and resets Charge to 0.",
+          abilities: [
+            { slot: "Skill", name: "升变，士皆可帅", text: "Auto-targets a front-line ally. Grants Merit (ATK +18%/24%/30% of Cerydra's ATK) and 1 Charge; if the target already had Merit, gain an extra 1/2/3 Charge. At 6 Charge, upgrade Merit to Nobility: Skill CRIT DMG +63%/84%/105% and All-Type RES PEN +9.5%, while still counting as Merit. On-field SP cost 1; off-field 0." },
+            { slot: "Talent", name: "荣光属于凯撒", text: "Merit holders gain ATK +18%/24%/30% of Cerydra's ATK. When a Merit holder uses Basic or Skill, Cerydra gains 1 Charge; when a Merit holder attacks, Cerydra deals 120%/180%/360% ATK Wind additional damage. Only the latest Merit target is valid; changing target resets Charge to 0. During 奇袭 Cerydra cannot gain Charge." },
+            { slot: "Talent", name: "君主威严", text: "On-field: at Cerydra's turn start, restore 1/1/2 SP. If a [Skill Points] bond original member has Nobility, their enemy-targeted Basic also triggers 奇袭. Off-field: CRIT Rate +100%, CRIT DMG +360%/400%/440%; after Cerydra acts, restore 1/2/4 SP. 奇袭 copies the triggering enemy-targeted Skill (or the Basic for a Skill Points original member), then consumes 6 Charge and reverts Nobility to Merit." }
+          ]
+        },
+        off: {
+          empowerment: "Levée en Masse: Off-field Cerydra acts at 200%/250%/300% Speed, grants Merit to the current front-line ally, and generates SP. Merit gives ATK +18%/24%/30% of Cerydra's ATK; Charge reaches 6 -> Nobility (Skill CRIT DMG +72%/96%/120%, All-Type RES PEN +10.0%). A Nobility holder's enemy-targeted Skill triggers 奇袭; a Skill Points bond original member with Nobility triggers it on an enemy-targeted Basic. 奇袭 copies that action, consumes 6 Charge and reverts Nobility to Merit. Changing the Merit target clears Merit/Nobility and resets Charge. Off-field Cerydra has CRIT Rate +100% and CRIT DMG +360%/400%/440%, and restores 1/2/4 SP after acting.",
+          abilities: [
+            { slot: "Skill", name: "升变，士皆可帅", text: "Auto-targets a front-line ally. Grants Merit (ATK +18%/24%/30% of Cerydra's ATK) and 1 Charge; if the target already had Merit, gain an extra 1/2/3 Charge. At 6 Charge, upgrade Merit to Nobility: Skill CRIT DMG +72%/96%/120% and All-Type RES PEN +10.0%, while still counting as Merit. Off-field SP cost 0." },
+            { slot: "Talent", name: "荣光属于凯撒", text: "Merit holders gain ATK +18%/24%/30% of Cerydra's ATK. When a Merit holder uses Basic or Skill, Cerydra gains 1 Charge; when a Merit holder attacks, Cerydra deals 120%/180%/360% ATK Wind additional damage. During 奇袭 Cerydra cannot gain Charge." },
+            { slot: "Talent", name: "君主威严", text: "Off-field: CRIT Rate +100%, CRIT DMG +360%/400%/440%; after Cerydra acts, restore 1/2/4 SP. A [Skill Points] bond original member holding Nobility may trigger 奇袭 with an enemy-targeted Basic. 奇袭 copies the triggering action, consumes 6 Charge and reverts Nobility to Merit." }
           ]
         }
       }

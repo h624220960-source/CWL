@@ -264,6 +264,15 @@ The biligame zero-sum page was fetched as raw wikitext on 2026-12-19; it is mark
 
 Used: zero-sum Skill/Talent text and Navigator's Banner values. This is a flagged partial template; the Assist Skill/Starblazer system and full HSR base kit are not implemented.
 
+## Cerydra sources
+
+The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E5%88%BB%E5%BE%8B%E5%BE%B7%E8%8F%88?action=raw — 3-cost, both positions, Night Demigod + Skill Points, Wind/Harmony. Skill 升变，士皆可帅; 荣光属于凯撒 (off-field group) and 君主威严. Off-field group has Skill CRIT DMG 72/96/120%, RES PEN 10%, CRIT Rate +100%, CRIT DMG +360/400/440%, SP restore 1/2/4; front group has SP restore 1/1/2 and Basic-trigger clause.
+- HSR Cerydra base kit for 奇袭 and omitted Basic/Ultimate: https://wiki.hoyolab.com/pc/hsr/entry/3886, https://www.icy-veins.com/honkai-star-rail/cerydra-guide-best-builds, https://www.icy-veins.com/honkai-star-rail/cerydra-guide-best-builds#1
+
+Used: zero-sum Merit/Nobility/Charge/Skill and Talent text, including off-field CRIT stats and SP restore. 奇袭 is not fully defined on the zero-sum page; its "copy the triggering Skill/Basic" behavior is inferred from the HSR base and the zero-sum Basic-trigger clause. The 入画奇航-only extensions are not used. RES PEN/crit approximations and the omitted control cleanse are documented in the combat spec and character note.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.
