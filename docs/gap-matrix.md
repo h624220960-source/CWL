@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 54 / 71 (76%) | 17 characters |
-| Authored combat kits | 37 / 71 (52%) | 34 (incl. 17 generic profiles) |
+| Roster | 55 / 71 (77%) | 16 characters |
+| Authored combat kits | 38 / 71 (54%) | 33 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -85,7 +85,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Silver Wolf LV.999 | yes | authored | Stellaron Hunters, Elation, Headliner |
 | Himeko | yes | authored | Express Cohort, Break |
 
-### 4-cost — 4 / 13 (31%)
+### 4-cost — 5 / 13 (38%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -101,7 +101,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Remembrance Trailblazer | no | — | Express Cohort, Energy |
 | Hysilens | no | — | Day Demigod, DoT |
 | Sparxie | no | — | Galactic Voyager, Elation, Skill Points |
-| Silver Wolf | no | — | — |
+| Silver Wolf | yes | authored | Stellaron Hunters, Quantum Resonance |
 
 ### 5-cost — 1 / 9 (11%)
 

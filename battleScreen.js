@@ -634,6 +634,9 @@
     if (characterId === "luocha") {
       return "Heal lowest HP% · Cleanse 1 · +1 First Aid";
     }
+    if (characterId === "silverwolf") {
+      return "Weakness + DEF/RES down · AoE · Defect";
+    }
     if (characterId === "phainon") {
       if (actionId === "basic") {
         return "50% ATK · +1 SP";

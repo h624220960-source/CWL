@@ -1792,6 +1792,94 @@
     };
   }
 
+  function silverWolfKit(position) {
+    var isOn = position === "on";
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    return {
+      initials: "SW",
+      role: "debuff",
+      skillOnly: true,
+      autoOffField: !isOn,
+      offFieldSpeedByStar: isOn ? undefined : [2, 2.5, 3],
+      skill: {
+        name: "Is Change Permitted?",
+        type: "silverWolfSkill",
+        multiplier: isOn ? 2.62 : 4.80,
+        multiplierByStar: isOn
+          ? [2.62, 3.28, 4.72]
+          : [4.80, 6.00, 8.64],
+        spCost: isOn ? 1 : 0,
+        offFieldSpCost: 0,
+        energyGain: 0,
+        toughnessDamage: 20,
+        resDmgByStar: isOn
+          ? [0.123, 0.165, 0.275]
+          : [0.13, 0.18, 0.30],
+        resTurns: 2,
+        weaknessTurns: 3,
+        defectTurns: 3,
+        weaknessChance: isOn ? 1.10 : 1.20
+      },
+      talent: {
+        defectAtkDownByStar: [0.10, 0.12, 0.15],
+        defectDefDownByStar: [0.08, 0.10, 0.12],
+        defectSpdDownByStar: [0.06, 0.07, 0.08],
+        defectDmgPctBaseByStar: [0.03, 0.06, 0.09],
+        defectDmgPctPerFreqByStar: [0.01, 0.02, 0.03],
+        globalDefDownByStar: [0.30, 0.40, 0.60]
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          var defDown = starValue(self.kit.talent.globalDefDownByStar, self);
+          ctx.battle.getLiving("enemy").forEach(function (enemy) {
+            ctx.battle.applyStatus(enemy, {
+              id: "silverwolf_global_def",
+              name: "Silver Wolf's Analysis",
+              kind: "debuff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: self.uid,
+              data: { defReduction: defDown }
+            });
+          });
+        },
+        unitDefeated: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.unit || ctx.unit.side !== "enemy") {
+            return;
+          }
+          var weakness = ctx.battle.getStatus(ctx.unit, "silverwolf_weakness");
+          if (!weakness) {
+            return;
+          }
+          var candidates = ctx.battle.getLiving("enemy").filter(function (enemy) {
+            return !ctx.battle.hasStatus(enemy, "silverwolf_weakness");
+          }).sort(function (a, b) {
+            return (b.boss ? 1 : 0) - (a.boss ? 1 : 0);
+          });
+          if (!candidates.length) {
+            return;
+          }
+          ctx.battle.applyStatus(candidates[0], {
+            id: "silverwolf_weakness",
+            name: "Silver Wolf's Weakness",
+            kind: "weakness",
+            stacks: 1,
+            maxStacks: 1,
+            turns: self.kit.skill.weaknessTurns || 3,
+            sourceUid: self.uid,
+            data: { element: weakness.data.element }
+          });
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -4467,6 +4555,36 @@
           abilities: [
             { slot: "Talent", name: "Universal Matrix of Prescience", text: "At battle start, open the Great Divination Array: front-line characters take 10%/15%/20% less damage, damage is shared evenly among living front-line allies, and team Lucky Strike DMG increases by 18%/24%/30% + 6%/8%/10% × Synchronized Frequency. Synchronized Frequency is approximated by the number of Quantum Resonance members." },
             { slot: "Talent", name: "The Dao Moves in Reverse", text: "Gain 1 Flip for every 5/3/1 enemy targets defeated (by star) or on a boss phase change, up to 3; boss phase changes are not modelled. While Fu Xuan has a Flip, players cannot be reduced below 1 HP. When a front-line ally's HP falls below 30%, consume 1 Flip and heal all front-line allies for 60%/80%/100% of their missing HP." }
+          ]
+        }
+      }
+    },
+    {
+      id: "silverwolf",
+      name: "Silver Wolf",
+      cost: 4,
+      element: "Quantum",
+      path: "Nihility",
+      position: "both",
+      bonds: ["Stellaron Hunters", "Quantum Resonance"],
+      stats: { hp: 1150, atk: 650, def: 450, spd: 110 },
+      combat: { on: silverWolfKit("on"), off: silverWolfKit("off") },
+      note: "Both positions, skill-only, no Basic, Ultimate or Energy. The zero-sum page marks Silver Wolf as an Expert Advisor; the advisor slot is not modelled, so she is a normal both-position unit. The front group lists only the Fatal Defect Talent, while the off-field group adds the 3 Defect types, global enemy DEF reduction and weakness transfer; this template applies that full package in both positions for consistency. Weakness and all-type RES base chances are deterministic. Elemental and all-type RES reductions are approximated as DMG Taken, with the elemental RES reduction only when the added weakness is new. The added weakness uses the first squad member's element. Defect types are random, last 3 turns, and Fatal Defect is computed from the number of active Defects and the squad's Quantum Resonance member count (Synchronized Frequency approximation). Weakness transfer prioritizes boss enemies.",
+      slots: {
+        on: {
+          empowerment: "Full-Scope Ban: The Skill adds the first squad member's element as a Weakness to every enemy for 3 turns, reduces all-type RES for 2 turns and deals 262%/328%/472% ATK Quantum DMG to all enemies. An added new weakness also applies a 20% elemental RES reduction. Every hit enemy receives a random Defect for 3 turns: ATK -10%/12%/15%, DEF -8%/10%/12% or SPD -6%/7%/8%. Fatal Defect increases damage taken per active Defect by 3%/6%/9% + 1%/2%/3% × Synchronized Frequency. All enemies have DEF reduced by 30%/40%/60%. Enemy defeats transfer Silver Wolf's Weakness to a living enemy without it, prioritizing bosses. Expert Advisor slot is not modelled.",
+          abilities: [
+            { slot: "Skill", name: "Is Change Permitted?", text: "Adds the first squad member's element as a Weakness to all enemies for 3 turns, reduces all-type RES by 12.3%/16.5%/27.5% for 2 turns, and deals 262%/328%/472% ATK Quantum DMG to all enemies. New Weaknesses also reduce the matching elemental RES by 20%. Each hit enemy receives 1 random Defect for 3 turns." },
+            { slot: "Talent", name: "Algorithm Flaw", text: "Each active Defect increases the enemy's DMG taken by 3%/6%/9% + 1%/2%/3% × Synchronized Frequency (Fatal Defect). When a Defect is removed, its Fatal Defect contribution disappears." },
+            { slot: "Talent", name: "Waiting for Program Response", text: "After attacking, implant 1 random Defect on each hit enemy for 3 turns. Enemies have DEF reduced by 30%/40%/60%. When an enemy with Silver Wolf's Weakness is defeated, transfer that Weakness to a living enemy without it, prioritizing bosses." }
+          ]
+        },
+        off: {
+          empowerment: "Full-Scope Ban (Off-Field): Acts at 200%/250%/300% speed. The Skill adds the first squad member's element as a Weakness to the selected enemy for 3 turns, reduces all-type RES by 13%/18%/30% for 2 turns, and deals 480%/600%/864% ATK Quantum DMG to all enemies. New Weaknesses also reduce matching elemental RES by 20%. Every hit enemy receives a random Defect for 3 turns. Fatal Defect adds 3%/6%/9% + 1%/2%/3% × Synchronized Frequency DMG Taken per active Defect. All enemies have DEF reduced by 30%/40%/60%; Weakness transfers on enemy defeat, prioritizing bosses. Expert Advisor slot is not modelled.",
+          abilities: [
+            { slot: "Skill", name: "Is Change Permitted?", text: "Adds the first squad member's element as a Weakness to the selected enemy for 3 turns, reduces all-type RES by 13%/18%/30% for 2 turns, and deals 480%/600%/864% ATK Quantum DMG to all enemies. New Weaknesses also reduce the matching elemental RES by 20%. Each hit enemy receives 1 random Defect for 3 turns." },
+            { slot: "Talent", name: "Algorithm Flaw", text: "Each active Defect increases the enemy's DMG taken by 3%/6%/9% + 1%/2%/3% × Synchronized Frequency (Fatal Defect)." },
+            { slot: "Talent", name: "Waiting for Program Response", text: "After attacking, implant 1 random Defect on each hit enemy for 3 turns: ATK -10%/12%/15%, DEF -8%/10%/12% or SPD -6%/7%/8%. Enemies have DEF reduced by 30%/40%/60%. Enemy defeats transfer Silver Wolf's Weakness to a living enemy without it, prioritizing bosses." }
           ]
         }
       }

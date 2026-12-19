@@ -35,7 +35,7 @@ Numeric effects that the snapshot does not contain are marked `placeholder`. Cha
 - `style.css` — styles
 - `data/cw-4.6.js` — canonical dataset: Bonds, equipment, enemies, run tables, Strategies, Environments
 - `script.js` — username, mode selection and Itinerary codex
-- `characters.js` — character kit data (54 implemented)
+- `characters.js` — character kit data (55 implemented)
 - `combat.js` — headless combat engine (On/Off-Field, Bonds, equipment, stars, enemies)
 - `run.js` — headless run engine (economy, shop, merge, deployment, nodes, rating)
 - `battleScreen.js` — combat rendering, sandbox and run battles
@@ -85,8 +85,8 @@ This section is the forward plan. It was written after an audit of the repositor
 
 | Area | Defined in data | Implemented / wired | Still to do |
 | --- | --- | --- | --- |
-| Roster | 71 characters (`costRoster`) | 54 in `characters.js` | 17 missing: 0 two-cost, 0 three-cost, 9 four-cost, 8 five-cost |
-| Combat kits | 71 need authored kits | 37 authored (Firefly, Aglaea, Feixiao, Qingque, Yao Guang, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh, Seele, Natasha, Jingliu, Himeko, Saber, Anaxa, Dr. Ratio, Sunday, Acheron, Himeko • Nova, Cerydra, Fugue, Silver Wolf LV.999, Phainon, Luocha, Yanqing, Gepard, Fu Xuan) | 34: 17 new characters plus 17 existing characters on the generic profile |
+| Roster | 71 characters (`costRoster`) | 55 in `characters.js` | 16 missing: 0 two-cost, 0 three-cost, 8 four-cost, 8 five-cost |
+| Combat kits | 71 need authored kits | 38 authored (Firefly, Aglaea, Feixiao, Qingque, Yao Guang, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh, Seele, Natasha, Jingliu, Himeko, Saber, Anaxa, Dr. Ratio, Sunday, Acheron, Himeko • Nova, Cerydra, Fugue, Silver Wolf LV.999, Phainon, Luocha, Yanqing, Gepard, Fu Xuan, Silver Wolf) | 33: 16 new characters plus 17 existing characters on the generic profile |
 | Bonds | 25 regular + 4 independent | 8 wired (Day Demigod, Cosmic Scholar, Break, Follow-Up ATK, Energy, DoT, Heal, Shield) | 17 regular bonds and all 4 independent bonds |
 | Investment Strategies | 40 | 4 have run/combat effects | 36 |
 | Investment Environments | 17 | 8 have run/combat effects | 9, including the Age environments and Expert Advisor unlock environments |
@@ -113,7 +113,7 @@ The project has two finish lines, and the roadmap respects both:
 | 0. Stabilise | Clean baseline | Review and commit the working-tree changes; correct stale README/CHANGELOG dates; add this roadmap link to the changelog | Clean tree, all tests pass |
 | 1. Data ledger | Make every gap explicit | Add `docs/gap-matrix.md` with one row per character, bond, strategy, environment, equipment and enemy; mark provenance and missing mechanics; extend `tools/validate-data.js` to enforce provenance and member-name consistency | Every data entry has a status; validator refuses incomplete entries |
 | 2. Engine core | Stop hand-coding one-offs | Extract a combat event/status framework (`onBattleStart`, `onTurnStart`, `onAttack`, `onHit`, `onBreak`, `onUltimate`, `onDeath`, `onAllyAction`); add status stacks, marks, shields, DoT, countdowns, summons/memosprites and a follow-up queue; keep deterministic seeded RNG; add golden-log regression tests | Old 9 kits still behave identically; new effects can be declared in data instead of bespoke branches |
-| 3. Roster | 71/71 characters | Author kits and combat profiles in cost order: all 2-cost roster additions are complete (Tribbie still has the generic profile); the 3-cost tier is complete (several partial templates); 4-cost (9 left), 5-cost (8), then upgrade the remaining 17 generic-profile units to authored kits; batch 1-3 characters per change with tests | Character Lab shows all 71; `validate-data` reports 71 authored kits; every kit has a combat test |
+| 3. Roster | 71/71 characters | Author kits and combat profiles in cost order: all 2-cost roster additions are complete (Tribbie still has the generic profile); the 3-cost tier is complete (several partial templates); 4-cost (8 left), 5-cost (8), then upgrade the remaining 17 generic-profile units to authored kits; batch 1-3 characters per change with tests | Character Lab shows all 71; `validate-data` reports 71 authored kits; every kit has a combat test |
 | 4. Bonds and investments | Close the synergy layer | Wire the 17 missing Bonds and 4 independent Bonds; implement the remaining 36 Strategies and 9 Environments; build the shared modifier pipeline (stat, economy, shop, reward, difficulty) | Every listed Bond/Strategy/Environment has an effect; run tests cover activation and stacking |
 | 5. Equipment | Complete the item layer | Advanced synthesis (2 basic -> advanced), privileged upgrade, Emblem crafting (gems + basic), Gems, Wealth Gem, consumables (Wrench, Furnace, Projector, Good Fortune Token, Privilege Card), recommended-gear hints, 3-slot UI | All items obtainable and usable in a run; gear state survives merge/swap |
 | 6. Run and meta | Beyond the slice | Overclock Gambit configuration and shorter node set; rank ladder A0-A8 and difficulty scaling; Expert Advisor unlock path and store integration; boss pool; localStorage run save/resume and export/import; run history | Player can choose Standard vs Overclock, climb ranks, save and resume, and unlock an Expert Advisor |
@@ -122,7 +122,7 @@ The project has two finish lines, and the roadmap respects both:
 
 ### Effort estimate
 
-Estimates assume one coding agent plus a human reviewing and making design calls. "Tokens" means total model throughput (reasoning, file reads, edits, test cycles, retries), not the size of one context window. Baseline repository is about 14,600 lines / ~122k tokens of source and docs; 37 of 54 characters currently have authored kits, so the estimate is anchored to the measured cost of the existing slice.
+Estimates assume one coding agent plus a human reviewing and making design calls. "Tokens" means total model throughput (reasoning, file reads, edits, test cycles, retries), not the size of one context window. Baseline repository is about 14,600 lines / ~122k tokens of source and docs; 38 of 55 characters currently have authored kits, so the estimate is anchored to the measured cost of the existing slice.
 
 | Phase | Tokens (LLM total) | Agent wall-clock | Human review |
 | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ That is roughly 4-7 weeks of full-time work, or 10-16 weeks at 20 h/week, assumi
 1. Commit the current working-tree changes after one manual play-through of drag/swap/sell.
 2. Write `docs/gap-matrix.md` with statuses for all 71 characters, 29 Bonds, 40 Strategies, 17 Environments, equipment and enemies.
 3. Build the event/status framework in `combat.js` with tests against the existing 9 kits.
-4. 4-cost tier in progress: Luocha, Yanqing, Gepard and Fu Xuan are done. Remaining: Robin, Boothill, The Herta, Castorice, Evernight, Remembrance Trailblazer, Hysilens, Sparxie and Silver Wolf.
+4. 4-cost tier in progress: Luocha, Yanqing, Gepard, Fu Xuan and Silver Wolf are done. Remaining: Robin, Boothill, The Herta, Castorice, Evernight, Remembrance Trailblazer, Hysilens and Sparxie.
 5. Wire the remaining Bonds as their member characters land, one Bond per change.
 
 ### Progress
@@ -187,6 +187,7 @@ That is roughly 4-7 weeks of full-time work, or 10-16 weeks at 20 h/week, assumi
 - 2026-12-19: Yanqing added as a 4-cost off-field Ice DPS with a freezing Skill, 140-Energy all-target Ultimate, Soulsteel Sync CRIT buffs and Energy gain when other allies apply debuffs.
 - 2026-12-19: Gepard added as a 4-cost passive on-field tank with battle-start front-line shields, enemy-attack Charge, a 4-Charge all-enemy counter and shield-over-Max-HP ATK amplification.
 - 2026-12-19: Fu Xuan added as a 4-cost passive off-field support with equal damage sharing, team Lucky Strike DMG, Flip-based lethal protection and low-HP group healing.
+- 2026-12-19: Silver Wolf added as a 4-cost both-position debuffer with Weakness implant, RES reduction, random Defects, Fatal Defect damage amplification, global DEF reduction and Weakness transfer.
 
 ### Working conventions
 

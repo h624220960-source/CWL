@@ -1352,6 +1352,28 @@
     var baitDefReduction = target.side === "enemy" ? this.getBaitDefReduction() : 0;
     var defReduction = clamp(sumStatusData(target, "defReduction") + baitDefReduction, 0, 0.9);
     var dmgTakenPct = sumStatusData(target, "dmgTakenPct");
+    if (target.side === "enemy") {
+      var defectSource = this.players.filter(function (player) {
+        return player.alive && player.kit.talent &&
+          player.kit.talent.defectDmgPctBaseByStar;
+      })[0];
+      if (defectSource) {
+        var defectCount = (target.statuses || []).filter(function (status) {
+          return status.id.indexOf("silverwolf_defect_") === 0;
+        }).length;
+        if (defectCount) {
+          var synchronizedFrequency = this.players.filter(function (player) {
+            return player.bonds && player.bonds.indexOf("Quantum Resonance") !== -1;
+          }).length;
+          var fatalPerDefect = byStar(
+            defectSource.kit.talent.defectDmgPctBaseByStar,
+            defectSource.star, 0) + byStar(
+            defectSource.kit.talent.defectDmgPctPerFreqByStar,
+            defectSource.star, 0) * synchronizedFrequency;
+          dmgTakenPct += fatalPerDefect * defectCount;
+        }
+      }
+    }
     var defIgnore = clamp(sumStatusData(attacker, "defIgnore"), 0, 0.9);
     var defense = 1000 / (1000 + this.getDef(target) * (1 - defReduction) * (1 - defIgnore));
     var elemental = target.weakness && target.weakness.indexOf(element) !== -1 ? 1.25 : 1.0;
@@ -1434,7 +1456,7 @@
 
   Battle.prototype.getAtk = function (unit) {
     if (unit.side === "enemy") {
-      return unit.base.atk;
+      return unit.base.atk * (1 + sumStatusData(unit, "atkPct"));
     }
     if (unit.side === "summon") {
       var owner = this.players.filter(function (player) {
@@ -1472,7 +1494,7 @@
 
   Battle.prototype.getSpd = function (unit) {
     if (unit.side === "enemy") {
-      return unit.base.spd;
+      return unit.base.spd * (1 + sumStatusData(unit, "spdPct"));
     }
     var flat = sumBuff(unit, "spd");
     if (unit.kit.empowerment && unit.kit.empowerment.spdPerThread) {
@@ -2580,7 +2602,7 @@
         id: "skill",
         name: skillName,
         available: canPaySkill,
-        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill", "himekoNovaSkill", "cerydraSkill", "luochaHeal"].indexOf(skill.type) === -1,
+        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill", "himekoNovaSkill", "cerydraSkill", "luochaHeal", "silverWolfSkill"].indexOf(skill.type) === -1,
         reason: skillReason
       });
     }
@@ -3841,6 +3863,107 @@
     }
   };
 
+  Battle.prototype.applySilverWolfDefect = function (unit, target, skill) {
+    if (!target || !target.alive) {
+      return;
+    }
+    var talent = unit.kit.talent;
+    var types = ["atk", "def", "spd"];
+    var type = this.rng.pick(types);
+    var values = type === "atk"
+      ? talent.defectAtkDownByStar
+      : (type === "def" ? talent.defectDefDownByStar : talent.defectSpdDownByStar);
+    var value = byStar(values, unit.star, 0);
+    var data = {};
+    if (type === "atk") {
+      data.atkPct = -value;
+    } else if (type === "def") {
+      data.defReduction = value;
+    } else {
+      data.spdPct = -value;
+    }
+    this.applyStatus(target, {
+      id: "silverwolf_defect_" + type,
+      name: "Defect: " + (type === "atk" ? "ATK Down" :
+        (type === "def" ? "DEF Down" : "SPD Down")),
+      kind: "debuff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: skill.defectTurns || 3,
+      sourceUid: unit.uid,
+      data: data
+    });
+  };
+
+  Battle.prototype.useSilverWolfSkill = function (unit, skill, target, spCost, freeSkill) {
+    var enemies = this.getLiving("enemy");
+    if (!enemies.length) {
+      return;
+    }
+    this.spendSkillPoints(unit, spCost);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 0);
+    }
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    var element = this.players.length ? this.players[0].element : unit.element;
+    var weaknessTargets = unit.position === "on"
+      ? enemies.slice()
+      : [target && target.alive ? target : enemies[0]];
+    weaknessTargets.forEach(function (enemy) {
+      if (!enemy.alive) {
+        return;
+      }
+      var hadElement = this.getDistinctWeaknesses(enemy).indexOf(element) !== -1;
+      this.removeStatus(enemy, "silverwolf_weakness");
+      this.applyStatus(enemy, {
+        id: "silverwolf_weakness",
+        name: "Silver Wolf's Weakness",
+        kind: "weakness",
+        stacks: 1,
+        maxStacks: 1,
+        turns: skill.weaknessTurns || 3,
+        sourceUid: unit.uid,
+        data: { element: element }
+      });
+      if (!hadElement) {
+        this.applyStatus(enemy, {
+          id: "silverwolf_element_res",
+          name: "Elemental Resistance Down",
+          kind: "debuff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: skill.weaknessTurns || 3,
+          sourceUid: unit.uid,
+          data: { dmgTakenPct: 0.20 }
+        });
+      }
+      this.applyStatus(enemy, {
+        id: "silverwolf_all_res",
+        name: "All-Type Resistance Down",
+        kind: "debuff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: skill.resTurns || 2,
+        sourceUid: unit.uid,
+        data: {
+          dmgTakenPct: byStar(skill.resDmgByStar, unit.star, 0)
+        }
+      });
+    }, this);
+    var multiplier = byStar(skill.multiplierByStar, unit.star, skill.multiplier || 0);
+    for (var i = 0; i < enemies.length; i++) {
+      if (enemies[i].alive) {
+        this.hitEnemy(unit, enemies[i], multiplier,
+          skill.toughnessDamage === undefined ? 20 : skill.toughnessDamage, false);
+      }
+    }
+    enemies.forEach(function (enemy) {
+      if (enemy.alive) {
+        this.applySilverWolfDefect(unit, enemy, skill);
+      }
+    }, this);
+  };
+
   Battle.prototype.useSkill = function (unit, target, options) {
     var skill = unit.kit.skill;
     var freeSkill = !!(options && options.free);
@@ -3858,6 +3981,11 @@
 
     if (skill.type === "yanqingSkill") {
       this.useYanqingSkill(unit, skill, target, spCost, freeSkill);
+      return;
+    }
+
+    if (skill.type === "silverWolfSkill") {
+      this.useSilverWolfSkill(unit, skill, target, spCost, freeSkill);
       return;
     }
 

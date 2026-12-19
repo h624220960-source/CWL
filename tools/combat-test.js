@@ -3551,6 +3551,77 @@ function runAutoBattle(options) {
     "The low-HP heal should consume exactly 1 Flip for the shared damage event");
 })();
 
+(function testSilverWolfWeaknessAndDefects() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "silverwolf", position: "on" }],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 180,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var silverWolf = battle.players[0];
+  var enemy = battle.enemies[0];
+  var other = battle.enemies[1];
+  var actions = battle.getAvailableActions();
+  assert(actions.length === 1 && actions[0].id === "skill" &&
+    actions[0].available && actions[0].needsTarget === false,
+    "Silver Wolf should expose only her targetless Skill");
+  assert(battle.getState().units[0].hasUltimate === false,
+    "Silver Wolf should have no Ultimate/Energy bar");
+  assert(battle.getStatus(enemy, "silverwolf_global_def") &&
+    Math.abs(battle.getStatus(enemy, "silverwolf_global_def").data.defReduction - 0.30) < 0.001,
+    "Silver Wolf should reduce enemy DEF by 30% at 1 star");
+  enemy.weakness = [];
+  var spBefore = battle.sp;
+  battle.performAction("skill", null, { autoStep: false });
+  assert.strictEqual(battle.sp, spBefore - 1,
+    "The on-field Skill should cost 1 Skill Point");
+  assert(battle.getDistinctWeaknesses(enemy).indexOf("Quantum") !== -1,
+    "The Skill should add the first squad member's element as a Weakness");
+  assert(battle.getStatus(enemy, "silverwolf_weakness") &&
+    battle.getStatus(enemy, "silverwolf_weakness").data.element === "Quantum",
+    "The added Weakness should use Silver Wolf's Quantum element");
+  assert(battle.getStatus(enemy, "silverwolf_all_res") &&
+    Math.abs(battle.getStatus(enemy, "silverwolf_all_res").data.dmgTakenPct - 0.123) < 0.001,
+    "The Skill should apply the front all-type RES approximation at 1 star");
+  assert(battle.getStatus(enemy, "silverwolf_element_res") &&
+    Math.abs(battle.getStatus(enemy, "silverwolf_element_res").data.dmgTakenPct - 0.20) < 0.001,
+    "A newly added Weakness should also apply the 20% elemental RES approximation");
+  var defects = enemy.statuses.filter(function (status) {
+    return status.id.indexOf("silverwolf_defect_") === 0;
+  });
+  assert(defects.length >= 1,
+    "The Skill should implant at least one Defect on each hit enemy");
+
+  enemy.statuses = enemy.statuses.filter(function (status) {
+    return status.id.indexOf("silverwolf_defect_") !== 0;
+  });
+  silverWolf.critRate = 0;
+  silverWolf.luckyRate = 0;
+  var damageWithoutDefect = battle.calculateDamage(silverWolf, enemy, 1, "Quantum").amount;
+  battle.applyStatus(enemy, {
+    id: "silverwolf_defect_atk",
+    name: "Defect: ATK Down",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 3,
+    sourceUid: silverWolf.uid,
+    data: { atkPct: -0.10 }
+  });
+  var damageWithDefect = battle.calculateDamage(silverWolf, enemy, 1, "Quantum").amount;
+  assert(damageWithDefect > damageWithoutDefect,
+    "Fatal Defect should increase damage taken for each active Defect");
+
+  battle.removeStatus(other, "silverwolf_weakness");
+  enemy.alive = false;
+  battle.emit("unitDefeated", { unit: enemy });
+  assert(other.alive, "The second enemy should remain alive for Weakness transfer");
+  var transferred = battle.getStatus(other, "silverwolf_weakness");
+  assert(transferred && transferred.data.element === "Quantum",
+    "Silver Wolf's Weakness should transfer to an enemy without it on defeat");
+})();
+
 console.log("Combat tests passed.");
 
 

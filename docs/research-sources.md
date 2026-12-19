@@ -336,6 +336,15 @@ The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19; it 
 
 Used: damage-reduction values, sharing, Lucky DMG formula, Flip cap/thresholds and missing-HP heal values. 同频 is approximated as the count of Quantum Resonance bond members; the bond's enemy-damage-taken effect and the boss-phase trigger are not modelled. Damage is split equally and target-specific reductions apply after the split; shared damage defers the low-HP Flip heal until all shares resolve.
 
+## Silver Wolf sources
+
+The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E9%93%B6%E7%8B%BC?action=raw — 4-cost, both positions, Stellaron Hunters + Quantum Resonance, Quantum/Nihility, Expert Advisor. Skill 是否允许更改？: adds a squad-member-element Weakness (110% front / 120% off base chance) to all enemies (front) or the selected enemy (off), with 20% matching RES reduction for 3 turns; 100% base chance all-type RES reduction (12.3%/16.5%/27.5% front, 13%/18%/30% off, 2 turns); damage 262%/328%/472% front or 480%/600%/864% off to all enemies. Talents: implant random Defects (ATK -10/12/15%, DEF -8/10/12%, SPD -6/7/8%) for 3 turns after attacks; each Defect implants Fatal Defect for 3/6/9% + 1/2/3% × 同频 DMG taken; enemy DEF -30/40/60%; Weakness transfers on enemy defeat, prioritizing elites/bosses.
+- Official/4.6 references for the Expert Advisor marking and Quantum Resonance bond: https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89.
+
+Used: all listed numeric values, weakness/RES/Defect/Fatal rules and transfer. 同频 is approximated as the Quantum Resonance member count; elemental/all-type RES reductions are approximated as DMG Taken; base chances are deterministic. The full off-field talent package is applied in both positions, and the Expert Advisor slot is not modelled.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.
