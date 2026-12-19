@@ -39,6 +39,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Engine support for `getDistinctWeaknesses`, `applyRandomWeakness`, exposure damage bonuses in `calculateDamage`, and Anaxa's `anaxaSkill`; enemy Weakness state now includes temporary Weakness statuses.
 - Dr. Ratio as a 3-cost On-Field Imaginary DPS: Skill vulnerability, debuff-scaled fixed chance, 420/525/756% follow-ups, Wiseman's Folly mark triggers and follow-up Energy.
 - Engine support for `countDebuffs`, random retargeting of dead follow-up targets, and Dr. Ratio's skill/mark/follow-up hooks.
+- Sunday as a 3-cost Both-position Harmony unit: ally action advance, Energy restoration, Blessed CRIT DMG, off-field slot 1 Blessing and off-field DMG support.
+- Engine support for player `path`, `getCritDmg`, `getSummonsFor`, `getFirstOffFieldPlayer`, `pickSundayAlly`, `sundaySkill`/`sundayBlessing`, and no-target skill actions.
 
 ### Changed
 
@@ -68,6 +70,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Saber's on-field zero-sum page only lists the hit-count talent; Basic/Ultimate, Core Resonance, CRIT DMG and overflow are reused from the off-field zero-sum group/HSR data. Max/start Energy 360/180, Basic's 20 base Energy and 10 Energy per removed Core Resonance are HSR/inferred. Bonus hits persist after Ultimates.
 - Anaxa's "bond members receive double" team DMG is approximated by any shared bond name; Qualitative Exposure is computed dynamically; extra Skills do not count as additional ally actions.
 - Dr. Ratio's zero-sum page lists only the enhanced talent; Basic/Skill/Ultimate, 140/70 Energy, Wiseman's Folly and 5 Energy per follow-up are HSR-derived. Follow-up count uses floor(chance/100) with only sub-100% rolls; this interpretation is flagged.
+- Sunday's on-field section omits a Skill; the off-field Skill and HSR Basic are used for both positions. Ally targets are auto-selected instead of player-chosen. Blessed/Grace use 3-turn holder statuses instead of decrementing on Sunday's turn; the off-field DMG buff shares that duration. Energy 65/130 and the 30-Energy Skill are HSR base.
 
 ## 2026-12-18
 

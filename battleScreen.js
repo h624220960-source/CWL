@@ -595,6 +595,15 @@
     if (!kit) {
       return "Generic action";
     }
+    if (characterId === "sunday") {
+      if (actionId === "basic") {
+        return "100% ATK · +1 SP";
+      }
+      if (actionId === "skill") {
+        return "Ally action advance · +30%/+80% DMG · +20% CRIT Rate";
+      }
+      return "130 Energy · Ally Energy +20% · Blessed";
+    }
     if (characterId === "saber") {
       if (actionId === "basic") {
         return "200%/250%/360% ATK AoE · +1 SP · Core Resonance → Energy";

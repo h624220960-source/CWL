@@ -2396,6 +2396,145 @@ function runAutoBattle(options) {
     "A follow-up whose target died should retarget a random enemy");
 })();
 
+(function testSundaySkillAndUltimate() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "sunday", position: "on" },
+      { id: "aglaea", position: "on" },
+      { id: "kafka", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 87,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var sunday = battle.players.filter(function (player) {
+    return player.characterId === "sunday";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var kafka = battle.players.filter(function (player) {
+    return player.characterId === "kafka";
+  })[0];
+  var enemy = battle.enemies[0];
+  battle.summonCompanion(aglaea);
+  var garmentmaker = battle.getSummonsFor(aglaea)[0];
+  assert(garmentmaker, "The test needs Aglaea's Garmentmaker");
+
+  battle.waitingForPlayer = sunday;
+  battle.sp = 3;
+  sunday.energy = 0;
+  aglaea.energy = 0;
+  kafka.energy = 0;
+  battle.applyStatus(aglaea, {
+    id: "test_sunday_debuff",
+    name: "Test Debuff",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 2,
+    data: {}
+  });
+  battle.useSkill(sunday, enemy);
+
+  assert.strictEqual(battle.sp, 2,
+    "Sunday's Skill should spend 1 Skill Point without a Blessed refund");
+  assert.strictEqual(sunday.energy, 30,
+    "Sunday's Skill should restore 30 Energy");
+  assert(aglaea.extraTurnActive && garmentmaker.extraTurnActive,
+    "A non-Harmony target and their summon should act immediately");
+  var boost = battle.getStatus(aglaea, "sunday_skill_boost");
+  var summonBoost = battle.getStatus(garmentmaker, "sunday_skill_boost");
+  assert(boost && Math.abs(boost.data.dmgPct - 0.80) < 0.001,
+    "A target with a summon should receive +30% and the extra +50% DMG");
+  assert(summonBoost && Math.abs(summonBoost.data.dmgPct - 0.80) < 0.001,
+    "The target's summon should receive the same +80% DMG boost");
+  var crit = battle.getStatus(aglaea, "sunday_crit");
+  assert(crit && Math.abs(crit.data.critRate - 0.20) < 0.001,
+    "Sunday's Skill should grant +20% CRIT Rate");
+  assert(!battle.getStatus(aglaea, "test_sunday_debuff"),
+    "Sunday's Skill should remove 1 debuff from the target");
+
+  sunday.energy = 130;
+  aglaea.energy = 0;
+  kafka.energy = 0;
+  battle.useUltimateFree(sunday.uid, enemy.uid);
+  assert.strictEqual(aglaea.energy, 70,
+    "The Ultimate should restore 20% of Aglaea's 350 Max Energy");
+  assert.strictEqual(sunday.energy, 13,
+    "On-field Sunday should restore 10% of his own 130 Max Energy as another front-line ally");
+  assert.strictEqual(kafka.energy, 20,
+    "Off-field slot 1 should restore 20% of Kafka's 100 Max Energy");
+  assert(battle.hasStatus(aglaea, "sunday_blessed") &&
+    battle.hasStatus(garmentmaker, "sunday_blessed") &&
+    battle.hasStatus(kafka, "sunday_blessed"),
+    "The target, their summon, and off-field slot 1 should be Blessed");
+  var grace = battle.getStatus(kafka, "sunday_grace");
+  assert(grace && Math.abs(grace.data.dmgPct - 0.20) < 0.001,
+    "Off-field allies should gain the on-field kit's +20% DMG while Blessed");
+})();
+
+(function testSundayRefundAndHarmonyTarget() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "sunday", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 88,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var sunday = battle.players.filter(function (player) {
+    return player.characterId === "sunday";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var enemy = battle.enemies[0];
+  battle.waitingForPlayer = sunday;
+  battle.sp = 3;
+  sunday.energy = 0;
+  battle.applyStatus(aglaea, {
+    id: "sunday_blessed",
+    name: "Blessed",
+    kind: "buff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 3,
+    sourceUid: sunday.uid,
+    data: { critDmg: 0.2 }
+  });
+  battle.useSkill(sunday, enemy);
+  assert.strictEqual(battle.sp, 3,
+    "Casting the Skill on a Blessed target should refund the Skill Point");
+  var boost = battle.getStatus(aglaea, "sunday_skill_boost");
+  assert(boost && Math.abs(boost.data.dmgPct - 0.30) < 0.001,
+    "A target without a summon should receive only the base +30% DMG");
+  assert(aglaea.extraTurnActive,
+    "A non-Harmony target without a summon should still act immediately");
+
+  var soloBattle = Combat.createBattle({
+    roster: [{ id: "sunday", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 89,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var soloSunday = soloBattle.players[0];
+  soloBattle.waitingForPlayer = soloSunday;
+  soloSunday.energy = 0;
+  soloBattle.useSkill(soloSunday, soloBattle.enemies[0]);
+  assert.strictEqual(soloSunday.path, "Harmony",
+    "Sunday should have the Harmony Path");
+  assert(!soloSunday.extraTurnActive,
+    "Sunday should not advance a Harmony target's action");
+  var selfBoost = soloBattle.getStatus(soloSunday, "sunday_skill_boost");
+  assert(selfBoost && Math.abs(selfBoost.data.dmgPct - 0.30) < 0.001,
+    "The Harmony self-target should still receive the base DMG buff");
+})();
+
 console.log("Combat tests passed.");
 
 

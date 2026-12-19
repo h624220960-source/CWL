@@ -911,6 +911,67 @@
     };
   }
 
+  function sundayKit(position) {
+    var offField = position === "off";
+    return {
+      initials: "SU",
+      role: "buffer",
+      autoOffField: true,
+      offFieldSpeedByStar: [1, 1.25, 1.5],
+      maxEnergy: 130,
+      startEnergy: 65,
+      basic: {
+        name: "Light of the Fount",
+        multiplier: 1.0,
+        targets: 1,
+        energyGain: 20,
+        spGain: 1,
+        toughnessDamage: 20
+      },
+      skill: {
+        name: "纸与仪典的恩赐",
+        type: "sundaySkill",
+        targets: 1,
+        spCost: 1,
+        offFieldSpCost: 0,
+        energyGain: 30,
+        damageBoost: 0.30,
+        summonDamageBoost: 0.50,
+        critRate: 0.20
+      },
+      ultimate: {
+        name: "轻与伤痕的赞颂",
+        type: "sundayBlessing",
+        energyCost: 130,
+        targets: "single",
+        blessedCritDmgScaleByStar: offField
+          ? [0.30, 0.40, 0.50]
+          : [0.255, 0.34, 0.425],
+        blessedCritDmgFlatByStar: offField
+          ? [0.12, 0.16, 0.20]
+          : [0.11, 0.15, 0.19],
+        offFieldDmgByStar: offField
+          ? [0.30, 0.45, 0.60]
+          : [0.20, 0.40, 0.80]
+      },
+      hooks: {
+        unitDefeated: function (ctx) {
+          var self = ctx.self;
+          if (!ctx.unit || ctx.unit.uid !== self.uid) {
+            return;
+          }
+          ctx.battle.players.concat(ctx.battle.summons).forEach(function (ally) {
+            ctx.battle.removeStatus(ally, "sunday_blessed");
+          });
+          ctx.battle.players.forEach(function (ally) {
+            ctx.battle.removeStatus(ally, "sunday_grace");
+            ctx.battle.removeStatus(ally, "sunday_grace_bond");
+          });
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -3323,6 +3384,42 @@
             { slot: "Skill", name: "Intellectual Midwifery", text: "Deals 150% ATK Imaginary DMG to one enemy and applies +25%/35%/50% DMG taken for 2 turns. Has a 60%/120%/180% fixed chance to launch one follow-up attack for 420%/525%/756% ATK Imaginary DMG; each debuff on the target adds +40% chance, capped at 180%/240%/300%. Each full 100% of final chance launches one follow-up; below 100% it rolls once." },
             { slot: "Ultimate", name: "Syllogistic Paradox", text: "Costs 140 Energy. Deals 240% ATK Imaginary DMG to one enemy and marks it with Wiseman's Folly. While marked, other allies attacking it trigger Dr. Ratio's follow-up, up to 2 times; a new Ultimate resets the mark." },
             { slot: "Talent", name: "我思故我在", text: "Follow-up attacks deal 420%/525%/756% ATK Imaginary DMG and target a random enemy if the intended target is already defeated. Each follow-up restores 5 Energy. Wiseman's Folly is a non-debuff mark and is not counted as a negative effect." }
+          ]
+        }
+      }
+    },
+    {
+      id: "sunday",
+      name: "Sunday",
+      cost: 3,
+      element: "Imaginary",
+      path: "Harmony",
+      position: "both",
+      bonds: ["Express Cohort", "The Planet of Festivities", "Energy"],
+      stats: { hp: 1200, atk: 650, def: 480, spd: 110 },
+      combat: {
+        on: sundayKit("on"),
+        off: sundayKit("off")
+      },
+      note: "Both positions. The zero-sum page gives the on-field Ultimate/Talent and the off-field Skill/Ultimate/Talents. Because the on-field section omits a Skill, the off-field Skill and an HSR-base Basic are used for both positions. The ally-targeting Skill/Ultimate are auto-targeted in this remake: the front-line ally with the highest ATK is chosen, preferring one with a summon and a non-Harmony Path. Energy 65/130 and the skill's 30 Energy are HSR base. Blessed and Sunday's Grace durations are approximated with 3-turn statuses on their holders instead of decrementing at Sunday's turn start; the off-field damage buff is applied for the same 3 turns. Bond-member double is approximated as any shared bond name with Sunday. Only the off-field kit applies the 40-Energy minimum.",
+      slots: {
+        on: {
+          empowerment: "Grace of the Earth: The Skill grants the chosen front-line ally and their summons +30% DMG (+50% more if the ally has a summon) for 2 turns, +20% CRIT Rate for 3 turns, dispels 1 debuff, gives Sunday 30 Energy, gives 1 Skill Point if the target is Blessed, and makes the ally and their summons act immediately unless the ally is Harmony. The Ultimate restores 20% of the target's Max Energy, grants the target and summons Blessed (CRIT DMG +25.5%/34%/42.5% of Sunday's CRIT DMG + 11%/15%/19%), restores 10% Max Energy to other front-line allies, and also Blesses off-field slot 1. While Blessed exists, off-field allies deal +20%/40%/80% DMG (bond members double).",
+          abilities: [
+            { slot: "Basic ATK", name: "Light of the Fount", text: "Deals 100% ATK Imaginary DMG to one enemy." },
+            { slot: "Skill", name: "纸与仪典的恩赐", text: "Auto-targets a front-line ally. The ally and their summons gain +30% DMG (+50% more if the ally has a summon) for 2 turns, the ally gains +20% CRIT Rate for 3 turns and loses 1 debuff, and Sunday gains 30 Energy. If the target is not Harmony, the ally and their summons immediately act. If the target is Blessed, restore 1 Skill Point." },
+            { slot: "Ultimate", name: "轻与伤痕的赞颂", text: "Costs 130 Energy. Restores 20% of the target's Max Energy and makes the target and their summons Blessed (+25.5%/34%/42.5% of Sunday's CRIT DMG + 11%/15%/19% CRIT DMG). Other front-line allies restore 10% Max Energy. Off-field slot 1 also becomes Blessed and restores energy. While Blessed exists, off-field allies deal +20%/40%/80% DMG, bond members double." },
+            { slot: "Talent", name: "光与我等同在", text: "After Sunday uses his Ultimate, off-field slot 1 also becomes Blessed and restores energy. While any Blessed exists, off-field allies deal +20%/40%/80% DMG; bond members receive double." },
+            { slot: "Talent", name: "倾诉之肉身", text: "Using the Skill grants the target +20% CRIT Rate for 3 turns and dispels 1 debuff. The Ultimate's energy restore has a minimum of 40 when Sunday is off-field." }
+          ]
+        },
+        off: {
+          empowerment: "Grace of the Earth (Off-Field): Acts at 100%/125%/150% SPD. The Skill auto-targets a front-line ally, grants the ally and summons +30% DMG (+50% more if the ally has a summon) for 2 turns, gives the ally +20% CRIT Rate for 3 turns and dispels 1 debuff, restores 30 Energy to Sunday, grants 1 Skill Point if the target is Blessed, and makes the non-Harmony ally and summons act immediately. The Ultimate restores 20% Max Energy (minimum 40) to the target, 10% to other front-line allies, and to off-field slot 1, and Blesses the target/summons and off-field slot 1. Blessed grants CRIT DMG equal to 30%/40%/50% of Sunday's CRIT DMG + 12%/16%/20%. While Blessed exists, off-field allies deal +30%/45%/60% DMG (bond members double).",
+          abilities: [
+            { slot: "Skill", name: "纸与仪典的恩赐", text: "Acts at 100%/125%/150% SPD and auto-targets a front-line ally. Grants the ally and summons +30% DMG (+50% more if the ally has a summon) for 2 turns, +20% CRIT Rate for 3 turns and dispels 1 debuff from the ally, restores 30 Energy to Sunday, and restores 1 Skill Point if the target is Blessed. A non-Harmony ally and their summons immediately act." },
+            { slot: "Ultimate", name: "轻与伤痕的赞颂", text: "Costs 130 Energy. Restores 20% Max Energy (minimum 40) to the target, 10% Max Energy to other front-line allies, and to off-field slot 1. Makes the target, their summons, and off-field slot 1 Blessed with CRIT DMG +30%/40%/50% of Sunday's CRIT DMG + 12%/16%/20%. While Blessed exists, off-field allies deal +30%/45%/60% DMG, bond members double." },
+            { slot: "Talent", name: "光与我等同在", text: "After the Ultimate, off-field slot 1 becomes Blessed and restores energy. While any Blessed exists, off-field allies deal +30%/45%/60% DMG; bond members double." },
+            { slot: "Talent", name: "倾诉之肉身", text: "The Skill grants +20% CRIT Rate for 3 turns and dispels 1 debuff. The Ultimate's energy restore has a minimum of 40." }
           ]
         }
       }

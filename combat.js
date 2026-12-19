@@ -503,6 +503,7 @@
       name: character.name,
       initials: kit.initials || initialsFor(character.name),
       element: character.element,
+      path: character.path,
       star: star,
       bondIds: bondIds,
       bonds: character.bonds.slice(),
@@ -848,6 +849,55 @@
       }
     });
     return list;
+  };
+
+  Battle.prototype.getCritDmg = function (unit) {
+    return (unit.critDmg || 0) + sumBuff(unit, "critDmg") +
+      sumStatusData(unit, "critDmg");
+  };
+
+  Battle.prototype.getSummonsFor = function (unit) {
+    if (!unit) {
+      return [];
+    }
+    return this.summons.filter(function (summon) {
+      return summon.alive &&
+        (summon.ownerUid === unit.uid || summon.hostUid === unit.uid);
+    });
+  };
+
+  Battle.prototype.getFirstOffFieldPlayer = function () {
+    return this.players.filter(function (player) {
+      return player.alive && player.position === "off";
+    }).sort(function (a, b) {
+      return (a.slot || 0) - (b.slot || 0);
+    })[0] || null;
+  };
+
+  Battle.prototype.pickSundayAlly = function (sunday) {
+    var self = this;
+    var front = this.getFrontlinePlayers().filter(function (player) {
+      return !player.passive;
+    });
+    if (!front.length) {
+      front = this.getFrontlinePlayers();
+    }
+    if (!front.length) {
+      return null;
+    }
+    var nonHarmony = front.filter(function (player) {
+      return player.path !== "Harmony";
+    });
+    var candidates = nonHarmony.length ? nonHarmony : front;
+    candidates.sort(function (a, b) {
+      var aSummons = self.getSummonsFor(a).length ? 1 : 0;
+      var bSummons = self.getSummonsFor(b).length ? 1 : 0;
+      if (aSummons !== bSummons) {
+        return bSummons - aSummons;
+      }
+      return self.getAtk(b) - self.getAtk(a);
+    });
+    return candidates[0] || null;
   };
 
   Battle.prototype.countDebuffs = function (target) {
@@ -2294,7 +2344,7 @@
         id: "skill",
         name: skillName,
         available: canPaySkill,
-        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield"].indexOf(skill.type) === -1,
+        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill"].indexOf(skill.type) === -1,
         reason: skillReason
       });
     }
@@ -3182,6 +3232,144 @@
     }
   };
 
+  Battle.prototype.useSundaySkill = function (unit, skill, spCost, freeSkill) {
+    var target = this.pickSundayAlly(unit);
+    if (!target) {
+      return;
+    }
+    var self = this;
+    this.spendSkillPoints(unit, spCost);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 0);
+    }
+    this.writeLog(unit.name + " uses " + skill.name + "'s grace on " +
+      target.name + ".");
+    var summons = this.getSummonsFor(target);
+    var boost = (skill.damageBoost !== undefined ? skill.damageBoost : 0.30) +
+      (summons.length ? (skill.summonDamageBoost !== undefined
+        ? skill.summonDamageBoost : 0.50) : 0);
+    var boosted = [target].concat(summons);
+    boosted.forEach(function (ally) {
+      self.applyStatus(ally, {
+        id: "sunday_skill_boost",
+        name: "Sunday's Blessing",
+        kind: "buff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: 2,
+        sourceUid: unit.uid,
+        data: { dmgPct: boost }
+      });
+    });
+    this.applyStatus(target, {
+      id: "sunday_crit",
+      name: "Sunday's Encouragement",
+      kind: "buff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: 3,
+      sourceUid: unit.uid,
+      data: { critRate: skill.critRate !== undefined ? skill.critRate : 0.20 }
+    });
+    this.cleanseDebuffs(target, 1);
+    if (this.hasStatus(target, "sunday_blessed")) {
+      this.sp = clamp(this.sp + 1, 0, this.maxSp);
+      this.writeLog(unit.name + " recovers 1 Skill Point.");
+    }
+    if (target.path !== "Harmony") {
+      this.grantExtraTurn(target);
+      summons.forEach(function (summon) {
+        self.grantExtraTurn(summon);
+      });
+    }
+  };
+
+  Battle.prototype.useSundayUltimate = function (unit, ultimate) {
+    var target = this.pickSundayAlly(unit);
+    if (!target) {
+      return;
+    }
+    var self = this;
+    var minRestore = unit.position === "off" ? 40 : 0;
+    var targetRestore = Math.max(target.maxEnergy * 0.20, minRestore);
+    this.gainEnergy(target, targetRestore);
+    this.getFrontlinePlayers().forEach(function (ally) {
+      if (ally.uid !== target.uid) {
+        self.gainEnergy(ally, ally.maxEnergy * 0.10);
+      }
+    });
+    var offOne = this.getFirstOffFieldPlayer();
+    if (offOne && offOne.uid !== target.uid) {
+      self.gainEnergy(offOne, Math.max(offOne.maxEnergy * 0.20, minRestore));
+    }
+
+    var allUnits = this.players.concat(this.summons);
+    allUnits.forEach(function (ally) {
+      self.removeStatus(ally, "sunday_blessed");
+    });
+    this.players.forEach(function (ally) {
+      self.removeStatus(ally, "sunday_grace");
+      self.removeStatus(ally, "sunday_grace_bond");
+    });
+
+    var targetSummons = this.getSummonsFor(target);
+    var blessed = [target].concat(targetSummons);
+    if (offOne && offOne.uid !== target.uid) {
+      blessed.push(offOne);
+    }
+    var sundayCrit = this.getCritDmg(unit);
+    var blessedCritDmg = sundayCrit *
+      byStar(ultimate.blessedCritDmgScaleByStar, unit.star, 0) +
+      byStar(ultimate.blessedCritDmgFlatByStar, unit.star, 0);
+    blessed.forEach(function (ally) {
+      self.applyStatus(ally, {
+        id: "sunday_blessed",
+        name: "Blessed",
+        kind: "buff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: 3,
+        sourceUid: unit.uid,
+        data: { critDmg: blessedCritDmg }
+      });
+    });
+
+    var graceValue = byStar(ultimate.offFieldDmgByStar, unit.star, 0);
+    this.players.forEach(function (ally) {
+      if (!ally.alive || ally.position !== "off") {
+        return;
+      }
+      self.applyStatus(ally, {
+        id: "sunday_grace",
+        name: "Sunday's Grace",
+        kind: "buff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: 3,
+        sourceUid: unit.uid,
+        data: { dmgPct: graceValue }
+      });
+      var sharesBond = ally.bonds && unit.bonds &&
+        ally.bonds.some(function (bond) {
+          return unit.bonds.indexOf(bond) !== -1;
+        });
+      if (sharesBond) {
+        self.applyStatus(ally, {
+          id: "sunday_grace_bond",
+          name: "Sunday's Grace (Bond)",
+          kind: "buff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: 3,
+          sourceUid: unit.uid,
+          data: { dmgPct: graceValue }
+        });
+      }
+    });
+    this.writeLog(unit.name + " blesses " + target.name +
+      " and restores the squad's Energy.");
+  };
+
   Battle.prototype.useSkill = function (unit, target, options) {
     var skill = unit.kit.skill;
     var freeSkill = !!(options && options.free);
@@ -3190,6 +3378,11 @@
       : (skill.spCost || 0);
     if (freeSkill) {
       spCost = 0;
+    }
+
+    if (skill.type === "sundaySkill") {
+      this.useSundaySkill(unit, skill, spCost, freeSkill);
+      return;
     }
 
     if (skill.type === "ratioSkill") {
@@ -3480,6 +3673,13 @@
   Battle.prototype.useUltimate = function (unit, target) {
     var ultimate = this.getUltimateVariant(unit, true);
     this.spendUltimate(unit, ultimate.energyCost);
+
+    if (ultimate.type === "sundayBlessing") {
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      this.useSundayUltimate(unit, ultimate);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
 
     if (ultimate.type === "saberExcalibur") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");

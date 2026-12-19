@@ -234,6 +234,16 @@ The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: zero-sum talent, HSR base active skills and energy/mark mechanics, follow-up retargeting. Follow-up count is implemented as floor(chance/100) with only sub-100% rolling; this is a flagged interpretation of the source wording.
 
+## Sunday sources
+
+The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E6%98%9F%E6%9C%9F%E6%97%A5?action=raw — 3-cost, both positions, Express Cohort/Planet of Festivities/Energy. On-field: Ultimate 轻与伤痕的赞颂 (20% target Energy; other front-line 10%; Blessed crit DMG 25.5/34/42.5% of Sunday's CRIT DMG + 11/15/19; off-field damage +20/40/80 while Blessed; off-field slot 1 also Blessed/refunded). Off-field: Skill 纸与仪典的恩赐 (100/125/150% speed; target action advance, +30% DMG plus +50% if summon, 2 turns; +20% CRIT Rate/cleanse 1; SP refund on Blessed; 30 Energy), Ultimate with CRIT DMG 30/40/50% + 12/16/20%, off-field damage 30/45/60, energy floor 40 for the target.
+- Namu Currency Wars Sunday entry: starting/max Energy 65/130 and skill restore 30.
+- HSR Sunday profile for base Basic 100%, Skill/Skill energy 30 and ultimate energy 130.
+
+Used: both position Ultimate/talent values, off-field Skill, energy restoration, Blessed/Grace, off-field slot 1, and target/summon action advance. On-field Skill is inferred from the off-field Skill plus HSR base; Basic is HSR base. Ally targeting is auto-targeted in the remake.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

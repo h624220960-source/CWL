@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 43 / 71 (61%) | 28 characters |
-| Authored combat kits | 26 / 71 (37%) | 45 (incl. 17 generic profiles) |
+| Roster | 44 / 71 (62%) | 27 characters |
+| Authored combat kits | 27 / 71 (38%) | 44 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -66,7 +66,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Gilgamesh | yes | authored | Holy Grail of Destiny, Energy |
 | Pela | yes | authored | Belobog, Debuff |
 
-### 3-cost — 7 / 14 (50%)
+### 3-cost — 8 / 14 (57%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -77,7 +77,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Fugue | no | — | Xianzhou, Break |
 | Dr. Ratio | yes | authored | Cosmic Scholar, Galactic Voyager, Follow-Up ATK |
 | Acheron | no | — | Galaxy Ranger, Debuff |
-| Sunday | no | — | Express Cohort, The Planet of Festivities, Energy |
+| Sunday | yes | authored | Express Cohort, The Planet of Festivities, Energy |
 | Anaxa | yes | authored | Day Demigod, AoE ATK |
 | Cerydra | no | — | Night Demigod, Skill Points |
 | Phainon | no | — | — |
@@ -126,17 +126,17 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Night Demigod | faction | no | 3 / 7 | documented |
 | Day Demigod | faction | yes | 4 / 6 | placeholder |
 | Belobog | faction | no | 2 / 4 | documented |
-| Express Cohort | faction | no | 2 / 10 | documented |
+| Express Cohort | faction | no | 3 / 10 | documented |
 | Cosmic Scholar | faction | yes | 4 / 5 | placeholder |
 | Galactic Voyager | faction | no | 3 / 6 | documented |
-| The Planet of Festivities | faction | no | 2 / 5 | documented |
+| The Planet of Festivities | faction | no | 3 / 5 | documented |
 | Stellaron Hunters | faction | no | 3 / 4 | documented |
 | Holy Grail of Destiny | faction | no | 3 / 4 | documented |
 | Galaxy Ranger | faction | no | 2 / 4 | documented |
 | IPC | faction | no | 2 / 3 | documented |
 | Break | school | yes | 5 / 7 | placeholder |
 | Follow-Up ATK | school | yes | 5 / 7 | placeholder |
-| Energy | school | yes | 4 / 11 | placeholder |
+| Energy | school | yes | 5 / 11 | placeholder |
 | AoE ATK | school | no | 5 / 7 | documented |
 | Bloodflame | school | no | 4 / 7 | documented |
 | Elation | school | no | 2 / 5 | documented |
