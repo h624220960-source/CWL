@@ -1579,6 +1579,97 @@
     };
   }
 
+  function yanqingKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    function gainFromOtherDebuff(battle, self, source) {
+      if (!self.alive || !source) {
+        return;
+      }
+      var sourcePlayer = battle.players.filter(function (player) {
+        return player.uid === source.uid;
+      })[0];
+      if (!sourcePlayer || sourcePlayer.uid === self.uid) {
+        return;
+      }
+      if (self.yanqingEnergyAction === battle.actionCount) {
+        return;
+      }
+      self.yanqingEnergyAction = battle.actionCount;
+      battle.gainEnergy(self, self.kit.talent.energyOnOtherDebuff || 15);
+    }
+    return {
+      initials: "YA",
+      role: "attacker",
+      skillOnly: true,
+      autoOffField: true,
+      offFieldSpeedByStar: [2, 2.5, 3],
+      maxEnergy: 140,
+      startEnergy: 70,
+      skill: {
+        name: "Remote Strike at Three Feet of Water",
+        type: "yanqingSkill",
+        multiplier: 6.0,
+        multiplierByStar: [6.0, 7.5, 10.8],
+        spCost: 0,
+        offFieldSpCost: 0,
+        energyGain: 30,
+        toughnessDamage: 20,
+        freezeTurns: 1
+      },
+      ultimate: {
+        name: "Heavenly River",
+        energyCost: 140,
+        targets: "all",
+        multiplier: 16.0,
+        multiplierByStar: [16.0, 20.0, 28.8],
+        toughnessDamage: 20
+      },
+      talent: {
+        critRate: 0.80,
+        critDmgByStar: [0.80, 1.00, 1.20],
+        energyOnOtherDebuff: 15
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          ctx.battle.applyStatus(self, {
+            id: "yanqing_soulsteel",
+            name: "Soulsteel Sync",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: self.uid,
+            data: {
+              critRate: self.kit.talent.critRate || 0.80,
+              critDmg: starValue(self.kit.talent.critDmgByStar, self)
+            }
+          });
+        },
+        statusApplied: function (ctx) {
+          if (!ctx.status || ctx.status.kind !== "debuff" ||
+              !ctx.target || ctx.target.side !== "enemy") {
+            return;
+          }
+          var source = ctx.sourceUid
+            ? ctx.battle.players.filter(function (player) {
+              return player.uid === ctx.sourceUid;
+            })[0]
+            : null;
+          gainFromOtherDebuff(ctx.battle, ctx.self, source);
+        },
+        dotApplied: function (ctx) {
+          if (ctx.target && ctx.target.side === "enemy") {
+            gainFromOtherDebuff(ctx.battle, ctx.self, ctx.source);
+          }
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -4190,6 +4281,28 @@
           abilities: [
             { slot: "Skill", name: "White Flower's Wish", text: "Auto-targets the lowest current HP% front-line ally. Heals 64%/96%/128% ATK + 400/600/800, cleanses 1 debuff, and grants 1 First Aid (max 4). At 50% HP or less, a front-line ally immediately consumes 1 First Aid for the same heal and cleanse." },
             { slot: "Talent", name: "Cycle of Life", text: "At battle start, deploy a field that raises squad DMG by 30%/60%/120%. After a front-line ally attacks an enemy, heal the attacker for 32%/48%/64% ATK + 400/600/800 and other front-line allies for 16%/24%/32% ATK + 200/300/400. This healing triggers once per action." }
+          ]
+        }
+      }
+    },
+    {
+      id: "yanqing",
+      name: "Yanqing",
+      cost: 4,
+      element: "Ice",
+      path: "The Hunt",
+      position: "off",
+      bonds: ["Xianzhou", "Wolf Hunt", "Debuff"],
+      stats: { hp: 1100, atk: 750, def: 400, spd: 105 },
+      combat: yanqingKit(),
+      note: "Off-field skill-only kit with an Ultimate and no Basic. The zero-sum page gives Skill, Ultimate and Talent; Max/starting Energy 140/70 are HSR base because the page does not show them. The Skill freezes at 120% base chance for 1 turn, implemented deterministically because the engine has no Effect RES; Frozen skips the enemy's next turn and is removed on that skip, with no Freeze DoT. Other squad members applying a debuff restore 15 Energy once per action (status and DoT events are both watched; Yanqing's own debuff is excluded). Off-field speed is 200%/250%/300%. A full-Energy Ultimate is auto-cast on Yanqing's off-field turn, replacing that Skill; it is not immediate. The Debuff Bond's own effects are not modelled.",
+      slots: {
+        off: {
+          empowerment: "Sword Heart Clarity: Yanqing has +80% CRIT Rate and +80%/100%/120% CRIT DMG. His Skill deals 600%/750%/1080% ATK Ice DMG to one enemy, freezes it for 1 turn at 120% base chance, and restores 30 Energy. When another squad member applies a debuff, Yanqing restores 15 Energy (once per action). At full Energy he casts Heavenly River on his off-field turn, dealing 1600%/2000%/2880% ATK Ice DMG to all enemies. Acts at 200%/250%/300% speed.",
+          abilities: [
+            { slot: "Skill", name: "Remote Strike at Three Feet of Water", text: "Deals 600%/750%/1080% ATK Ice DMG to one enemy, freezes the target for 1 turn with 120% base chance, and restores 30 Energy." },
+            { slot: "Ultimate", name: "Heavenly River", text: "Costs 140 Energy. Deals 1600%/2000%/2880% ATK Ice DMG to all enemies." },
+            { slot: "Talent", name: "Sword Heart Clarity", text: "Gain Soulsteel Sync: CRIT Rate +80% and CRIT DMG +80%/100%/120%. When another squad member applies a debuff, restore 15 Energy once per action." }
           ]
         }
       }

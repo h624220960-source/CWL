@@ -310,6 +310,15 @@ The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19; it 
 
 Used: all listed zero-sum values and the off-field auto speed. Implemented as a team DMG status plus an attack-triggered heal (not a literal Zone); the heal is throttled once per action, and the low-HP First Aid hook uses the same Skill heal/cleanse values. No Basic, Ultimate or Energy is listed on the page.
 
+## Yanqing sources
+
+The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E5%BD%A6%E5%8D%BF?action=raw — 4-cost, off-field, Xianzhou + Wolf Hunt + Debuff, Ice/Hunt. Skill 遥击三尺水: acts at 200%/250%/300% speed, deals 600%/750%/1080% ATK Ice DMG to one enemy and freezes with 120% base chance for 1 turn; restores 30 Energy. Ultimate 天河泻: at full Energy, 1600%/2000%/2880% ATK Ice DMG to all enemies. Talent 剑心通明: Soulsteel Sync grants +80% CRIT Rate and +80%/100%/120% CRIT DMG; when another squad member applies a debuff, restore 15 Energy.
+- HSR/Currency Wars Yanqing max Energy 140: https://baike.baidu.com/item/%E5%BD%A6%E5%8D%BF/62999008 — the zero-sum page does not show starting Energy; 70 is used as the HSR half-bar default.
+
+Used: all listed zero-sum Skill/Ultimate/Talent values and 30/15 Energy rules. Max/start Energy 140/70 are HSR base; the 120% Freeze chance is treated as guaranteed because this engine lacks Effect RES. Frozen skips one enemy turn, is removed on skip and has no DoT.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 51 implemented characters; 34 have authored combat kits. Other characters use a generic slice profile until ported.
+- 52 implemented characters; 35 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`) and Saber (`battleStart`, `afterUltimate`), Anaxa (`battleStart`) and Dr. Ratio (`afterUltimate`, `afterHit`, `afterFollowUp`), Sunday (`unitDefeated`), Acheron (`battleStart`, `statusApplied`, `dotApplied`, `allyAction`), Cerydra (`battleStart`, `turnStart`, `allyAction`, `afterHit`), Fugue (`battleStart`, `toughnessReduced`, `energyGained`, `afterUltimate`), Silver Wolf LV.999 (`battleStart`, `punchlineGained`), Phainon (`battleStart`, `allyAction`, `turnEnd`) and Luocha (`battleStart`, `afterHit`, `playerDamaged`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`) and Saber (`battleStart`, `afterUltimate`), Anaxa (`battleStart`) and Dr. Ratio (`afterUltimate`, `afterHit`, `afterFollowUp`), Sunday (`unitDefeated`), Acheron (`battleStart`, `statusApplied`, `dotApplied`, `allyAction`), Cerydra (`battleStart`, `turnStart`, `allyAction`, `afterHit`), Fugue (`battleStart`, `toughnessReduced`, `energyGained`, `afterUltimate`), Silver Wolf LV.999 (`battleStart`, `punchlineGained`), Phainon (`battleStart`, `allyAction`, `turnEnd`) and Luocha (`battleStart`, `afterHit`, `playerDamaged`) and Yanqing (`battleStart`, `statusApplied`, `dotApplied`).
 
 ### Statuses
 
@@ -532,6 +532,12 @@ The engine now separates two kinds of player-side companion:
 - The custom `acheronUltimate` consumes 9 Slashed Dream, hits the selected target for 372% and other enemies for 300% ATK, adds 30/45/75% per 飞雷紫 stack on each target, removes 飞雷紫 and Crimson Knot, and blocks new 飞雷紫 while active. The HSR multi-hit Rainblade/Stygian sequence is simplified to one hit per enemy.
 - Acheron's `battleStart` counts other Nihility characters (including off-field) and sets `acheronAbyssScale` to 1.15 with one or 1.60 with two or more. `calculateDamage` multiplies her final damage by this separate scale for Basic, Skill and Ultimate.
 
+### Freeze and Yanqing
+
+- `enemyTurn` checks `frozen` before the Broken check. A Frozen enemy logs that it loses its turn, removes the status and returns without attacking. The status is a normal `debuff`, so it is counted by debuff-based effects.
+- `useYanqingSkill` deals star-scaled Ice damage, restores 30 Energy, and applies `frozen` for 1 turn. The zero-sum 120% base chance is treated as guaranteed because the engine has no Effect RES. Frozen has no damage-over-time component in this remake.
+- Yanqing is a 4-cost off-field skill-only kit with an Ultimate and no Basic. At battle start he applies `yanqing_soulsteel` (+80% CRIT Rate and +80/100/120% CRIT DMG). `statusApplied`/`dotApplied` watch for debuffs applied by other squad members and restore 15 Energy once per action; his own debuffs are excluded. The 140/70 Energy is HSR base because the zero-sum page does not show it. At full Energy his off-field turn auto-casts the all-target 1600/2000/2880% Ultimate instead of the Skill; it is not immediate during another unit's action.
+
 ### Luocha's Cycle of Life and First Aid
 
 - Luocha is a 4-cost off-field skill-only healer (no Basic, Ultimate or Energy). `pickLowestHpFrontlinePlayer` chooses the lowest current HP% front-line ally; `luochaHeal` heals 64/96/128% ATK + 400/600/800, cleanses 1 debuff, and increments `unit.luochaFirstAid` up to 4.
@@ -618,3 +624,4 @@ The engine now separates two kinds of player-side companion:
 - Silver Wolf LV.999 is a flagged partial template: Aha stat copy, Elation Skill, transformation, Ultimate, tier-cap increase and the Headliner bond effect are not implemented. The 180-point +40% DMG is a proxy applied whenever Hidden Score is 180+ because there is no transformation state.
 - Phainon is a flagged partial template: Basic/Skill/Ultimate/Coreflame values are HSR base; the zero-sum page lists only the Talent. The star-based front-line strength, extra-turn speed scaling, ally removal, all-enemy Physical Weakness and final hit are not implemented. The normal action after the Ultimate is one of the 8 extra actions.
 - Luocha's zero-sum page is under construction and lists only Skill/Talent. The field is not a literal Zone; attack healing is throttled once per action, and the field DMG status remains after Luocha is defeated. No Basic, Ultimate or Energy is implemented.
+- Yanqing has no Basic; Max/starting Energy 140/70 are HSR base. Freeze's 120% base chance is deterministic, Frozen has no DoT, and the Ultimate is auto-cast on his off-field turn rather than immediately. The Debuff bond effects are not modelled.

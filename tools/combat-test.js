@@ -3327,6 +3327,108 @@ function runAutoBattle(options) {
     "Cycle of Life should also heal other front-line allies");
 })();
 
+(function testYanqingFreezeAndEnergy() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "yanqing", position: "off" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 150,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var yanqing = battle.players.filter(function (player) {
+    return player.characterId === "yanqing";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var enemy = battle.enemies[0];
+  assert.strictEqual(yanqing.maxEnergy, 140,
+    "Yanqing should have 140 max Energy");
+  var soulsteel = battle.getStatus(yanqing, "yanqing_soulsteel");
+  assert(soulsteel && Math.abs(soulsteel.data.critRate - 0.80) < 0.001 &&
+    Math.abs(soulsteel.data.critDmg - 0.80) < 0.001,
+    "Sword Heart Clarity should grant +80% CRIT Rate and +80% CRIT DMG at 1 star");
+  yanqing.energy = 0;
+  yanqing.yanqingEnergyAction = -1;
+  battle.useSkill(yanqing, enemy);
+  assert.strictEqual(yanqing.energy, 30,
+    "The Skill should restore 30 Energy and its own freeze should not grant the ally-debuff bonus");
+  assert(battle.getStatus(enemy, "frozen"),
+    "The Skill should freeze the target for 1 turn");
+  battle.actionCount++;
+  battle.applyStatus(enemy, {
+    id: "yanqing_test_debuff",
+    name: "Test Debuff",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 2,
+    sourceUid: aglaea.uid,
+    data: {}
+  });
+  assert.strictEqual(yanqing.energy, 45,
+    "Another squad member applying a debuff should restore 15 Energy");
+  battle.applyStatus(enemy, {
+    id: "yanqing_test_debuff_2",
+    name: "Test Debuff 2",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 2,
+    sourceUid: aglaea.uid,
+    data: {}
+  });
+  assert.strictEqual(yanqing.energy, 45,
+    "The debuff Energy gain should be limited to once per action");
+  battle.actionCount++;
+  var energyBeforeSelf = yanqing.energy;
+  battle.applyStatus(enemy, {
+    id: "yanqing_test_debuff_self",
+    name: "Test Debuff Self",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 2,
+    sourceUid: yanqing.uid,
+    data: {}
+  });
+  assert.strictEqual(yanqing.energy, energyBeforeSelf,
+    "Yanqing's own debuff should not grant the other-ally Energy bonus");
+
+  battle.applyStatus(enemy, {
+    id: "frozen",
+    name: "Frozen",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 1,
+    sourceUid: yanqing.uid,
+    data: {}
+  });
+  var hpBefore = aglaea.hp;
+  battle.enemyTurn(enemy);
+  assert(!battle.getStatus(enemy, "frozen"),
+    "Frozen should be consumed when the enemy loses its turn");
+  assert.strictEqual(aglaea.hp, hpBefore,
+    "A Frozen enemy should not attack");
+
+  yanqing.energy = 140;
+  var hitsBefore = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === yanqing.uid;
+  }).length;
+  battle.useUltimateFree(yanqing.uid, enemy.uid);
+  var hitsAfter = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === yanqing.uid;
+  }).length;
+  assert.strictEqual(yanqing.energy, 0,
+    "Heavenly River should consume 140 Energy");
+  assert(hitsAfter > hitsBefore,
+    "Heavenly River should damage the enemies");
+})();
+
 console.log("Combat tests passed.");
 
 

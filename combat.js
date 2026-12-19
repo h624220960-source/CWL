@@ -1277,6 +1277,12 @@
       return;
     }
 
+    if (this.hasStatus(unit, "frozen")) {
+      this.writeLog(unit.name + " is Frozen and loses its turn.");
+      this.removeStatus(unit, "frozen");
+      return;
+    }
+
     if (unit.broken) {
       this.writeLog(unit.name + " is Broken and loses its turn.");
       unit.brokenTurns = (unit.brokenTurns || 1) - 1;
@@ -3706,6 +3712,32 @@
     this.writeLog(target.name + " restores " + healed + " HP.");
   };
 
+  Battle.prototype.useYanqingSkill = function (unit, skill, target, spCost, freeSkill) {
+    if (!target || !target.alive) {
+      return;
+    }
+    this.spendSkillPoints(unit, spCost);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 0);
+    }
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    this.hitEnemy(unit, target,
+      byStar(skill.multiplierByStar, unit.star, skill.multiplier || 0),
+      skill.toughnessDamage === undefined ? 20 : skill.toughnessDamage);
+    if (target.alive) {
+      this.applyStatus(target, {
+        id: "frozen",
+        name: "Frozen",
+        kind: "debuff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: skill.freezeTurns || 1,
+        sourceUid: unit.uid,
+        data: {}
+      });
+    }
+  };
+
   Battle.prototype.useSkill = function (unit, target, options) {
     var skill = unit.kit.skill;
     var freeSkill = !!(options && options.free);
@@ -3718,6 +3750,11 @@
 
     if (skill.type === "luochaHeal") {
       this.useLuochaHeal(unit, skill, spCost, freeSkill);
+      return;
+    }
+
+    if (skill.type === "yanqingSkill") {
+      this.useYanqingSkill(unit, skill, target, spCost, freeSkill);
       return;
     }
 

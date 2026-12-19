@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 51 / 71 (72%) | 20 characters |
-| Authored combat kits | 34 / 71 (48%) | 37 (incl. 17 generic profiles) |
+| Roster | 52 / 71 (73%) | 19 characters |
+| Authored combat kits | 35 / 71 (49%) | 36 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -85,14 +85,14 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Silver Wolf LV.999 | yes | authored | Stellaron Hunters, Elation, Headliner |
 | Himeko | yes | authored | Express Cohort, Break |
 
-### 4-cost — 1 / 13 (8%)
+### 4-cost — 2 / 13 (15%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
 | Gepard | no | — | Belobog, Shield |
 | Luocha | yes | authored | Galactic Voyager, Heal |
 | Fu Xuan | no | — | Xianzhou, Quantum Resonance, Heal |
-| Yanqing | no | — | Xianzhou, Wolf Hunt, Debuff |
+| Yanqing | yes | authored | Xianzhou, Wolf Hunt, Debuff |
 | Robin | no | — | The Planet of Festivities, Follow-Up ATK |
 | Boothill | no | — | Galaxy Ranger, Break |
 | The Herta | no | — | Cosmic Scholar, AoE ATK |
@@ -121,8 +121,8 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 
 | Bond | Type | Implemented | Members ready | Provenance |
 | --- | --- | --- | --- | --- |
-| Xianzhou | faction | no | 4 / 7 | documented |
-| Wolf Hunt | faction | no | 4 / 6 | documented |
+| Xianzhou | faction | no | 5 / 7 | documented |
+| Wolf Hunt | faction | no | 5 / 6 | documented |
 | Night Demigod | faction | no | 4 / 7 | documented |
 | Day Demigod | faction | yes | 4 / 6 | placeholder |
 | Belobog | faction | no | 2 / 4 | documented |
@@ -140,7 +140,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | AoE ATK | school | no | 5 / 7 | documented |
 | Bloodflame | school | no | 4 / 7 | documented |
 | Elation | school | no | 3 / 5 | documented |
-| Debuff | school | no | 4 / 6 | documented |
+| Debuff | school | no | 5 / 6 | documented |
 | Skill Points | school | no | 4 / 6 | documented |
 | DoT | school | yes | 3 / 5 | placeholder |
 | Quantum Resonance | school | no | 3 / 4 | documented |

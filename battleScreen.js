@@ -214,6 +214,11 @@
       parts.push("Cloudfire " + Math.ceil(unit.cloudToughness) + "/" +
         Math.ceil(unit.cloudMaxToughness || 0));
     }
+    if (unit.statuses && unit.statuses.some(function (status) {
+      return status.id === "frozen";
+    })) {
+      parts.push("Frozen");
+    }
     if (unit.dots && unit.dots.length) {
       parts.push(unit.dots.map(function (dot) {
         return dot.type + " " + dot.turns;
