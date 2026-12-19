@@ -4928,6 +4928,45 @@ function runAutoBattle(options) {
     "Eye for an Eye's reflection must not defeat the target");
 })();
 
+(function testAoeAndDebuffBondScaling() {
+  var aoeBattle = Combat.createBattle({
+    roster: [
+      { id: "herta", position: "on" },
+      { id: "tribbie", position: "on" },
+      { id: "jade", position: "off" }
+    ],
+    bonds: [{ id: "aoe_atk", level: 1 }],
+    enemies: ["debtCollector"],
+    seed: 349,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var tribbie = aoeBattle.players.filter(function (player) {
+    return player.characterId === "tribbie";
+  })[0];
+  assert(Math.abs(tribbie.luckyRate - 0.17) < 0.001,
+    "AoE ATK level 1 (3 members) should grant +12% Lucky Strike Rate");
+  assert(Math.abs(tribbie.luckyDmg - 0.62) < 0.001,
+    "AoE ATK level 1 (3 members) should grant +12% Lucky Strike DMG");
+
+  var debuffBattle = Combat.createBattle({
+    roster: [
+      { id: "jiaoqiu", position: "off" },
+      { id: "cipher", position: "on" }
+    ],
+    bonds: [{ id: "debuff", level: 1 }],
+    enemies: ["debtCollector"],
+    seed: 350,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var jiaoqiu = debuffBattle.players.filter(function (player) {
+    return player.characterId === "jiaoqiu";
+  })[0];
+  assert(Math.abs(jiaoqiu.dmgPct - 0.20) < 0.001,
+    "Debuff level 1 (2 members) should grant +20% front/back strength");
+})();
+
 (function testIPCBondScaling() {
   var battle = Combat.createBattle({
     roster: [

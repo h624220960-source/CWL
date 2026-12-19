@@ -501,6 +501,13 @@ Used: 5-cost Talent/Skill wording, 9/9/27 starting Remembrance, 1/2/99 Golden Ep
 
 - [Biligame IPC bond page](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E5%85%AC%E5%8F%B8) — 2/3 IPC: 30%/100% Off-Field Strength, 10%/25% Shield Strength, and +1/+3 Gold at normal battle/encounter node start.
 
+## AoE ATK / Debuff sources
+
+- [Biligame AoE ATK bond page](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E7%BE%A4%E6%94%BB) — 12/24/36/60% Lucky Rate and Lucky DMG at thresholds 3/5/7/9; Borrowed Ball mechanics.
+- [Biligame Debuff bond page](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E5%87%8F%E7%9B%8A) — 20/60/120/250% front/back strength at thresholds 2/4/6/8; Lihuo mechanics.
+
+Only the member stat components are modelled for these two bonds.
+
 ## Equipment sources
 
 - [HSR Knowledge Base equipment index](https://ganmayou2333.github.io/hsr-knowledge-base/pages/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E8%A3%85%E5%A4%87%E5%9B%BE%E9%89%B4.html) — 10 basic items, all 36 advanced recipes and their stat/effect table. Used for the full advanced catalog and recipe ingredients; unique effects are now hooked in combat.

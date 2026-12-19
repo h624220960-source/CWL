@@ -218,9 +218,13 @@
       type: "school",
       members: ["Herta", "Jade", "Argenti", "Tribbie", "Anaxa", "The Herta", "Jing Yuan"],
       advisors: [],
-      effect: "AoE-oriented buffs/amplification for multi-target damage.",
-      thresholds: [2, 4],
-      implemented: false,
+      effect: "AoE ATK members gain 12%/24%/36%/60% Lucky Strike Rate and Lucky Strike DMG at bond levels 3/5/7/9. Borrowed Ball (借力球) mechanics are not modelled.",
+      thresholds: [3, 5, 7, 9],
+      implemented: true,
+      combat: {
+        memberLuckyRateByLevel: [0.12, 0.24, 0.36, 0.60],
+        memberLuckyDmgByLevel: [0.12, 0.24, 0.36, 0.60]
+      },
       provenance: "documented"
     },
     {
@@ -251,9 +255,10 @@
       type: "school",
       members: ["Jiaoqiu", "Cipher", "Mortenax Blade", "Acheron", "Yanqing", "Welt"],
       advisors: ["Pela"],
-      effect: "Applies layered debuffs; scales well all game. Acheron is the anchor; Mortenax Blade powers debuff/DoT. Often needs Emblems and is countered by cleanse environments.",
-      thresholds: [2, 4, 6],
-      implemented: false,
+      effect: "Debuff members gain 20%/60%/120%/250% front/back strength at bond levels 2/4/6/8. The Lihuo debuff mechanic is not modelled.",
+      thresholds: [2, 4, 6, 8],
+      implemented: true,
+      combat: { memberDmgPctByLevel: [0.20, 0.60, 1.20, 2.50] },
       provenance: "documented"
     },
     {

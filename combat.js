@@ -1004,6 +1004,14 @@
           var shieldIndex = Math.min(bondLevel, bondCombat.memberShieldPctByLevel.length) - 1;
           equipMods.shieldPct += bondCombat.memberShieldPctByLevel[shieldIndex] || 0;
         }
+        if (bondCombat.memberLuckyRateByLevel) {
+          var luckyRateIndex = Math.min(bondLevel, bondCombat.memberLuckyRateByLevel.length) - 1;
+          equipMods.luckyRate += bondCombat.memberLuckyRateByLevel[luckyRateIndex] || 0;
+        }
+        if (bondCombat.memberLuckyDmgByLevel) {
+          var luckyDmgIndex = Math.min(bondLevel, bondCombat.memberLuckyDmgByLevel.length) - 1;
+          equipMods.luckyDmg += bondCombat.memberLuckyDmgByLevel[luckyDmgIndex] || 0;
+        }
       }
     });
 
