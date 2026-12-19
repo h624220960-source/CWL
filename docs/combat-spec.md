@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 50 implemented characters; 33 have authored combat kits. Other characters use a generic slice profile until ported.
+- 51 implemented characters; 34 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`) and Saber (`battleStart`, `afterUltimate`), Anaxa (`battleStart`) and Dr. Ratio (`afterUltimate`, `afterHit`, `afterFollowUp`), Sunday (`unitDefeated`), Acheron (`battleStart`, `statusApplied`, `dotApplied`, `allyAction`), Cerydra (`battleStart`, `turnStart`, `allyAction`, `afterHit`), Fugue (`battleStart`, `toughnessReduced`, `energyGained`, `afterUltimate`), Silver Wolf LV.999 (`battleStart`, `punchlineGained`) and Phainon (`battleStart`, `allyAction`, `turnEnd`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`) and Saber (`battleStart`, `afterUltimate`), Anaxa (`battleStart`) and Dr. Ratio (`afterUltimate`, `afterHit`, `afterFollowUp`), Sunday (`unitDefeated`), Acheron (`battleStart`, `statusApplied`, `dotApplied`, `allyAction`), Cerydra (`battleStart`, `turnStart`, `allyAction`, `afterHit`), Fugue (`battleStart`, `toughnessReduced`, `energyGained`, `afterUltimate`), Silver Wolf LV.999 (`battleStart`, `punchlineGained`), Phainon (`battleStart`, `allyAction`, `turnEnd`) and Luocha (`battleStart`, `afterHit`, `playerDamaged`).
 
 ### Statuses
 
@@ -532,6 +532,13 @@ The engine now separates two kinds of player-side companion:
 - The custom `acheronUltimate` consumes 9 Slashed Dream, hits the selected target for 372% and other enemies for 300% ATK, adds 30/45/75% per 飞雷紫 stack on each target, removes 飞雷紫 and Crimson Knot, and blocks new 飞雷紫 while active. The HSR multi-hit Rainblade/Stygian sequence is simplified to one hit per enemy.
 - Acheron's `battleStart` counts other Nihility characters (including off-field) and sets `acheronAbyssScale` to 1.15 with one or 1.60 with two or more. `calculateDamage` multiplies her final damage by this separate scale for Basic, Skill and Ultimate.
 
+### Luocha's Cycle of Life and First Aid
+
+- Luocha is a 4-cost off-field skill-only healer (no Basic, Ultimate or Energy). `pickLowestHpFrontlinePlayer` chooses the lowest current HP% front-line ally; `luochaHeal` heals 64/96/128% ATK + 400/600/800, cleanses 1 debuff, and increments `unit.luochaFirstAid` up to 4.
+- At battle start, Luocha applies `luocha_field` (team DMG +30/60/120%) to every living player and sets First Aid to 0. `afterHit` is throttled once per action; when a front-line player attacks an enemy, it heals the attacker for 32/48/64% ATK + 400/600/800 and other front-line allies for 16/24/32% ATK + 200/300/400.
+- `playerDamaged` consumes 1 First Aid when a living front-line ally is at 50% HP or less, immediately heals them with the Skill values and cleanses 1 debuff. The low-HP heal does not gain a new stack. The first-aid count is exposed as `getState().units[].luochaFirstAid` and in the unit resource line.
+- The "field" is implemented as a team status plus the `afterHit` heal rather than a literal Zone object. The team DMG status persists even if Luocha is defeated, while the attack heal hook requires her to be alive; this is a flagged approximation. The zero-sum page is under construction and has no Basic/Ultimate.
+
 ### Coreflame and Phainon's transformation
 
 - Phainon's zero-sum page is 施工中 and lists only the Talent. The template uses HSR-base Basic (50% single), Skill (150% main/60% adjacent), Coreflame 12, Skill +2 Coreflame, the 12-Coreflame Ultimate, 8 extra turns and +3 Coreflame after transformation. Coreflame starts at 4 (zero-sum). `ultimate.resource: "coreflame"` (max 12) replaces the Energy bar.
@@ -610,3 +617,4 @@ The engine now separates two kinds of player-side companion:
 - Fugue's team superbreak is Max-HP based rather than the exact HSR Toughness-reduction formula. Energy accumulates globally across enemies' Toughness reductions, not per target. The [Break] bond effects, the 5-star Eidolon effects and any zero-sum light-cone effects are not implemented.
 - Silver Wolf LV.999 is a flagged partial template: Aha stat copy, Elation Skill, transformation, Ultimate, tier-cap increase and the Headliner bond effect are not implemented. The 180-point +40% DMG is a proxy applied whenever Hidden Score is 180+ because there is no transformation state.
 - Phainon is a flagged partial template: Basic/Skill/Ultimate/Coreflame values are HSR base; the zero-sum page lists only the Talent. The star-based front-line strength, extra-turn speed scaling, ally removal, all-enemy Physical Weakness and final hit are not implemented. The normal action after the Ultimate is one of the 8 extra actions.
+- Luocha's zero-sum page is under construction and lists only Skill/Talent. The field is not a literal Zone; attack healing is throttled once per action, and the field DMG status remains after Luocha is defeated. No Basic, Ultimate or Energy is implemented.

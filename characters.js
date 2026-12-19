@@ -1480,6 +1480,105 @@
     };
   }
 
+  function luochaKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    return {
+      initials: "LU",
+      role: "healer",
+      skillOnly: true,
+      autoOffField: true,
+      offFieldSpeedByStar: [2, 2.5, 3],
+      skill: {
+        name: "White Flower's Wish",
+        type: "luochaHeal",
+        spCost: 0,
+        offFieldSpCost: 0,
+        energyGain: 0,
+        healPctByStar: [0.64, 0.96, 1.28],
+        healFlatByStar: [400, 600, 800],
+        cleanse: 1,
+        firstAidMax: 4
+      },
+      talent: {
+        firstAidMax: 4,
+        fieldDmgPctByStar: [0.30, 0.60, 1.20],
+        fieldHealPctByStar: [0.32, 0.48, 0.64],
+        fieldHealFlatByStar: [400, 600, 800],
+        otherHealPctByStar: [0.16, 0.24, 0.32],
+        otherHealFlatByStar: [200, 300, 400],
+        autoHealHpPct: 0.50
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          self.luochaFirstAid = 0;
+          var damageBonus = starValue(self.kit.talent.fieldDmgPctByStar, self);
+          ctx.battle.getLiving("player").forEach(function (ally) {
+            ctx.battle.applyStatus(ally, {
+              id: "luocha_field",
+              name: "Cycle of Life",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: self.uid,
+              data: { dmgPct: damageBonus }
+            });
+          });
+        },
+        afterHit: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.attacker || !ctx.target ||
+              ctx.target.side !== "enemy" || ctx.attacker.side !== "player" ||
+              ctx.attacker.position !== "on") {
+            return;
+          }
+          if (self.luochaHealAction === ctx.battle.actionCount) {
+            return;
+          }
+          self.luochaHealAction = ctx.battle.actionCount;
+          var atk = ctx.battle.getAtk(self);
+          var attackerHeal = atk *
+            starValue(self.kit.talent.fieldHealPctByStar, self) +
+            starValue(self.kit.talent.fieldHealFlatByStar, self);
+          ctx.battle.healPlayer(ctx.attacker, attackerHeal);
+          var otherHeal = atk *
+            starValue(self.kit.talent.otherHealPctByStar, self) +
+            starValue(self.kit.talent.otherHealFlatByStar, self);
+          ctx.battle.getFrontlinePlayers().forEach(function (ally) {
+            if (ally.uid !== ctx.attacker.uid) {
+              ctx.battle.healPlayer(ally, otherHeal);
+            }
+          });
+        },
+        playerDamaged: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.target || ctx.target.side !== "player" ||
+              ctx.target.position !== "on" || !ctx.target.alive ||
+              (self.luochaFirstAid || 0) <= 0) {
+            return;
+          }
+          if (ctx.target.hp / Math.max(1, ctx.target.maxHp) >
+              self.kit.talent.autoHealHpPct) {
+            return;
+          }
+          self.luochaFirstAid--;
+          var atk = ctx.battle.getAtk(self);
+          var healAmount = atk *
+            starValue(self.kit.skill.healPctByStar, self) +
+            starValue(self.kit.skill.healFlatByStar, self);
+          ctx.battle.healPlayer(ctx.target, healAmount);
+          ctx.battle.cleanseDebuffs(ctx.target, self.kit.skill.cleanse || 1);
+          ctx.battle.writeLog(ctx.target.name +
+            " is stabilized by Luocha's First Aid.");
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -4070,6 +4169,27 @@
             { slot: "Skill", name: "Let There Be Light", text: "Placeholder HSR-base Skill: gains 2 Coreflame, deals 150% ATK Physical DMG to one enemy and 60% to adjacent enemies." },
             { slot: "Ultimate", name: "Eternal Flame, Bearing the World", text: "Consumes 12 Coreflame. Transforms into Khaslana and grants 8 extra turns; after the transformation ends, gain 3 Coreflame. The zero-sum speed/extra-turn and ally-removal mechanics are not implemented." },
             { slot: "Talent", name: "Bearing Hope", text: "At battle start, gain 4 Coreflame. During transformation, Khaslana's extra-turn speed scales with Phainon's speed increase. Each star of every other front-line ally raises Phainon's front-line strength by 40%/80%/120%. The front strength and speed scaling are not implemented in this remake." }
+          ]
+        }
+      }
+    },
+    {
+      id: "luocha",
+      name: "Luocha",
+      cost: 4,
+      element: "Imaginary",
+      path: "Abundance",
+      position: "off",
+      bonds: ["Galactic Voyager", "Heal"],
+      stats: { hp: 1300, atk: 650, def: 450, spd: 105 },
+      combat: luochaKit(),
+      note: "Off-field skill-only healer. The zero-sum page is under construction and lists only Skill and Talent; there is no Basic or Ultimate. Cycle of Life is implemented as a team DMG status plus an afterHit heal rather than a literal Zone object, and its heal is throttled once per action. The Skill auto-targets the lowest current HP% front-line ally, heals 64%/96%/128% ATK + 400/600/800, cleanses 1 debuff and grants 1 First Aid (max 4). First Aid starts at 0; when a front-line ally is at 50% HP or less, a stack is consumed for a Skill-equivalent heal and cleanse. Off-field speed is 200%/250%/300%. The field DMG buff is 30%/60%/120%, and its attack heal is 32%/48%/64% ATK + 400/600/800 for the attacker and 16%/24%/32% ATK + 200/300/400 for other front-line allies.",
+      slots: {
+        off: {
+          empowerment: "Cycle of Life: Battle start deploys the field, increasing squad DMG by 30%/60%/120%. Whenever a front-line ally attacks an enemy, heal that attacker for 32%/48%/64% ATK + 400/600/800 and other front-line allies for 16%/24%/32% ATK + 200/300/400 (once per action). White Flower's Wish heals the lowest-HP% front-line ally, cleanses 1 debuff and grants 1 First Aid (max 4). At 50% HP or less, a front-line ally immediately consumes 1 First Aid for a Skill-equivalent heal and cleanse. Acts at 200%/250%/300% speed. No Basic, Ultimate or Energy.",
+          abilities: [
+            { slot: "Skill", name: "White Flower's Wish", text: "Auto-targets the lowest current HP% front-line ally. Heals 64%/96%/128% ATK + 400/600/800, cleanses 1 debuff, and grants 1 First Aid (max 4). At 50% HP or less, a front-line ally immediately consumes 1 First Aid for the same heal and cleanse." },
+            { slot: "Talent", name: "Cycle of Life", text: "At battle start, deploy a field that raises squad DMG by 30%/60%/120%. After a front-line ally attacks an enemy, heal the attacker for 32%/48%/64% ATK + 400/600/800 and other front-line allies for 16%/24%/32% ATK + 200/300/400. This healing triggers once per action." }
           ]
         }
       }

@@ -900,6 +900,16 @@
     return candidates[0] || null;
   };
 
+  Battle.prototype.pickLowestHpFrontlinePlayer = function () {
+    var front = this.getFrontlinePlayers();
+    if (!front.length) {
+      return null;
+    }
+    return front.slice().sort(function (a, b) {
+      return (a.hp / Math.max(1, a.maxHp)) - (b.hp / Math.max(1, b.maxHp));
+    })[0];
+  };
+
   Battle.prototype.pickCerydraAlly = function (unit) {
     var front = this.getFrontlinePlayers().filter(function (player) {
       return !player.passive;
@@ -2483,7 +2493,7 @@
         id: "skill",
         name: skillName,
         available: canPaySkill,
-        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill", "himekoNovaSkill", "cerydraSkill"].indexOf(skill.type) === -1,
+        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill", "himekoNovaSkill", "cerydraSkill", "luochaHeal"].indexOf(skill.type) === -1,
         reason: skillReason
       });
     }
@@ -3675,6 +3685,27 @@
       extraTurns + " extra turn(s).");
   };
 
+  Battle.prototype.useLuochaHeal = function (unit, skill, spCost, freeSkill) {
+    var target = this.pickLowestHpFrontlinePlayer();
+    if (!target) {
+      return;
+    }
+    this.spendSkillPoints(unit, spCost);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 0);
+    }
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    var amount = this.getAtk(unit) *
+      byStar(skill.healPctByStar, unit.star, 0) +
+      byStar(skill.healFlatByStar, unit.star, 0);
+    var healed = this.healPlayer(target, amount);
+    this.cleanseDebuffs(target, skill.cleanse === undefined ? 1 : skill.cleanse);
+    var maxAid = (unit.kit.talent && unit.kit.talent.firstAidMax) ||
+      skill.firstAidMax || 4;
+    unit.luochaFirstAid = Math.min(maxAid, (unit.luochaFirstAid || 0) + 1);
+    this.writeLog(target.name + " restores " + healed + " HP.");
+  };
+
   Battle.prototype.useSkill = function (unit, target, options) {
     var skill = unit.kit.skill;
     var freeSkill = !!(options && options.free);
@@ -3683,6 +3714,11 @@
       : (skill.spCost || 0);
     if (freeSkill) {
       spCost = 0;
+    }
+
+    if (skill.type === "luochaHeal") {
+      this.useLuochaHeal(unit, skill, spCost, freeSkill);
+      return;
     }
 
     if (skill.type === "cerydraSkill") {
@@ -4752,6 +4788,7 @@
           hiddenScore: isPlayer
             ? ((unit.resources && unit.resources.hiddenScore) || 0)
             : undefined,
+          luochaFirstAid: isPlayer ? (unit.luochaFirstAid || 0) : undefined,
           cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,

@@ -302,6 +302,14 @@ The biligame zero-sum page was fetched as raw wikitext on 2026-12-19; it is mark
 
 Used: zero-sum 4 starting Coreflame and extra-turn/star-scaling sentences; HSR base Basic/Skill/Ultimate/Coreflame values. Front-line-strength and speed scaling, ally removal, all-enemy Physical Weakness and the final hit are not implemented. The normal action after the Ultimate counts as one of the 8 extra actions.
 
+## Luocha sources
+
+The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19; it is marked 施工中:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BD%97%E5%88%B9?action=raw — 4-cost, off-field, Galactic Voyager + Heal, Imaginary/Abundance. Skill 白花的祈望: acts at 200%/250%/300% speed, heals the lowest current HP% front-line ally for 64%/96%/128% ATK + 400/600/800, cleanses 1 debuff and gains 1 First Aid (max 4); at <=50% HP a front-line ally immediately consumes 1 First Aid for the same heal/cleanse. Talent 生息的轮转: battle-start field gives squad DMG +30%/60%/120%; after a front-line ally attacks an enemy, heal the attacker for 32%/48%/64% ATK + 400/600/800 and other front-line allies for 16%/24%/32% ATK + 200/300/400.
+
+Used: all listed zero-sum values and the off-field auto speed. Implemented as a team DMG status plus an attack-triggered heal (not a literal Zone); the heal is throttled once per action, and the low-HP First Aid hook uses the same Skill heal/cleanse values. No Basic, Ultimate or Energy is listed on the page.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

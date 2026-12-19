@@ -3232,6 +3232,101 @@ function runAutoBattle(options) {
     "Ending the transformation should grant 3 Coreflame");
 })();
 
+(function testLuochaSkillAndFirstAid() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "luocha", position: "off" },
+      { id: "aglaea", position: "on" },
+      { id: "drratio", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 140,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var luocha = battle.players.filter(function (player) {
+    return player.characterId === "luocha";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var enemy = battle.enemies[0];
+  var field = battle.getStatus(aglaea, "luocha_field");
+  assert(field && Math.abs(field.data.dmgPct - 0.30) < 0.001,
+    "Cycle of Life should raise squad DMG by 30% at 1 star");
+  var stateLuocha = battle.getState().units.filter(function (unit) {
+    return unit.uid === luocha.uid;
+  })[0];
+  assert(stateLuocha.hasUltimate === false,
+    "Luocha should have no Ultimate/Energy bar");
+  assert.strictEqual(stateLuocha.luochaFirstAid,
+    luocha.luochaFirstAid || 0,
+    "Luocha should expose First Aid in state");
+
+  luocha.luochaFirstAid = 0;
+  aglaea.hp = aglaea.maxHp * 0.4;
+  battle.applyStatus(aglaea, {
+    id: "luocha_test_debuff",
+    name: "Test Debuff",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 2,
+    data: {}
+  });
+  var hpBefore = aglaea.hp;
+  battle.useSkill(luocha, null);
+  assert(aglaea.hp > hpBefore, "White Flower's Wish should heal the lowest-HP ally");
+  assert(!battle.getStatus(aglaea, "luocha_test_debuff"),
+    "White Flower's Wish should cleanse 1 debuff");
+  assert.strictEqual(luocha.luochaFirstAid, 1,
+    "White Flower's Wish should grant 1 First Aid");
+  battle.useSkill(luocha, null);
+  battle.useSkill(luocha, null);
+  battle.useSkill(luocha, null);
+  battle.useSkill(luocha, null);
+  assert.strictEqual(luocha.luochaFirstAid, 4,
+    "First Aid should cap at 4");
+
+  luocha.luochaFirstAid = 1;
+  aglaea.hp = aglaea.maxHp;
+  battle.damagePlayer(aglaea, Math.floor(aglaea.maxHp * 0.7), enemy);
+  assert.strictEqual(luocha.luochaFirstAid, 0,
+    "A front-line ally at 50% HP or less should consume 1 First Aid");
+  assert(aglaea.hp / aglaea.maxHp > 0.5,
+    "First Aid should immediately heal the low-HP ally");
+})();
+
+(function testLuochaFieldHealing() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "luocha", position: "off" },
+      { id: "aglaea", position: "on" },
+      { id: "drratio", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 141,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var ratio = battle.players.filter(function (player) {
+    return player.characterId === "drratio";
+  })[0];
+  var enemy = battle.enemies[0];
+  aglaea.hp = aglaea.maxHp * 0.3;
+  ratio.hp = ratio.maxHp * 0.3;
+  var aglaeaBefore = aglaea.hp;
+  var ratioBefore = ratio.hp;
+  battle.hitEnemy(aglaea, enemy, 1, 20, false);
+  assert(aglaea.hp > aglaeaBefore,
+    "Cycle of Life should heal the attacking front-line ally");
+  assert(ratio.hp > ratioBefore,
+    "Cycle of Life should also heal other front-line allies");
+})();
+
 console.log("Combat tests passed.");
 
 

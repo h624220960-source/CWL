@@ -189,6 +189,9 @@
     if (unit.characterId === "silverwolf999") {
       return "Hidden Score " + (unit.hiddenScore || 0) + "/300";
     }
+    if (unit.characterId === "luocha") {
+      return "First Aid " + (unit.luochaFirstAid || 0) + "/4";
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +
@@ -616,6 +619,9 @@
         return "100% ATK · +10 Punchline";
       }
       return "160% ATK AoE · 1 SP · +5 Punchline";
+    }
+    if (characterId === "luocha") {
+      return "Heal lowest HP% · Cleanse 1 · +1 First Aid";
     }
     if (characterId === "phainon") {
       if (actionId === "basic") {
