@@ -1097,6 +1097,16 @@
     }
     this.activeNode = this.currentNode();
     this.applyCosmicScholarGold();
+    var self = this;
+    var hasRandomDice = this.deployedUnits().some(function (unit) {
+      return (self.equipment[unit.uid] || []).indexOf("random_dice") !== -1;
+    });
+    if (hasRandomDice) {
+      for (var diceRoll = 0; diceRoll < 2; diceRoll++) {
+        this.addEquipment(this.randomBasicEquipment());
+      }
+      this.writeLog("Random Dice added 2 random equipment pieces.");
+    }
     var type = this.activeNode.type;
 
     if (type === "reward") {

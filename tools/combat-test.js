@@ -4892,6 +4892,23 @@ function runAutoBattle(options) {
     "Evolution Manual should grant its star-scaled status");
 })();
 
+(function testPerpetualEngineAndAnalgesia() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "aglaea", position: "on", equipment: ["perpetual_engine", "analgesia_chip"] }],
+    enemies: ["debtCollector"],
+    seed: 346,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players[0];
+  assert.strictEqual(aglaea.energy, aglaea.maxEnergy,
+    "Perpetual Engine should start the holder with a full Ultimate");
+  battle.addShield(aglaea, 100);
+  var analgesia = battle.getStatus(aglaea, "equip_analgesia");
+  assert(analgesia && Math.abs(analgesia.data.dmgReduction - 0.15) < 0.001,
+    "Analgesia Chip should grant 15% mitigation after a shield is applied");
+})();
+
 (function testGalaxyRangerBondScaling() {
   var battle = Combat.createBattle({
     roster: [

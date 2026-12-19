@@ -739,6 +739,48 @@
           ctx.battle.healPlayer(ally, ally.maxHp * 0.20);
         });
       }
+    },
+    analgesia_chip: {
+      healed: function (ctx) {
+        if (ctx.target && ctx.target.uid === ctx.self.uid) {
+          ctx.battle.applyStatus(ctx.self, {
+            id: "equip_analgesia",
+            name: "Analgesia Chip",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { dmgReduction: 0.15 }
+          });
+        }
+      },
+      shielded: function (ctx) {
+        if (ctx.target && ctx.target.uid === ctx.self.uid) {
+          ctx.battle.applyStatus(ctx.self, {
+            id: "equip_analgesia",
+            name: "Analgesia Chip",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { dmgReduction: 0.15 }
+          });
+        }
+      }
+    },
+    charge_sail: {
+      spSpent: function (ctx) {
+        if (ctx.unit && ctx.unit.uid === ctx.self.uid) {
+          ctx.battle.gainEnergy(ctx.self, 2 * (ctx.amount || 1));
+        }
+      }
+    },
+    perpetual_engine: {
+      battleStart: function (ctx) {
+        ctx.self.energy = ctx.self.maxEnergy;
+      }
     }
   };
 
@@ -3762,6 +3804,11 @@
       bonuses += (byStar([0.04, 0.05, 0.06, 0.07], goldenAglaea.star, 0.04) +
         0.02 * this.goldenEpicStacks) * (goldenAglaea.threads || 0);
     }
+    if (roller && roller.equipment &&
+        roller.equipment.indexOf("decapitation") !== -1 &&
+        target && (target.boss || target.elite)) {
+      bonuses += 0.25;
+    }
     var attackerTalent = attacker.kit && attacker.kit.talent;
     if (attackerTalent && attackerTalent.exposedWeaknessThreshold &&
         this.getDistinctWeaknesses(target).length >=
@@ -4354,6 +4401,9 @@
     unit.hp = Math.min(unit.maxHp, unit.hp + heal);
     var healed = unit.hp - before;
     this.healingTally += healed;
+    if (healed > 0) {
+      this.emit("healed", { target: unit, amount: healed });
+    }
     return healed;
   };
 
@@ -4363,6 +4413,7 @@
     }
     var shield = Math.max(1, Math.floor(amount * (1 + this.bondMods.shieldPct)));
     unit.shield = (unit.shield || 0) + shield;
+    this.emit("shielded", { target: unit, amount: shield });
     return shield;
   };
 
@@ -4373,7 +4424,11 @@
     var shield = Math.max(1, Math.floor(amount * (1 + this.bondMods.shieldPct)));
     var before = unit.shield || 0;
     unit.shield = Math.max(before, Math.min(before + shield, cap));
-    return unit.shield - before;
+    var added = unit.shield - before;
+    if (added > 0) {
+      this.emit("shielded", { target: unit, amount: added });
+    }
+    return added;
   };
 
   Battle.prototype.getBondmateShieldCap = function (owner) {

@@ -469,6 +469,20 @@ function playRun(seed) {
     "The run should count equipped Wealth Gems");
 })();
 
+(function testRandomDiceNodeEquipment() {
+  var run = RunEngine.createRun({ seed: 25 });
+  var unit = run.units[0];
+  run.deployUnit(unit.uid, "on");
+  run.inventory = [];
+  run.addEquipment("random_dice");
+  run.equip(unit.uid, "random_dice");
+  var before = run.inventory.length;
+  run.phase = "map";
+  run.enterNode();
+  assert(run.inventory.length >= before + 2,
+    "Random Dice should add two random equipment pieces when entering a node");
+})();
+
 (function testCompleteEquipmentCatalog() {
   assert.strictEqual(DATA.equipment.basic.length, 10,
     "The catalog should include ten basic equipment items, including both gems");
