@@ -2298,6 +2298,114 @@
     };
   }
 
+  function remembranceTrailblazerKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    return {
+      initials: "RT",
+      role: "support",
+      maxEnergy: 160,
+      startEnergy: 80,
+      basic: {
+        name: "Leave It to Me!",
+        type: "trailBasic",
+        multiplier: 1.0,
+        toughnessDamage: 20,
+        spGain: 1,
+        energyGain: 20,
+        chargeGain: 10
+      },
+      skill: {
+        name: "I Choose You!",
+        type: "trailSkill",
+        spCost: 1,
+        energyGain: 30,
+        chargeGain: 10
+      },
+      ultimate: {
+        name: "Together, Mem!",
+        type: "trailUltimate",
+        energyCost: 160,
+        multiplier: 2.40,
+        chargeGain: 40,
+        energyGain: 5
+      },
+      summon: {
+        id: "mem",
+        name: "Mem",
+        initials: "ME",
+        type: "trailMem",
+        skillName: "Baddies! Trouble!"
+      },
+      talent: {
+        summonHpPct: 0.80,
+        summonHpFlat: 640,
+        summonFixedSpd: 130,
+        summonSpdPct: 1.30,
+        memChargeEnergyByStar: [20, 20, 10],
+        memSkillHitByStar: [3.00, 3.60, 5.40],
+        memRepeatChanceByStar: [0.50, 0.65, 0.75],
+        memFinalHitByStar: [4.50, 5.40, 8.10],
+        memDefDownByStar: [0.25, 0.35, 0.50],
+        memSkillHitCount: 4,
+        memRepeatMax: 5,
+        memSupportTrueDmgPct: 0.30,
+        memSupportTurns: 3
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          self.trailMemCharge = 0;
+          self.trailMemEnergy = 0;
+        },
+        energyGained: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.unit || ctx.unit.side !== "player" ||
+              ctx.unit.position !== "off" || !(ctx.amount > 0)) {
+            return;
+          }
+          self.trailMemEnergy = (self.trailMemEnergy || 0) + ctx.amount;
+          var threshold = starValue(self.kit.talent.memChargeEnergyByStar, self);
+          while (self.trailMemEnergy >= threshold) {
+            self.trailMemEnergy -= threshold;
+            ctx.battle.addTrailMemCharge(self, 1);
+          }
+        },
+        afterHit: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.attacker || !ctx.target ||
+              ctx.target.side !== "enemy" || !ctx.target.alive) {
+            return;
+          }
+          var support = ctx.battle.getStatus(ctx.attacker, "mem_support");
+          if (!support || !(ctx.amount > 0)) {
+            return;
+          }
+          var trueDamage = Math.floor(ctx.amount *
+            (support.data.trueDmgPct || self.kit.talent.memSupportTrueDmgPct));
+          if (trueDamage <= 0) {
+            return;
+          }
+          ctx.target.hp = Math.max(0, ctx.target.hp - trueDamage);
+          ctx.battle.recordDamage(ctx.target.uid, trueDamage, "True",
+            null, "true", ctx.attacker);
+          ctx.battle.writeLog("Mem's Support deals " + trueDamage +
+            " True DMG to " + ctx.target.name + ".");
+          if (!ctx.target.infiniteHp && ctx.target.hp === 0) {
+            ctx.target.alive = false;
+            ctx.battle.writeLog(ctx.target.name + " is defeated.");
+            ctx.battle.emit("unitDefeated", {
+              unit: ctx.target,
+              killer: ctx.attacker
+            });
+          }
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -5127,6 +5235,33 @@
             { slot: "Ultimate", name: "Told Ya! Magic Happens", text: "Costs 220 Energy. Deals 200% ATK Ice DMG to all enemies, grants +40%/60%/80% ATK for 3 turns, grants 1 Inspiration, and immediately advances The Herta's action. HSR-base placeholder; Interpretation rearrangement is not modelled." },
             { slot: "Talent", name: "Did You Get It?", text: "Enemies enter battle with 1 Interpretation (max 42). Player and summon attacks apply 1 Interpretation per target once per action. Enhanced Skill damage gains +8% per stack on the main target and +4% per stack on others, doubled with 2+ Erudition; the main target resets to 1 stack after A Bold Idea. Stack transfer on defeat and wave-start 25 stacks are not modelled." },
             { slot: "Talent", name: "Puppet Battle", text: "After A Bold Idea, 1/2/5 Herta puppets deal 50%/60%/100% ATK Ice DMG, repeating 2 times; each Herta star on the squad adds 1 repeat. The puppets are direct hits, not a tagged follow-up." }
+          ]
+        }
+      }
+    },
+    {
+      id: "remembrance_trailblazer",
+      name: "Remembrance Trailblazer",
+      cost: 4,
+      element: "Ice",
+      path: "Remembrance",
+      position: "on",
+      bonds: ["Express Cohort", "Energy"],
+      stats: { hp: 1150, atk: 650, def: 450, spd: 100 },
+      combat: remembranceTrailblazerKit(),
+      note: "On-field Remembrance summoner. The zero-sum page lists only Mem's Baddies! Trouble! and the Strongest Cheer memosprite Talent; HSR-base Basic/Skill/Ultimate/Talent, Mem's Support and Mem's stats are flagged remake placeholders. Mem starts absent and is summoned by Skill or Ultimate; Mem has 80% of Trailblazer's Max HP + 640, 130 SPD and ATK inherited 1:1. Charge starts at 0: Basic +10%, Skill +10% when Mem is present, Ultimate +40%, and off-field allies' Energy recovery grants 1% per 20/20/10 Energy by star. At 100% Charge Mem immediately gets an extra turn, uses Lemme! Help You! to make a front-line ally act immediately and grant Mem's Support (30% True DMG for 3 turns), then immediately acts again with Baddies! Trouble!. Baddies! Trouble! makes 4 hits at 300%/360%/540% Mem ATK, with 50%/65%/75% chance to repeat up to 5 times (each repeat restores 5 Energy), then hits all enemies at 450%/540%/810% and applies DEF -25%/35%/50% for 2 turns. Mem's Support is a 30% True DMG add-on on attacks, not DoTs; its High-value target energy scaling is not modelled. The zero-sum off-field-only charge rule is used; the HSR base all-allies Energy rule is not.",
+      slots: {
+        on: {
+          empowerment: "Mem's Cheer: Mem starts absent. Skill summons Mem (or heals 60% and grants 10% Charge if present); Ultimate summons Mem, grants 40% Charge and makes Mem deal 240% Mem ATK to all enemies. Basic deals 100% ATK and grants 10% Charge. Off-field allies' Energy recovery grants 1% Charge per 20/20/10 Energy. At 100% Charge Mem gets an extra turn for Lemme! Help You! (highest-ATK front-line ally acts immediately and gains 30% True DMG for 3 turns), then immediately acts with Baddies! Trouble!: 4 hits at 300%/360%/540% Mem ATK; 50%/65%/75% chance to repeat up to 5 times for +5 Energy each; final all-enemy 450%/540%/810% Mem ATK and DEF -25%/35%/50%. HSR-base active pieces and Mem's Support values are remake placeholders.",
+          abilities: [
+            { slot: "Basic", name: "Leave It to Me!", text: "Deals 100% ATK Ice DMG to one enemy, +1 Skill Point, and grants Mem 10% Charge. HSR-base placeholder." },
+            { slot: "Skill", name: "I Choose You!", text: "Summons Mem. If Mem is already present, restores 60% of Mem's Max HP and grants 10% Charge. HSR-base placeholder." },
+            { slot: "Ultimate", name: "Together, Mem!", text: "Costs 160 Energy. Summons Mem, grants 40% Charge, and makes Mem deal 240% Mem ATK Ice DMG to all enemies. HSR-base placeholder." },
+            { slot: "Talent", name: "Almighty Companion", text: "Mem has 80% of Trailblazer's Max HP + 640, 130 SPD and 1:1 ATK; Mem's Support adds 30% True DMG to its holder's attacks for 3 turns. Mem's true damage is applied as a direct unmitigated hit after each attack instance; DoT true damage is not modelled." },
+            { slot: "Talent", name: "Strongest Cheer", text: "Off-field allies' Energy recovery grants Mem 1% Charge per 20/20/10 Energy. At 100% Charge Mem acts immediately, casts Lemme! Help You!, and immediately acts again. HSR-base all-allies Energy charging and Mem's initial 50% summon Charge are not modelled." },
+            { slot: "Memosprite", name: "Mem", text: "A full memosprite with its own HP, SPD and turn, summoned by Skill or Ultimate. Its Max HP is 80% of Trailblazer's Max HP + 640, its SPD is 130, and its ATK is inherited 1:1. Charge is 0-100%." },
+            { slot: "Memosprite Skill", name: "Baddies! Trouble!", text: "4 hits at 300%/360%/540% Mem ATK to random enemies; 50%/65%/75% chance to repeat up to 5 times, restoring 5 Energy each repeat. Finally deals 450%/540%/810% Mem ATK to all enemies and applies DEF -25%/35%/50% for 2 turns." },
+            { slot: "Memosprite Skill", name: "Lemme! Help You!", text: "At 100% Charge, makes the highest-ATK front-line ally act immediately and grants Mem's Support (30% True DMG for 3 turns). Then Mem immediately acts again and resets Charge." }
           ]
         }
       }

@@ -4147,6 +4147,103 @@ function runAutoBattle(options) {
     "A Bold Idea should hit the main enemy repeatedly before its puppets");
 })();
 
+(function testRemembranceTrailblazerMem() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "remembrance_trailblazer", position: "on" },
+      { id: "herta", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 240,
+    infiniteEnemyHp: false,
+    turnLimitAV: 5000
+  });
+  var trailblazer = battle.players.filter(function (player) {
+    return player.characterId === "remembrance_trailblazer";
+  })[0];
+  var herta = battle.players.filter(function (player) {
+    return player.characterId === "herta";
+  })[0];
+  var enemy = battle.enemies[0];
+  enemy.maxHp = 200000;
+  enemy.hp = 200000;
+  enemy.toughness = 1000;
+  assert.strictEqual(battle.summons.length, 0,
+    "Remembrance Trailblazer should start without Mem");
+  trailblazer.trailMemCharge = 0;
+  trailblazer.trailMemEnergy = 0;
+  var spBefore = battle.sp;
+  battle.actionCount += 1;
+  battle.useBasic(trailblazer, enemy);
+  assert.strictEqual(battle.sp, spBefore + 1,
+    "Leave It to Me! should recover 1 Skill Point");
+  assert.strictEqual(trailblazer.trailMemCharge, 10,
+    "Leave It to Me! should grant 10% Mem Charge");
+
+  var spBeforeSkill = battle.sp;
+  battle.actionCount += 1;
+  battle.useSkill(trailblazer);
+  var mem = battle.summons.filter(function (summon) {
+    return summon.characterId === "mem";
+  })[0];
+  assert(mem, "I Choose You! should summon Mem");
+  assert.strictEqual(battle.sp, spBeforeSkill - 1,
+    "I Choose You! should cost 1 Skill Point");
+  assert.strictEqual(mem.maxHp, Math.floor(trailblazer.maxHp * 0.80) + 640,
+    "Mem should have 80% of Trailblazer's Max HP + 640");
+  assert.strictEqual(mem.base.spd, 130, "Mem should have 130 SPD");
+  assert.strictEqual(mem.base.atk, trailblazer.base.atk,
+    "Mem should inherit Trailblazer's ATK 1:1");
+  assert.strictEqual(mem.trailMemCharge, 10,
+    "Mem should inherit the stored 10% Charge");
+
+  trailblazer.energy = 160;
+  battle.actionCount += 1;
+  battle.useUltimate(trailblazer, null);
+  assert.strictEqual(trailblazer.trailMemCharge, 50,
+    "Together, Mem! should grant 40% Charge");
+  assert.strictEqual(trailblazer.energy, 5,
+    "Together, Mem! should spend 160 Energy and regain 5");
+
+  trailblazer.trailMemCharge = 90;
+  mem.trailMemCharge = 90;
+  mem.trailSupportReady = false;
+  battle.addTrailMemCharge(trailblazer, 10);
+  assert.strictEqual(trailblazer.trailMemCharge, 100,
+    "Charge should reach 100%");
+  assert(mem.trailSupportReady && mem.extraTurnActive,
+    "100% Charge should grant Mem an extra turn");
+
+  battle.actionCount += 1;
+  battle.useTrailMemTurn(mem, trailblazer);
+  var support = battle.getStatus(trailblazer, "mem_support");
+  assert(support && Math.abs(support.data.trueDmgPct - 0.30) < 0.001,
+    "Lemme! Help You! should grant 30% Mem's Support");
+  assert.strictEqual(trailblazer.trailMemCharge, 0,
+    "Lemme! Help You! should reset Charge");
+  assert(mem.extraTurnActive,
+    "Mem should immediately act again after Lemme! Help You!");
+
+  battle.actionCount += 1;
+  battle.useBasic(trailblazer, enemy);
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("Mem's Support deals") !== -1;
+  }), "Mem's Support should add True DMG after an attack");
+
+  battle.actionCount += 1;
+  battle.useTrailMemTurn(mem, trailblazer);
+  var defDown = battle.getStatus(enemy, "mem_def_down");
+  assert(defDown && Math.abs(defDown.data.defReduction - 0.25) < 0.001,
+    "Baddies! Trouble! should apply DEF -25% at 1 star");
+
+  trailblazer.trailMemCharge = 0;
+  trailblazer.trailMemEnergy = 0;
+  herta.energy = 0;
+  battle.gainEnergy(herta, 20);
+  assert.strictEqual(trailblazer.trailMemCharge, 1,
+    "Off-field Energy recovery should grant 1% Charge per 20 Energy at 1 star");
+})();
+
 console.log("Combat tests passed.");
 
 

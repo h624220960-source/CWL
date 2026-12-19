@@ -207,6 +207,9 @@
     if (unit.characterId === "theherta") {
       return "Inspiration " + (unit.theHertaInspiration || 0) + "/4";
     }
+    if (unit.characterId === "remembrance_trailblazer") {
+      return "Charge " + (unit.trailMemCharge || 0) + "%";
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +
@@ -674,6 +677,15 @@
         return "Hear Me Out / A Bold Idea · Puppet Battle";
       }
       return "220 Energy · 200% AoE · Inspiration + extra action";
+    }
+    if (characterId === "remembrance_trailblazer") {
+      if (actionId === "basic") {
+        return "100% ATK · +10% Mem Charge";
+      }
+      if (actionId === "skill") {
+        return "Summon Mem / heal +10% Charge";
+      }
+      return "160 Energy · Mem AoE · +40% Charge";
     }
     if (characterId === "phainon") {
       if (actionId === "basic") {

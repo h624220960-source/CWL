@@ -1550,6 +1550,174 @@
     this.gainEnergy(unit, ultimate.energyGain || 5);
   };
 
+  Battle.prototype.getTrailMem = function (owner) {
+    if (!owner) {
+      return null;
+    }
+    return this.summons.filter(function (summon) {
+      return summon.ownerUid === owner.uid && summon.alive &&
+        summon.characterId === "mem";
+    })[0] || null;
+  };
+
+  Battle.prototype.addTrailMemCharge = function (owner, amount) {
+    if (!owner || !owner.alive) {
+      return;
+    }
+    owner.trailMemCharge = clamp((owner.trailMemCharge || 0) + amount, 0, 100);
+    var mem = this.getTrailMem(owner);
+    if (!mem) {
+      return;
+    }
+    mem.trailMemCharge = owner.trailMemCharge;
+    if (owner.trailMemCharge >= 100 && !mem.trailSupportReady) {
+      mem.trailSupportReady = true;
+      this.grantExtraTurn(mem);
+      this.writeLog(mem.name + " is fully charged and immediately acts.");
+    }
+  };
+
+  Battle.prototype.summonTrailMem = function (owner) {
+    var existing = this.getTrailMem(owner);
+    if (existing) {
+      return existing;
+    }
+    var mem = this.summonCompanion(owner);
+    if (mem) {
+      mem.base.atk = owner.base.atk || 0;
+      mem.trailMemCharge = owner.trailMemCharge || 0;
+      mem.trailSupportReady = false;
+      if (mem.trailMemCharge >= 100) {
+        mem.trailSupportReady = true;
+        this.grantExtraTurn(mem);
+      }
+    }
+    return mem;
+  };
+
+  Battle.prototype.useTrailBasic = function (unit, basic, target) {
+    this.sp = clamp(this.sp + (basic.spGain || 1), 0, this.maxSp);
+    this.gainEnergy(unit, basic.energyGain || 20);
+    this.writeLog(unit.name + " uses " + basic.name + ".");
+    this.hitEnemy(unit, target, basic.multiplier || 1.0, 20, false);
+    this.addTrailMemCharge(unit, basic.chargeGain || 10);
+  };
+
+  Battle.prototype.useTrailSkill = function (unit, skill, spCost, freeSkill) {
+    this.sp = clamp(this.sp - spCost, 0, this.maxSp);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 30);
+    }
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    var mem = this.getTrailMem(unit);
+    if (!mem) {
+      this.summonTrailMem(unit);
+    } else {
+      this.healPlayer(mem, mem.maxHp * 0.60);
+      this.addTrailMemCharge(unit, skill.chargeGain || 10);
+    }
+  };
+
+  Battle.prototype.useTrailUltimate = function (unit, ultimate) {
+    var mem = this.summonTrailMem(unit);
+    this.addTrailMemCharge(unit, ultimate.chargeGain || 40);
+    if (mem && mem.alive) {
+      var enemies = this.getLiving("enemy");
+      var multiplier = byStar(ultimate.multiplierByStar, unit.star,
+        ultimate.multiplier || 2.40);
+      enemies.forEach(function (enemy) {
+        this.hitEnemy(mem, enemy, multiplier, 20, false);
+      }, this);
+    }
+    this.gainEnergy(unit, ultimate.energyGain || 5);
+  };
+
+  Battle.prototype.useTrailMemSupport = function (mem, owner) {
+    this.writeLog(mem.name + " uses Lemme! Help You!");
+    var candidates = this.getFrontlinePlayers().slice();
+    if (!candidates.length) {
+      candidates = this.getLiving("player");
+    }
+    candidates.sort(function (a, b) {
+      return this.getAtk(b) - this.getAtk(a);
+    }.bind(this));
+    var target = candidates[0];
+    if (target) {
+      this.applyStatus(target, {
+        id: "mem_support",
+        name: "Mem's Support",
+        kind: "buff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: 3,
+        sourceUid: mem.uid,
+        data: { trueDmgPct: 0.30 }
+      });
+      this.grantExtraTurn(target);
+      this.writeLog(target.name + " gains Mem's Support.");
+    }
+    owner.trailMemCharge = 0;
+    mem.trailMemCharge = 0;
+    mem.trailSupportReady = false;
+    this.grantExtraTurn(mem);
+  };
+
+  Battle.prototype.useTrailMemBaddies = function (mem, owner) {
+    var enemies = this.getLiving("enemy");
+    if (!enemies.length) {
+      return;
+    }
+    var talent = owner.kit.talent;
+    this.writeLog(mem.name + " uses Baddies! Trouble!");
+    var hitMultiplier = byStar(talent.memSkillHitByStar, owner.star, 3.0);
+    var chance = byStar(talent.memRepeatChanceByStar, owner.star, 0.50);
+    var finalMultiplier = byStar(talent.memFinalHitByStar, owner.star, 4.5);
+    var hitCount = talent.memSkillHitCount || 4;
+    var repeatMax = talent.memRepeatMax || 5;
+    var hitSequence = function () {
+      for (var i = 0; i < hitCount; i++) {
+        var living = this.getLiving("enemy");
+        if (!living.length) {
+          return;
+        }
+        this.hitEnemy(mem, this.rng.pick(living), hitMultiplier, 0, false);
+      }
+    }.bind(this);
+    hitSequence();
+    for (var r = 0; r < repeatMax; r++) {
+      if (this.rng.next() < chance) {
+        hitSequence();
+        this.gainEnergy(owner, 5);
+      } else {
+        break;
+      }
+    }
+    this.getLiving("enemy").forEach(function (enemy) {
+      this.hitEnemy(mem, enemy, finalMultiplier, 0, false);
+    }, this);
+    var defDown = byStar(talent.memDefDownByStar, owner.star, 0.25);
+    this.getLiving("enemy").forEach(function (enemy) {
+      this.applyStatus(enemy, {
+        id: "mem_def_down",
+        name: "Baddies! Trouble!",
+        kind: "debuff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: 2,
+        sourceUid: mem.uid,
+        data: { defReduction: defDown }
+      });
+    }, this);
+  };
+
+  Battle.prototype.useTrailMemTurn = function (mem, owner) {
+    if (mem.trailSupportReady || owner.trailMemCharge >= 100) {
+      this.useTrailMemSupport(mem, owner);
+      return;
+    }
+    this.useTrailMemBaddies(mem, owner);
+  };
+
   Battle.prototype.pickLowestHpFrontlinePlayer = function () {
     var front = this.getFrontlinePlayers();
     if (!front.length) {
@@ -2751,7 +2919,9 @@
     var maxHp = Math.floor(owner.maxHp * talent.summonHpPct + talent.summonHpFlat);
     var speedPct = byStar(talent.summonSpdPctByStar, owner.star,
       talent.summonSpdPct);
-    var spd = Math.max(1, this.getSpd(owner) * speedPct);
+    var spd = talent.summonFixedSpd !== undefined
+      ? talent.summonFixedSpd
+      : Math.max(1, this.getSpd(owner) * speedPct);
     var summon = {
       uid: "s" + (++this.uidCounter),
       side: "summon",
@@ -3049,6 +3219,10 @@
       this.useEvernightNightTurn(summon, owner);
       return;
     }
+    if (summonData.type === "trailMem") {
+      this.useTrailMemTurn(summon, owner);
+      return;
+    }
     var target = this.resolveTarget(null);
     if (!target) {
       return;
@@ -3282,7 +3456,7 @@
         id: "skill",
         name: skillName,
         available: canPaySkill,
-        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill", "himekoNovaSkill", "cerydraSkill", "luochaHeal", "silverWolfSkill", "robinConcerto", "hysilensSkill"].indexOf(skill.type) === -1,
+        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill", "himekoNovaSkill", "cerydraSkill", "luochaHeal", "silverWolfSkill", "robinConcerto", "hysilensSkill", "trailSkill"].indexOf(skill.type) === -1,
         reason: skillReason
       });
     }
@@ -3425,6 +3599,11 @@
 
     if (basic.type === "boothillBasic") {
       this.useBoothillBasic(unit, basic, target);
+      return;
+    }
+
+    if (basic.type === "trailBasic") {
+      this.useTrailBasic(unit, basic, target);
       return;
     }
 
@@ -4706,6 +4885,11 @@
       return;
     }
 
+    if (skill.type === "trailSkill") {
+      this.useTrailSkill(unit, skill, spCost, freeSkill);
+      return;
+    }
+
     if (skill.type === "cerydraSkill") {
       this.useCerydraSkill(unit, skill, spCost, freeSkill);
       return;
@@ -5046,6 +5230,13 @@
     if (ultimate.type === "theHertaUltimate") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
       this.useTheHertaUltimate(unit, ultimate);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
+    if (ultimate.type === "trailUltimate") {
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      this.useTrailUltimate(unit, ultimate);
       this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
       return;
     }
@@ -5803,6 +5994,7 @@
           evernightMemory: isPlayer ? (unit.evernightMemory || 0) : undefined,
           evernightDark: isPlayer ? !!unit.evernightDark : undefined,
           theHertaInspiration: isPlayer ? (unit.theHertaInspiration || 0) : undefined,
+          trailMemCharge: isPlayer ? (unit.trailMemCharge || 0) : undefined,
           cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,

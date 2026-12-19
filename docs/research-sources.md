@@ -389,6 +389,15 @@ The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: Puppet Battle values and HSR base actions as placeholders. Interpretation transfer/wave-start stacks/Ultimate rearrangement/extra stack application and the HSR energy trace are not modelled. The Ultimate's ATK buff star values 40/60/80 are placeholders.
 
+## Remembrance Trailblazer sources
+
+The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E5%BC%80%E6%8B%93%E8%80%85%E2%80%A2%E8%AE%B0%E5%BF%86?action=raw — 4-cost on-field, Express Cohort + Energy, Ice/Remembrance. Zero-sum only lists Memosprite Skill Baddies! Trouble!: 4 hits at 300%/360%/540% Mem ATK, 50%/65%/75% chance to repeat up to 5 times (each restore 5 Energy), final all-enemy 450%/540%/810% Mem ATK and DEF -25%/35%/50%; and Strongest Cheer: off-field allies' 20/20/10 Energy recovery grants 1% Charge, and after Mem casts Lemme! Help You! it immediately acts.
+- HSR base references for Basic/Skill/Ultimate/Mem: https://www.icy-veins.com/honkai-star-rail/remembrance-trailblazer-profile and https://www.17173.com — Basic 100% +10% Charge; Skill summon/60% heal +10% Charge; Ultimate 160 Energy, 40% Charge, 240% Mem ATK all; Mem 80% Max HP + 640, 130 SPD, ATK 1:1; Mem's Support 30% True DMG; Baddies! Trouble! values.
+
+Used: zero-sum Memosprite skill/talent values and HSR base active/Mem values as placeholders. Mem's Support is a flat 30% on attacks (no DoT, no target-energy scaling); off-field energy charging is used; initial summon Charge is 0; the highest-ATK front-line ally is auto-targeted.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.
