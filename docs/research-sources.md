@@ -407,6 +407,15 @@ The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19; it 
 
 Used: zero-sum Talent/Skill values and mode wording; Basic/base Skill/Ultimate/Netherwing as HSR-base placeholders. New Bud uses ×100 engine HP scaling for reachability; target-count extra applied. Soul Shards, overheal conversion, Breath recast multipliers and exact Territory RES are not modelled; enemy-damage Netherwing death does not trigger Wail.
 
+## Sparxie sources
+
+The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%81%AB%E8%8A%B1?action=raw — 4-cost on-field, Galactic Voyager + Skill Points + Elation, Fire/Elation. Elation Skill 顶级流量 (Top Traffic): white 6 random hits at 80%/90%/120% Fire Elation; blue adds all-enemy 120%/135%/180%; gold adds 6 random 80%/90%/120%; prism adds all-enemy 240%/270%/360%; after attack 4%/4%/20% chance to open one crystal per battle, adding 1/2/8/40 Traffic by quality. Talents: Blockbuster Masterpiece (traffic from white/blue/gold/prism crystals 1/2/8/40; levels at 30/90/180; 2/3-star grants 40/100); Self-Media Team (SP consumption adds Fan at Aha, +3% DMG per stack, max 50, starts 20); Fool's Laughter (Aha stat copy during Elation Skill).
+- HSR/Currency Wars Elation context: Punchline as shared Elation resource and Aha moments are not fully implemented in this engine.
+
+Used: Traffic thresholds/start, Top Traffic tier values, crystal chance and Fan values. The run-wide crystal-mine system is replaced by one battle-level crystal; Aha moments are approximated by 100 shared Punchline; Fan stacks accrue +1 per Aha; Aha stat-copy and Elation damage tagging are not modelled.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

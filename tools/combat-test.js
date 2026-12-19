@@ -4331,6 +4331,81 @@ function runAutoBattle(options) {
     "Ally HP loss from enemy damage should grant New Bud");
 })();
 
+(function testSparxieTrafficAndAha() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "sparxie", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 260,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var sparxie = battle.players.filter(function (player) {
+    return player.characterId === "sparxie";
+  })[0];
+  var stateSparxie = battle.getState().units.filter(function (unit) {
+    return unit.uid === sparxie.uid;
+  })[0];
+  assert(stateSparxie.passive === true,
+    "Sparxie should be passive and rely on Aha moments");
+  assert.strictEqual(sparxie.sparxieTraffic, 0,
+    "A 1-star Sparxie should start at 0 Traffic");
+  assert.strictEqual(sparxie.sparxieFans, 20,
+    "Sparxie should start with 20 Fan stacks");
+  assert.strictEqual(sparxie.sparxieCrystalGained, false,
+    "Sparxie should not start with a crystal");
+  var hitsBefore = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === sparxie.uid;
+  }).length;
+  battle.gainPunchline(sparxie, 100);
+  var hitsAfter = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === sparxie.uid;
+  }).length;
+  assert.strictEqual(battle.punchline, 0,
+    "An Aha moment should spend the 100 Punchline");
+  assert.strictEqual(sparxie.sparxieFans, 21,
+    "An Aha moment should add 1 Fan stack in this approximation");
+  assert.strictEqual(hitsAfter - hitsBefore, 6,
+    "White Top Traffic should make 6 random hits");
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("Sparxie reaches an Aha moment") !== -1;
+  }), "100 Punchline should trigger Sparxie's Top Traffic");
+  assert(!battle.getStatus(sparxie, "sparxie_fan"),
+    "Fan Growth should only apply during the Aha Top Traffic");
+
+  sparxie.sparxieTraffic = 190;
+  sparxie.sparxieCrystalGained = true;
+  var prismBefore = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === sparxie.uid;
+  }).length;
+  battle.useSparxieTopTraffic(sparxie);
+  var prismAfter = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === sparxie.uid;
+  }).length;
+  assert.strictEqual(prismAfter - prismBefore, 14,
+    "Prism Top Traffic should make white 6 + blue all + gold 6 + prism all hits");
+
+  var starBattle = Combat.createBattle({
+    roster: [
+      { id: "sparxie", position: "on", star: 3 },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 261,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var starSparxie = starBattle.players.filter(function (player) {
+    return player.characterId === "sparxie";
+  })[0];
+  assert.strictEqual(starSparxie.sparxieTraffic, 140,
+    "A 3-star Sparxie should start with 140 Traffic");
+  assert.strictEqual(starSparxie.sparxieFans, 20,
+    "A 3-star Sparxie should still start with 20 Fan stacks");
+})();
+
 console.log("Combat tests passed.");
 
 

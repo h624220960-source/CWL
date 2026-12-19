@@ -80,6 +80,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Engine support for `summonTrailMem`, `addTrailMemCharge`, `useTrailBasic`/`useTrailSkill`/`useTrailUltimate`, Mem's custom turn, fixed summon speed and true damage state/UI.
 - Castorice added as a 4-cost on-field Remembrance DPS: New Bud resource, HP-drain Skills, Netherwing summon/Breath/Wail and Lost Netherland.
 - Engine support for `hpLost` on `playerDamaged`, Castorice New Bud/damage stacks, Netherwing custom turn, Wail/territory cleanup and New Bud UI.
+- Sparxie added as a 4-cost passive Elation unit: Traffic, Top Traffic tiers, crystal rolls, Fan stacks and an Aha-moment approximation at 100 Punchline.
+- Engine support for `useSparxieTopTraffic`, Traffic level/state checks and Aha/Fan hooks.
 - All in-game ability, Talent, status and mechanic names are now English. HSR/Currency Wars English names are used where available instead of mixing Chinese and English in the Character Lab, battle log, run UI and Codex.
 - Clicking a fielded run character card now opens the Character Lab kit overlay for that character and its actual on/off-field position; bench cards still deploy on click, and drag-to-bench/move/sell remains available.
 - Character Lab, shop and run unit cards now use muted cost-tinted backgrounds: 1-cost gray, 2-cost green, 3-cost blue, 4-cost purple and 5-cost gold, mixed into the dark surface instead of bright cost-badge colours.

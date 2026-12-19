@@ -2489,6 +2489,58 @@
     };
   }
 
+  function sparxieKit() {
+    return {
+      initials: "SX",
+      role: "elation",
+      passive: true,
+      elationSkill: {
+        name: "Top Traffic",
+        type: "sparxieTopTraffic"
+      },
+      talent: {
+        topTrafficBaseByStar: [0.80, 0.90, 1.20],
+        topTrafficBlueByStar: [1.20, 1.35, 1.80],
+        topTrafficGoldByStar: [0.80, 0.90, 1.20],
+        topTrafficPrismByStar: [2.40, 2.70, 3.60],
+        crystalChanceByStar: [0.04, 0.04, 0.20]
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          self.sparxieFans = 20;
+          self.sparxieTraffic = self.star >= 3 ? 140 : (self.star === 2 ? 40 : 0);
+          self.sparxieCrystalGained = false;
+        },
+        punchlineGained: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive) {
+            return;
+          }
+          var guard = 0;
+          while (ctx.battle.punchline >= 100 && guard < 5) {
+            ctx.battle.spendPunchline(self, 100);
+            self.sparxieFans = Math.min(50, (self.sparxieFans || 20) + 1);
+            ctx.battle.applyStatus(self, {
+              id: "sparxie_fan",
+              name: "Fan Growth",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: 1,
+              sourceUid: self.uid,
+              data: { dmgPct: 0.03 * self.sparxieFans }
+            });
+            ctx.battle.writeLog(self.name + " reaches an Aha moment.");
+            ctx.battle.useSparxieTopTraffic(self);
+            ctx.battle.removeStatus(self, "sparxie_fan");
+            guard++;
+          }
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -5370,6 +5422,29 @@
             { slot: "Ultimate", name: "Doomshriek, Dawn's Chime", text: "Requires 150000 New Bud. Summons Netherwing at 50% HP and 100% of max New Bud as its Max HP, with 165 SPD and 3 turns, and applies Lost Netherland (+10%/15%/20% DMG taken approximation) to all enemies. HSR-base placeholder; Soul Shards and exact RES reduction are not modelled." },
             { slot: "Talent", name: "Desolation Across Palms", text: "Every 1 HP lost by allies grants New Bud; Ultimate activates at 150000. Ally HP loss grants +17%/26%/35% DMG per stack to Castorice and Netherwing, max 3 stacks for 3 turns. New Bud gain is ×100 engine scaling and gets 200%/120%/70%/30% extra for <=4/5/6/7 living targets. Netherwing prevents New Bud gain; ally HP loss heals Netherwing by the same amount; Netherwing kills restore 15000 HP." },
             { slot: "Memosprite", name: "Netherwing", text: "A full memosprite with its own HP, 165 SPD, 150000 Max HP and 3-turn duration. Starts at 50% HP when summoned. Breath Scorches the Shadow consumes 25% Max HP and deals 12% Castorice Max HP to all enemies; disappearing casts Wail, Death's Herald for 6 random hits of 40% Max HP and heals all allies 6% Max HP + 800." }
+          ]
+        }
+      }
+    },
+    {
+      id: "sparxie",
+      name: "Sparxie",
+      cost: 4,
+      element: "Fire",
+      path: "Elation",
+      position: "on",
+      bonds: ["Galactic Voyager", "Skill Points", "Elation"],
+      stats: { hp: 1150, atk: 650, def: 450, spd: 100 },
+      combat: sparxieKit(),
+      note: "On-field passive Elation unit; the zero-sum page lists no Basic, Skill or Ultimate, only the Top Traffic Elation Skill and Talents. Aha moments are approximated as reaching 100 shared Punchline: Sparxie spends 100 and casts Top Traffic immediately. Traffic starts at 0/40/140 for 1/2/3 stars and determines Top Traffic's level at 30/90/180: white 6 random hits at 80/90/120% ATK, blue adds an all-enemy hit at 120/135/180%, gold adds 6 random hits at 80/90/120%, prism adds an all-enemy hit at 240/270/360%. After the attack there is a 4%/4%/20% chance to open one battle-max crystal (1/2/8/40 Traffic by current level). Every Aha moment adds 1 Fan stack (start 20, max 50); +3% DMG per stack applies during that Top Traffic. The source's crystal-mine run progression, SP-consumption Fan stacking, Aha stat copy and the full Aha-moment schedule are not modelled; the Elation stat is read through the existing helper.",
+      slots: {
+        on: {
+          empowerment: "Top Traffic: At 100 Punchline (Aha approximation), spend 100 and cast Top Traffic. Traffic starts at 0/40/140 for 1/2/3 stars; thresholds 30/90/180 unlock blue/gold/prism tiers: white 6 random hits 80/90/120% ATK, blue all-enemy 120/135/180%, gold 6 random 80/90/120%, prism all-enemy 240/270/360%. After the attack, 4%/4%/20% chance for one battle-max crystal (1/2/8/40 Traffic by current level). Start with 20 Fan stacks (max 50); each Aha adds 1 stack and +3% DMG per stack applies during Top Traffic. No Basic, Skill, Ultimate or Energy.",
+          abilities: [
+            { slot: "Elation Skill", name: "Top Traffic", text: "White: 6 random hits at 80%/90%/120% ATK Fire Elation. Blue: also all enemies at 120%/135%/180%. Gold: also 6 random hits at 80%/90%/120%. Prism: also all enemies at 240%/270%/360%. After attacking, 4%/4%/20% chance to open one crystal per battle, adding 1/2/8/40 Traffic by current level." },
+            { slot: "Talent", name: "Blockbuster Masterpiece", text: "Traffic comes from opening crystal mines (1/2/8/40 by white/blue/gold/prism) and starts at 0/40/140 for 1/2/3 stars. Top Traffic levels at 30/90/180 Traffic. This remake uses a battle-level crystal and the star start instead of the run-wide crystal-mine system." },
+            { slot: "Talent", name: "Self-Media Team", text: "Start with 20 Fan stacks (max 50); each stack gives +3% DMG during the Aha moment, up to +150%. The source gains Fan stacks from SP consumption at the next Aha; this remake adds 1 Fan stack per Aha instead." },
+            { slot: "Talent", name: "Fool's Laughter", text: "During Elation Skill, gain 100% of Aha's stat bonuses. The Aha stat-copy system is not implemented; Elation damage reads the existing Elation helper." }
           ]
         }
       }

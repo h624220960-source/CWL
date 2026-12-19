@@ -1933,6 +1933,71 @@
     }
   };
 
+  Battle.prototype.sparxieTrafficLevel = function (unit) {
+    var traffic = (unit && unit.sparxieTraffic) || 0;
+    if (traffic >= 180) {
+      return 3;
+    }
+    if (traffic >= 90) {
+      return 2;
+    }
+    if (traffic >= 30) {
+      return 1;
+    }
+    return 0;
+  };
+
+  Battle.prototype.useSparxieTopTraffic = function (unit) {
+    if (!unit || !unit.alive) {
+      return;
+    }
+    var talent = unit.kit.talent;
+    var star = unit.star || 1;
+    var level = this.sparxieTrafficLevel(unit);
+    var scale = 1 + this.getElation(unit);
+    var base = byStar(talent.topTrafficBaseByStar, star, 0.80);
+    var blue = byStar(talent.topTrafficBlueByStar, star, 1.20);
+    var gold = byStar(talent.topTrafficGoldByStar, star, 0.80);
+    var prism = byStar(talent.topTrafficPrismByStar, star, 2.40);
+    this.writeLog(unit.name + " uses Top Traffic (level " +
+      (level + 1) + ").");
+    var randomHits = function (count, multiplier) {
+      for (var i = 0; i < count; i++) {
+        var living = this.getLiving("enemy");
+        if (!living.length) {
+          return;
+        }
+        this.hitEnemy(unit, this.rng.pick(living), multiplier * scale, 0, false);
+      }
+    }.bind(this);
+    var allHits = function (multiplier) {
+      this.getLiving("enemy").forEach(function (enemy) {
+        this.hitEnemy(unit, enemy, multiplier * scale, 0, false);
+      }, this);
+    }.bind(this);
+    randomHits(6, base);
+    if (level >= 1) {
+      allHits(blue);
+    }
+    if (level >= 2) {
+      randomHits(6, gold);
+    }
+    if (level >= 3) {
+      allHits(prism);
+    }
+    if (!unit.sparxieCrystalGained) {
+      var chance = byStar(talent.crystalChanceByStar, star, 0.04);
+      if (this.rng.next() < chance) {
+        var trafficGain = level === 0 ? 1 : (level === 1 ? 2 :
+          (level === 2 ? 8 : 40));
+        unit.sparxieTraffic = (unit.sparxieTraffic || 0) + trafficGain;
+        unit.sparxieCrystalGained = true;
+        this.writeLog(unit.name + " opens a crystal mine (+" +
+          trafficGain + " Traffic).");
+      }
+    }
+  };
+
   Battle.prototype.pickLowestHpFrontlinePlayer = function () {
     var front = this.getFrontlinePlayers();
     if (!front.length) {
@@ -6238,6 +6303,8 @@
           evernightDark: isPlayer ? !!unit.evernightDark : undefined,
           theHertaInspiration: isPlayer ? (unit.theHertaInspiration || 0) : undefined,
           trailMemCharge: isPlayer ? (unit.trailMemCharge || 0) : undefined,
+          sparxieTraffic: isPlayer ? (unit.sparxieTraffic || 0) : undefined,
+          sparxieFans: isPlayer ? (unit.sparxieFans || 0) : undefined,
           cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,

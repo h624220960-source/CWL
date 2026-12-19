@@ -214,6 +214,10 @@
       return "New Bud " + Math.floor(
         (unit.resources && unit.resources.castoriceNewBud) || 0) + "/150000";
     }
+    if (unit.characterId === "sparxie") {
+      return "Traffic " + (unit.sparxieTraffic || 0) + " · Fans " +
+        (unit.sparxieFans || 0);
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +
