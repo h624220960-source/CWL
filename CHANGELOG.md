@@ -37,6 +37,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Engine support for skill-less on-field kits, `saberBasic`, `saberExcalibur`, overflow Energy in `gainEnergy`, and Saber state/UI.
 - Anaxa as a 3-cost Off-Field Wind skill-only unit: multi-hit random Skill, temporary Weakness implants, 5-weakness Qualitative Exposure and extra Skill, CRIT DMG and team DMG / bond-member support.
 - Engine support for `getDistinctWeaknesses`, `applyRandomWeakness`, exposure damage bonuses in `calculateDamage`, and Anaxa's `anaxaSkill`; enemy Weakness state now includes temporary Weakness statuses.
+- Dr. Ratio as a 3-cost On-Field Imaginary DPS: Skill vulnerability, debuff-scaled fixed chance, 420/525/756% follow-ups, Wiseman's Folly mark triggers and follow-up Energy.
+- Engine support for `countDebuffs`, random retargeting of dead follow-up targets, and Dr. Ratio's skill/mark/follow-up hooks.
 
 ### Changed
 
@@ -65,6 +67,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Himeko's Expert Advisor slot is not modelled; she deploys as a regular off-field unit. Follow-up attacks do not chain another Himeko follow-up. The engine lets all attacks reduce Toughness, so ignore-weakness is not distinct; Fire Break effects are not modelled.
 - Saber's on-field zero-sum page only lists the hit-count talent; Basic/Ultimate, Core Resonance, CRIT DMG and overflow are reused from the off-field zero-sum group/HSR data. Max/start Energy 360/180, Basic's 20 base Energy and 10 Energy per removed Core Resonance are HSR/inferred. Bonus hits persist after Ultimates.
 - Anaxa's "bond members receive double" team DMG is approximated by any shared bond name; Qualitative Exposure is computed dynamically; extra Skills do not count as additional ally actions.
+- Dr. Ratio's zero-sum page lists only the enhanced talent; Basic/Skill/Ultimate, 140/70 Energy, Wiseman's Folly and 5 Energy per follow-up are HSR-derived. Follow-up count uses floor(chance/100) with only sub-100% rolls; this interpretation is flagged.
 
 ## 2026-12-18
 

@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 42 / 71 (59%) | 29 characters |
-| Authored combat kits | 25 / 71 (35%) | 46 (incl. 17 generic profiles) |
+| Roster | 43 / 71 (61%) | 28 characters |
+| Authored combat kits | 26 / 71 (37%) | 45 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -66,7 +66,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Gilgamesh | yes | authored | Holy Grail of Destiny, Energy |
 | Pela | yes | authored | Belobog, Debuff |
 
-### 3-cost — 6 / 14 (43%)
+### 3-cost — 7 / 14 (50%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -75,7 +75,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Natasha | yes | authored | Belobog, Heal |
 | Jingliu | yes | authored | Wolf Hunt, Bloodflame |
 | Fugue | no | — | Xianzhou, Break |
-| Dr. Ratio | no | — | Cosmic Scholar, Galactic Voyager, Follow-Up ATK |
+| Dr. Ratio | yes | authored | Cosmic Scholar, Galactic Voyager, Follow-Up ATK |
 | Acheron | no | — | Galaxy Ranger, Debuff |
 | Sunday | no | — | Express Cohort, The Planet of Festivities, Energy |
 | Anaxa | yes | authored | Day Demigod, AoE ATK |
@@ -127,15 +127,15 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Day Demigod | faction | yes | 4 / 6 | placeholder |
 | Belobog | faction | no | 2 / 4 | documented |
 | Express Cohort | faction | no | 2 / 10 | documented |
-| Cosmic Scholar | faction | yes | 3 / 5 | placeholder |
-| Galactic Voyager | faction | no | 2 / 6 | documented |
+| Cosmic Scholar | faction | yes | 4 / 5 | placeholder |
+| Galactic Voyager | faction | no | 3 / 6 | documented |
 | The Planet of Festivities | faction | no | 2 / 5 | documented |
 | Stellaron Hunters | faction | no | 3 / 4 | documented |
 | Holy Grail of Destiny | faction | no | 3 / 4 | documented |
 | Galaxy Ranger | faction | no | 2 / 4 | documented |
 | IPC | faction | no | 2 / 3 | documented |
 | Break | school | yes | 5 / 7 | placeholder |
-| Follow-Up ATK | school | yes | 4 / 7 | placeholder |
+| Follow-Up ATK | school | yes | 5 / 7 | placeholder |
 | Energy | school | yes | 4 / 11 | placeholder |
 | AoE ATK | school | no | 5 / 7 | documented |
 | Bloodflame | school | no | 4 / 7 | documented |

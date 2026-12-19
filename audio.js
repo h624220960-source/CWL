@@ -46,7 +46,8 @@
     jingliu: [1760.00, "sawtooth", 0.20, 0.16, -55],
     himeko: [1864.66, "triangle", 0.17, 0.15, 35],
     saber: [1975.53, "square", 0.21, 0.18, 55],
-    anaxa: [2093.00, "sine", 0.19, 0.16, -45]
+    anaxa: [2093.00, "sine", 0.19, 0.16, -45],
+    drratio: [2217.46, "triangle", 0.18, 0.15, 25]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.

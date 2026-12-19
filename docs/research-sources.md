@@ -223,6 +223,17 @@ The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: zero-sum Skill/Talents, multi-hit targeting, +20% per enemy, temporary weakness statuses, 5-weakness exposure, extra Skill, CRIT DMG and team DMG. The "bond members double" is approximated as any shared bond name; exposure is computed dynamically rather than stored as a status.
 
+## Dr. Ratio sources
+
+The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%9C%9F%E7%90%86%E5%8C%BB%E7%94%9F?action=raw — 3-cost, on-field, Cosmic Scholar/Galactic Voyager/Follow-Up ATK. Enhanced talent 我思故我在: using Skill on an enemy increases DMG taken by 25%/35%/50% for 2 turns, and has a 60%/120%/180% fixed chance to launch a follow-up for 420%/525%/756% ATK; each debuff adds 40%, cap 180%/240%/300%; each 100% above 100% triggers an extra follow-up; target death retargets a random enemy.
+- HSR Dr. Ratio profile and guides for Basic 100%, Skill 150% (30 Energy, 1 SP), Ultimate 240% (140 Energy, applies Wiseman's Folly), max Energy 140, and follow-up energy: https://www.icy-veins.com/honkai-star-rail/dr-ratio-profile, https://www.prydwen.gg/star-rail/characters/dr-ratio, https://srl.keqingmains.com/characters/imaginary/dr._ratio
+- Official V4.2 notes: https://sr.mihoyo.com/news/163610 — Dr. Ratio's base damage and empowerment were strengthened; the skill vulnerability was added.
+- Official bilibili wiki talent text: https://bbs.mihoyo.com/sr/wiki/content/6285/detail — 60% base, +40% per debuff, cap 180%, extra follow-up per 100% over 100%.
+
+Used: zero-sum talent, HSR base active skills and energy/mark mechanics, follow-up retargeting. Follow-up count is implemented as floor(chance/100) with only sub-100% rolling; this is a flagged interpretation of the source wording.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

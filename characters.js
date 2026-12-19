@@ -797,6 +797,120 @@
     };
   }
 
+  function ratioKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+
+    return {
+      initials: "DR",
+      role: "attacker",
+      maxEnergy: 140,
+      startEnergy: 70,
+      basic: {
+        name: "Mind is Might",
+        multiplier: 1.0,
+        targets: 1,
+        energyGain: 20,
+        spGain: 1,
+        toughnessDamage: 20
+      },
+      skill: {
+        name: "Intellectual Midwifery",
+        type: "ratioSkill",
+        multiplier: 1.5,
+        targets: 1,
+        energyGain: 30,
+        spCost: 1,
+        toughnessDamage: 30,
+        vulnerabilityByStar: [0.25, 0.35, 0.50],
+        vulnerabilityTurns: 2,
+        baseChanceByStar: [0.60, 1.20, 1.80],
+        capChanceByStar: [1.80, 2.40, 3.00],
+        chancePerDebuff: 0.40,
+        followUpByStar: [4.20, 5.25, 7.56],
+        followUpToughnessDamage: 20
+      },
+      ultimate: {
+        name: "Syllogistic Paradox",
+        energyCost: 140,
+        targets: "single",
+        multiplier: 2.4,
+        toughnessDamage: 30
+      },
+      talent: {
+        wisemanFollyTriggers: 2,
+        followUpEnergy: 5
+      },
+      hooks: {
+        afterUltimate: function (ctx) {
+          var self = ctx.self;
+          if (!ctx.unit || ctx.unit.uid !== self.uid) {
+            return;
+          }
+          ctx.battle.enemies.forEach(function (enemy) {
+            ctx.battle.removeStatus(enemy, "ratio_folly");
+          });
+          self.ratioFollyTargetUid = null;
+          self.ratioFollyTriggers = 0;
+          if (!ctx.target || !ctx.target.alive) {
+            return;
+          }
+          ctx.battle.applyStatus(ctx.target, {
+            id: "ratio_folly",
+            name: "Wiseman's Folly",
+            kind: "marker",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: self.uid,
+            data: {}
+          });
+          self.ratioFollyTargetUid = ctx.target.uid;
+          self.ratioFollyTriggers = self.kit.talent.wisemanFollyTriggers || 2;
+          ctx.battle.writeLog(self.name + " marks " + ctx.target.name +
+            " with Wiseman's Folly.");
+        },
+        afterHit: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.attacker || !ctx.target ||
+              ctx.attacker.side === "enemy" ||
+              ctx.attacker.uid === self.uid ||
+              (self.ratioFollyTriggers || 0) <= 0 ||
+              self.ratioFollyTargetUid !== ctx.target.uid ||
+              !ctx.battle.hasStatus(ctx.target, "ratio_folly") ||
+              self.ratioFollyAction === ctx.battle.actionCount) {
+            return;
+          }
+          self.ratioFollyAction = ctx.battle.actionCount;
+          self.ratioFollyTriggers--;
+          if (self.ratioFollyTriggers <= 0) {
+            ctx.battle.removeStatus(ctx.target, "ratio_folly");
+          }
+          ctx.battle.queueFollowUp({
+            source: self,
+            target: ctx.target,
+            multiplier: starValue(self.kit.skill.followUpByStar, self),
+            toughnessDamage: self.kit.skill.followUpToughnessDamage || 20,
+            allowExtra: false,
+            retargetRandom: true,
+            ratio: true,
+            log: self.name + " follows up on Wiseman's Folly."
+          });
+        },
+        afterFollowUp: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.source || ctx.source.uid !== self.uid ||
+              !ctx.entry || !ctx.entry.ratio) {
+            return;
+          }
+          ctx.battle.gainEnergy(self, self.kit.talent.followUpEnergy || 5);
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -3186,6 +3300,29 @@
             { slot: "Skill", name: "分形，驱逐虚知", text: "Acts at 200%/250%/300% SPD. Deals 140%/175%/252% ATK Wind DMG to one enemy, then 4/5/6 additional hits of 140%/175%/252% ATK Wind DMG to random enemies, prioritizing enemies not yet hit this Skill. The Skill's damage is increased by 20% for each attackable enemy at cast. Every hit applies a random Weakness the target does not have for 3 turns." },
             { slot: "Talent", name: "四分明哲，三重至高", text: "When Anaxa hits an enemy, add 1 random Weakness it does not have for 3 turns. While Anaxa is present, enemies with at least 5 distinct Weaknesses are in Qualitative Exposure; Anaxa deals +30%/45%/60% to them. After Anaxa uses Basic or Skill on such an enemy, she casts an extra Skill against it (or a random enemy if it dies first); the extra Skill costs no Skill Points and cannot trigger this effect again." },
             { slot: "Talent", name: "启智讲堂", text: "Anaxa's CRIT DMG +140%/180%/240%. The squad deals +25%/30%/40% DMG; bond members receive double the increase." }
+          ]
+        }
+      }
+    },
+    {
+      id: "drratio",
+      name: "Dr. Ratio",
+      cost: 3,
+      element: "Imaginary",
+      path: "The Hunt",
+      position: "on",
+      bonds: ["Cosmic Scholar", "Galactic Voyager", "Follow-Up ATK"],
+      stats: { hp: 1100, atk: 750, def: 450, spd: 103 },
+      combat: ratioKit(),
+      note: "On-field only. The zero-sum page lists only the enhanced talent; Basic 100%, Skill 150%, Ultimate 240%, 140 max / 70 starting Energy and the Ultimate's Wiseman's Folly mark are HSR base. The talent's vulnerability, fixed chance and 420/525/756% follow-ups are from the zero-sum page. Follow-up count is implemented as floor(final chance/100), with a special roll only when chance is below 100%; the source's 'each 100% above 100% grants an extra follow-up' wording is interpreted this way. Follow-ups restore 5 Energy (HSR base). Wiseman's Folly can trigger 2 follow-ups from other allies and is reset by a new Ultimate.",
+      slots: {
+        on: {
+          empowerment: "Cogito, Ergo Sum: The Skill applies +25%/35%/50% DMG taken for 2 turns and has a 60%/120%/180% fixed chance to launch one follow-up for 420%/525%/756% ATK Imaginary DMG; each debuff on the target adds +40% chance, up to 180%/240%/300%. Each full 100% of final chance launches one follow-up; below 100% the chance rolls for one. The Ultimate applies Wiseman's Folly: other allies attacking the marked target trigger a follow-up, up to 2 times per Ultimate. Follow-ups restore 5 Energy. Base Energy: 70/140.",
+          abilities: [
+            { slot: "Basic ATK", name: "Mind is Might", text: "Deals 100% ATK Imaginary DMG to one enemy." },
+            { slot: "Skill", name: "Intellectual Midwifery", text: "Deals 150% ATK Imaginary DMG to one enemy and applies +25%/35%/50% DMG taken for 2 turns. Has a 60%/120%/180% fixed chance to launch one follow-up attack for 420%/525%/756% ATK Imaginary DMG; each debuff on the target adds +40% chance, capped at 180%/240%/300%. Each full 100% of final chance launches one follow-up; below 100% it rolls once." },
+            { slot: "Ultimate", name: "Syllogistic Paradox", text: "Costs 140 Energy. Deals 240% ATK Imaginary DMG to one enemy and marks it with Wiseman's Folly. While marked, other allies attacking it trigger Dr. Ratio's follow-up, up to 2 times; a new Ultimate resets the mark." },
+            { slot: "Talent", name: "我思故我在", text: "Follow-up attacks deal 420%/525%/756% ATK Imaginary DMG and target a random enemy if the intended target is already defeated. Each follow-up restores 5 Energy. Wiseman's Folly is a non-debuff mark and is not counted as a negative effect." }
           ]
         }
       }

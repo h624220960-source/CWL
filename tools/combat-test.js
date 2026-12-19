@@ -2236,6 +2236,166 @@ function runAutoBattle(options) {
     "Qualitative Exposure should add Anaxa's damage bonus at 5 Weaknesses");
 })();
 
+(function testDrRatioSkillFollowUp() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "drratio", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 83,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var ratio = battle.players[0];
+  var enemy = battle.enemies[0];
+  assert.strictEqual(ratio.energy, 70,
+    "Dr. Ratio should start at 70 of 140 Energy");
+  ratio.energy = 0;
+  var before = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === ratio.uid;
+  }).length;
+  battle.useSkill(ratio, enemy);
+  var after = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === ratio.uid;
+  }).length;
+  assert.strictEqual(after - before, 2,
+    "The Skill should apply its vulnerability and trigger one follow-up");
+  assert.strictEqual(ratio.energy, 35,
+    "The Skill should grant 30 Energy and the follow-up should grant 5");
+  var vulnerability = battle.getStatus(enemy, "ratio_vulnerability");
+  assert(vulnerability && Math.abs(vulnerability.data.dmgTakenPct - 0.25) < 0.001,
+    "The Skill should apply +25% DMG taken at 1 star");
+})();
+
+(function testDrRatioChanceScaling() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "drratio", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 85,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var ratio = battle.players[0];
+  var enemy = battle.enemies[0];
+  enemy.statuses = [];
+  enemy.dots = [];
+  battle.applyStatus(enemy, {
+    id: "test_debuff_a",
+    name: "Test Debuff A",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 2,
+    data: {}
+  });
+  battle.applyStatus(enemy, {
+    id: "test_debuff_b",
+    name: "Test Debuff B",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 2,
+    data: {}
+  });
+  ratio.star = 3;
+  ratio.energy = 0;
+  var before = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === ratio.uid;
+  }).length;
+  battle.useSkill(ratio, enemy);
+  var after = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === ratio.uid;
+  }).length;
+  assert.strictEqual(after - before, 4,
+    "At 3 stars and 3 debuffs (including the new vulnerability), the Skill should trigger 3 follow-ups");
+  assert.strictEqual(ratio.energy, 45,
+    "Three follow-ups should each restore 5 Energy");
+})();
+
+(function testDrRatioWisemanFolly() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "drratio", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 84,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var ratio = battle.players.filter(function (player) {
+    return player.characterId === "drratio";
+  })[0];
+  var enemy = battle.enemies[0];
+  ratio.energy = 140;
+  battle.useUltimateFree(ratio.uid, enemy.uid);
+  assert(battle.hasStatus(enemy, "ratio_folly"),
+    "The Ultimate should mark the target with Wiseman's Folly");
+  assert.strictEqual(ratio.ratioFollyTriggers, 2,
+    "Wiseman's Folly should allow 2 follow-ups");
+  assert.strictEqual(ratio.energy, 0,
+    "The Ultimate should consume all 140 Energy");
+
+  for (var i = 0; i < 2; i++) {
+    battle.actionCount++;
+    battle.emit("afterHit", {
+      attacker: aglaea,
+      target: enemy,
+      amount: 0,
+      hit: {},
+      wasBroken: false
+    });
+  }
+  assert.strictEqual(ratio.ratioFollyTriggers, 0,
+    "Two allied attacks should consume both Wiseman's Folly triggers");
+  assert(!battle.hasStatus(enemy, "ratio_folly"),
+    "Wiseman's Folly should be removed after its triggers are used");
+  assert.strictEqual(ratio.energy, 10,
+    "Two follow-ups should restore 10 Energy");
+
+  battle.actionCount++;
+  battle.emit("afterHit", {
+    attacker: aglaea,
+    target: enemy,
+    amount: 0,
+    hit: {},
+    wasBroken: false
+  });
+  assert.strictEqual(ratio.energy, 10,
+    "A third allied attack should not trigger another Wiseman's Folly follow-up");
+})();
+
+(function testDrRatioFollowUpRetarget() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "drratio", position: "on" }],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 86,
+    turnLimitAV: 5000
+  });
+  var ratio = battle.players[0];
+  var first = battle.enemies[0];
+  var second = battle.enemies[1];
+  first.infiniteHp = false;
+  first.maxHp = 1;
+  first.hp = 1;
+  second.infiniteHp = true;
+  second.maxHp = 100000;
+  second.hp = 100000;
+  ratio.star = 3;
+  ratio.energy = 0;
+  var secondHitsBefore = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === ratio.uid && event.uid === second.uid;
+  }).length;
+  battle.useSkill(ratio, first);
+  var secondHitsAfter = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === ratio.uid && event.uid === second.uid;
+  }).length;
+  assert(!first.alive, "The low-HP first target should be defeated");
+  assert(secondHitsAfter > secondHitsBefore,
+    "A follow-up whose target died should retarget a random enemy");
+})();
+
 console.log("Combat tests passed.");
 
 

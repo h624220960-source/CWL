@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 42 implemented characters; 25 have authored combat kits. Other characters use a generic slice profile until ported.
+- 43 implemented characters; 26 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`) and Saber (`battleStart`, `afterUltimate`) and Anaxa (`battleStart`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`) and Saber (`battleStart`, `afterUltimate`), Anaxa (`battleStart`) and Dr. Ratio (`afterUltimate`, `afterHit`, `afterFollowUp`).
 
 ### Statuses
 
@@ -510,6 +510,14 @@ The engine now separates two kinds of player-side companion:
 - `useAnaxaSkill(unit, skill, target, isExtra)` performs the main hit plus 4/5/6 random hits, prioritising enemies not yet hit. Each hit applies a random Weakness. It temporarily adds `+20% * attackableEnemies` to `unit.tempDmgPct` for the Skill and restores it after the hits. After the main Skill, if the target has 5+ Weaknesses, a free extra Skill is cast with `isExtra: true`; the extra cast cannot trigger again and targets a random enemy if the original died.
 - Anaxa is skill-only; `battleStart` applies the self CRIT DMG status and the team DMG statuses. Team DMG is applied to all players, and again to any player sharing a bond name with Anaxa, approximating "bond members receive double".
 
+### Follow-up chance, Wiseman's Folly and Dr. Ratio
+
+- `countDebuffs(target)` counts `kind: "debuff"` statuses plus each active DoT. Markers such as Wiseman's Folly are not counted; Weakness statuses are not counted either.
+- `ratioSkill` spends SP/Energy, deals 150% ATK, applies `ratio_vulnerability` (+25/35/50% DMG taken, 2 turns) if the target survives, then computes `min(baseChance + 40% × debuffs, capChance)`. A chance of 100% or more produces `floor(chance / 100)` follow-ups; below 100% it rolls once. This is the remake's interpretation of the "each 100% above 100%" wording.
+- Follow-ups are queued with `{ratio: true, retargetRandom: true}` at 420/525/756% ATK. `drainFollowUps` now retargets a random living enemy if the intended target died. Each `ratio` follow-up restores 5 Energy through the `afterFollowUp` hook.
+- Dr. Ratio's Ultimate applies `ratio_folly` (a `marker`) to the latest target for 2 ally-triggered follow-ups. The `afterHit` hook throttles to once per action, decrements the mark, and queues another follow-up; a new Ultimate clears all old marks and resets the count.
+- `afterUltimate` is also used by other units; Dr. Ratio ignores events for other sources. Winning a target with Wiseman's Folly does not count as a debuff for his Skill chance.
+
 ### Extra turns, executions and Seele
 
 - `grantExtraTurn(unit)` sets `extraTurnActive` and `av = 0` immediately, unless the unit is the current waiting player, in which case `extraTurns` is queued for the end of the current action. `stepOnce` prioritizes units with `extraTurnActive`, and `performAction` clears the flag when an extra-turn action ends. `getState().units[].extraTurnActive` and the unit status label expose it.
@@ -547,3 +555,4 @@ The engine now separates two kinds of player-side companion:
 - Himeko is an Expert Advisor in the wiki; the advisor slot is not yet part of the run. She is skill-only and has no Energy bar. Follow-up attacks do not trigger another Himeko follow-up in the same action, and the engine's toughness system already lets every attack reduce Toughness, so the Skill's ignore-weakness clause is not distinct. Element-specific Fire Break effects are not modelled.
 - Saber's zero-sum on-field section lists only the hit-count talent; Basic/Ultimate, Core Resonance stacks, CRIT DMG and overflow are reused from the off-field zero-sum group and HSR data. Max/starting Energy (360/180), Basic energy gain (20) and 10 Energy per removed Core Resonance are HSR/inferred values. The bonus hit count persists after Ultimates. The off-field Basic is used on-field as well. The on-field and off-field bonus hit caps differ per source; stack gain and CRIT DMG are shared across both positions.
 - Anaxa's "bond members receive double" team DMG is approximated by any player sharing a bond name with Anaxa. Qualitative Exposure is computed dynamically rather than represented by a status; temporary Weakness statuses expire after 3 turns. The extra Skill targets the original target if alive, otherwise a random enemy, and is not counted as an additional ally action.
+- Dr. Ratio's zero-sum page lists only the enhanced talent; Basic/Skill/Ultimate values, 140/70 Energy, the Ultimate's Wiseman's Folly mark and 5-Energy follow-ups are HSR base. The Step function for extra follow-ups (floor of chance/100, with a sub-100% roll) is a remake interpretation rather than confirmed 4.6 source behavior. Wiseman's Folly is marked as a non-debuff marker and targets the latest Ultimate target; old marks are cleared on a new Ultimate.

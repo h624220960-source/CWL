@@ -850,6 +850,20 @@
     return list;
   };
 
+  Battle.prototype.countDebuffs = function (target) {
+    if (!target) {
+      return 0;
+    }
+    var count = 0;
+    (target.statuses || []).forEach(function (status) {
+      if (status.kind === "debuff") {
+        count++;
+      }
+    });
+    count += (target.dots || []).length;
+    return count;
+  };
+
   Battle.prototype.applyRandomWeakness = function (target, source) {
     if (!target || !target.alive) {
       return null;
@@ -3115,6 +3129,59 @@
     }
   };
 
+  Battle.prototype.useRatioSkill = function (unit, skill, target, spCost, freeSkill) {
+    if (!target || !target.alive) {
+      return;
+    }
+    var self = this;
+    this.spendSkillPoints(unit, spCost);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 0);
+    }
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    var multiplier = byStar(skill.multiplierByStar, unit.star,
+      skill.multiplier || 1);
+    this.hitEnemy(unit, target, multiplier, skill.toughnessDamage);
+
+    if (target.alive) {
+      this.applyStatus(target, {
+        id: "ratio_vulnerability",
+        name: "Ratio's Diagnosis",
+        kind: "debuff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: skill.vulnerabilityTurns || 2,
+        sourceUid: unit.uid,
+        data: {
+          dmgTakenPct: byStar(skill.vulnerabilityByStar, unit.star, 0.25)
+        }
+      });
+    }
+
+    var chance = byStar(skill.baseChanceByStar, unit.star, 0.60) +
+      this.countDebuffs(target) * (skill.chancePerDebuff || 0.40);
+    chance = Math.min(chance, byStar(skill.capChanceByStar, unit.star, 1.80));
+    var followUps = chance >= 1
+      ? Math.floor(chance)
+      : (this.rng.next() < chance ? 1 : 0);
+    if (followUps <= 0) {
+      return;
+    }
+    var followMultiplier = byStar(skill.followUpByStar, unit.star, 4.20);
+    for (var i = 0; i < followUps; i++) {
+      this.queueFollowUp({
+        source: unit,
+        target: target,
+        multiplier: followMultiplier,
+        toughnessDamage: skill.followUpToughnessDamage || 20,
+        allowExtra: false,
+        retargetRandom: true,
+        ratio: true,
+        log: unit.name + " launches a follow-up attack."
+      });
+    }
+  };
+
   Battle.prototype.useSkill = function (unit, target, options) {
     var skill = unit.kit.skill;
     var freeSkill = !!(options && options.free);
@@ -3123,6 +3190,11 @@
       : (skill.spCost || 0);
     if (freeSkill) {
       spCost = 0;
+    }
+
+    if (skill.type === "ratioSkill") {
+      this.useRatioSkill(unit, skill, target, spCost, freeSkill);
+      return;
     }
 
     if (skill.type === "anaxaSkill") {
@@ -3923,6 +3995,13 @@
         } else if (entry.target && entry.target.alive) {
           this.hitEnemy(entry.source, entry.target, followMultiplier, toughness, entry.allowExtra);
           this.emit("afterFollowUp", { source: entry.source, target: entry.target, entry: entry });
+        } else if (entry.retargetRandom) {
+          var retargetPool = this.getLiving("enemy");
+          if (retargetPool.length) {
+            var retarget = this.rng.pick(retargetPool);
+            this.hitEnemy(entry.source, retarget, followMultiplier, toughness, entry.allowExtra);
+            this.emit("afterFollowUp", { source: entry.source, target: retarget, entry: entry });
+          }
         }
       }
     } finally {
