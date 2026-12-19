@@ -1328,6 +1328,80 @@
     };
   }
 
+  function silverWolfLv999Kit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    function updateHighScore(battle, self) {
+      var hidden = (self.resources && self.resources.hiddenScore) || 0;
+      if (hidden >= self.kit.talent.highScoreThreshold) {
+        battle.applyStatus(self, {
+          id: "sw999_high_score",
+          name: "High Score",
+          kind: "buff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: null,
+          sourceUid: self.uid,
+          data: { dmgPct: self.kit.talent.highScoreDmgPct }
+        });
+      } else {
+        battle.removeStatus(self, "sw999_high_score");
+      }
+    }
+    return {
+      initials: "SW",
+      role: "attacker",
+      skillOnly: true,
+      resources: { hiddenScore: 0 },
+      basic: {
+        name: "System Warning",
+        multiplier: 1.0,
+        targets: 1,
+        spGain: 1,
+        energyGain: 0,
+        toughnessDamage: 20,
+        punchlineGain: 10
+      },
+      skill: {
+        name: "Keyboard Attack",
+        multiplier: 1.6,
+        targets: "all",
+        spCost: 1,
+        energyGain: 0,
+        toughnessDamage: 20,
+        punchlineGain: 5
+      },
+      talent: {
+        maxHiddenScore: 300,
+        startHiddenScoreByStar: [20, 40, 60],
+        highScoreThreshold: 180,
+        highScoreDmgPct: 0.40
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          self.resources = self.resources || {};
+          self.resources.hiddenScore = starValue(
+            self.kit.talent.startHiddenScoreByStar, self);
+          updateHighScore(ctx.battle, self);
+        },
+        punchlineGained: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !(ctx.amount > 0)) {
+            return;
+          }
+          self.resources = self.resources || {};
+          self.resources.hiddenScore = Math.min(
+            self.kit.talent.maxHiddenScore,
+            (self.resources.hiddenScore || 0) + ctx.amount);
+          updateHighScore(ctx.battle, self);
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -3872,6 +3946,29 @@
           abilities: [
             { slot: "Ultimate", name: "阳极照世，离火满缀", text: "At full Energy (130), deals 200%/300%/400% ATK Fire DMG to all enemies, reduces their Toughness while ignoring Weakness, and triggers Fire Weakness Break. All enemies take +35%/45%/60% DMG for 2 turns. Whenever enemy Toughness is reduced by 10 cumulative points, restore 5 Energy." },
             { slot: "Talent", name: "善盈后福，德气流布", text: "This zero-sum version gives enemies 云火昭 equal to 50% of max Toughness. It can be reduced only after the base Toughness bar breaks; when 云火昭 reaches 0, the enemy takes Weakness Break DMG again. The squad's attacks reduce Toughness while ignoring Weakness at 50% of the normal value. Attacks on a Weakness-Broken enemy convert the attack's Toughness reduction into 100%/160%/240% superbreak damage." }
+          ]
+        }
+      }
+    },
+    {
+      id: "silverwolf999",
+      name: "Silver Wolf LV.999",
+      cost: 3,
+      element: "Imaginary",
+      path: "Elation",
+      position: "on",
+      bonds: ["Stellaron Hunters", "Elation", "Headliner"],
+      stats: { hp: 1200, atk: 750, def: 450, spd: 110 },
+      combat: silverWolfLv999Kit(),
+      note: "On-field Elation template. The zero-sum page lists only Talents; Basic 100% and Skill 160% AoE +5 Punchline are HSR base placeholders, and the Elation Skill, transformation, Ultimate and Aha stat-copy mechanics are not implemented. Hidden Score starts at 20/40/60 by star and rises 1:1 from Punchline gained (HSR base), capped at 300. The zero-sum 180-point damage increase is applied as +40% DMG whenever Hidden Score is at least 180; this is a proxy because there is no transformation state. The tier cap increase, Aha stat buffs during Basic/Elation Skill and the independent Headliner bond's effect are not modelled; Headliner was added to the independent-bond dataset from the zero-sum page.",
+      slots: {
+        on: {
+          empowerment: "Keyboard Attack: Hidden Score starts at 20/40/60 by star and gains Hidden Score equal to all Punchline gained, capped at 300. At 180+ Hidden Score, Silver Wolf LV.999 gains +40% DMG (transformation proxy). Hidden Score is shown under her unit; no Ultimate is implemented. The Aha stat bonuses during Basic and Elation Skill, the Elation Skill, transformation and Ultimate are not yet implemented.",
+          abilities: [
+            { slot: "Basic ATK", name: "System Warning", text: "Placeholder HSR-base Basic: deals 100% ATK Imaginary DMG to one enemy and gains 10 shared Punchline." },
+            { slot: "Skill", name: "Keyboard Attack", text: "Placeholder HSR-base Skill: deals 160% ATK Imaginary DMG to all enemies, costs 1 SP and gains 5 shared Punchline." },
+            { slot: "Talent", name: "隐藏关卡", text: "Hidden Score max tier is increased by 1. On entering battle, gain 20/40/60 Hidden Score by star. At 180+ Hidden Score during transformation, Silver Wolf LV.999 gains +40% DMG. This remake applies the +40% whenever Hidden Score is 180+ because transformation is not implemented." },
+            { slot: "Talent", name: "骇客笑语", text: "While casting an Elation Skill, gain 100% of Aha's front/back strength increase, DMG, Lucky Strike Rate, Lucky Strike DMG, Break Efficiency and Break Effect. While casting a Basic ATK, gain 60%/70%/80% of those values. The Aha stat-copy system is not implemented in this remake." }
           ]
         }
       }

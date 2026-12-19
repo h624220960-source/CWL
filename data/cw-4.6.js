@@ -309,7 +309,8 @@
     { id: "navigator", name: "Navigator", owner: "Himeko \u2022 Nova", effect: "\"Navigator\" - Himeko • Nova (copies an Express member's School Bond).", provenance: "documented" },
     { id: "deliverer", name: "Deliverer / Savior", owner: "Phainon", effect: "\"Deliverer\" / \"Savior\" - Phainon (his own scaling/buff kit).", provenance: "documented" },
     { id: "destiny_diviner", name: "Destiny Diviner", owner: "Black Swan", effect: "\"Destiny Diviner\" - Black Swan (divination-card enhancements).", provenance: "documented" },
-    { id: "beloved_one", name: "Beloved One / Supreme Guardian / Tutelar", owner: "Bronya (and others)", effect: "\"Beloved One\", \"Supreme Guardian\", \"Tutelar\" - additional solo bonds documented for specific characters (e.g. Bronya has two Bond forms). (Names/availability vary by patch; verify in-game.)", provenance: "documented" }
+    { id: "beloved_one", name: "Beloved One / Supreme Guardian / Tutelar", owner: "Bronya (and others)", effect: "\"Beloved One\", \"Supreme Guardian\", \"Tutelar\" - additional solo bonds documented for specific characters (e.g. Bronya has two Bond forms). (Names/availability vary by patch; verify in-game.)", provenance: "documented" },
+    { id: "headliner", name: "Headliner", owner: "Silver Wolf LV.999", effect: "\"Headliner\" - Silver Wolf LV.999 independent bond (头号玩家).", provenance: "documented" }
   ];
 
   var costRoster = {

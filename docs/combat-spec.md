@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 48 implemented characters; 31 have authored combat kits. Other characters use a generic slice profile until ported.
+- 49 implemented characters; 32 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`) and Saber (`battleStart`, `afterUltimate`), Anaxa (`battleStart`) and Dr. Ratio (`afterUltimate`, `afterHit`, `afterFollowUp`), Sunday (`unitDefeated`), Acheron (`battleStart`, `statusApplied`, `dotApplied`, `allyAction`), Cerydra (`battleStart`, `turnStart`, `allyAction`, `afterHit`) and Fugue (`battleStart`, `toughnessReduced`, `energyGained`, `afterUltimate`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`) and Saber (`battleStart`, `afterUltimate`), Anaxa (`battleStart`) and Dr. Ratio (`afterUltimate`, `afterHit`, `afterFollowUp`), Sunday (`unitDefeated`), Acheron (`battleStart`, `statusApplied`, `dotApplied`, `allyAction`), Cerydra (`battleStart`, `turnStart`, `allyAction`, `afterHit`), Fugue (`battleStart`, `toughnessReduced`, `energyGained`, `afterUltimate`) and Silver Wolf LV.999 (`battleStart`, `punchlineGained`).
 
 ### Statuses
 
@@ -532,6 +532,12 @@ The engine now separates two kinds of player-side companion:
 - The custom `acheronUltimate` consumes 9 Slashed Dream, hits the selected target for 372% and other enemies for 300% ATK, adds 30/45/75% per 飞雷紫 stack on each target, removes 飞雷紫 and Crimson Knot, and blocks new 飞雷紫 while active. The HSR multi-hit Rainblade/Stygian sequence is simplified to one hit per enemy.
 - Acheron's `battleStart` counts other Nihility characters (including off-field) and sets `acheronAbyssScale` to 1.15 with one or 1.60 with two or more. `calculateDamage` multiplies her final damage by this separate scale for Basic, Skill and Ultimate.
 
+### Hidden Score, Punchline events and Silver Wolf LV.999
+
+- `gainPunchline` now emits `punchlineGained` with the gained amount. Silver Wolf LV.999 listens and raises `unit.resources.hiddenScore` 1:1 with Punchline gained, capped at 300; battle start gives 20/40/60 by star. `hiddenScore` is exposed in state and as the unit resource text.
+- At 180+ Hidden Score, the template applies `sw999_high_score` (+40% DMG). The zero-sum page conditions this on transformation, but transformation is not implemented, so this is an always-on 180-point proxy. The zero-sum "max tier +1" is not modelled beyond the 300 cap.
+- Basic (100% Imaginary single, +10 Punchline) and Skill (160% Atk Imaginary AoE, 1 SP, +5 Punchline) are HSR-base placeholders. The Elation Skill, transformation, Ultimate and Aha stat-copy (Basic 60/70/80% and Elation Skill 100%) are not implemented. Headliner (头号玩家) was added to `independentBonds`; its effect is not implemented.
+
 ### 云火昭, Fugue's Toughness rule and team superbreak
 
 - `applyToughnessDamage` now emits `toughnessReduced` with the real base/cloud reduction. Enemy units have a second `cloudToughness` bar (initialized at 50% of max Toughness by Fugue's `battleStart`) that is untouched until the base bar breaks, then can be reduced. When cloud reaches 0, `applyCloudBreakDamage` deals a second Break hit and emits `afterBreak` with `secondary:true`; the cloud bar is not a status and is shown in the enemy resource text/state.
@@ -596,3 +602,4 @@ The engine now separates two kinds of player-side companion:
 - Himeko • Nova is a flagged partial template. The Assist Skill system, Starblazer/Territory, the Navigator bond and the full HSR base kit are absent; only the Navigator's Banner skill buff and listed Talent text are present.
 - Cerydra is a flagged partial template. Basic/Ultimate are HSR base and omitted; 奇袭's effect is inferred from the HSR base and the zero-sum Basic-trigger clause. Her target is auto-selected rather than player-chosen. RES PEN is approximated as `dmgPct`, Skill CRIT DMG as general CRIT DMG, and the control-debuff cleanse on Nobility is omitted.
 - Fugue's team superbreak is Max-HP based rather than the exact HSR Toughness-reduction formula. Energy accumulates globally across enemies' Toughness reductions, not per target. The [Break] bond effects, the 5-star Eidolon effects and any zero-sum light-cone effects are not implemented.
+- Silver Wolf LV.999 is a flagged partial template: Aha stat copy, Elation Skill, transformation, Ultimate, tier-cap increase and the Headliner bond effect are not implemented. The 180-point +40% DMG is a proxy applied whenever Hidden Score is 180+ because there is no transformation state.

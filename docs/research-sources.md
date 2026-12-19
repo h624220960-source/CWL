@@ -283,6 +283,16 @@ The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: zero-sum Ultimate/Talent text, 云火昭 ratio, team 50% Toughness rule, superbreak star values and Energy restoration. Energy 65/130 and Ultimate Toughness 20 are HSR base because they are absent from the zero-sum page. The team superbreak is approximated with the engine's Max-HP-based superbreak model (5% Max HP × post-50% Toughness/30 × star scale); this is documented in the data note and combat spec. [Break] bond effects are not modelled.
 
+## Silver Wolf LV.999 sources
+
+The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E9%93%B6%E7%8B%BCLV.999?action=raw — 3-cost, on-field, Stellaron Hunters + Elation + Headliner, Imaginary/Elation. Talents: Hidden Score max tier +1; during transformation at 180+ Hidden Score, DMG +40%; starts with 20/40/60 Hidden Score by star. Aha stat copy during Elation Skill (100%) and Basic (60%/70%/80%) for front/back strength, DMG, Lucky Strike Rate/DMG, Break Efficiency/Effect.
+- Silver Wolf LV.999 HSR guide with base actions and Hidden Score sources: https://news.17173.com/content/04222026/115448423.shtml — Basic/Skill 160% AoE +5 Punchline, Hidden Score 1:1 from Punchline, Hidden Score cap 300, Elation Skill, transformation/Ultimate and Aha mechanics.
+- Official V4.2 notes: https://sr.mihoyo.com/news/163610 — Elation + Stellaron Hunters + Headliner (independent).
+
+Used: zero-sum Talents and start values; HSR base Basic/Skill, Punchline-to-Hidden-Score conversion and cap. Aha stat copy, Elation Skill, transformation, Ultimate, tier-cap and Headliner effect are not implemented. The 180-point DMG increase is applied as a proxy whenever Hidden Score is 180+.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

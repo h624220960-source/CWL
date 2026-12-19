@@ -3146,6 +3146,49 @@ function runAutoBattle(options) {
     "The superbreak should be credited to the attacking ally");
 })();
 
+(function testSilverWolfLv999Template() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "silverwolf999", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 120,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var wolf = battle.players[0];
+  var enemy = battle.enemies[0];
+  var stateWolf = battle.getState().units[0];
+  assert.strictEqual(wolf.resources.hiddenScore, 20,
+    "Silver Wolf LV.999 should start with 20 Hidden Score at 1 star");
+  assert.strictEqual(wolf.bonds.indexOf("Elation") !== -1, true,
+    "The Silver Wolf LV.999 template should be an Elation unit");
+  assert(stateWolf.hasUltimate === false,
+    "The template should have no Ultimate because the zero-sum page does not provide one");
+  var actions = battle.getAvailableActions();
+  assert(actions.length === 2 &&
+    actions[0].id === "basic" && actions[1].id === "skill",
+    "The template should expose Basic and Skill only");
+  battle.performAction("basic", enemy.uid, { autoStep: false });
+  assert.strictEqual(wolf.resources.hiddenScore, 30,
+    "A Basic that gains 10 Punchline should add 10 Hidden Score");
+  battle.waitingForPlayer = wolf;
+  battle.performAction("skill", enemy.uid, { autoStep: false });
+  assert.strictEqual(wolf.resources.hiddenScore, 35,
+    "A Skill that gains 5 Punchline should add 5 Hidden Score");
+  wolf.resources.hiddenScore = 175;
+  battle.waitingForPlayer = wolf;
+  battle.performAction("basic", enemy.uid, { autoStep: false });
+  assert.strictEqual(wolf.resources.hiddenScore, 185,
+    "Hidden Score should rise 1:1 with Punchline gained");
+  var highScore = battle.getStatus(wolf, "sw999_high_score");
+  assert(highScore && Math.abs(highScore.data.dmgPct - 0.40) < 0.001,
+    "Crossing 180 Hidden Score should apply the +40% DMG proxy");
+  wolf.resources.hiddenScore = 295;
+  battle.waitingForPlayer = wolf;
+  battle.performAction("basic", enemy.uid, { autoStep: false });
+  assert.strictEqual(wolf.resources.hiddenScore, 300,
+    "Hidden Score should be capped at 300");
+})();
+
 console.log("Combat tests passed.");
 
 

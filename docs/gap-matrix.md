@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 48 / 71 (68%) | 23 characters |
-| Authored combat kits | 31 / 71 (44%) | 40 (incl. 17 generic profiles) |
+| Roster | 49 / 71 (69%) | 22 characters |
+| Authored combat kits | 32 / 71 (45%) | 39 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -66,7 +66,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Gilgamesh | yes | authored | Holy Grail of Destiny, Energy |
 | Pela | yes | authored | Belobog, Debuff |
 
-### 3-cost — 12 / 14 (86%)
+### 3-cost — 13 / 14 (93%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -82,7 +82,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Cerydra | yes | authored | Night Demigod, Skill Points |
 | Phainon | no | — | — |
 | Himeko • Nova | yes | authored | Express Cohort |
-| Silver Wolf LV.999 | no | — | Stellaron Hunters, Elation |
+| Silver Wolf LV.999 | yes | authored | Stellaron Hunters, Elation, Headliner |
 | Himeko | yes | authored | Express Cohort, Break |
 
 ### 4-cost — 0 / 13 (0%)
@@ -130,7 +130,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Cosmic Scholar | faction | yes | 4 / 5 | placeholder |
 | Galactic Voyager | faction | no | 3 / 6 | documented |
 | The Planet of Festivities | faction | no | 3 / 5 | documented |
-| Stellaron Hunters | faction | no | 3 / 4 | documented |
+| Stellaron Hunters | faction | no | 4 / 4 | documented |
 | Holy Grail of Destiny | faction | no | 3 / 4 | documented |
 | Galaxy Ranger | faction | no | 3 / 4 | documented |
 | IPC | faction | no | 2 / 3 | documented |
@@ -139,7 +139,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Energy | school | yes | 5 / 11 | placeholder |
 | AoE ATK | school | no | 5 / 7 | documented |
 | Bloodflame | school | no | 4 / 7 | documented |
-| Elation | school | no | 2 / 5 | documented |
+| Elation | school | no | 3 / 5 | documented |
 | Debuff | school | no | 4 / 6 | documented |
 | Skill Points | school | no | 4 / 6 | documented |
 | DoT | school | yes | 3 / 5 | placeholder |
@@ -155,6 +155,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Deliverer / Savior | Phainon | documented |
 | Destiny Diviner | Black Swan | documented |
 | Beloved One / Supreme Guardian / Tutelar | Bronya (and others) | documented |
+| Headliner | Silver Wolf LV.999 | documented |
 
 ## Strategies
 

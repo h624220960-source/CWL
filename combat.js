@@ -2801,6 +2801,7 @@
     this.punchline += amount;
     this.writeLog((unit ? unit.name + " gains " : "Team gains ") + amount + " Punchline (" +
       this.punchline + " total)." + (reason ? " " + reason : ""));
+    this.emit("punchlineGained", { unit: unit || null, amount: amount });
     return this.punchline;
   };
 
@@ -4721,6 +4722,9 @@
             : undefined,
           ashveilCharge: isPlayer ? (unit.ashveilCharge || 0) : undefined,
           himekoCharge: isPlayer ? (unit.himekoCharge || 0) : undefined,
+          hiddenScore: isPlayer
+            ? ((unit.resources && unit.resources.hiddenScore) || 0)
+            : undefined,
           cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,

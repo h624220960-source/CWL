@@ -186,6 +186,9 @@
     if (unit.characterId === "cerydra") {
       return "Charge " + (unit.cerydraCharge || 0) + "/10";
     }
+    if (unit.characterId === "silverwolf999") {
+      return "Hidden Score " + (unit.hiddenScore || 0) + "/300";
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +
@@ -607,6 +610,12 @@
     }
     if (characterId === "cerydra") {
       return "Grant Merit · +1/2/3 Charge · Nobility at 6";
+    }
+    if (characterId === "silverwolf999") {
+      if (actionId === "basic") {
+        return "100% ATK · +10 Punchline";
+      }
+      return "160% ATK AoE · 1 SP · +5 Punchline";
     }
     if (characterId === "acheron") {
       if (actionId === "basic") {

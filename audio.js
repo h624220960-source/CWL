@@ -52,7 +52,8 @@
     acheron: [2489.02, "square", 0.22, 0.18, -35],
     himekonova: [2637.02, "triangle", 0.21, 0.17, 55],
     cerydra: [2793.83, "sawtooth", 0.22, 0.18, -40],
-    fugue: [2959.96, "square", 0.20, 0.17, 45]
+    fugue: [2959.96, "square", 0.20, 0.17, 45],
+    silverwolf999: [3135.96, "triangle", 0.21, 0.18, -50]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.
