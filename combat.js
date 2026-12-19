@@ -2093,12 +2093,165 @@
     }
   };
 
+  Battle.prototype.getUnitByUid = function (uid) {
+    if (!uid) {
+      return null;
+    }
+    var all = this.players.concat(this.enemies, this.summons || []);
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].uid === uid) {
+        return all[i];
+      }
+    }
+    return null;
+  };
+
+  Battle.prototype.delayUnit = function (unit, pct) {
+    if (!unit || !unit.alive || !(pct > 0)) {
+      return;
+    }
+    unit.av += (10000 / Math.max(1, this.getSpd(unit))) * pct;
+  };
+
+  Battle.prototype.extendTurnLimit = function (amount, cap, unit) {
+    if (!(amount > 0) || !unit) {
+      return 0;
+    }
+    var limit = cap || amount;
+    var already = unit.weltCountdownExtended || 0;
+    var gain = Math.min(amount, Math.max(0, limit - already));
+    if (gain <= 0) {
+      return 0;
+    }
+    unit.weltCountdownExtended = already + gain;
+    this.turnLimitAV += gain;
+    this.writeLog(unit.name + " extends the battle countdown by " + gain +
+      " AV (" + unit.weltCountdownExtended + "/" + limit + " this battle).");
+    return gain;
+  };
+
   Battle.prototype.advanceUnit = function (unit, pct) {
     if (!unit || !unit.alive || !(pct > 0)) {
       return;
     }
     var baseAv = 10000 / Math.max(1, this.getSpd(unit));
     unit.av = Math.max(0, (unit.av || 0) - baseAv * pct);
+  };
+
+  Battle.prototype.useWeltSkill = function (unit, skill, target, spCost, freeSkill) {
+    this.sp = clamp(this.sp - spCost, 0, this.maxSp);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 30);
+    }
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    var living = this.getLiving("enemy");
+    if (!living.length) {
+      return;
+    }
+    if (!target || target.side !== "enemy" || !target.alive) {
+      target = living[0];
+    }
+    var multiplier = byStar(skill.multiplierByStar, unit.star,
+      skill.multiplier || 210);
+    var unavoidableEnemies = living.filter(function (enemy) {
+      return this.hasStatus(enemy, "welt_unavoidable");
+    }, this).length;
+    var extraHits = 4 + unavoidableEnemies;
+    var slowChance = skill.slowChance === undefined ? 0.72 : skill.slowChance;
+    var slowTurns = skill.slowTurns || 2;
+    var self = this;
+    function strike(enemy) {
+      if (!enemy || !enemy.alive) {
+        return;
+      }
+      self.hitEnemy(unit, enemy, multiplier, 0, false);
+      if (enemy.alive && self.rng.next() < slowChance) {
+        self.applyStatus(enemy, {
+          id: "welt_slow",
+          name: "Slow",
+          kind: "debuff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: slowTurns,
+          sourceUid: unit.uid,
+          data: { spdPct: -(skill.slowPct || 0.10) }
+        });
+      }
+    }
+    strike(target);
+    for (var i = 0; i < extraHits; i++) {
+      var candidates = this.getLiving("enemy");
+      if (!candidates.length) {
+        break;
+      }
+      strike(this.rng.pick(candidates));
+    }
+  };
+
+  Battle.prototype.useWeltUltimate = function (unit, ultimate) {
+    var enemies = this.getLiving("enemy");
+    var multiplier = byStar(ultimate.multiplierByStar, unit.star,
+      ultimate.multiplier || 450);
+    enemies.forEach(function (enemy) {
+      if (enemy.alive) {
+        this.hitEnemy(unit, enemy, multiplier, 0, false);
+      }
+    }, this);
+    var talent = unit.kit.talent;
+    var unavoidableDmg = byStar(talent.unavoidableDmgTakenByStar, unit.star, 0.04);
+    var unavoidableWelt = byStar(talent.unavoidableWeltDmgByStar, unit.star, 0.04);
+    var unavoidableSpd = byStar(talent.unavoidableSpdPctByStar, unit.star, 0.04);
+    var imprisonSpd = byStar(talent.imprisonSpdPctByStar, unit.star, 0.10);
+    var imprisonDelay = byStar(talent.imprisonDelayByStar, unit.star, 0.38);
+    enemies.forEach(function (enemy) {
+      if (!enemy.alive) {
+        return;
+      }
+      this.applyStatus(enemy, {
+        id: "welt_unavoidable",
+        name: "Unavoidable",
+        kind: "debuff",
+        stacks: 3,
+        maxStacks: 5,
+        turns: null,
+        sourceUid: unit.uid,
+        data: {
+          dmgTakenPct: unavoidableDmg,
+          weltDmgTakenPct: unavoidableWelt,
+          spdPct: -unavoidableSpd
+        }
+      });
+      if (!enemy.alive) {
+        return;
+      }
+      this.applyStatus(enemy, {
+        id: "welt_imprison",
+        name: "Imprisoned",
+        kind: "debuff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: 1,
+        sourceUid: unit.uid,
+        data: { spdPct: -imprisonSpd }
+      });
+      this.delayUnit(enemy, imprisonDelay);
+      this.applyStatus(enemy, {
+        id: "welt_weightless",
+        name: "Weightless",
+        kind: "debuff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: 2,
+        sourceUid: unit.uid,
+        data: {}
+      });
+    }, this);
+    this.extendTurnLimit(
+      byStar(ultimate.countdownByStar, unit.star, 20),
+      byStar(ultimate.countdownCapByStar, unit.star, 100),
+      unit
+    );
+    this.gainEnergy(unit, ultimate.energyGain || 0);
   };
 
   Battle.prototype.useTopazSkill = function (unit, skill, spCost, freeSkill) {
@@ -2512,6 +2665,12 @@
       return;
     }
 
+    if (this.hasStatus(unit, "welt_imprison")) {
+      this.writeLog(unit.name + " is Imprisoned and loses its turn.");
+      this.removeStatus(unit, "welt_imprison");
+      return;
+    }
+
     if (unit.broken) {
       this.writeLog(unit.name + " is Broken and loses its turn.");
       unit.brokenTurns = (unit.brokenTurns || 1) - 1;
@@ -2581,6 +2740,9 @@
     var baitDefReduction = target.side === "enemy" ? this.getBaitDefReduction() : 0;
     var defReduction = clamp(sumStatusData(target, "defReduction") + baitDefReduction, 0, 0.9);
     var dmgTakenPct = sumStatusData(target, "dmgTakenPct");
+    if (attacker.characterId === "welt") {
+      dmgTakenPct += sumStatusData(target, "weltDmgTakenPct");
+    }
     if (target.side === "enemy") {
       var defectSource = this.players.filter(function (player) {
         return player.alive && player.kit.talent &&
@@ -5312,6 +5474,11 @@
       return;
     }
 
+    if (skill.type === "weltSkill") {
+      this.useWeltSkill(unit, skill, target, spCost, freeSkill);
+      return;
+    }
+
     if (skill.type === "theHertaSkill") {
       this.useTheHertaSkill(unit, skill, target, spCost, freeSkill);
       return;
@@ -5660,6 +5827,13 @@
     if (ultimate.type === "hysilensUltimate") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
       this.useHysilensUltimate(unit, ultimate);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
+    if (ultimate.type === "weltUltimate") {
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      this.useWeltUltimate(unit, ultimate);
       this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
       return;
     }
@@ -6443,6 +6617,7 @@
           sparxieTraffic: isPlayer ? (unit.sparxieTraffic || 0) : undefined,
           sparxieFans: isPlayer ? (unit.sparxieFans || 0) : undefined,
           topazGoldEarned: isPlayer ? (unit.topazGoldEarned || 0) : undefined,
+          weltCountdownExtended: isPlayer ? (unit.weltCountdownExtended || 0) : undefined,
           cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,

@@ -2632,6 +2632,131 @@
     };
   }
 
+  function weltKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    function applyUnavoidable(battle, source, target, stacks) {
+      var talent = source.kit.talent;
+      battle.applyStatus(target, {
+        id: "welt_unavoidable",
+        name: "Unavoidable",
+        kind: "debuff",
+        stacks: stacks || 1,
+        maxStacks: 5,
+        turns: null,
+        sourceUid: source.uid,
+        data: {
+          dmgTakenPct: starValue(talent.unavoidableDmgTakenByStar, source),
+          weltDmgTakenPct: starValue(talent.unavoidableWeltDmgByStar, source),
+          spdPct: -starValue(talent.unavoidableSpdPctByStar, source)
+        }
+      });
+    }
+    function triggerDebuff(battle, source, target, sourceUid) {
+      if (!source.alive || !target || target.side !== "enemy" || !target.alive ||
+          !(battle.actionCount > 0)) {
+        return;
+      }
+      var applier = battle.getUnitByUid(sourceUid);
+      if (!applier || (applier.side !== "player" && applier.side !== "summon")) {
+        return;
+      }
+      if (target.weltTalentAction === battle.actionCount) {
+        return;
+      }
+      target.weltTalentAction = battle.actionCount;
+      battle.hitEnemy(source, target,
+        starValue(source.kit.talent.unavoidableHitByStar, source), 0, false);
+      if (target.alive) {
+        applyUnavoidable(battle, source, target, 1);
+      }
+    }
+    return {
+      initials: "W",
+      role: "debuff",
+      maxEnergy: 120,
+      startEnergy: 60,
+      basic: {
+        name: "All of You, Die!",
+        multiplier: 1.0,
+        targets: 1,
+        energyGain: 20,
+        spGain: 1,
+        toughnessDamage: 20
+      },
+      skill: {
+        name: "Void Fissure",
+        type: "weltSkill",
+        multiplier: 2.10,
+        multiplierByStar: [2.10, 2.62, 10.50],
+        spCost: 1,
+        energyGain: 30,
+        slowChance: 0.72,
+        slowPct: 0.10,
+        slowTurns: 2
+      },
+      ultimate: {
+        name: "Synthetic Black Hole",
+        type: "weltUltimate",
+        energyCost: 120,
+        multiplier: 4.50,
+        multiplierByStar: [4.50, 5.62, 22.50],
+        countdownByStar: [20, 20, 100],
+        countdownCapByStar: [100, 100, 999],
+        energyGain: 0
+      },
+      talent: {
+        unavoidableHitByStar: [1.50, 1.87, 7.50],
+        unavoidableDmgTakenByStar: [0.04, 0.06, 0.08],
+        unavoidableWeltDmgByStar: [0.04, 0.06, 0.08],
+        unavoidableSpdPctByStar: [0.04, 0.05, 0.06],
+        imprisonSpdPctByStar: [0.10, 0.10, 0.10],
+        imprisonDelayByStar: [0.38, 0.38, 0.38],
+        weightlessDelayPct: 0.04,
+        weightlessMaxPerTurn: 8
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          self.weltCountdownExtended = 0;
+          self.weltTalentAction = 0;
+          ctx.battle.getLiving("enemy").forEach(function (enemy) {
+            enemy.weltWeightlessCount = 0;
+          });
+        },
+        statusApplied: function (ctx) {
+          if (!ctx.status || ctx.status.kind !== "debuff") {
+            return;
+          }
+          triggerDebuff(ctx.battle, ctx.self, ctx.target, ctx.sourceUid);
+        },
+        afterHit: function (ctx) {
+          var self = ctx.self;
+          var target = ctx.target;
+          if (!self.alive || !target || target.side !== "enemy" || !target.alive ||
+              !ctx.attacker ||
+              (ctx.attacker.side !== "player" && ctx.attacker.side !== "summon") ||
+              !ctx.battle.hasStatus(target, "welt_weightless")) {
+            return;
+          }
+          if ((target.weltWeightlessCount || 0) >=
+              self.kit.talent.weightlessMaxPerTurn) {
+            return;
+          }
+          target.weltWeightlessCount = (target.weltWeightlessCount || 0) + 1;
+          ctx.battle.delayUnit(target, self.kit.talent.weightlessDelayPct);
+        },
+        turnStart: function (ctx) {
+          if (ctx.unit && ctx.unit.side === "enemy") {
+            ctx.unit.weltWeightlessCount = 0;
+          }
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -5542,6 +5667,30 @@
             { slot: "Skill", name: "Payment Trouble?", text: "Deals 1100%/1375%/5500% ATK Fire DMG to all enemies. Each target hit has a 30%/50%/100% chance to earn 1/1/5 bonus Gold, capped at 3/5/99 Gold per battle. Bonus Gold is carried into the run on victory." },
             { slot: "Talent", name: "Compound Interest", text: "All enemies start with Debt Proof, increasing DMG taken by 50%. After another squad target attacks, advance Topaz's action by 8%/8%/50%; if that attack was a follow-up, advance by 12%/12%/50%." },
             { slot: "Meta", name: "Battle Gold", text: "Gold earned in battle is stored in battleState.bonusGold and added to run Gold by Run.finishBattle on victory; it is not added on defeat." }
+          ]
+        }
+      }
+    },
+    {
+      id: "welt",
+      name: "Welt",
+      cost: 5,
+      element: "Imaginary",
+      path: "Nihility",
+      position: "on",
+      bonds: ["Express Cohort", "Galactic Voyager", "Debuff"],
+      stats: { hp: 1150, atk: 700, def: 450, spd: 100 },
+      combat: weltKit(),
+      note: "On-field 5-cost Imaginary debuff DPS. The zero-sum page lists Skill, Ultimate and Talent; HSR-base Basic is included. Skill 210%/262%/1050% ATK to the target plus 4 random hits, plus 1 hit per enemy with Unavoidable, each with a 72% base chance to apply -10% SPD for 2 turns. Ultimate 120 Energy, 450%/562%/2250% ATK all enemies, 3 Unavoidable stacks, 20/20/100 AV countdown extension (cap 100/100/999 per battle), Imprisonment (action delay 38%, -10% SPD, loses its next turn), and 2-turn Weightless (attacks delay the target by 4%, max 8 per turn). Talent: when any squad attack applies a debuff, once per action/target, Welt deals 150%/187%/750% ATK additional Imaginary DMG and applies 1 Unavoidable stack. Unavoidable gives -4%/5%/6% SPD, +4%/6%/8% DMG taken, and +4%/6%/8% DMG taken from Welt, max 5 stacks. The countdown extension mutates turnLimitAV and is the run's time-meta bridge. HSR Basic is 100% ATK; Express Cohort/Galactic Voyager/Debuff bond effects are not modelled; DoT applications are not counted as Talent debuffs.",
+      slots: {
+        on: {
+          empowerment: "Unavoidable: When any squad attack applies a debuff, Welt deals 150%/187%/750% ATK additional Imaginary DMG and applies 1 Unavoidable stack, once per action per target. Unavoidable: -4%/5%/6% SPD, +4%/6%/8% DMG taken, +4%/6%/8% DMG taken from Welt, max 5 stacks. Skill: 210%/262%/1050% ATK main hit plus 4 random hits, plus 1 hit per Unavoidable enemy; 72% chance to Slow (-10% SPD, 2 turns). Ultimate: 450%/562%/2250% ATK all enemies, 3 Unavoidable, extends the battle countdown by 20/20/100 AV (cap 100/100/999), Imprisons (38% delay, -10% SPD, loses next turn), and applies Weightless (attacks delay 4%, max 8 per turn).",
+          abilities: [
+            { slot: "Basic", name: "All of You, Die!", text: "HSR-base placeholder: deals 100% ATK Imaginary DMG to one enemy." },
+            { slot: "Skill", name: "Void Fissure", text: "Deals 210%/262%/1050% ATK Imaginary DMG to the target plus 4 random hits and 1 extra hit per enemy with Unavoidable; each hit has a 72% base chance to Slow (-10% SPD, 2 turns)." },
+            { slot: "Ultimate", name: "Synthetic Black Hole", text: "Deals 450%/562%/2250% ATK Imaginary DMG to all enemies, applies 3 Unavoidable, delays the battle countdown by 20/20/100 AV (up to 100/100/999 per battle), Imprisons (38% delay, -10% SPD, skips next turn) and applies Weightless for 2 turns." },
+            { slot: "Talent", name: "Unavoidable", text: "When any squad attack applies a debuff, once per action per target: deal 150%/187%/750% ATK additional Imaginary DMG and apply 1 Unavoidable (max 5). Each stack: -4%/5%/6% SPD, +4%/6%/8% DMG taken, +4%/6%/8% DMG taken from Welt." },
+            { slot: "Meta", name: "Battle Countdown", text: "The Ultimate's countdown extension increases battle.turnLimitAV and is capped per battle. The extended limit is carried in battle state and used by the run's battle result." }
           ]
         }
       }

@@ -425,6 +425,14 @@ The biligame 5-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: Skill/Talent 5-cost values, Gold chance/amount/cap and action-advance values. The Skill is not tagged as a follow-up for other reactions; the IPC and Follow-Up ATK bond effects are not modelled. Battle Gold is carried into run Gold through `battle.bonusGold` and `Run.finishBattle`.
 
+## Welt sources
+
+The biligame 5-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%93%A6%E5%B0%94%E7%89%B9?action=raw — 5-cost on-field, Express Cohort + Galactic Voyager + Debuff, Imaginary/Nihility. Talent 无法逃脱: when a squad target's attack inflicts a debuff, Welt deals 150%/187%/750% ATK additional Imaginary DMG and applies 1 Unavoidable; each stack -4%/5%/6% SPD, +4%/6%/8% DMG taken, +4%/6%/8% from Welt, max 5. Skill 虚空断界: 210%/262%/1050% main, +4 random hits, +1 per Unavoidable enemy; 72% base Slow (-10% SPD, 2 turns). Ultimate 拟似黑洞: 450%/562%/2250% all, 3 Unavoidable, delays the battle end countdown by 20/20/100 AV (cap 100/100/999), Imprisons 1 turn (38% delay, -10% SPD), Weightless 2 turns (4% action delay on hits, max 8 per target per turn). Energy 60/120; Basic omitted from the page and supplied as HSR-base 100%.
+
+Used: Skill/Ultimate/Talent values and countdown caps. The immediate additional-hit timing, DoT-only debuff exclusion, and the absence of Express Cohort/Galactic Voyager/Debuff bond effects are approximations. `UseWeltUltimate` extends `battle.turnLimitAV`, making the countdown a run-visible meta channel.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

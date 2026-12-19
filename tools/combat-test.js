@@ -4270,6 +4270,92 @@ function runAutoBattle(options) {
     "Another squad attack should advance Topaz's action");
 })();
 
+(function testWeltDebuffsAndCountdown() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "welt", position: "on", star: 3 },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 280,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var welt = battle.players.filter(function (player) {
+    return player.characterId === "welt";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var enemy = battle.enemies[0];
+
+  battle.actionCount += 1;
+  var hitsBefore = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === welt.uid;
+  }).length;
+  battle.useSkill(welt, enemy, { free: true });
+  var skillHits = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === welt.uid;
+  }).length - hitsBefore;
+  assert(skillHits >= 5,
+    "Welt's Skill should make the main hit plus at least 4 extra hits");
+
+  battle.actionCount += 1;
+  var talentHitsBefore = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === welt.uid;
+  }).length;
+  battle.applyStatus(enemy, {
+    id: "test_debuff",
+    name: "Test Debuff",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 2,
+    sourceUid: welt.uid,
+    data: {}
+  });
+  var talentHitsAfter = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === welt.uid;
+  }).length;
+  assert(talentHitsAfter > talentHitsBefore,
+    "A squad-applied debuff should trigger Welt's additional damage");
+  assert(battle.getStatus(enemy, "welt_unavoidable"),
+    "Welt's Talent should apply Unavoidable");
+
+  var limitBefore = battle.turnLimitAV;
+  welt.energy = welt.maxEnergy;
+  battle.actionCount += 1;
+  battle.useUltimate(welt, null);
+  assert.strictEqual(battle.turnLimitAV, limitBefore + 100,
+    "A 3-star Welt Ultimate should extend the battle countdown by 100 AV");
+  assert.strictEqual(welt.weltCountdownExtended, 100,
+    "Welt should track the per-battle countdown extension");
+  assert(battle.getStatus(enemy, "welt_imprison"),
+    "Welt's Ultimate should Imprison enemies");
+  assert(battle.getStatus(enemy, "welt_weightless"),
+    "Welt's Ultimate should apply Weightless");
+  assert(battle.getStatus(enemy, "welt_unavoidable"),
+    "Welt's Ultimate should apply Unavoidable");
+  var stateWelt = battle.getState().units.filter(function (unit) {
+    return unit.uid === welt.uid;
+  })[0];
+  assert(stateWelt.weltCountdownExtended === 100,
+    "Battle state should expose Welt's countdown extension");
+
+  var avBefore = enemy.av;
+  var countBefore = enemy.weltWeightlessCount || 0;
+  battle.actionCount += 1;
+  battle.useBasic(aglaea, enemy);
+  assert(enemy.av > avBefore,
+    "Weightless should delay an enemy when attacked");
+  assert(enemy.weltWeightlessCount > countBefore,
+    "Weightless should count its per-turn triggers");
+
+  battle.enemyTurn(enemy);
+  assert(!battle.getStatus(enemy, "welt_imprison"),
+    "Imprison should consume the enemy's next turn");
+})();
+
 console.log("Combat tests passed.");
 
 

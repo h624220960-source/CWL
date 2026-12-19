@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 64 / 71 (90%) | 7 characters |
-| Authored combat kits | 43 / 71 (61%) | 28 (incl. 21 generic profiles) |
+| Roster | 65 / 71 (92%) | 6 characters |
+| Authored combat kits | 44 / 71 (62%) | 27 (incl. 21 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -103,7 +103,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Sparxie | yes | generic profile | Galactic Voyager, Skill Points, Elation |
 | Silver Wolf | yes | authored | Stellaron Hunters, Quantum Resonance |
 
-### 5-cost — 2 / 9 (22%)
+### 5-cost — 3 / 9 (33%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -113,7 +113,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Firefly | yes | authored | Break, Stellaron Hunters |
 | Cyrene | no | — | Night Demigod, Day Demigod |
 | Bronya | no | — | Belobog, Bloodflame |
-| Welt | no | — | Express Cohort, Galactic Voyager, Debuff |
+| Welt | yes | authored | Express Cohort, Galactic Voyager, Debuff |
 | Archer | no | — | Holy Grail of Destiny, Skill Points |
 | Black Swan | no | — | The Planet of Festivities, DoT |
 
@@ -126,9 +126,9 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Night Demigod | faction | no | 6 / 7 | documented |
 | Day Demigod | faction | yes | 5 / 6 | placeholder |
 | Belobog | faction | no | 3 / 4 | documented |
-| Express Cohort | faction | no | 5 / 10 | documented |
+| Express Cohort | faction | no | 6 / 10 | documented |
 | Cosmic Scholar | faction | yes | 5 / 5 | placeholder |
-| Galactic Voyager | faction | no | 5 / 6 | documented |
+| Galactic Voyager | faction | no | 6 / 6 | documented |
 | The Planet of Festivities | faction | no | 4 / 5 | documented |
 | Stellaron Hunters | faction | no | 4 / 4 | documented |
 | Holy Grail of Destiny | faction | no | 3 / 4 | documented |
@@ -140,7 +140,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | AoE ATK | school | no | 6 / 7 | documented |
 | Bloodflame | school | no | 6 / 7 | documented |
 | Elation | school | no | 4 / 5 | documented |
-| Debuff | school | no | 5 / 6 | documented |
+| Debuff | school | no | 6 / 6 | documented |
 | Skill Points | school | no | 5 / 6 | documented |
 | DoT | school | yes | 4 / 5 | placeholder |
 | Quantum Resonance | school | no | 4 / 4 | documented |

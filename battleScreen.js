@@ -221,6 +221,9 @@
     if (unit.characterId === "topaz") {
       return "Bonus Gold +" + (unit.topazGoldEarned || 0);
     }
+    if (unit.characterId === "welt") {
+      return "Countdown +" + (unit.weltCountdownExtended || 0);
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +

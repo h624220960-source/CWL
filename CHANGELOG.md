@@ -87,6 +87,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Hysilens now uses the HSR base kit (four-DoT Talent, Ultimate DoT detonation, three-turn Deep Sea Zone and Zone triggers) with the zero-sum Deep Sea Echo layered on top.
 - Added Topaz & Numby as the first 5-cost beyond Firefly: off-field skill-only Payment Trouble?, Debt Proof, action advance, and per-battle bonus Gold.
 - Added the battle-to-run meta Gold bridge (`battle.bonusGold` → `battleState.bonusGold` → `Run.finishBattle` → run Gold on victory), shown in the battle Gold header and recorded on `lastBattle`.
+- Added Welt as a 5-cost on-field Imaginary debuff DPS: Skill extra hits, Slow, Unavoidable stacks, Ultimate Imprisonment/Weightless and the battle-countdown meta extension (20/20/100 AV, cap 100/100/999). `enemyTurn` now honors Imprisonment; `extendTurnLimit` and `weltDmgTakenPct` support the kit.
 - All in-game ability, Talent, status and mechanic names are now English. HSR/Currency Wars English names are used where available instead of mixing Chinese and English in the Character Lab, battle log, run UI and Codex.
 - Clicking a fielded run character card now opens the Character Lab kit overlay for that character and its actual on/off-field position; bench cards still deploy on click, and drag-to-bench/move/sell remains available.
 - Character Lab, shop and run unit cards now use muted cost-tinted backgrounds: 1-cost gray, 2-cost green, 3-cost blue, 4-cost purple and 5-cost gold, mixed into the dark surface instead of bright cost-badge colours.

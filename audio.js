@@ -68,7 +68,8 @@
     remembrance_trailblazer: [6271.93, "triangle", 0.20, 0.18, 45],
     castorice: [6644.88, "sine", 0.20, 0.18, 40],
     sparxie: [7040.00, "square", 0.20, 0.18, 50],
-    topaz: [7399.00, "square", 0.20, 0.18, -40]
+    topaz: [7399.00, "square", 0.20, 0.18, -40],
+    welt: [7777.00, "sine", 0.22, 0.19, 35]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.
