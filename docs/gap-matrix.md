@@ -14,7 +14,7 @@ A missing character is listed by roster name. `Generic profile` means the charac
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
 | Basic equipment | 8 defined | synthesis paths not wired |
-| Advanced equipment | 10 defined, 5 incomplete | 5 missing recipe/effect |
+| Advanced equipment | 10 defined, 4 incomplete | 4 missing recipe/effect |
 | Enemies | 4 templates, 4 placeholder | verified stats |
 
 Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map) are tracked in the README roadmap.
@@ -249,7 +249,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | High-frequency Chainsaw | Folding Knife + Lucky Star | big Lucky Strike for on-field units | documented |
 | Analgesia Chip | Flower of Life + Batch Produced Armor | heal target takes reduced DMG | documented |
 | Anti-Grav Boots | Upgraded Roller Skates | stacks SPD (core Aglaea item) | documented |
-| Ring of Life | Flower of Life + Flower of Life | _(missing)_ | documented |
+| Ring of Life | Flower of Life + Flower of Life | HP | documented |
 | Wormhole Drill | Aether Drill + Aether Drill | Break Efficiency | documented |
 | Perpetual Engine | Photon Cell + Photon Cell | energy | documented |
 | Decapitation | _(missing)_ | _(missing)_ | documented |

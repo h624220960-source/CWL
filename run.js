@@ -690,6 +690,46 @@
     return true;
   };
 
+  Run.prototype.mergeEquipment = function (idA, idB) {
+    if (!idA || !idB) {
+      return null;
+    }
+    var recipe = DATA.equipment.advanced.filter(function (item) {
+      var ingredients = item.ingredients || [];
+      if (ingredients.length !== 2) {
+        return false;
+      }
+      return (ingredients[0] === idA && ingredients[1] === idB) ||
+        (ingredients[0] === idB && ingredients[1] === idA);
+    })[0];
+    if (!recipe) {
+      this.writeLog("No equipment merge recipe for " + idA + " + " + idB + ".");
+      return null;
+    }
+    var first = this.inventory.indexOf(idA);
+    if (first === -1) {
+      return null;
+    }
+    if (idA === idB) {
+      var second = this.inventory.indexOf(idB, first + 1);
+      if (second === -1) {
+        return null;
+      }
+      this.inventory.splice(second, 1);
+      this.inventory.splice(first, 1);
+    } else {
+      var other = this.inventory.indexOf(idB);
+      if (other === -1) {
+        return null;
+      }
+      this.inventory.splice(Math.max(first, other), 1);
+      this.inventory.splice(Math.min(first, other), 1);
+    }
+    this.inventory.push(recipe.id);
+    this.writeLog("Merged " + idA + " + " + idB + " into " + recipe.name + ".");
+    return recipe.id;
+  };
+
   Run.prototype.addEquipment = function (equipmentId) {
     this.inventory.push(equipmentId);
   };

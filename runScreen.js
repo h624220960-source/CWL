@@ -38,6 +38,7 @@
   var buyXpBtn = document.getElementById("runBuyXp");
   var buyXpCostEl = document.getElementById("runBuyXpCost");
   var benchEl = document.getElementById("runBench");
+var equipmentBar = document.getElementById("runEquipmentBar");
   var goldEl = document.getElementById("runGold");
   var storeBtn = document.getElementById("runStoreToggle");
   var battleBtn = document.getElementById("runBattle");
@@ -60,6 +61,7 @@
   var pendingEnvironmentId = null;
   var gearOpen = false;
   var dragUid = null;
+var dragEquipment = null;
   var hintOverride = "";
   var hintTimer = null;
 
@@ -257,10 +259,15 @@
     refreshCostEl.textContent = state.refreshCost;
   }
 
+  function equipmentIcon(id) {
+    var item = DATA.equipmentById(id);
+    return item && item.icon ? item.icon : "◇";
+  }
+
   function gearMarkup(state, unit) {
     var chips = unit.equipment.map(function (equipmentId) {
       return "<span class='cw-gear' title='" + esc(equipmentName(equipmentId)) + "'>" +
-        "<span>" + esc(equipmentName(equipmentId).slice(0, 2)) + "</span>" +
+        "<span class='cw-gear-icon'>" + esc(equipmentIcon(equipmentId)) + "</span>" +
         "<button type='button' data-run-action='unequip' data-uid='" + unit.uid +
         "' data-equipment='" + esc(equipmentId) + "'>x</button></span>";
     }).join("");
@@ -494,6 +501,25 @@
     hideOverlay();
   }
 
+  function renderEquipmentBar(state) {
+    if (!equipmentBar) {
+      return;
+    }
+    var items = state.inventory || [];
+    equipmentBar.innerHTML =
+      "<div class='cw-equipment-bar-head'><strong>Equipment</strong>" +
+      "<span>" + items.length + " spare · drag onto a unit to equip or onto another item to merge</span></div>" +
+      (items.length
+        ? "<div class='cw-equipment-items'>" + items.map(function (id) {
+          var item = DATA.equipmentById(id) || { name: id, icon: "◇" };
+          return "<div class='cw-equipment-item' draggable='true' data-equipment='" +
+            esc(id) + "' title='" + esc(item.name + (item.text ? " — " + item.text : "")) +
+            "'><span class='cw-equipment-icon'>" + esc(item.icon || "◇") +
+            "</span><span>" + esc(item.name) + "</span></div>";
+        }).join("") + "</div>"
+        : "<div class='cw-equipment-empty'>No spare equipment.</div>");
+  }
+
   function render() {
     if (!run) {
       return;
@@ -503,6 +529,7 @@
     renderBonds(state);
     renderShop(state);
     renderBoard(state);
+    renderEquipmentBar(state);
     renderOverlay(state);
     abandonBtn.textContent = state.phase === "ended" ? "New Run" : "Abandon";
   }
@@ -753,6 +780,18 @@
   });
 
   screen.addEventListener("dragstart", function (event) {
+    var equipItem = event.target.closest(".cw-equipment-item[data-equipment]");
+    if (equipItem) {
+      dragEquipment = equipItem.getAttribute("data-equipment");
+      equipItem.classList.add("dragging");
+      try {
+        event.dataTransfer.setData("text/plain", "equip:" + dragEquipment);
+        event.dataTransfer.effectAllowed = "move";
+      } catch (err) {
+        /* ignore */
+      }
+      return;
+    }
     var card = event.target.closest(".cw-unit-card[data-uid]");
     if (!card) {
       return;
@@ -781,6 +820,11 @@
     if (card) {
       card.classList.remove("dragging");
     }
+    var equipItem = event.target.closest(".cw-equipment-item");
+    if (equipItem) {
+      equipItem.classList.remove("dragging");
+    }
+    dragEquipment = null;
     dragUid = null;
     boardArea.classList.remove("cw-dragging");
     screen.querySelectorAll(".cw-drop-active").forEach(function (node) {
@@ -797,6 +841,14 @@
   }
 
   screen.addEventListener("dragover", function (event) {
+    if (dragEquipment) {
+      var equipmentTarget = event.target.closest(".cw-unit-card, .cw-equipment-item");
+      if (equipmentTarget) {
+        event.preventDefault();
+        equipmentTarget.classList.add("cw-drop-active");
+      }
+      return;
+    }
     var zone = dropTarget(event);
     if (!zone) {
       return;
@@ -806,6 +858,13 @@
   });
 
   screen.addEventListener("dragleave", function (event) {
+    if (dragEquipment) {
+      var equipmentTarget = event.target.closest(".cw-unit-card, .cw-equipment-item");
+      if (equipmentTarget) {
+        equipmentTarget.classList.remove("cw-drop-active");
+      }
+      return;
+    }
     var zone = dropTarget(event);
     if (zone) {
       zone.classList.remove("cw-drop-active");
@@ -813,6 +872,37 @@
   });
 
   screen.addEventListener("drop", function (event) {
+    if (dragEquipment) {
+      event.preventDefault();
+      screen.querySelectorAll(".cw-drop-active").forEach(function (node) {
+        node.classList.remove("cw-drop-active");
+      });
+      var equipTarget = event.target.closest(".cw-equipment-item");
+      if (equipTarget) {
+        var targetEquipment = equipTarget.getAttribute("data-equipment");
+        var merged = run.mergeEquipment(dragEquipment, targetEquipment);
+        if (merged) {
+          var mergedItem = DATA.equipmentById(merged);
+          flashHint("Merged into " + (mergedItem ? mergedItem.name : merged) + ".");
+        } else {
+          flashHint("No merge recipe for those two items.");
+        }
+        dragEquipment = null;
+        render();
+        return;
+      }
+      var unitTarget = event.target.closest(".cw-unit-card[data-uid]");
+      if (unitTarget) {
+        if (!run.equip(unitTarget.getAttribute("data-uid"), dragEquipment)) {
+          flashHint("That unit already has 3 equipped items.");
+        }
+        dragEquipment = null;
+        render();
+        return;
+      }
+      dragEquipment = null;
+      return;
+    }
     var zone = dropTarget(event);
     if (!zone) {
       return;

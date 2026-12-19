@@ -70,6 +70,20 @@ Characters can affect the run outside combat, not just the battle. The first suc
 
 The combat implementation notes are in `docs/combat-spec.md`; design rationale and remaining approximations are in `docs/design-notes.md`.
 
+## Equipment UI
+
+- Equipment now has icon metadata and is shown in a visible **Equipment** bar under the bench.
+- Drag an item from the bar onto a unit card to equip it (max 3 per unit).
+- Drag an item onto another item in the bar to merge by recipe. Current recipes:
+  - Folding Knife + Lucky Star → High-frequency Chainsaw
+  - Flower of Life + Batch Produced Armor → Analgesia Chip
+  - Roller Skates + Roller Skates → Anti-Grav Boots
+  - Flower of Life + Flower of Life → Ring of Life
+  - Aether Drill + Aether Drill → Wormhole Drill
+  - Photon Cell + Photon Cell → Perpetual Engine
+- Six advanced items have approximate combat stats and are `placeholder` data. The four advanced items with no documented recipe/effect, special equipment (Privileged/Emblem/gems/Wealth Gem) and consumables are not yet fully wired.
+- Equipment icons also appear on unit gear chips.
+
 ## Run locally
 
 Just open `index.html` in a browser, or serve it:

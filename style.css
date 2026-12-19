@@ -3267,6 +3267,90 @@ main:has(#screen-battle:not([hidden])) {
   gap: 2px;
 }
 
+.cw-gear-icon {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.cw-equipment-bar {
+  margin: 6px 0 0;
+  padding: 7px 10px;
+  border: 1px solid rgba(95, 119, 170, 0.38);
+  border-radius: 8px;
+  background: rgba(12, 20, 38, 0.72);
+}
+
+.cw-equipment-bar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+  color: #8fa2ce;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cw-equipment-bar-head strong {
+  color: #dfe8ff;
+  font-size: 11px;
+}
+
+.cw-equipment-bar-head span {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 9px;
+  color: #7080aa;
+}
+
+.cw-equipment-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cw-equipment-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 170px;
+  padding: 4px 7px;
+  border: 1px solid #3d4f7b;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #1b2a4a, #121d35);
+  color: #c9d6f4;
+  font-size: 10px;
+  cursor: grab;
+  user-select: none;
+}
+
+.cw-equipment-item:hover {
+  border-color: #7396e0;
+  color: #fff;
+}
+
+.cw-equipment-item.dragging {
+  opacity: 0.45;
+}
+
+.cw-equipment-item.cw-drop-active,
+.cw-unit-card.cw-drop-active {
+  outline: 2px solid #6ee7ff;
+  outline-offset: 2px;
+}
+
+.cw-equipment-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.cw-equipment-empty {
+  color: #66779f;
+  font-size: 10px;
+  padding: 2px 0;
+}
+
 .cw-gear button {
   background: none;
   border: none;

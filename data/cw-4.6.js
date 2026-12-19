@@ -342,42 +342,42 @@
   };
 
   var basicEquipment = [
-    { id: "roller_skates", name: "Roller Skates", stat: "SPD Amplification", value: "+5%", text: "SPD Amplification: +5%", combat: { spdPct: 0.05 }, provenance: "documented" },
-    { id: "folding_knife", name: "Folding Knife", stat: "On-Field Strength", value: "+10%", text: "On-Field Strength: +10%", combat: { onFieldDmgPct: 0.10 }, provenance: "documented" },
-    { id: "peace_pistol", name: "Peace Pistol", stat: "Off-Field Strength", value: "+10%", text: "Off-Field Strength: +10%", combat: { offFieldDmgPct: 0.10 }, provenance: "documented" },
-    { id: "lucky_star", name: "Lucky Star", stat: "Lucky Strike Rate", value: "+5%", text: "Lucky Strike Rate: +5%", combat: { luckyRate: 0.05 }, provenance: "documented" },
-    { id: "flower_of_life", name: "Flower of Life", stat: "HP Amplification", value: "+5%", text: "HP Amplification: +5%", combat: { hpPct: 0.05 }, provenance: "documented" },
-    { id: "batch_armor", name: "Batch Produced Armor", stat: "DMG Mitigation", value: "+5%", text: "DMG Mitigation: +5%", combat: { dmgReduction: 0.05 }, provenance: "documented" },
-    { id: "aether_drill", name: "Aether Drill", stat: "Break Efficiency", value: "+10%", text: "Break Efficiency: +10%", combat: { breakEfficiency: 0.10 }, provenance: "documented" },
-    { id: "photon_cell", name: "Photon Cell", stat: "Initial Energy", value: "+15", text: "Initial Energy: +15", combat: { initialEnergy: 15 }, provenance: "documented" }
+    { id: "roller_skates", name: "Roller Skates", icon: "⛸", stat: "SPD Amplification", value: "+5%", text: "SPD Amplification: +5%", combat: { spdPct: 0.05 }, provenance: "documented" },
+    { id: "folding_knife", name: "Folding Knife", icon: "🔪", stat: "On-Field Strength", value: "+10%", text: "On-Field Strength: +10%", combat: { onFieldDmgPct: 0.10 }, provenance: "documented" },
+    { id: "peace_pistol", name: "Peace Pistol", icon: "🔫", stat: "Off-Field Strength", value: "+10%", text: "Off-Field Strength: +10%", combat: { offFieldDmgPct: 0.10 }, provenance: "documented" },
+    { id: "lucky_star", name: "Lucky Star", icon: "★", stat: "Lucky Strike Rate", value: "+5%", text: "Lucky Strike Rate: +5%", combat: { luckyRate: 0.05 }, provenance: "documented" },
+    { id: "flower_of_life", name: "Flower of Life", icon: "✿", stat: "HP Amplification", value: "+5%", text: "HP Amplification: +5%", combat: { hpPct: 0.05 }, provenance: "documented" },
+    { id: "batch_armor", name: "Batch Produced Armor", icon: "🛡", stat: "DMG Mitigation", value: "+5%", text: "DMG Mitigation: +5%", combat: { dmgReduction: 0.05 }, provenance: "documented" },
+    { id: "aether_drill", name: "Aether Drill", icon: "⛏", stat: "Break Efficiency", value: "+10%", text: "Break Efficiency: +10%", combat: { breakEfficiency: 0.10 }, provenance: "documented" },
+    { id: "photon_cell", name: "Photon Cell", icon: "🔋", stat: "Initial Energy", value: "+15", text: "Initial Energy: +15", combat: { initialEnergy: 15 }, provenance: "documented" }
   ];
 
   var advancedEquipment = [
-    { id: "chainsaw", name: "High-frequency Chainsaw", recipe: "Folding Knife + Lucky Star", effect: "big Lucky Strike for on-field units", provenance: "documented" },
-    { id: "analgesia_chip", name: "Analgesia Chip", recipe: "Flower of Life + Batch Produced Armor", effect: "heal target takes reduced DMG", provenance: "documented" },
-    { id: "anti_grav_boots", name: "Anti-Grav Boots", recipe: "Upgraded Roller Skates", effect: "stacks SPD (core Aglaea item)", provenance: "documented" },
-    { id: "ring_of_life", name: "Ring of Life", recipe: "Flower of Life + Flower of Life", effect: "", provenance: "documented" },
-    { id: "wormhole_drill", name: "Wormhole Drill", recipe: "Aether Drill + Aether Drill", effect: "Break Efficiency", provenance: "documented" },
-    { id: "perpetual_engine", name: "Perpetual Engine", recipe: "Photon Cell + Photon Cell", effect: "energy", provenance: "documented" },
-    { id: "decapitation", name: "Decapitation", recipe: "", effect: "", provenance: "documented" },
-    { id: "confidence_injector", name: "Confidence Injector", recipe: "", effect: "", provenance: "documented" },
-    { id: "molecular_solvent", name: "Molecular Solvent", recipe: "", effect: "", provenance: "documented" },
-    { id: "victory_banner", name: "Victory Banner", recipe: "", effect: "", provenance: "documented" }
+    { id: "chainsaw", name: "High-frequency Chainsaw", icon: "🪚", recipe: "Folding Knife + Lucky Star", ingredients: ["folding_knife", "lucky_star"], effect: "big Lucky Strike for on-field units", text: "Placeholder advanced: On-Field Strength +20%, Lucky Strike Rate +10%.", combat: { onFieldDmgPct: 0.20, luckyRate: 0.10 }, provenance: "documented" },
+    { id: "analgesia_chip", name: "Analgesia Chip", icon: "💊", recipe: "Flower of Life + Batch Produced Armor", ingredients: ["flower_of_life", "batch_armor"], effect: "heal target takes reduced DMG", text: "Placeholder advanced: DMG Mitigation +10%.", combat: { dmgReduction: 0.10 }, provenance: "documented" },
+    { id: "anti_grav_boots", name: "Anti-Grav Boots", icon: "👟", recipe: "Upgraded Roller Skates", ingredients: ["roller_skates", "roller_skates"], effect: "stacks SPD (core Aglaea item)", text: "Placeholder advanced: SPD Amplification +15%.", combat: { spdPct: 0.15 }, provenance: "documented" },
+    { id: "ring_of_life", name: "Ring of Life", icon: "💍", recipe: "Flower of Life + Flower of Life", ingredients: ["flower_of_life", "flower_of_life"], effect: "HP", text: "Placeholder advanced: HP Amplification +15%.", combat: { hpPct: 0.15 }, provenance: "documented" },
+    { id: "wormhole_drill", name: "Wormhole Drill", icon: "🛠", recipe: "Aether Drill + Aether Drill", ingredients: ["aether_drill", "aether_drill"], effect: "Break Efficiency", text: "Placeholder advanced: Break Efficiency +25%.", combat: { breakEfficiency: 0.25 }, provenance: "documented" },
+    { id: "perpetual_engine", name: "Perpetual Engine", icon: "⚙", recipe: "Photon Cell + Photon Cell", ingredients: ["photon_cell", "photon_cell"], effect: "energy", text: "Placeholder advanced: Initial Energy +30.", combat: { initialEnergy: 30 }, provenance: "documented" },
+    { id: "decapitation", name: "Decapitation", icon: "🗡", recipe: "", effect: "", provenance: "documented" },
+    { id: "confidence_injector", name: "Confidence Injector", icon: "💉", recipe: "", effect: "", provenance: "documented" },
+    { id: "molecular_solvent", name: "Molecular Solvent", icon: "🧪", recipe: "", effect: "", provenance: "documented" },
+    { id: "victory_banner", name: "Victory Banner", icon: "🚩", recipe: "", effect: "", provenance: "documented" }
   ];
 
   var specialEquipment = [
-    { id: "privileged", name: "Privileged Equipment", effect: "enhanced version of advanced equipment (same name), stronger stats + effect. Upgrade via \"Special Privilege Card\".", provenance: "documented" },
-    { id: "emblem", name: "Bond Emblem", effect: "Bond Emblem equipment; equipping on a non-bond unit adds them to that Bond (gains the buff + counts toward the Bond count). Crafted from Red/Blue Gems + basic equipment.", provenance: "documented" },
-    { id: "gems", name: "Red Gem / Blue Gem", effect: "RED GEM / BLUE GEM - rare synthesis mats. Combine gems to make Bond Emblems, or combine 2 gems -> a WEALTH GEM.", provenance: "documented" },
-    { id: "wealth_gem", name: "Wealth Gem", effect: "very rare; increases team size limit by +1; while equipped also grants Gold Coins over time.", provenance: "documented" }
+    { id: "privileged", name: "Privileged Equipment", icon: "✦", effect: "enhanced version of advanced equipment (same name), stronger stats + effect. Upgrade via \"Special Privilege Card\".", provenance: "documented" },
+    { id: "emblem", name: "Bond Emblem", icon: "❖", effect: "Bond Emblem equipment; equipping on a non-bond unit adds them to that Bond (gains the buff + counts toward the Bond count). Crafted from Red/Blue Gems + basic equipment.", provenance: "documented" },
+    { id: "gems", name: "Red Gem / Blue Gem", icon: "◆", effect: "RED GEM / BLUE GEM - rare synthesis mats. Combine gems to make Bond Emblems, or combine 2 gems -> a WEALTH GEM.", provenance: "documented" },
+    { id: "wealth_gem", name: "Wealth Gem", icon: "💰", effect: "very rare; increases team size limit by +1; while equipped also grants Gold Coins over time.", provenance: "documented" }
   ];
 
   var consumables = [
-    { id: "disassembly_wrench", name: "Disassembly Wrench", effect: "remove all gear from a character (single use; a \"Precision\" version is infinite).", provenance: "documented" },
-    { id: "smelting_furnace", name: "Smelting Furnace", effect: "transform a piece of gear into a random piece of the same type.", provenance: "documented" },
-    { id: "staff_projector", name: "Staff Projector", effect: "copy a 3-cost-or-lower character (1-star) into prep. (\"Perfect Projector\" copies any character.)", provenance: "documented" },
-    { id: "good_fortune_token", name: "Good Fortune Token", effect: "choose 1 of the 4 recommended advanced equipment for a character.", provenance: "documented" },
-    { id: "privilege_card", name: "Special Privilege Card", effect: "upgrade an advanced equipment into its privileged version (or upgrade one already worn).", provenance: "documented" }
+    { id: "disassembly_wrench", name: "Disassembly Wrench", icon: "🔧", effect: "remove all gear from a character (single use; a \"Precision\" version is infinite).", provenance: "documented" },
+    { id: "smelting_furnace", name: "Smelting Furnace", icon: "🔥", effect: "transform a piece of gear into a random piece of the same type.", provenance: "documented" },
+    { id: "staff_projector", name: "Staff Projector", icon: "🎥", effect: "copy a 3-cost-or-lower character (1-star) into prep. (\"Perfect Projector\" copies any character.)", provenance: "documented" },
+    { id: "good_fortune_token", name: "Good Fortune Token", icon: "🎟", effect: "choose 1 of the 4 recommended advanced equipment for a character.", provenance: "documented" },
+    { id: "privilege_card", name: "Special Privilege Card", icon: "💳", effect: "upgrade an advanced equipment into its privileged version (or upgrade one already worn).", provenance: "documented" }
   ];
 
   var environmentIndexFunds = [
@@ -602,6 +602,9 @@
     bondById: function (id) { return byId(bonds, id); },
     environmentById: function (id) { return byId(environments, id); },
     strategyById: function (id) { return byId(strategies, id); },
-    equipmentById: function (id) { return byId(basicEquipment, id); }
+    equipmentById: function (id) {
+      return byId(basicEquipment, id) || byId(advancedEquipment, id) ||
+        byId(specialEquipment, id) || byId(consumables, id);
+    }
   };
 });

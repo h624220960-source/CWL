@@ -428,6 +428,28 @@ function playRun(seed) {
     "Bloodflame at a higher bond level should select Bronya's Bloodflame form");
 })();
 
+(function testEquipmentMergeRecipes() {
+  var run = RunEngine.createRun({ seed: 22 });
+  run.inventory = [];
+  run.addEquipment("folding_knife");
+  run.addEquipment("lucky_star");
+  var merged = run.mergeEquipment("folding_knife", "lucky_star");
+  assert.strictEqual(merged, "chainsaw",
+    "Folding Knife + Lucky Star should merge into High-frequency Chainsaw");
+  assert.strictEqual(run.inventory.length, 1,
+    "Merging should replace two ingredients with one result");
+  assert.strictEqual(run.inventory[0], "chainsaw",
+    "The merged advanced item should be added to the inventory");
+
+  run.addEquipment("flower_of_life");
+  run.addEquipment("flower_of_life");
+  var ring = run.mergeEquipment("flower_of_life", "flower_of_life");
+  assert.strictEqual(ring, "ring_of_life",
+    "Two Flowers of Life should merge into Ring of Life");
+  assert.strictEqual(run.mergeEquipment("folding_knife", "photon_cell"), null,
+    "An unknown pair should not merge");
+})();
+
 console.log("Run tests passed.");
 
 
