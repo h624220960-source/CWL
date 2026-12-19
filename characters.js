@@ -462,6 +462,70 @@
     };
   }
 
+  function jingliuKit() {
+    function tryLowHpUltimate(battle, unit) {
+      if (!unit.alive || unit.jingliuCasting) {
+        return;
+      }
+      if (!battle.canUseUltimate(unit)) {
+        return;
+      }
+      unit.jingliuCasting = true;
+      battle.useUltimateFree(unit.uid, null);
+      unit.jingliuCasting = false;
+    }
+
+    return {
+      initials: "JI",
+      role: "attacker",
+      autoOffField: true,
+      autoOffFieldUltimate: false,
+      offFieldSpeedByStar: [2, 2.5, 3],
+      skill: {
+        name: "寒川映月",
+        type: "jingliuBlade",
+        targets: 1,
+        spCost: 0,
+        offFieldSpCost: 0,
+        energyGain: 0,
+        toughnessDamage: 30,
+        adjacentToughnessDamage: 15,
+        selfHpCostPct: 0.33,
+        teamCritDmgByStar: [0.60, 0.80, 1.00],
+        teamCritTurns: 3,
+        bloodflameHpDrainPct: 0.02,
+        maxHpMultByStar: [2.4, 3.0, 4.32],
+        adjacentMaxHpMultByStar: [1.2, 1.5, 2.16],
+        formCritDmgByStar: [2.20, 2.60, 3.00]
+      },
+      ultimate: {
+        name: "昙华生灭，天河泻梦",
+        type: "jingliuMoon",
+        trigger: "lowHp",
+        hpThreshold: 0.05,
+        energyCost: 0,
+        maxHpPctByStar: [6.0, 7.5, 10.8],
+        adjacentMaxHpPctByStar: [3.0, 3.75, 5.4],
+        selfHealPct: 1.0,
+        toughnessDamage: 30,
+        adjacentToughnessDamage: 15
+      },
+      hooks: {
+        turnStart: function (ctx) {
+          if (ctx.unit.uid === ctx.self.uid) {
+            tryLowHpUltimate(ctx.battle, ctx.self);
+          }
+        },
+        allyAction: function (ctx) {
+          if (ctx.actionId === "ultimate") {
+            return;
+          }
+          tryLowHpUltimate(ctx.battle, ctx.self);
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -2753,6 +2817,28 @@
           abilities: [
             { slot: "Ultimate", name: "新生之礼", text: "Costs 90 Energy. At full Energy, heals all front-line allies for 12%/14%/18% of Natasha's Max HP + 240/280/360, grants 1~3 Gift stacks (max 5, 2 turns), and each stack gives +20%/30%/40% DMG. Gift holders heal for 6%/7%/9% Max HP + 120/140/180 at turn start." },
             { slot: "Passive", name: "爱的礼物", text: "Natasha does not take turns. After enemy attacks she restores 15 Energy (once per enemy action); at 90 Energy she automatically casts her Ultimate." }
+          ]
+        }
+      }
+    },
+    {
+      id: "jingliu",
+      name: "Jingliu",
+      cost: 3,
+      element: "Ice",
+      path: "Destruction",
+      position: "off",
+      bonds: ["Wolf Hunt", "Bloodflame"],
+      stats: { hp: 1400, atk: 680, def: 480, spd: 96 },
+      combat: jingliuKit(),
+      note: "Off-field only. The zero-sum page is marked 施工中 and the only on-field data is from 入画奇航, which is ignored; the zero-sum off-field kit is implemented. Basic is omitted because the zero-sum page lists none. The low-HP Ultimate triggers below 5% Max HP at turn start and after ally actions, including Jingliu's own Skill. Bloodflame count includes Jingliu and every other Bloodflame-bond squad member; the bond's own effects are not implemented. Max-HP-based damage is converted to an ATK multiplier for the engine.",
+      slots: {
+        off: {
+          empowerment: "Cold Moon: Acts at 200%/250%/300% SPD. On action, consumes 33% of Jingliu's Max HP, grants the squad +60%/80%/100% CRIT DMG for 3 turns, then consumes 2% of each front-line ally's Max HP per Bloodflame member in the squad. Deals 240%/300%/432% of Jingliu's Max HP as Ice DMG to one enemy and 120%/150%/216% to adjacent enemies. On her first action each battle she enters Frostbane permanently: CRIT Rate +50% and CRIT DMG +220%/260%/300%. When her HP is below 5% of her Max HP, she casts her Ultimate: 600%/750%/1080% Max HP Ice DMG to one enemy and 300%/375%/540% to adjacent enemies, then heals 100% of her Max HP.",
+          abilities: [
+            { slot: "Skill", name: "寒川映月", text: "Acts at 200%/250%/300% SPD. Consumes 33% of Jingliu's Max HP (cannot reduce her below 1 HP), grants the squad +60%/80%/100% CRIT DMG for 3 turns, and consumes 2% of all front-line allies' Max HP for each Bloodflame member in the squad (can leave them at 1 HP). Deals 240%/300%/432% of Jingliu's Max HP as Ice DMG to one enemy and 120%/150%/216% to adjacent enemies." },
+            { slot: "Ultimate", name: "昙华生灭，天河泻梦", text: "Cast automatically when Jingliu's HP is below 5% of her Max HP. Deals 600%/750%/1080% of Jingliu's Max HP as Ice DMG to one enemy and 300%/375%/540% to adjacent enemies, then heals Jingliu for 100% of her Max HP." },
+            { slot: "Talent", name: "冰魄凝霜雪", text: "The first time Jingliu acts each battle, she enters Frostbane permanently: CRIT Rate +50% and CRIT DMG +220%/260%/300%." }
           ]
         }
       }

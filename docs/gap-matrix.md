@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 38 / 71 (54%) | 33 characters |
-| Authored combat kits | 21 / 71 (30%) | 50 (incl. 17 generic profiles) |
+| Roster | 39 / 71 (55%) | 32 characters |
+| Authored combat kits | 22 / 71 (31%) | 49 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -66,14 +66,14 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Gilgamesh | yes | authored | Holy Grail of Destiny, Energy |
 | Pela | yes | authored | Belobog, Debuff |
 
-### 3-cost — 2 / 14 (14%)
+### 3-cost — 3 / 14 (21%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
 | Saber | no | — | Holy Grail of Destiny, Energy |
 | Seele | yes | authored | Belobog, Quantum Resonance |
 | Natasha | yes | authored | Belobog, Heal |
-| Jingliu | no | — | Wolf Hunt, Bloodflame |
+| Jingliu | yes | authored | Wolf Hunt, Bloodflame |
 | Fugue | no | — | Xianzhou, Break |
 | Dr. Ratio | no | — | Cosmic Scholar, Galactic Voyager, Follow-Up ATK |
 | Acheron | no | — | Galaxy Ranger, Debuff |
@@ -122,7 +122,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Bond | Type | Implemented | Members ready | Provenance |
 | --- | --- | --- | --- | --- |
 | Xianzhou | faction | no | 3 / 7 | documented |
-| Wolf Hunt | faction | no | 3 / 6 | documented |
+| Wolf Hunt | faction | no | 4 / 6 | documented |
 | Night Demigod | faction | no | 3 / 7 | documented |
 | Day Demigod | faction | yes | 3 / 6 | placeholder |
 | Belobog | faction | no | 2 / 4 | documented |
@@ -138,7 +138,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Follow-Up ATK | school | yes | 4 / 7 | placeholder |
 | Energy | school | yes | 3 / 11 | placeholder |
 | AoE ATK | school | no | 4 / 7 | documented |
-| Bloodflame | school | no | 3 / 7 | documented |
+| Bloodflame | school | no | 4 / 7 | documented |
 | Elation | school | no | 2 / 5 | documented |
 | Debuff | school | no | 3 / 6 | documented |
 | Skill Points | school | no | 3 / 6 | documented |

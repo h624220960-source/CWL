@@ -177,6 +177,9 @@
     if (unit.characterId === "gilgamesh") {
       return "Interest " + (unit.interest || 0) + "/10";
     }
+    if (unit.ultimateTrigger === "lowHp") {
+      return "Low-HP Ultimate";
+    }
     return unit.position === "off" ? "Support" : "On-Field";
   }
 

@@ -29,6 +29,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Natasha as a 3-cost Both-position passive healer: Ultimate-only kit, Gift stacks, enemy-attack Energy, auto-cast at full Energy, and front-line-only healing/buffs.
 - Passive-unit engine support: exclusion from AV/turn order, `passive` state/UI, and Ultimate-only validation.
 - Gift support in `useUltimate` (`giftOfRebirth`) and the `natasha_gift` status with damage/heal data.
+- Jingliu as a 3-cost Off-Field Ice unit from the zero-sum off-field data: max-HP Skill/Ultimate damage, 33% self HP Skill cost, Bloodflame member front-line drain, squad CRIT DMG, Frostbane and a below-5%-HP Ultimate trigger.
+- Engine support for `ultimate.trigger: "lowHp"`, low-HP Ultimate auto-triggering via hooks, `consumeHp`/`hpConsumed`, `useJingliuBladeSkill`, `jingliuMoon`, and off-field kits without a Basic.
 
 ### Changed
 
@@ -53,6 +55,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Gilgamesh's Saber co-op follow-up, Interest-enhanced skill-only state and Interest clear, initial auto Basic, Energy bond and exact on/off equipment-amplification differences are not modelled. Team auras and equipment Lucky Strike DMG are snapshotted at battle start.
 - Seele's Quantum Resonance stacks are not implemented (execution uses 0 Resonance); her auto Skill is throttled once per action; Basic/Ultimate base values come from the HSR 4.2 kit because the zero-sum page omits them.
 - Natasha's 15(+5) Energy is implemented as base 15; Gift stacks roll once per cast; Gift's on-action heal triggers at turn start. Passive units never tick their own statuses because they do not take turns.
+- Jingliu's zero-sum page is 施工中 and only the off-field kit is implemented; the 入画奇航 on-field data was ignored. The low-HP Ultimate triggers at turn start/after actions rather than immediately on HP loss. Bloodflame member count uses the bond name because the bond is not implemented.
 
 ## 2026-12-18
 

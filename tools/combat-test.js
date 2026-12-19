@@ -1826,6 +1826,84 @@ function runAutoBattle(options) {
     "Enemy attacks should restore 15 Energy once per enemy action");
 })();
 
+(function testJingliuSkillBloodflameAndForm() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "jingliu", position: "off" },
+      { id: "mortenaxblade", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 69,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var jingliu = battle.players.filter(function (player) {
+    return player.characterId === "jingliu";
+  })[0];
+  var stateJingliu = battle.getState().units.filter(function (unit) {
+    return unit.uid === jingliu.uid;
+  })[0];
+  assert(stateJingliu.hasUltimate === false,
+    "A low-HP trigger Ultimate should not show an Energy bar");
+  assert(stateJingliu.ultimateTrigger === "lowHp",
+    "The UI should know Jingliu's Ultimate trigger");
+
+  battle.removeStatus(jingliu, "jingliu_form");
+  jingliu.jingliuForm = false;
+  aglaea.hp = aglaea.maxHp;
+  jingliu.hp = jingliu.maxHp;
+  battle.useSkill(jingliu, battle.enemies[0]);
+
+  var form = battle.getStatus(jingliu, "jingliu_form");
+  assert(form && Math.abs(form.data.critRate - 0.50) < 0.001 &&
+    Math.abs(form.data.critDmg - 2.20) < 0.001,
+    "The first Skill should enter Frostbane with +50% CRIT Rate and +220% CRIT DMG at 1 star");
+  var coldMoon = battle.getStatus(aglaea, "jingliu_coldmoon");
+  assert(coldMoon && Math.abs(coldMoon.data.critDmg - 0.60) < 0.001,
+    "The Skill should grant the squad +60% CRIT DMG at 1 star");
+  assert.strictEqual(jingliu.hp,
+    jingliu.maxHp - Math.floor(jingliu.maxHp * 0.33),
+    "The Skill should consume 33% of Jingliu's Max HP");
+  assert.strictEqual(aglaea.hp,
+    aglaea.maxHp - Math.floor(aglaea.maxHp * 0.02 * 2),
+    "Two Bloodflame members should drain 4% of each front-line ally's Max HP");
+})();
+
+(function testJingliuLowHpUltimateTrigger() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "jingliu", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 70,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var jingliu = battle.players.filter(function (player) {
+    return player.characterId === "jingliu";
+  })[0];
+  battle.waitingForPlayer = null;
+  jingliu.av = 0;
+  jingliu.hp = Math.floor(jingliu.maxHp * 0.30);
+  aglaea.av = 1;
+  battle.enemies[0].av = 99999;
+  battle.step();
+
+  assert.strictEqual(jingliu.hp, jingliu.maxHp,
+    "Jingliu should auto-cast her low-HP Ultimate, heal 100%, and end above the threshold");
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("Jingliu uses 昙华生灭，天河泻梦") !== -1;
+  }), "The low-HP Ultimate should appear in the battle log");
+})();
+
 console.log("Combat tests passed.");
 
 

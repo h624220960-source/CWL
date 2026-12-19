@@ -1484,6 +1484,26 @@
     }
   };
 
+  Battle.prototype.consumeHp = function (unit, amount, source, reason) {
+    if (!unit || !unit.alive || !(amount > 0)) {
+      return 0;
+    }
+    var before = unit.hp;
+    unit.hp = Math.max(1, unit.hp - Math.floor(amount));
+    var lost = before - unit.hp;
+    if (lost > 0) {
+      this.writeLog(unit.name + " consumes " + lost + " HP (" +
+        (reason || "effect") + ").");
+      this.emit("hpConsumed", {
+        unit: unit,
+        amount: lost,
+        source: source || null,
+        reason: reason || "effect"
+      });
+    }
+    return lost;
+  };
+
   Battle.prototype.healPlayer = function (unit, amount) {
     if (!unit || !unit.alive) {
       return 0;
@@ -2081,6 +2101,9 @@
     }
     if (ultimate.type === "completeCombustion" && unit.completeCombustion) {
       return false;
+    }
+    if (ultimate.trigger === "lowHp") {
+      return unit.hp / unit.maxHp < (ultimate.hpThreshold || 0.05);
     }
     if (ultimate.resource) {
       return (unit.resources[ultimate.resource] || 0) >= (ultimate.resourceCost || 0);
@@ -2850,6 +2873,81 @@
     }
   };
 
+  Battle.prototype.useJingliuBladeSkill = function (unit, skill, target, spCost) {
+    if (!target || !target.alive) {
+      return;
+    }
+    var self = this;
+    this.spendSkillPoints(unit, spCost);
+    this.gainEnergy(unit, skill.energyGain || 0);
+
+    if (!unit.jingliuForm) {
+      unit.jingliuForm = true;
+      this.applyStatus(unit, {
+        id: "jingliu_form",
+        name: "Frostbane",
+        kind: "buff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: null,
+        sourceUid: unit.uid,
+        data: {
+          critRate: 0.50,
+          critDmg: byStar(skill.formCritDmgByStar, unit.star, 2.20)
+        }
+      });
+      this.writeLog(unit.name + " enters the Frostbane state.");
+    }
+
+    this.consumeHp(unit, unit.maxHp * (skill.selfHpCostPct || 0.33),
+      unit, "skill");
+    var teamCrit = byStar(skill.teamCritDmgByStar, unit.star, 0);
+    this.getLiving("player").forEach(function (ally) {
+      self.applyStatus(ally, {
+        id: "jingliu_coldmoon",
+        name: "Cold Moon",
+        kind: "buff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: skill.teamCritTurns || 3,
+        sourceUid: unit.uid,
+        data: { critDmg: teamCrit }
+      });
+    });
+
+    var bloodflameCount = this.players.filter(function (player) {
+      return player.alive &&
+        ((player.bondIds && player.bondIds.indexOf("bloodflame") !== -1) ||
+          (player.bonds && player.bonds.indexOf("Bloodflame") !== -1));
+    }).length;
+    if (bloodflameCount > 0) {
+      var drainPct = skill.bloodflameHpDrainPct || 0.02;
+      this.getFrontlinePlayers().forEach(function (ally) {
+        self.consumeHp(ally, ally.maxHp * drainPct * bloodflameCount,
+          unit, "bloodflame");
+      });
+    }
+
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    var atk = Math.max(1, this.getAtk(unit));
+    var multiplier = (unit.maxHp *
+      byStar(skill.maxHpMultByStar, unit.star, 0)) / atk;
+    this.hitEnemy(unit, target, multiplier, skill.toughnessDamage);
+    if (skill.adjacentMaxHpMultByStar) {
+      var adjacent = this.getLiving("enemy").filter(function (enemy) {
+        return enemy.uid !== target.uid;
+      })[0];
+      if (adjacent) {
+        var adjacentMultiplier = (unit.maxHp *
+          byStar(skill.adjacentMaxHpMultByStar, unit.star, 0)) / atk;
+        this.hitEnemy(unit, adjacent, adjacentMultiplier,
+          skill.adjacentToughnessDamage !== undefined
+            ? skill.adjacentToughnessDamage
+            : skill.toughnessDamage);
+      }
+    }
+  };
+
   Battle.prototype.useSkill = function (unit, target, options) {
     var skill = unit.kit.skill;
     var freeSkill = !!(options && options.free);
@@ -2858,6 +2956,11 @@
       : (skill.spCost || 0);
     if (freeSkill) {
       spCost = 0;
+    }
+
+    if (skill.type === "jingliuBlade") {
+      this.useJingliuBladeSkill(unit, skill, target, spCost);
+      return;
     }
 
     if (skill.type === "tiles") {
@@ -3129,6 +3232,33 @@
   Battle.prototype.useUltimate = function (unit, target) {
     var ultimate = this.getUltimateVariant(unit, true);
     this.spendUltimate(unit, ultimate.energyCost);
+
+    if (ultimate.type === "jingliuMoon") {
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      var moonTarget = target && target.alive ? target : this.getLiving("enemy")[0];
+      if (moonTarget) {
+        var moonAtk = Math.max(1, this.getAtk(unit));
+        var moonMultiplier = (unit.maxHp *
+          byStar(ultimate.maxHpPctByStar, unit.star, 0)) / moonAtk;
+        this.hitEnemy(unit, moonTarget, moonMultiplier, ultimate.toughnessDamage);
+        if (ultimate.adjacentMaxHpPctByStar) {
+          var moonAdjacent = this.getLiving("enemy").filter(function (enemy) {
+            return enemy.uid !== moonTarget.uid;
+          })[0];
+          if (moonAdjacent) {
+            var moonAdjacentMultiplier = (unit.maxHp *
+              byStar(ultimate.adjacentMaxHpPctByStar, unit.star, 0)) / moonAtk;
+            this.hitEnemy(unit, moonAdjacent, moonAdjacentMultiplier,
+              ultimate.adjacentToughnessDamage !== undefined
+                ? ultimate.adjacentToughnessDamage
+                : ultimate.toughnessDamage);
+          }
+        }
+      }
+      this.healPlayer(unit, unit.maxHp * (ultimate.selfHealPct || 1));
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
 
     if (ultimate.type === "giftOfRebirth") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
@@ -3756,9 +3886,14 @@
           av: Math.round(unit.av * 10) / 10,
           energy: isPlayer ? Math.round(unit.energy * 10) / 10 : undefined,
           maxEnergy: isPlayer ? unit.maxEnergy : undefined,
-          hasUltimate: isPlayer ? !!unit.kit.ultimate : undefined,
+          hasUltimate: isPlayer
+            ? (!!unit.kit.ultimate && unit.kit.ultimate.trigger !== "lowHp")
+            : undefined,
           passive: isPlayer ? !!unit.passive : undefined,
           extraTurnActive: isPlayer ? !!unit.extraTurnActive : undefined,
+          ultimateTrigger: isPlayer && unit.kit.ultimate
+            ? (unit.kit.ultimate.trigger || null)
+            : undefined,
           ashveilCharge: isPlayer ? (unit.ashveilCharge || 0) : undefined,
           gluttony: isPlayer ? (unit.gluttony || 0) : undefined,
           interest: isPlayer ? (unit.interest || 0) : undefined,

@@ -109,19 +109,25 @@ chars.list.forEach(function (character) {
     kits.forEach(function (entry) {
       var kit = entry.kit;
       if (kit.passive) {
-        if (!kit.ultimate || (!(kit.ultimate.energyCost > 0) && !(kit.ultimate.resourceCost > 0))) {
-          fail(character.id + ": combat." + entry.label + ".passive needs an ultimate with energyCost or resourceCost.");
+        if (!kit.ultimate || (!(kit.ultimate.energyCost > 0) &&
+            !(kit.ultimate.resourceCost > 0) && kit.ultimate.trigger !== "lowHp")) {
+          fail(character.id + ": combat." + entry.label + ".passive needs an ultimate with energyCost, resourceCost or a lowHp trigger.");
         }
       } else if (kit.skillOnly) {
         if (!kit.skill) {
           fail(character.id + ": combat." + entry.label + ".skillOnly needs a skill.");
         }
       } else {
-        if (!kit.basic || !(kit.basic.multiplier > 0)) {
-          fail(character.id + ": combat." + entry.label + ".basic.multiplier must be > 0.");
+        if (kit.basic) {
+          if (!(kit.basic.multiplier > 0)) {
+            fail(character.id + ": combat." + entry.label + ".basic.multiplier must be > 0.");
+          }
+        } else if (character.position !== "off" || !kit.skill) {
+          fail(character.id + ": combat." + entry.label + " needs a valid basic or an off-field skill.");
         }
-        if (!kit.ultimate || (!(kit.ultimate.energyCost > 0) && !(kit.ultimate.resourceCost > 0))) {
-          fail(character.id + ": combat." + entry.label + ".ultimate needs an energyCost or resourceCost.");
+        if (!kit.ultimate || (!(kit.ultimate.energyCost > 0) &&
+            !(kit.ultimate.resourceCost > 0) && kit.ultimate.trigger !== "lowHp")) {
+          fail(character.id + ": combat." + entry.label + ".ultimate needs an energyCost, resourceCost or a lowHp trigger.");
         }
       }
       if (kit.maxEnergy !== undefined && !(kit.maxEnergy > 0)) {

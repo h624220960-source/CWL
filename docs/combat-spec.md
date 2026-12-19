@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 38 implemented characters; 21 have authored combat kits. Other characters use a generic slice profile until ported.
+- 39 implemented characters; 22 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`) and Natasha (`playerDamaged`, `energyGained`, `turnStart`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`) and Jingliu (`turnStart`, `allyAction`).
 
 ### Statuses
 
@@ -479,6 +479,14 @@ The engine now separates two kinds of player-side companion:
 - Natasha's `playerDamaged` hook grants 15 Energy once per `actionCount` when the attacker is an enemy; her `energyGained` hook auto-casts the Ultimate at 90 Energy. Her `turnStart` hook heals Gift holders at the start of their turn using Natasha's Max HP and the stored Gift heal coefficients.
 - Passive energy gain is throttled once per enemy action; the source's 15(+5) is implemented as base 15. The Gift turn-start heal and once-per-cast roll are approximations of the source wording.
 
+### Max-HP skills, HP consumption and low-HP Ultimates
+
+- `useJingliuBladeSkill(unit, skill, target, spCost)` handles a Skill that consumes 33% of her Max HP (floor, capped at 1 HP), applies `jingliu_form` on the first action (+50% CRIT Rate, +220/260/300% CRIT DMG), applies the squad `jingliu_coldmoon` status (+60/80/100% CRIT DMG, 3 turns), consumes 2% of each front-line ally's Max HP for each Bloodflame member in the squad (counting `player.bondIds` or the "Bloodflame" bond name), then deals 240/300/432% Max HP to the target and 120/150/216% to the adjacent enemy. Max-HP values are converted to an ATK multiplier for the damage formula.
+- `consumeHp(unit, amount, source, reason)` floors and caps HP loss at 1 and emits `hpConsumed`. The new helper is used by Jingliu; existing `skill.hpCostPct` remains available.
+- `ultimate.trigger: "lowHp"` with `hpThreshold` is supported in `canUseUltimate`; such Ultimates are excluded from the Energy bar (`hasUltimate: false`) and must be triggered explicitly. Jingliu's `turnStart`/`allyAction` hooks attempt the Ultimate when HP is below 5%, casting through `useUltimateFree`. `autoOffFieldUltimate: false` keeps her normal off-field action on the Skill.
+- `ultimate.type: "jingliuMoon"` deals 600/750/1080% Max HP to the target and 300/375/540% to an adjacent enemy, then heals 100% of Jingliu's Max HP.
+- Off-field kits may omit `basic`; the off-field auto action uses their Skill. `validate-data` now allows this for off-field characters and allows an Ultimate cost to be replaced by a low-HP trigger.
+
 ### Extra turns, executions and Seele
 
 - `grantExtraTurn(unit)` sets `extraTurnActive` and `av = 0` immediately, unless the unit is the current waiting player, in which case `extraTurns` is queued for the end of the current action. `stepOnce` prioritizes units with `extraTurnActive`, and `performAction` clears the flag when an extra-turn action ends. `getState().units[].extraTurnActive` and the unit status label expose it.
@@ -512,3 +520,4 @@ The engine now separates two kinds of player-side companion:
 - Gilgamesh's Saber co-op follow-up, the Interest-enhanced skill-only state, initial auto Basic, Energy-bond rules and any on/off equipment-amplification differences are not modelled. His team aura and equipment-scaled Lucky Strike DMG are snapshotted at battle start, and the team aura is applied to players only.
 - Seele's Quantum Resonance stacks are not implemented, so the 斩决 threshold uses zero Resonance. Her auto-Skill is throttled to once per action as a stand-in for the source's "once per turn". The zero-sum page omits Basic/Ultimate; Basic 100% and the 4.2-enhanced 720% Ultimate base are taken from the HSR kit. Extra-turn ordering is prioritized, but the engine does not yet model normal HSR action-value interplay around extra turns.
 - Natasha's zero-sum page lists only Ultimate (no Basic/Skill); her passive implementation never acts. The 15(+5) Energy wording is implemented as base 15, the 1-3 Gift roll is shared across targets, and Gift's on-action heal fires at turn start. Passive units do not tick their own statuses because they never take turns; a passive on-field Natasha can still be targeted and healed by her own Ultimate.
+- Jingliu's zero-sum page is marked 施工中; only the off-field kit is implemented, and the on-field 入画奇航 data was ignored. Basic is omitted because zero-sum lists none. The low-HP Ultimate checks at turn start and after ally actions (including her own Skill) rather than immediately on HP loss. Bloodflame member counting uses the bond name because the bond itself is not yet implemented; the Bloodflame bond's own effects are not modelled. Max-HP damage is converted to an ATK multiplier for the shared damage formula.

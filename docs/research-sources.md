@@ -185,6 +185,15 @@ The biligame 零和博弈 page was fetched as raw wikitext on 2026-12-19:
 
 Used: both position kits, 45/90 Energy, Ultimate-only passive behavior, 15 Energy per enemy action, full-Energy auto-cast, 1-3 Gift stacks with star-scaled damage/heal values, front-line targeting. Approximated: the 15(+5) Energy is base 15; Gift stacks are rolled once per cast; on-action Gift healing at turn start.
 
+## Jingliu sources
+
+The biligame zero-sum page was fetched as raw wikitext on 2026-12-19; it is marked 施工中:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E9%95%9C%E6%B5%81?action=raw — 3-cost, off-field, Wolf Hunt + Bloodflame. Off-field Skill 寒川映月: 200/250/300% action speed, consume 33% Max HP, squad CRIT DMG +60/80/100% for 3 turns, consume 2% of all front-line allies' Max HP per Bloodflame member, deal 240/300/432% Max HP to target and 120/150/216% to adjacent. Ultimate 昙华生灭，天河泻梦: cast below 5% Max HP, 600/750/1080% Max HP to target and 300/375/540% to adjacent, heal 100% Max HP. Talent 冰魄凝霜雪: first action each battle enters Frostbane permanently, CRIT Rate +50%, CRIT DMG +220/260/300%.
+- The on-field section on the same page is 入画奇航 data and was ignored per the source rule.
+
+Used: zero-sum off-field kit, max-HP scaling, self HP cost, Bloodflame-member front-line drain, team CRIT DMG, Frostbane and low-HP Ultimate. On-field zero-sum data is unavailable (施工中). The 15(+5) style extras and 入画奇航 values were not used.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.
