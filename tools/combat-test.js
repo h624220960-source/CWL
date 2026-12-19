@@ -4742,6 +4742,76 @@ function runAutoBattle(options) {
     "A front-line ally attack should restore some of Yunli's Energy");
 })();
 
+(function testCyreneGoldenEpicZoneAndUltimate() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "cyrene", position: "on" },
+      { id: "castorice", position: "on" },
+      { id: "hysilens", position: "on" },
+      { id: "blackswan", position: "off" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 340,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var cyrene = battle.players.filter(function (player) {
+    return player.characterId === "cyrene";
+  })[0];
+  var castorice = battle.players.filter(function (player) {
+    return player.characterId === "castorice";
+  })[0];
+  var hysilens = battle.players.filter(function (player) {
+    return player.characterId === "hysilens";
+  })[0];
+  var swan = battle.players.filter(function (player) {
+    return player.characterId === "blackswan";
+  })[0];
+  var enemy = battle.enemies[0];
+
+  assert.strictEqual(cyrene.resources.cyreneRecollection, 9,
+    "A 1-star Cyrene should start with 9 Remembrance");
+  var goldenCastorice = battle.getStatus(castorice, "golden_epic");
+  var goldenHysilens = battle.getStatus(hysilens, "golden_epic");
+  assert(goldenCastorice && goldenCastorice.stacks === 1,
+    "Golden Blood characters should gain 1 Golden Epic stack at 1-star");
+  assert(goldenHysilens, "Hysilens should receive Golden Epic");
+  assert(!battle.getStatus(swan, "golden_epic"),
+    "Non-Golden-Blood characters should not receive Golden Epic");
+
+  battle.sp = 5;
+  battle.actionCount += 1;
+  battle.useSkill(cyrene, null);
+  assert.strictEqual(cyrene.resources.cyreneRecollection, 12,
+    "Cyrene's Skill should grant 3 Remembrance");
+  var zone = battle.getStatus(cyrene, "cyrene_zone");
+  assert(zone, "Cyrene's Skill should open the Paradise zone");
+
+  var trueHitsBefore = battle.damageEvents.filter(function (event) {
+    return event.kind === "true";
+  }).length;
+  battle.actionCount += 1;
+  battle.useBasic(hysilens, enemy);
+  var trueHitsAfter = battle.damageEvents.filter(function (event) {
+    return event.kind === "true";
+  }).length;
+  assert(trueHitsAfter > trueHitsBefore,
+    "The Paradise zone should add True DMG after a squad damage instance");
+
+  cyrene.resources.cyreneRecollection = 24;
+  swan.energy = 0;
+  battle.actionCount += 1;
+  battle.useUltimateFree(cyrene.uid, null);
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("activates all off-field Ultimates") !== -1;
+  }), "Cyrene's first Ultimate should activate all off-field Ultimates");
+  assert(swan.energy > 0,
+    "Black Swan's Ultimate should have been activated and spent Energy");
+  var permanentZone = battle.getStatus(cyrene, "cyrene_zone");
+  assert(permanentZone && permanentZone.turns === null,
+    "Cyrene's Ultimate should make the Paradise zone permanent");
+})();
+
 console.log("Combat tests passed.");
 
 

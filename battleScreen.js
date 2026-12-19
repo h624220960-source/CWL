@@ -238,6 +238,10 @@
     if (unit.characterId === "yunli") {
       return "Sword Shields " + (unit.yunliSwordShields || 0) + "/3";
     }
+    if (unit.characterId === "cyrene") {
+      return "Remembrance " + (unit.resource ? unit.resource.value : 0) + "/27" +
+        (unit.resource && unit.resource.value >= 24 ? " · Ultimate ready" : "");
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +

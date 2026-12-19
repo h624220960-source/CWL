@@ -3192,6 +3192,117 @@
     };
   }
 
+  function cyreneKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    return {
+      initials: "CY",
+      role: "support",
+      maxEnergy: 1,
+      startEnergy: 0,
+      basic: {
+        name: "Reunion at First Sight",
+        multiplier: 1.0,
+        targets: 1,
+        energyGain: 0,
+        spGain: 1,
+        toughnessDamage: 20
+      },
+      skill: {
+        name: "Bloom, Paradise of Future Rebirth",
+        type: "cyreneSkill",
+        spCost: 1,
+        energyGain: 0,
+        recollectionGain: 3,
+        recollectionMax: 27,
+        zoneTurns: 2,
+        trueDmgByStar: [0.21, 0.26, 0.31]
+      },
+      ultimate: {
+        name: "Verse · Vow ∞",
+        type: "cyreneUltimate",
+        energyCost: 0,
+        resource: "cyreneRecollection",
+        resourceCost: 24,
+        resourceMax: 27,
+        resourceLabel: "Remembrance",
+        trueDmgByStar: [0.21, 0.26, 0.31]
+      },
+      talent: {
+        goldenStacksByStar: [1, 2, 99],
+        goldenStacksMax: 99,
+        goldenDmgPerStack: 0.05,
+        recollectionStartByStar: [9, 9, 27],
+        goldenBlood: [
+          "Castorice", "Hysilens", "Remembrance Trailblazer", "Anaxa",
+          "Phainon", "Cerydra", "Evernight", "Tribbie", "Hyacine",
+          "Dan Heng • Permansor Terrae", "Aglaea", "Cipher"
+        ]
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          var battle = ctx.battle;
+          self.cyreneFirstUlt = false;
+          self.resources.cyreneRecollection =
+            starValue(self.kit.talent.recollectionStartByStar, self);
+          var stacks = starValue(self.kit.talent.goldenStacksByStar, self);
+          battle.getLiving("player").forEach(function (ally) {
+            if (self.kit.talent.goldenBlood.indexOf(ally.name) === -1) {
+              return;
+            }
+            battle.applyStatus(ally, {
+              id: "golden_epic",
+              name: "Golden Epic",
+              kind: "buff",
+              stacks: stacks,
+              maxStacks: self.kit.talent.goldenStacksMax,
+              turns: null,
+              sourceUid: self.uid,
+              data: { dmgPct: self.kit.talent.goldenDmgPerStack }
+            });
+          });
+        },
+        afterHit: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.attacker || !ctx.target ||
+              ctx.target.side !== "enemy" || !ctx.target.alive ||
+              !(ctx.amount > 0)) {
+            return;
+          }
+          var attackerSide = ctx.attacker.side;
+          if (attackerSide !== "player" && attackerSide !== "summon") {
+            return;
+          }
+          var zone = ctx.battle.getStatus(self, "cyrene_zone");
+          if (!zone) {
+            return;
+          }
+          var trueDamage = Math.floor(ctx.amount *
+            (zone.data.trueDmgPct || 0.21));
+          if (trueDamage <= 0) {
+            return;
+          }
+          ctx.target.hp = Math.max(0, ctx.target.hp - trueDamage);
+          ctx.battle.recordDamage(ctx.target.uid, trueDamage, "True",
+            null, "true", ctx.attacker);
+          ctx.battle.writeLog(self.name + "'s Paradise deals " + trueDamage +
+            " True DMG to " + ctx.target.name + ".");
+          if (!ctx.target.infiniteHp && ctx.target.hp === 0) {
+            ctx.target.alive = false;
+            ctx.battle.writeLog(ctx.target.name + " is defeated.");
+            ctx.battle.emit("unitDefeated", {
+              unit: ctx.target,
+              killer: ctx.attacker
+            });
+          }
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -6240,6 +6351,29 @@
             { slot: "Ultimate", name: "Sword Is the Land's Measure, Blade Shakes the Sect", text: "Auto-casts at full Energy. Deals 480%/600%/2400% ATK to the target, 240%/300%/1200% to the first adjacent enemy, and 6 random hits of 200%/250%/1000%; gains 2 Sword Shields (max 3)." },
             { slot: "Talent", name: "Sword Shield / 闪烁", text: "Starts with 1 Sword Shield. When a front-line ally is attacked, consume 1 to negate the first target's damage and counter for 320%/400%/1600% ATK plus 160%/200%/800% adjacent. Energy: +12/12/60 after front or other off-field ally attacks, +20/20/120 after enemy attacks." },
             { slot: "Meta", name: "Equipment Forge", text: "Restored 2-cost 入画 back-field equipment talent: other squad members with 1/2/3+ equipped items deal +5%/10%/20% DMG. This is an out-of-combat equipment-count meta." }
+          ]
+        }
+      }
+    },
+    {
+      id: "cyrene",
+      name: "Cyrene",
+      cost: 5,
+      element: "Ice",
+      path: "Remembrance",
+      position: "on",
+      bonds: ["Night Demigod", "Day Demigod", "Beloved One"],
+      stats: { hp: 1100, atk: 620, def: 450, spd: 100 },
+      combat: cyreneKit(),
+      note: "On-field 5-cost Remembrance support. The zero-sum page lists Talent and Skill; HSR-base Basic and the resource Ultimate are included. Talent: Golden Blood characters (Castorice, Hysilens, Remembrance Trailblazer, Anaxa, Phainon, Cerydra, Evernight, Tribbie, Hyacine, Dan Heng • Permansor Terrae, Aglaea, Cipher) get Golden Epic stacks 1/2/99 by Cyrene star; each stack gives a placeholder +5% DMG (the source's exact per-character empowerment deltas are not fully transcribed). Cyrene starts with 9/9/27 Remembrance; the first Ultimate activates all off-field Ultimates. Skill gains 3 Remembrance and opens a 2-turn Paradise zone; while it is active, each damage instance adds 21%/26%/31% True DMG. The Ultimate makes the zone permanent. HSR-base Basic, Demiurge summon/Ultimate-once-per-battle, exact Golden Epic per-character table, and the source's off-field-only talent wording are not fully modelled.",
+      slots: {
+        on: {
+          empowerment: "Golden Epic: Golden Blood characters gain 1/2/99 stacks by Cyrene star; each stack currently gives a placeholder +5% DMG. Cyrene starts with 9/9/27 Remembrance; the first Ultimate activates all off-field Ultimates. Skill gains 3 Remembrance and opens a 2-turn Paradise zone; while active, every damage instance adds 21%/26%/31% True DMG. Ultimate makes the Zone permanent. HSR-base Basic added; Demiurge/summon and exact per-character Golden Epic table are not modelled.",
+          abilities: [
+            { slot: "Basic", name: "Reunion at First Sight", text: "HSR-base: deals 100% ATK Ice DMG to one enemy." },
+            { slot: "Skill", name: "Bloom, Paradise of Future Rebirth", text: "Gains 3 Remembrance and opens a 2-turn Paradise zone. While active, every squad damage instance deals extra True DMG equal to 21%/26%/31% of that instance." },
+            { slot: "Ultimate", name: "Verse · Vow ∞", text: "Costs 24 Remembrance. On the first use, activates every off-field ally's Ultimate and makes the Paradise zone permanent. HSR-base Ultimate; Demiurge summon is not modelled." },
+            { slot: "Talent", name: "Golden Epic", text: "All Golden Blood characters gain 1/2/99 Golden Epic stacks by Cyrene star; each stack currently grants +5% DMG as a placeholder for the source's per-character empowerment table. Cyrene starts with 9/9/27 Remembrance." }
           ]
         }
       }

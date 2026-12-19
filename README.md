@@ -35,7 +35,7 @@ Numeric effects that the snapshot does not contain are marked `placeholder`. Cha
 - `style.css` — styles
 - `data/cw-4.6.js` — canonical dataset: Bonds, equipment, enemies, run tables, Strategies, Environments
 - `script.js` — username, mode selection and Itinerary codex
-- `characters.js` — character kit data (70 implemented)
+- `characters.js` — character kit data (71 implemented)
 - `combat.js` — headless combat engine (On/Off-Field, Bonds, equipment, stars, enemies)
 - `run.js` — headless run engine (economy, shop, merge, deployment, nodes, rating)
 - `battleScreen.js` — combat rendering, sandbox and run battles
@@ -67,7 +67,7 @@ Characters can affect the run outside combat, not just the battle. The first suc
 - **Divination Room (Black Swan):** first fielding Black Swan and then every two battles opens a run-level room with three Revelation Card choices. Implemented cards are Assertion (10% Max HP true damage at battle start), Deep Arcana (+49 Arcana cap and +20% per-stack multiplier), Original Arcana (7 starting stacks), Agility (+16% squad SPD), Lucky (+3% 5-cost shop odds) and Blank Card (+25% off-field strength). Card flags are passed into battle config; the Revelation card and Fate/other advanced card effects are not modelled.
 - **Bronya bond forms:** her battle form is selected from the active bond levels — Bloodflame when its level is higher than Belobog, otherwise Belobog. The chosen form is passed as `battleConfig.bronyaForm` and switches Skill/Ultimate behavior (Belobog guidance vs. Bloodflame HP-cost Coordinated Combat and Max HP approximation).
 - **Yunli equipment forge:** the 2-cost 入画 back-field equipment talent is restored as Yunli's out-of-combat meta. Other squad members carrying 1/2/3+ equipped items deal +5/+10/+20% DMG. This is visualised as a battle-only `yunli_forge` buff sourced from the run's equipment loadout; the 5-cost zero-sum page itself lists only Ultimate/Talent, so this is a flagged restoration.
-- **Planned 5-cost meta surfaces:** Cyrene's Golden Blood empowerment system. It will use explicit run/battle flags rather than mutating run state during combat.
+- **Cyrene Golden Epic:** at battle start Cyrene grants 1/2/99 Golden Epic stacks to the twelve Golden Blood characters. The current approximation gives +5% DMG per stack; the source's per-character empowerment table is not fully transcribed. Her first Ultimate activates all off-field Ultimates and makes her Paradise zone permanent.
 
 The combat implementation notes are in `docs/combat-spec.md`; design rationale and remaining approximations are in `docs/design-notes.md`.
 
@@ -100,8 +100,8 @@ This section is the forward plan. It was written after an audit of the repositor
 
 | Area | Defined in data | Implemented / wired | Still to do |
 | --- | --- | --- | --- |
-| Roster | 71 characters (`costRoster`) | 70 in `characters.js` | 1 missing: 0 two-cost, 0 three-cost, 0 four-cost, 1 five-cost |
-| Combat kits | 71 need authored kits | 49 authored (Yunli, Bronya, Jing Yuan, Black Swan, Topaz & Numby, Welt, Archer, Firefly, Aglaea, Feixiao, Qingque, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh, Seele, Natasha, Jingliu, Himeko, Saber, Anaxa, Dr. Ratio, Sunday, Acheron, Himeko • Nova, Cerydra, Fugue, Phainon, Luocha, Yanqing, Gepard, Fu Xuan, Silver Wolf, Robin, Boothill, Evernight, Hysilens, The Herta, Remembrance Trailblazer, Castorice) | 22: 1 new character plus 17 existing characters on the generic profile plus 4 deferred Elation kits (Yao Guang, Evanescia, Silver Wolf LV.999, Sparxie) |
+| Roster | 71 characters (`costRoster`) | 71 in `characters.js` | 0 missing |
+| Combat kits | 71 need authored kits | 50 authored (Cyrene, Yunli, Bronya, Jing Yuan, Black Swan, Topaz & Numby, Welt, Archer, Firefly, Aglaea, Feixiao, Qingque, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh, Seele, Natasha, Jingliu, Himeko, Saber, Anaxa, Dr. Ratio, Sunday, Acheron, Himeko • Nova, Cerydra, Fugue, Phainon, Luocha, Yanqing, Gepard, Fu Xuan, Silver Wolf, Robin, Boothill, Evernight, Hysilens, The Herta, Remembrance Trailblazer, Castorice) | 21: 0 new characters plus 17 existing characters on the generic profile plus 4 deferred Elation kits (Yao Guang, Evanescia, Silver Wolf LV.999, Sparxie) |
 | Bonds | 25 regular + 4 independent | 8 wired (Day Demigod, Cosmic Scholar, Break, Follow-Up ATK, Energy, DoT, Heal, Shield) | 17 regular bonds and all 4 independent bonds |
 | Investment Strategies | 40 | 4 have run/combat effects | 36 |
 | Investment Environments | 17 | 8 have run/combat effects | 9, including the Age environments and Expert Advisor unlock environments |
@@ -128,7 +128,7 @@ The project has two finish lines, and the roadmap respects both:
 | 0. Stabilise | Clean baseline | Review and commit the working-tree changes; correct stale README/CHANGELOG dates; add this roadmap link to the changelog | Clean tree, all tests pass |
 | 1. Data ledger | Make every gap explicit | Add `docs/gap-matrix.md` with one row per character, bond, strategy, environment, equipment and enemy; mark provenance and missing mechanics; extend `tools/validate-data.js` to enforce provenance and member-name consistency | Every data entry has a status; validator refuses incomplete entries |
 | 2. Engine core | Stop hand-coding one-offs | Extract a combat event/status framework (`onBattleStart`, `onTurnStart`, `onAttack`, `onHit`, `onBreak`, `onUltimate`, `onDeath`, `onAllyAction`); add status stacks, marks, shields, DoT, countdowns, summons/memosprites and a follow-up queue; keep deterministic seeded RNG; add golden-log regression tests | Old 9 kits still behave identically; new effects can be declared in data instead of bespoke branches |
-| 3. Roster | 71/71 characters | Author kits and combat profiles in cost order: all 2-cost and 3-cost roster additions are complete; 4-cost has 12 of 13 done and Sparxie deferred with the Elation/Aha pass; 5-cost has 8 of 9 done (Firefly, Topaz & Numby, Welt, Archer, Black Swan, Jing Yuan, Bronya, Yunli), 1 left; then 17 generic-profile units and the 4 deferred Elation kits; batch 1-3 characters per change with tests | Character Lab shows all 71; `validate-data` reports 71 authored kits; every kit has a combat test |
+| 3. Roster | 71/71 characters | Author kits and combat profiles in cost order: all 2-cost and 3-cost roster additions are complete; 4-cost has 12 of 13 done and Sparxie deferred with the Elation/Aha pass; 5-cost has 9 of 9 done (Firefly, Topaz & Numby, Welt, Archer, Black Swan, Jing Yuan, Bronya, Yunli, Cyrene); 0 left; then 17 generic-profile units and the 4 deferred Elation kits; batch 1-3 characters per change with tests | Character Lab shows all 71; `validate-data` reports 71 authored kits; every kit has a combat test |
 | 4. Bonds and investments | Close the synergy layer | Wire the 17 missing Bonds and 4 independent Bonds; implement the remaining 36 Strategies and 9 Environments; build the shared modifier pipeline (stat, economy, shop, reward, difficulty) | Every listed Bond/Strategy/Environment has an effect; run tests cover activation and stacking |
 | 5. Equipment | Complete the item layer | Advanced synthesis (2 basic -> advanced), privileged upgrade, Emblem crafting (gems + basic), Gems, Wealth Gem, consumables (Wrench, Furnace, Projector, Good Fortune Token, Privilege Card), recommended-gear hints, 3-slot UI | All items obtainable and usable in a run; gear state survives merge/swap |
 | 6. Run and meta | Beyond the slice | Overclock Gambit configuration and shorter node set; rank ladder A0-A8 and difficulty scaling; Expert Advisor unlock path and store integration; boss pool; localStorage run save/resume and export/import; run history | Player can choose Standard vs Overclock, climb ranks, save and resume, and unlock an Expert Advisor |
@@ -137,7 +137,7 @@ The project has two finish lines, and the roadmap respects both:
 
 ### Effort estimate
 
-Estimates assume one coding agent plus a human reviewing and making design calls. "Tokens" means total model throughput (reasoning, file reads, edits, test cycles, retries), not the size of one context window. Baseline repository is about 14,600 lines / ~122k tokens of source and docs; 49 of 70 characters currently have authored kits, so the estimate is anchored to the measured cost of the existing slice.
+Estimates assume one coding agent plus a human reviewing and making design calls. "Tokens" means total model throughput (reasoning, file reads, edits, test cycles, retries), not the size of one context window. Baseline repository is about 14,600 lines / ~122k tokens of source and docs; 50 of 71 characters currently have authored kits, so the estimate is anchored to the measured cost of the existing slice.
 
 | Phase | Tokens (LLM total) | Agent wall-clock | Human review |
 | --- | --- | --- | --- |
@@ -167,7 +167,7 @@ That is roughly 4-7 weeks of full-time work, or 10-16 weeks at 20 h/week, assumi
 1. Commit the current working-tree changes after one manual play-through of drag/swap/sell.
 2. Write `docs/gap-matrix.md` with statuses for all 71 characters, 29 Bonds, 40 Strategies, 17 Environments, equipment and enemies.
 3. Build the event/status framework in `combat.js` with tests against the existing 9 kits.
-4. 4-cost tier: 12 of 13 complete; Sparxie is deferred until the Elation/Aha pass. 5-cost tier: Topaz & Numby, Welt, Archer, Black Swan, Jing Yuan, Bronya and Yunli done; Cyrene remains. Next work is Cyrene, the 17 generic-profile units and the 4 deferred Elation kits.
+4. 4-cost tier: 12 of 13 complete; Sparxie is deferred until the Elation/Aha pass. 5-cost tier: all nine are implemented. Next work is the 17 generic-profile units and the 4 deferred Elation kits (Aha pass).
 5. Wire the remaining Bonds as their member characters land, one Bond per change.
 
 ### Progress

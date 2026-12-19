@@ -480,6 +480,15 @@ The biligame 5-cost zero-sum Yunli page was fetched on 2026-12-19; the 2-cost �
 
 Used: 5-cost Ultimate/Talent values, full starting Energy and 1/3 Sword Shield. Restored equipment meta; Wolf Hunt/Energy bonds, exact first-target grouping and the 2-cost front-field equipment branch are not modelled.
 
+## Cyrene sources
+
+The biligame 5-cost zero-sum Cyrene page was fetched on 2026-12-19 and is marked 施工中; it still provides the zero-sum Talent/Skill text. HSR references confirm the Ultimate/summon framework but the 5-cost Currency Wars page lists only Talent/Skill.
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E6%98%94%E6%B6%9F?action=raw — 5-cost on-field, Night Demigod + Day Demigod + Beloved One, Ice/Remembrance. Talent 黄金铸成的史诗: Golden Blood characters gain Golden Epic 1/2/99 stacks and their empowerments scale with stacks; Cyrene starts with 9/9/27 Remembrance; first Ultimate activates all off-field Ultimates; Cyrene's talent damage buff applies to all off-field. Skill 盛放吧，来世的乐土: gain 3 Remembrance and deploy a 2-turn Zone; each squad damage instance deals an extra 21%/26%/31% True DMG. The page's table lists the twelve Golden Blood characters and their per-character empowerment deltas.
+- HSR Cyrene references: Ultimate once per battle, Demiurge memosprite, 24 Recollection first Ultimate cost, permanent Zone. These are HSR-base context; the Currency Wars page lists only Talent/Skill.
+
+Used: 5-cost Talent/Skill wording, 9/9/27 starting Remembrance, 1/2/99 Golden Epic stacks, +3 Skill gain, 24-cost Ultimate, 21/26/31% True DMG and the twelve-character Golden Blood list. The per-character table deltas are not transcribed; Golden Epic is a uniform +5% per stack approximation. Demiurge summon, Ultimate once-per-battle, DoT True DMG and exact off-field wording are not modelled.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

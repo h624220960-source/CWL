@@ -2224,6 +2224,70 @@
     return true;
   };
 
+  Battle.prototype.activateOffFieldUltimates = function (source) {
+    var targets = this.players.filter(function (player) {
+      return player.alive && player.position === "off" &&
+        player.uid !== source.uid && player.kit.ultimate;
+    });
+    this.writeLog(source.name + " activates all off-field Ultimates.");
+    targets.forEach(function (player) {
+      var ultimate = player.kit.ultimate;
+      if (ultimate.resource) {
+        player.resources[ultimate.resource] = Math.max(
+          player.resources[ultimate.resource] || 0,
+          ultimate.resourceCost || 0);
+      } else {
+        player.energy = player.maxEnergy;
+      }
+      if (this.canUseUltimate(player)) {
+        this.useUltimateFree(player.uid, null);
+      }
+    }, this);
+  };
+
+  Battle.prototype.useCyreneSkill = function (unit, skill, spCost, freeSkill) {
+    this.sp = clamp(this.sp - spCost, 0, this.maxSp);
+    var key = "cyreneRecollection";
+    unit.resources[key] = Math.min(skill.recollectionMax || 27,
+      (unit.resources[key] || 0) + (skill.recollectionGain || 3));
+    this.applyStatus(unit, {
+      id: "cyrene_zone",
+      name: "Paradise of Future Rebirth",
+      kind: "buff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: skill.zoneTurns || 2,
+      sourceUid: unit.uid,
+      data: { trueDmgPct: byStar(skill.trueDmgByStar, unit.star, 0.21) }
+    });
+    this.writeLog(unit.name + " uses " + skill.name + " and gains " +
+      (skill.recollectionGain || 3) + " Remembrance.");
+  };
+
+  Battle.prototype.useCyreneUltimate = function (unit, ultimate) {
+    if (!unit.cyreneFirstUlt) {
+      unit.cyreneFirstUlt = true;
+      this.activateOffFieldUltimates(unit);
+    }
+    var zone = this.getStatus(unit, "cyrene_zone");
+    if (zone) {
+      zone.turns = null;
+    } else {
+      this.applyStatus(unit, {
+        id: "cyrene_zone",
+        name: "Paradise of Future Rebirth",
+        kind: "buff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: null,
+        sourceUid: unit.uid,
+        data: { trueDmgPct: byStar(ultimate.trueDmgByStar, unit.star, 0.21) }
+      });
+    }
+    this.writeLog(unit.name + " uses " + ultimate.name +
+      " and makes her Zone permanent.");
+  };
+
   Battle.prototype.useYunliUltimate = function (unit, ultimate) {
     unit.yunliSwordShields = Math.min(3, (unit.yunliSwordShields || 0) + 2);
     var living = this.getLiving("enemy");
@@ -6064,6 +6128,11 @@
       return;
     }
 
+    if (skill.type === "cyreneSkill") {
+      this.useCyreneSkill(unit, skill, spCost, freeSkill);
+      return;
+    }
+
     if (skill.type === "theHertaSkill") {
       this.useTheHertaSkill(unit, skill, target, spCost, freeSkill);
       return;
@@ -6450,6 +6519,12 @@
 
     if (ultimate.type === "yunliUltimate") {
       this.useYunliUltimate(unit, ultimate);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
+    if (ultimate.type === "cyreneUltimate") {
+      this.useCyreneUltimate(unit, ultimate);
       this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
       return;
     }

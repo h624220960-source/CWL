@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 70 / 71 (99%) | 1 characters |
-| Authored combat kits | 49 / 71 (69%) | 22 (incl. 21 generic profiles) |
+| Roster | 71 / 71 (100%) | 0 characters |
+| Authored combat kits | 50 / 71 (70%) | 21 (incl. 21 generic profiles) |
 | Bonds | 9 / 25 (36%) | 16 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -103,7 +103,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Sparxie | yes | generic profile | Galactic Voyager, Skill Points, Elation |
 | Silver Wolf | yes | authored | Stellaron Hunters, Quantum Resonance |
 
-### 5-cost — 8 / 9 (89%)
+### 5-cost — 9 / 9 (100%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -111,7 +111,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Jing Yuan | yes | authored | Xianzhou, AoE ATK |
 | Yunli | yes | authored | Wolf Hunt, Energy |
 | Firefly | yes | authored | Break, Stellaron Hunters |
-| Cyrene | no | — | Night Demigod, Day Demigod |
+| Cyrene | yes | authored | Night Demigod, Day Demigod, Beloved One |
 | Bronya | yes | authored | Belobog, Supreme Guardian, Bloodflame |
 | Welt | yes | authored | Express Cohort, Galactic Voyager, Debuff |
 | Archer | yes | authored | Holy Grail of Destiny, Skill Points, Magician |
@@ -123,8 +123,8 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | --- | --- | --- | --- | --- |
 | Xianzhou | faction | no | 7 / 7 | documented |
 | Wolf Hunt | faction | no | 6 / 6 | documented |
-| Night Demigod | faction | no | 6 / 7 | documented |
-| Day Demigod | faction | yes | 5 / 6 | placeholder |
+| Night Demigod | faction | no | 7 / 7 | documented |
+| Day Demigod | faction | yes | 6 / 6 | placeholder |
 | Belobog | faction | no | 4 / 4 | documented |
 | Express Cohort | faction | no | 6 / 10 | documented |
 | Cosmic Scholar | faction | yes | 5 / 5 | placeholder |
@@ -156,6 +156,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Destiny Diviner | Black Swan | documented |
 | Beloved One / Supreme Guardian / Tutelar | Bronya (and others) | documented |
 | Supreme Guardian | Bronya | documented |
+| Beloved One | Cyrene | documented |
 | Headliner | Silver Wolf LV.999 | documented |
 | Magician | Archer | documented |
 
