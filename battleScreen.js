@@ -204,6 +204,9 @@
     if (unit.characterId === "evernight") {
       return "Memory " + (unit.evernightMemory || 0);
     }
+    if (unit.characterId === "theherta") {
+      return "Inspiration " + (unit.theHertaInspiration || 0) + "/4";
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +
@@ -662,6 +665,15 @@
         return "140% ATK AoE · +20% DMG taken";
       }
       return "110 Energy · 250%+ AoE · ATK/DEF down";
+    }
+    if (characterId === "theherta") {
+      if (actionId === "basic") {
+        return "100% ATK · applies Interpretation";
+      }
+      if (actionId === "skill") {
+        return "Hear Me Out / A Bold Idea · Puppet Battle";
+      }
+      return "220 Energy · 200% AoE · Inspiration + extra action";
     }
     if (characterId === "phainon") {
       if (actionId === "basic") {

@@ -4067,6 +4067,86 @@ function runAutoBattle(options) {
   }), "Deep Sea Echo should detonate one other random DoT");
 })();
 
+(function testTheHertaInterpretationAndPuppets() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "theherta", position: "on" },
+      { id: "herta", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 230,
+    infiniteEnemyHp: false,
+    turnLimitAV: 5000
+  });
+  var theHerta = battle.players.filter(function (player) {
+    return player.characterId === "theherta";
+  })[0];
+  var enemy = battle.enemies[0];
+  enemy.maxHp = 100000;
+  enemy.hp = 100000;
+  enemy.toughness = 1000;
+  var startInterpretation = battle.getStatus(enemy, "theherta_interpretation");
+  assert(startInterpretation && startInterpretation.stacks === 1,
+    "The Herta should start enemies with 1 Interpretation");
+  assert.strictEqual(theHerta.theHertaInspiration, 0,
+    "The Herta should start with 0 Inspiration");
+  var spBefore = battle.sp;
+  battle.actionCount += 1;
+  battle.useBasic(theHerta, enemy);
+  assert.strictEqual(battle.sp, spBefore + 1,
+    "The Herta's Basic should recover 1 Skill Point");
+  assert.strictEqual(battle.getStatus(enemy, "theherta_interpretation").stacks, 2,
+    "The Basic should add 1 Interpretation");
+
+  battle.actionCount += 1;
+  battle.useSkill(theHerta, enemy);
+  assert.strictEqual(battle.getStatus(enemy, "theherta_interpretation").stacks, 3,
+    "Hear Me Out should add 1 Interpretation per target per action, not per hit");
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("The Herta uses Hear Me Out") !== -1;
+  }), "Hear Me Out should be used when Inspiration is 0");
+  assert(!battle.log.some(function (entry) {
+    return entry.text.indexOf("Puppet Battle") !== -1;
+  }), "Normal Skill should not trigger Puppet Battle");
+
+  theHerta.energy = 220;
+  battle.actionCount += 1;
+  battle.useUltimate(theHerta, null);
+  assert.strictEqual(theHerta.theHertaInspiration, 1,
+    "The Ultimate should grant 1 Inspiration");
+  assert.strictEqual(theHerta.energy, 5,
+    "The Ultimate should spend 220 Energy and regain 5");
+  var atkBuff = battle.getStatus(theHerta, "theherta_atk");
+  assert(atkBuff && Math.abs(atkBuff.data.atkPct - 0.40) < 0.001,
+    "The Ultimate should grant +40% ATK at 1 star");
+  assert(theHerta.extraTurnActive || theHerta.extraTurns > 0,
+    "The Ultimate should immediately advance The Herta's action");
+  assert.strictEqual(battle.getStatus(enemy, "theherta_interpretation").stacks, 4,
+    "The Ultimate should add 1 Interpretation per target");
+
+  battle.getStatus(enemy, "theherta_interpretation").stacks = 10;
+  battle.actionCount += 1;
+  var hitsBefore = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === theHerta.uid;
+  }).length;
+  battle.useSkill(theHerta, enemy);
+  var hitsAfter = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === theHerta.uid;
+  }).length;
+  assert.strictEqual(theHerta.theHertaInspiration, 0,
+    "A Bold Idea should consume 1 Inspiration");
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("The Herta uses A Bold Idea") !== -1;
+  }), "The enhanced Skill should be used when Inspiration is positive");
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("Puppet Battle (1 puppets × 3 repeats)") !== -1;
+  }), "Puppet Battle should use 1 puppet and 2 + Herta's 1 star repeats");
+  assert.strictEqual(battle.getStatus(enemy, "theherta_interpretation").stacks, 1,
+    "A Bold Idea should reset the main target to 1 Interpretation");
+  assert(hitsAfter - hitsBefore >= 7,
+    "A Bold Idea should hit the main enemy repeatedly before its puppets");
+})();
+
 console.log("Combat tests passed.");
 
 

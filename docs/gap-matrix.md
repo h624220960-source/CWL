@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 59 / 71 (83%) | 12 characters |
-| Authored combat kits | 42 / 71 (59%) | 29 (incl. 17 generic profiles) |
+| Roster | 60 / 71 (85%) | 11 characters |
+| Authored combat kits | 43 / 71 (61%) | 28 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -85,7 +85,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Silver Wolf LV.999 | yes | authored | Stellaron Hunters, Elation, Headliner |
 | Himeko | yes | authored | Express Cohort, Break |
 
-### 4-cost — 9 / 13 (69%)
+### 4-cost — 10 / 13 (77%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -95,7 +95,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Yanqing | yes | authored | Xianzhou, Wolf Hunt, Debuff |
 | Robin | yes | authored | The Planet of Festivities, Follow-Up ATK |
 | Boothill | yes | authored | Galaxy Ranger, Break |
-| The Herta | no | — | Cosmic Scholar, AoE ATK |
+| The Herta | yes | authored | Cosmic Scholar, AoE ATK |
 | Castorice | no | — | Night Demigod, Bloodflame |
 | Evernight | yes | authored | Night Demigod, Bloodflame |
 | Remembrance Trailblazer | no | — | Express Cohort, Energy |
@@ -127,7 +127,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Day Demigod | faction | yes | 5 / 6 | placeholder |
 | Belobog | faction | no | 3 / 4 | documented |
 | Express Cohort | faction | no | 4 / 10 | documented |
-| Cosmic Scholar | faction | yes | 4 / 5 | placeholder |
+| Cosmic Scholar | faction | yes | 5 / 5 | placeholder |
 | Galactic Voyager | faction | no | 4 / 6 | documented |
 | The Planet of Festivities | faction | no | 4 / 5 | documented |
 | Stellaron Hunters | faction | no | 4 / 4 | documented |
@@ -137,7 +137,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Break | school | yes | 7 / 7 | placeholder |
 | Follow-Up ATK | school | yes | 6 / 7 | placeholder |
 | Energy | school | yes | 5 / 11 | placeholder |
-| AoE ATK | school | no | 5 / 7 | documented |
+| AoE ATK | school | no | 6 / 7 | documented |
 | Bloodflame | school | no | 5 / 7 | documented |
 | Elation | school | no | 3 / 5 | documented |
 | Debuff | school | no | 5 / 6 | documented |

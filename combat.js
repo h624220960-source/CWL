@@ -1397,7 +1397,6 @@
   };
 
   Battle.prototype.useHysilensUltimate = function (unit, ultimate) {
-    this.writeLog(unit.name + " uses " + ultimate.name + ".");
     var enemies = this.getLiving("enemy");
     enemies.forEach(function (enemy) {
       this.applyStatus(enemy, {
@@ -1422,6 +1421,132 @@
       }
     }, this);
     this.sp = clamp(this.sp + (ultimate.spGain || 1), 0, this.maxSp);
+    this.gainEnergy(unit, ultimate.energyGain || 5);
+  };
+
+  Battle.prototype.triggerHertaPuppets = function (unit) {
+    var talent = unit.kit.talent;
+    var count = byStar(talent.puppetCountByStar, unit.star, 1);
+    var multiplier = byStar(talent.puppetMultiplierByStar, unit.star, 0.50);
+    var herta = this.players.filter(function (player) {
+      return player.characterId === "herta";
+    })[0];
+    var repeats = 2 + (herta ? (herta.star || 1) : 0);
+    this.writeLog(unit.name + " triggers Puppet Battle (" + count +
+      " puppets × " + repeats + " repeats).");
+    for (var r = 0; r < repeats; r++) {
+      for (var p = 0; p < count; p++) {
+        var living = this.getLiving("enemy");
+        if (!living.length) {
+          return;
+        }
+        var target = this.rng.pick(living);
+        this.hitEnemy(unit, target, multiplier, 0, false);
+      }
+    }
+  };
+
+  Battle.prototype.useTheHertaSkill = function (unit, skill, target, spCost, freeSkill) {
+    this.sp = clamp(this.sp - spCost, 0, this.maxSp);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 30);
+    }
+    var enemies = this.getLiving("enemy");
+    if (!enemies.length) {
+      return;
+    }
+    var mainTarget = target && target.alive ? target : enemies[0];
+    var adjacent = this.getLiving("enemy").filter(function (enemy) {
+      return enemy.uid !== mainTarget.uid;
+    })[0];
+    var enhanced = (unit.theHertaInspiration || 0) > 0;
+    if (enhanced) {
+      unit.theHertaInspiration--;
+      var interpretation = this.getStatus(mainTarget, "theherta_interpretation");
+      var stacks = interpretation ? (interpretation.stacks || 1) : 0;
+      var eruditionCount = this.players.filter(function (player) {
+        return player.path === "Erudition";
+      }).length;
+      var factor = eruditionCount >= 2 ? 2 : 1;
+      var mainBonus = stacks * 0.08 * factor;
+      var otherBonus = stacks * 0.04 * factor;
+      var base = byStar(skill.enhancedMultiplierByStar, unit.star, 0.80);
+      this.writeLog(unit.name + " uses " + skill.enhancedName + ".");
+      for (var i = 0; i < 3; i++) {
+        if (mainTarget.alive) {
+          this.hitEnemy(unit, mainTarget, base * (1 + mainBonus), 20, false);
+        }
+      }
+      if (adjacent) {
+        for (var j = 0; j < 2; j++) {
+          if (adjacent.alive) {
+            this.hitEnemy(unit, adjacent, base * (1 + otherBonus), 20, false);
+          }
+        }
+      }
+      this.getLiving("enemy").forEach(function (enemy) {
+        this.hitEnemy(unit, enemy,
+          base * (1 + (enemy.uid === mainTarget.uid ? mainBonus : otherBonus)),
+          20, false);
+      }, this);
+      if (mainTarget.alive) {
+        var current = this.getStatus(mainTarget, "theherta_interpretation");
+        if (current) {
+          current.stacks = 1;
+        } else {
+          this.applyStatus(mainTarget, {
+            id: "theherta_interpretation",
+            name: "Interpretation",
+            kind: "debuff",
+            stacks: 1,
+            maxStacks: 42,
+            turns: null,
+            sourceUid: unit.uid,
+            data: {}
+          });
+        }
+      }
+      this.triggerHertaPuppets(unit);
+      return;
+    }
+    var normalBase = byStar(skill.multiplierByStar, unit.star, 0.70);
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    for (var k = 0; k < 3; k++) {
+      if (mainTarget.alive) {
+        this.hitEnemy(unit, mainTarget, normalBase, 20, false);
+      }
+    }
+    if (adjacent) {
+      for (var m = 0; m < 2; m++) {
+        if (adjacent.alive) {
+          this.hitEnemy(unit, adjacent, normalBase, 20, false);
+        }
+      }
+    }
+    this.getLiving("enemy").forEach(function (enemy) {
+      this.hitEnemy(unit, enemy, skill.allMultiplier || 0.40, 20, false);
+    }, this);
+  };
+
+  Battle.prototype.useTheHertaUltimate = function (unit, ultimate) {
+    var enemies = this.getLiving("enemy");
+    this.applyStatus(unit, {
+      id: "theherta_atk",
+      name: "Magic Happens",
+      kind: "buff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: 3,
+      sourceUid: unit.uid,
+      data: { atkPct: byStar(ultimate.atkBuffByStar, unit.star, 0.40) }
+    });
+    var multiplier = byStar(ultimate.multiplierByStar, unit.star,
+      ultimate.multiplier || 2.0);
+    enemies.forEach(function (enemy) {
+      this.hitEnemy(unit, enemy, multiplier, 20, false);
+    }, this);
+    unit.theHertaInspiration = Math.min(4, (unit.theHertaInspiration || 0) + 1);
+    this.grantExtraTurn(unit);
     this.gainEnergy(unit, ultimate.energyGain || 5);
   };
 
@@ -4576,6 +4701,11 @@
       return;
     }
 
+    if (skill.type === "theHertaSkill") {
+      this.useTheHertaSkill(unit, skill, target, spCost, freeSkill);
+      return;
+    }
+
     if (skill.type === "cerydraSkill") {
       this.useCerydraSkill(unit, skill, spCost, freeSkill);
       return;
@@ -4909,6 +5039,13 @@
     if (ultimate.type === "hysilensUltimate") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
       this.useHysilensUltimate(unit, ultimate);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
+    if (ultimate.type === "theHertaUltimate") {
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      this.useTheHertaUltimate(unit, ultimate);
       this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
       return;
     }
@@ -5665,6 +5802,7 @@
           boothillStandoff: isPlayer ? !!unit.boothillStandoffUid : undefined,
           evernightMemory: isPlayer ? (unit.evernightMemory || 0) : undefined,
           evernightDark: isPlayer ? !!unit.evernightDark : undefined,
+          theHertaInspiration: isPlayer ? (unit.theHertaInspiration || 0) : undefined,
           cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,

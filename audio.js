@@ -63,7 +63,8 @@
     robin: [4698.64, "triangle", 0.21, 0.18, 50],
     boothill: [4978.03, "sawtooth", 0.20, 0.18, -50],
     evernight: [5274.04, "sine", 0.21, 0.18, 40],
-    hysilens: [5587.65, "triangle", 0.20, 0.18, 55]
+    hysilens: [5587.65, "triangle", 0.20, 0.18, 55],
+    theherta: [5919.91, "square", 0.20, 0.18, -55]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.

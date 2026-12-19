@@ -2217,6 +2217,87 @@
     };
   }
 
+  function theHertaKit() {
+    return {
+      initials: "TH",
+      role: "aoe",
+      maxEnergy: 220,
+      startEnergy: 110,
+      basic: {
+        name: "What Are You Looking At?",
+        multiplier: 1.0,
+        toughnessDamage: 20,
+        spGain: 1,
+        energyGain: 20
+      },
+      skill: {
+        name: "Hear Me Out",
+        enhancedName: "A Bold Idea",
+        type: "theHertaSkill",
+        multiplier: 0.70,
+        multiplierByStar: [0.70, 0.70, 0.70],
+        enhancedMultiplierByStar: [0.80, 0.80, 0.80],
+        allMultiplier: 0.40,
+        spCost: 1,
+        energyGain: 30
+      },
+      ultimate: {
+        name: "Told Ya! Magic Happens",
+        type: "theHertaUltimate",
+        energyCost: 220,
+        multiplierByStar: [2.0, 2.0, 2.0],
+        atkBuffByStar: [0.40, 0.60, 0.80],
+        energyGain: 5
+      },
+      talent: {
+        puppetCountByStar: [1, 2, 5],
+        puppetMultiplierByStar: [0.50, 0.60, 1.00],
+        puppetBaseRepeats: 2,
+        interpretationMax: 42
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          self.theHertaInspiration = 0;
+          ctx.battle.getLiving("enemy").forEach(function (enemy) {
+            ctx.battle.applyStatus(enemy, {
+              id: "theherta_interpretation",
+              name: "Interpretation",
+              kind: "debuff",
+              stacks: 1,
+              maxStacks: self.kit.talent.interpretationMax || 42,
+              turns: null,
+              sourceUid: self.uid,
+              data: {}
+            });
+          });
+        },
+        afterHit: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.target || ctx.target.side !== "enemy" ||
+              !ctx.target.alive || !ctx.attacker ||
+              (ctx.attacker.side !== "player" && ctx.attacker.side !== "summon")) {
+            return;
+          }
+          if (ctx.target.theHertaInterpretationAction === ctx.battle.actionCount) {
+            return;
+          }
+          ctx.target.theHertaInterpretationAction = ctx.battle.actionCount;
+          ctx.battle.applyStatus(ctx.target, {
+            id: "theherta_interpretation",
+            name: "Interpretation",
+            kind: "debuff",
+            stacks: 1,
+            maxStacks: self.kit.talent.interpretationMax || 42,
+            turns: null,
+            sourceUid: self.uid,
+            data: {}
+          });
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -5021,6 +5102,31 @@
             { slot: "Skill", name: "Overtone Hum: Chorus After Dark Tides", text: "Deals 140% ATK Physical DMG to all enemies and applies +20% DMG taken for 3 turns." },
             { slot: "Ultimate", name: "Deep Sea Resounding Waves, Soul-Devouring Dance", text: "Costs 110 Energy. Deals 250%/312%/450% ATK Physical DMG to all enemies, applies ATK -15% and DEF -25% for 3 turns, and restores 1 Skill Point. The HSR-base Zone extra DoT and DoT-detonation triggers are not modelled." },
             { slot: "Talent", name: "Song of the Sea", text: "After Hysilens attacks, apply 1 Deep Sea Echo stack to the target for 60%/100%/200% ATK Physical DoT (2-turn placeholder). When a target with Deep Sea Echo is attacked, all Echo stacks deal 40% of their total damage to the target and the first adjacent enemy, and one other random DoT deals 80%/120%/240% of its original damage, once per action per target." }
+          ]
+        }
+      }
+    },
+    {
+      id: "theherta",
+      name: "The Herta",
+      cost: 4,
+      element: "Ice",
+      path: "Erudition",
+      position: "on",
+      bonds: ["Cosmic Scholar", "AoE ATK"],
+      stats: { hp: 1150, atk: 700, def: 450, spd: 100 },
+      combat: theHertaKit(),
+      note: "On-field Erudition DPS. The zero-sum page lists only the Puppet Battle Talent; HSR-base Basic, Skill, Ultimate and Interpretation Talent are added as flagged remake placeholders. The Herta starts with 0 Inspiration (max 4). Ultimate costs 220 Energy, deals 200% ATK to all enemies, grants 1 Inspiration and a 40%/60%/80% ATK buff for 3 turns and immediately advances her action. Her Skill is Hear Me Out when Inspiration is 0 and A Bold Idea when Inspiration is positive; A Bold Idea consumes 1 Inspiration, applies +8% per Interpretation stack to the main target and +4% to others (doubled with 2+ Erudition), resets the main target to 1 stack and triggers Puppet Battle. Hear Me Out hits the main target 3 times at 70%, the first adjacent target twice at 70%, then all enemies at 40%. A Bold Idea uses 80% for those hits. Every player/summon attack applies 1 Interpretation per target once per action, starting with 1 per enemy and capping at 42. Puppet Battle triggers 1/2/5 puppets at 50%/60%/100% ATK according to star, repeating 2 times plus 1 repeat per Herta star on the squad. Interpretation transfers, wave-start 25 stacks, Ultimate stack rearrangement, the Ultimate's ATK trace and the HSR '2 Erudition' stack application are not modelled.",
+      slots: {
+        on: {
+          empowerment: "Puppet Battle: The Herta starts with 0 Inspiration (max 4). Ultimate (220 Energy) deals 200% ATK to all enemies, grants +40%/60%/80% ATK for 3 turns and 1 Inspiration, and immediately advances her action. With Inspiration, Skill becomes A Bold Idea: consumes 1 Inspiration, hits the main target 3 times and the first adjacent target twice at 80%, hits all enemies at 80% with +8%/4% per Interpretation stack (doubled with 2+ Erudition), resets the main target to 1 Interpretation, and triggers Puppet Battle (1/2/5 puppets at 50%/60%/100% ATK, 2 repeats plus 1 per Herta star). Without Inspiration, Hear Me Out hits the main target 3 times at 70%, adjacent twice at 70%, and all enemies at 40%. Player/summon attacks apply 1 Interpretation per target once per action, max 42.",
+          abilities: [
+            { slot: "Basic", name: "What Are You Looking At?", text: "Deals 100% ATK Ice DMG to one enemy and +1 Skill Point. HSR-base placeholder." },
+            { slot: "Skill", name: "Hear Me Out", text: "Deals 70% ATK Ice DMG to the main target 3 times, the first adjacent target 2 times, then all enemies once at 40% ATK. Applies 1 Interpretation per hit target once per action." },
+            { slot: "Enhanced Skill", name: "A Bold Idea", text: "Consumes 1 Inspiration. Deals 80% ATK Ice DMG to the main target 3 times, the first adjacent target 2 times, and all enemies once; damage increases by 8% per main-target Interpretation stack for the main target and 4% for others, doubled with 2+ Erudition. Resets the main target to 1 Interpretation. Triggers Puppet Battle." },
+            { slot: "Ultimate", name: "Told Ya! Magic Happens", text: "Costs 220 Energy. Deals 200% ATK Ice DMG to all enemies, grants +40%/60%/80% ATK for 3 turns, grants 1 Inspiration, and immediately advances The Herta's action. HSR-base placeholder; Interpretation rearrangement is not modelled." },
+            { slot: "Talent", name: "Did You Get It?", text: "Enemies enter battle with 1 Interpretation (max 42). Player and summon attacks apply 1 Interpretation per target once per action. Enhanced Skill damage gains +8% per stack on the main target and +4% per stack on others, doubled with 2+ Erudition; the main target resets to 1 stack after A Bold Idea. Stack transfer on defeat and wave-start 25 stacks are not modelled." },
+            { slot: "Talent", name: "Puppet Battle", text: "After A Bold Idea, 1/2/5 Herta puppets deal 50%/60%/100% ATK Ice DMG, repeating 2 times; each Herta star on the squad adds 1 repeat. The puppets are direct hits, not a tagged follow-up." }
           ]
         }
       }
