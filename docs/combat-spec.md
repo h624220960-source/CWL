@@ -729,7 +729,7 @@ The engine now separates two kinds of player-side companion:
 
 ### Equipment hooks
 
-`makePlayer` applies equipment stat blocks and `Battle.emit` dispatches item-specific hooks from the `EQUIPMENT_HOOKS` table. The first wired unique effects are Weapon Master (team +25% DMG), Hard Armor (team +18% mitigation), Flash Grenade (enemies -20% DMG), Cover Generator (front-line 30% Max HP shield), Firestorm Tide (on-hit stacking +5% DMG), Star Chaser (after-hit 35% Vulnerability), Anti-Grav Boots (turn-start +15% SPD stack), Electric Boots (turn-start 5% Energy) and Cold Joke Engine (Ultimate +10% Lucky, max 4 stacks). Other advanced items still expose only stats plus text.
+`makePlayer` applies equipment stat blocks and `Battle.emit` dispatches item-specific hooks from the `EQUIPMENT_HOOKS` table. Twenty unique effects are wired: Weapon Master, Hard Armor, Flash Grenade, Cover Generator, Firestorm Tide, Star Chaser, Anti-Grav Boots, Electric Boots, Cold Joke Engine, Confidence Injector, Adaptive Exoskeleton, Meteor Wing, Victory Banner, Light Speed Propeller, Boiling Fist, Evolution Manual, Kinetic Sword, Berserk, Molecular Solvent and Light Shield. They use battle-start statuses, after-hit hooks, turn-start hooks, SP-spent hooks, defeat counters, player-damaged triggers and Ultimate triggers. Other advanced items still expose only stats plus text.
 
 ### Extra turns, executions and Seele
 

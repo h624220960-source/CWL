@@ -430,6 +430,215 @@
           });
         }
       }
+    },
+    confidence_injector: {
+      battleStart: function (ctx) {
+        ctx.battle.getLiving("player").forEach(function (ally) {
+          ctx.battle.applyStatus(ally, {
+            id: "equip_confidence_injector",
+            name: "Confidence Injector",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { dmgReduction: 0.10 }
+          });
+        });
+        ctx.battle.getFrontlinePlayers().forEach(function (ally) {
+          ctx.battle.applyStatus(ally, {
+            id: "equip_confidence_front",
+            name: "Confidence Injector: Front",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { dmgPct: 0.30 }
+          });
+        });
+      }
+    },
+    adaptive_exoskeleton: {
+      battleStart: function (ctx) {
+        ctx.battle.getFrontlinePlayers().forEach(function (ally) {
+          ctx.battle.applyStatus(ally, {
+            id: "equip_adaptive_front",
+            name: "Adaptive Exoskeleton: Front",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { dmgReduction: 0.25 }
+          });
+        });
+        ctx.battle.getLiving("player").forEach(function (ally) {
+          if (ally.position === "off") {
+            ctx.battle.applyStatus(ally, {
+              id: "equip_adaptive_back",
+              name: "Adaptive Exoskeleton: Back",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: ctx.self.uid,
+              data: { dmgPct: 0.20 }
+            });
+          }
+        });
+      }
+    },
+    meteor_wing: {
+      battleStart: function (ctx) {
+        ctx.battle.getLiving("player").forEach(function (ally) {
+          ctx.battle.applyStatus(ally, {
+            id: "equip_meteor_wing_spd",
+            name: "Meteor Wing",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { spdPct: 0.15 }
+          });
+        });
+      },
+      afterUltimate: function (ctx) {
+        if (ctx.unit && ctx.unit.uid === ctx.self.uid) {
+          ctx.battle.sp = clamp(ctx.battle.sp + 1, 0, ctx.battle.maxSp);
+        }
+      }
+    },
+    victory_banner: {
+      battleStart: function (ctx) {
+        ctx.battle.getLiving("player").forEach(function (ally) {
+          ctx.battle.applyStatus(ally, {
+            id: "equip_victory_banner",
+            name: "Victory Banner",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { luckyRate: 0.12 }
+          });
+        });
+      }
+    },
+    light_speed_propeller: {
+      battleStart: function (ctx) {
+        if (ctx.self.position !== "on") {
+          return;
+        }
+        var speed = ctx.battle.getSpd(ctx.self);
+        var bonus = Math.floor(speed / 10) * 0.02;
+        if (bonus > 0) {
+          ctx.battle.applyStatus(ctx.self, {
+            id: "equip_light_speed_propeller",
+            name: "Light Speed Propeller",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { dmgPct: bonus }
+          });
+        }
+      }
+    },
+    boiling_fist: {
+      battleStart: function (ctx) {
+        if (ctx.self.maxHp > 5000) {
+          var bonus = Math.floor((ctx.self.maxHp - 5000) / 1000) * 0.02;
+          if (bonus > 0) {
+            ctx.battle.applyStatus(ctx.self, {
+              id: "equip_boiling_fist",
+              name: "Boiling Fist",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: ctx.self.uid,
+              data: { luckyRate: bonus }
+            });
+          }
+        }
+      }
+    },
+    evolution_manual: {
+      battleStart: function (ctx) {
+        var star = ctx.self.star || 1;
+        ctx.battle.applyStatus(ctx.self, {
+          id: "equip_evolution_manual",
+          name: "Evolution Manual",
+          kind: "buff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: null,
+          sourceUid: ctx.self.uid,
+          data: { spdPct: 0.10 * star, dmgPct: 0.10 * star }
+        });
+      }
+    },
+    kinetic_sword: {
+      turnStart: function (ctx) {
+        if (ctx.unit && ctx.unit.uid === ctx.self.uid) {
+          ctx.self.equipKineticCount = 0;
+        }
+      },
+      spSpent: function (ctx) {
+        if ((ctx.self.equipKineticCount || 0) >= 3) {
+          return;
+        }
+        ctx.self.equipKineticCount = (ctx.self.equipKineticCount || 0) + 1;
+        ctx.battle.sp = clamp(ctx.battle.sp + 1, 0, ctx.battle.maxSp);
+      }
+    },
+    berserk: {
+      unitDefeated: function (ctx) {
+        if (!ctx.killer || ctx.killer.uid !== ctx.self.uid) {
+          return;
+        }
+        ctx.self.equipBerserkKills = (ctx.self.equipBerserkKills || 0) + 1;
+        if (ctx.self.equipBerserkKills >= 5) {
+          ctx.battle.applyStatus(ctx.self, {
+            id: "equip_berserk",
+            name: "Berserk",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { dmgPct: 0.25 }
+          });
+        }
+      }
+    },
+    molecular_solvent: {
+      afterHit: function (ctx) {
+        if (!ctx.attacker || ctx.attacker.uid !== ctx.self.uid) {
+          return;
+        }
+        var enemies = ctx.battle.getLiving("enemy");
+        if (!enemies.length) {
+          return;
+        }
+        var target = ctx.battle.rng.pick(enemies);
+        ctx.battle.dealDirectDamage(target, Math.floor(target.maxHp * 0.03),
+          "Physical", "true", ctx.self);
+      }
+    },
+    light_shield: {
+      playerDamaged: function (ctx) {
+        if (!ctx.target || ctx.target.position !== "on" ||
+            ctx.target.hp > ctx.target.maxHp * 0.50 ||
+            ctx.target.equipLightShieldUsed) {
+          return;
+        }
+        ctx.target.equipLightShieldUsed = true;
+        ctx.battle.addShield(ctx.target, ctx.target.maxHp * 0.20);
+      }
     }
   };
 

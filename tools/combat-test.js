@@ -4863,6 +4863,35 @@ function runAutoBattle(options) {
     "Anti-Grav Boots should grant +15% SPD on turn start");
 })();
 
+(function testMoreEquipmentHooks() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on", equipment: ["confidence_injector", "light_speed_propeller"] },
+      { id: "tribbie", position: "off", equipment: ["adaptive_exoskeleton", "evolution_manual"] }
+    ],
+    enemies: ["debtCollector"],
+    seed: 345,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var tribbie = battle.players.filter(function (player) {
+    return player.characterId === "tribbie";
+  })[0];
+  assert(battle.getStatus(aglaea, "equip_confidence_front") &&
+    Math.abs(battle.getStatus(aglaea, "equip_confidence_front").data.dmgPct - 0.30) < 0.001,
+    "Confidence Injector should grant front-line On-Field Strength");
+  assert(battle.getStatus(tribbie, "equip_adaptive_back") &&
+    Math.abs(battle.getStatus(tribbie, "equip_adaptive_back").data.dmgPct - 0.20) < 0.001,
+    "Adaptive Exoskeleton should grant off-field strength");
+  assert(battle.getStatus(aglaea, "equip_light_speed_propeller"),
+    "Light Speed Propeller should grant a speed-scaled damage status");
+  assert(battle.getStatus(tribbie, "equip_evolution_manual"),
+    "Evolution Manual should grant its star-scaled status");
+})();
+
 (function testGalaxyRangerBondScaling() {
   var battle = Combat.createBattle({
     roster: [
