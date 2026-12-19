@@ -654,6 +654,15 @@
       }
       return "Physical Weakness · 400% · delay";
     }
+    if (characterId === "hysilens") {
+      if (actionId === "basic") {
+        return "100% ATK · applies Deep Sea Echo";
+      }
+      if (actionId === "skill") {
+        return "140% ATK AoE · +20% DMG taken";
+      }
+      return "110 Energy · 250%+ AoE · ATK/DEF down";
+    }
     if (characterId === "phainon") {
       if (actionId === "basic") {
         return "50% ATK · +1 SP";

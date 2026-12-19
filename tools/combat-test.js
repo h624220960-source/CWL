@@ -3948,6 +3948,125 @@ function runAutoBattle(options) {
     "On-field Dreams of Everyone should count only the two players");
 })();
 
+(function testHysilensEcho() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "hysilens", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 220,
+    infiniteEnemyHp: false,
+    turnLimitAV: 5000
+  });
+  var hysilens = battle.players[0];
+  var enemy = battle.enemies[0];
+  enemy.maxHp = 100000;
+  enemy.hp = 100000;
+  enemy.toughness = 1000;
+  battle.actionCount += 1;
+  battle.useBasic(hysilens, enemy);
+  var echoes = enemy.dots.filter(function (dot) {
+    return dot.type === "Deep Sea Echo";
+  });
+  assert.strictEqual(echoes.length, 1,
+    "Hysilens attacks should apply 1 Deep Sea Echo stack");
+  assert.strictEqual(echoes[0].damage, 420,
+    "Deep Sea Echo should deal 60% ATK at 1 star");
+  battle.actionCount += 1;
+  battle.useBasic(hysilens, enemy);
+  echoes = enemy.dots.filter(function (dot) {
+    return dot.type === "Deep Sea Echo";
+  });
+  assert.strictEqual(echoes.length, 2,
+    "Repeated attacks should add Deep Sea Echo stacks");
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("Deep Sea Echo detonates for") !== -1;
+  }), "Attacking a target with Deep Sea Echo should detonate it");
+
+  var skillBattle = Combat.createBattle({
+    roster: [{ id: "hysilens", position: "on" }],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 221,
+    infiniteEnemyHp: false,
+    turnLimitAV: 5000
+  });
+  var skillHysilens = skillBattle.players[0];
+  var firstEnemy = skillBattle.enemies[0];
+  skillBattle.enemies.forEach(function (target) {
+    target.maxHp = 100000;
+    target.hp = 100000;
+    target.toughness = 1000;
+  });
+  var spBeforeSkill = skillBattle.sp;
+  skillBattle.actionCount += 1;
+  skillBattle.useSkill(skillHysilens, null);
+  assert.strictEqual(skillBattle.sp, spBeforeSkill - 1,
+    "Hysilens's Skill should cost 1 Skill Point");
+  var vulnerable = skillBattle.getStatus(firstEnemy, "hysilens_vulnerable");
+  assert(vulnerable && Math.abs(vulnerable.data.dmgTakenPct - 0.20) < 0.001,
+    "Hysilens's Skill should apply +20% DMG taken");
+  var skillEchoes = firstEnemy.dots.filter(function (dot) {
+    return dot.type === "Deep Sea Echo";
+  });
+  assert(skillEchoes.length === 1,
+    "Hysilens's Skill should apply Deep Sea Echo to each hit enemy");
+
+  var ultimateBattle = Combat.createBattle({
+    roster: [{ id: "hysilens", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 222,
+    infiniteEnemyHp: false,
+    turnLimitAV: 5000
+  });
+  var ultimateHysilens = ultimateBattle.players[0];
+  var ultimateEnemy = ultimateBattle.enemies[0];
+  ultimateEnemy.maxHp = 100000;
+  ultimateEnemy.hp = 100000;
+  ultimateEnemy.toughness = 1000;
+  ultimateHysilens.energy = 110;
+  var ultimateSp = ultimateBattle.sp;
+  ultimateBattle.actionCount += 1;
+  ultimateBattle.useUltimate(ultimateHysilens, null);
+  var zone = ultimateBattle.getStatus(ultimateEnemy, "hysilens_zone");
+  assert(zone && Math.abs(zone.data.atkPct + 0.15) < 0.001 &&
+    Math.abs(zone.data.defReduction - 0.25) < 0.001,
+    "Hysilens's Ultimate should apply ATK -15% and DEF -25%");
+  assert.strictEqual(ultimateBattle.sp, ultimateSp + 1,
+    "Hysilens's Ultimate should restore 1 Skill Point");
+  assert.strictEqual(ultimateHysilens.energy, 5,
+    "Hysilens's Ultimate should spend 110 Energy and regain 5");
+  var ultimateEchoes = ultimateEnemy.dots.filter(function (dot) {
+    return dot.type === "Deep Sea Echo";
+  });
+  assert(ultimateEchoes.length === 1,
+    "Hysilens's Ultimate should apply Deep Sea Echo to each hit enemy");
+
+  var otherDotBattle = Combat.createBattle({
+    roster: [{ id: "hysilens", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 223,
+    infiniteEnemyHp: false,
+    turnLimitAV: 5000
+  });
+  var otherHysilens = otherDotBattle.players[0];
+  var otherEnemy = otherDotBattle.enemies[0];
+  otherEnemy.maxHp = 100000;
+  otherEnemy.hp = 100000;
+  otherDotBattle.actionCount += 1;
+  otherDotBattle.useBasic(otherHysilens, otherEnemy);
+  otherDotBattle.actionCount += 1;
+  otherDotBattle.useBasic(otherHysilens, otherEnemy);
+  otherDotBattle.applyDot(otherEnemy, {
+    type: "Burn",
+    multiplier: 0.5,
+    turns: 2,
+    element: "Fire"
+  }, otherHysilens);
+  otherDotBattle.actionCount += 1;
+  otherDotBattle.useBasic(otherHysilens, otherEnemy);
+  assert(otherDotBattle.log.some(function (entry) {
+    return entry.text.indexOf("detonates a Burn") !== -1;
+  }), "Deep Sea Echo should detonate one other random DoT");
+})();
+
 console.log("Combat tests passed.");
 
 

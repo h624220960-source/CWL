@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 58 / 71 (82%) | 13 characters |
-| Authored combat kits | 41 / 71 (58%) | 30 (incl. 17 generic profiles) |
+| Roster | 59 / 71 (83%) | 12 characters |
+| Authored combat kits | 42 / 71 (59%) | 29 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -85,7 +85,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Silver Wolf LV.999 | yes | authored | Stellaron Hunters, Elation, Headliner |
 | Himeko | yes | authored | Express Cohort, Break |
 
-### 4-cost — 8 / 13 (62%)
+### 4-cost — 9 / 13 (69%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Castorice | no | — | Night Demigod, Bloodflame |
 | Evernight | yes | authored | Night Demigod, Bloodflame |
 | Remembrance Trailblazer | no | — | Express Cohort, Energy |
-| Hysilens | no | — | Day Demigod, DoT |
+| Hysilens | yes | authored | Day Demigod, DoT |
 | Sparxie | no | — | Galactic Voyager, Elation, Skill Points |
 | Silver Wolf | yes | authored | Stellaron Hunters, Quantum Resonance |
 
@@ -124,7 +124,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Xianzhou | faction | no | 6 / 7 | documented |
 | Wolf Hunt | faction | no | 5 / 6 | documented |
 | Night Demigod | faction | no | 5 / 7 | documented |
-| Day Demigod | faction | yes | 4 / 6 | placeholder |
+| Day Demigod | faction | yes | 5 / 6 | placeholder |
 | Belobog | faction | no | 3 / 4 | documented |
 | Express Cohort | faction | no | 4 / 10 | documented |
 | Cosmic Scholar | faction | yes | 4 / 5 | placeholder |
@@ -142,7 +142,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Elation | school | no | 3 / 5 | documented |
 | Debuff | school | no | 5 / 6 | documented |
 | Skill Points | school | no | 4 / 6 | documented |
-| DoT | school | yes | 3 / 5 | placeholder |
+| DoT | school | yes | 4 / 5 | placeholder |
 | Quantum Resonance | school | no | 4 / 4 | documented |
 | Heal | school | yes | 6 / 6 | placeholder |
 | Shield | school | yes | 4 / 4 | placeholder |

@@ -67,7 +67,7 @@ Star scaling and exact per-level stats remain an open question in `INIT.txt` sec
 }
 ```
 
-The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Yao Guang, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh, Seele, Natasha, Jingliu, Himeko, Saber, Anaxa, Dr. Ratio, Sunday, Acheron, Himeko • Nova, Cerydra, Fugue, Silver Wolf LV.999, Phainon, Luocha, Yanqing, Gepard, Fu Xuan, Silver Wolf, Robin, Boothill and Evernight; the Character Lab ignores it.
+The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Yao Guang, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh, Seele, Natasha, Jingliu, Himeko, Saber, Anaxa, Dr. Ratio, Sunday, Acheron, Himeko • Nova, Cerydra, Fugue, Silver Wolf LV.999, Phainon, Luocha, Yanqing, Gepard, Fu Xuan, Silver Wolf, Robin, Boothill, Evernight and Hysilens; the Character Lab ignores it.
 
 Rules used by the lab:
 
@@ -150,6 +150,7 @@ Element assignments for late-4.x units (The Dahlia, Yao Guang, Cipher, Mydei, Ri
 | Robin | 4 | Physical | Off-Field | The Planet of Festivities, Follow-Up ATK |
 | Boothill | 4 | Physical | On-Field | Galaxy Ranger, Break |
 | Evernight | 4 | Ice | Both | Night Demigod, Bloodflame |
+| Hysilens | 4 | Physical | On-Field | Day Demigod, DoT |
 
 The fourteen 2-cost characters above (Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil and Gilgamesh) ship with authored combat profiles for the run slice; Tribbie still uses the generic profile. Characters without authored combat data use a generic role profile (`healer`, `buffer`, `debuff`, `shield` or `attacker`) until their kits are ported; that profile is explicitly not 4.6 parity.
 
@@ -159,7 +160,7 @@ Lingsha's Fuyuan are extra actions, not memosprites. They have no HP or stats of
 
 Continue by cost tier:
 
-- **4-cost tier** - The Herta, Castorice, Remembrance Trailblazer, Hysilens, Sparxie. Luocha, Yanqing, Gepard, Fu Xuan, Silver Wolf, Robin, Boothill and Evernight are complete.
+- **4-cost tier** - The Herta, Castorice, Remembrance Trailblazer, Sparxie. Luocha, Yanqing, Gepard, Fu Xuan, Silver Wolf, Robin, Boothill, Evernight and Hysilens are complete.
 - **Generic-profile upgrades** - Tribbie and the other 16 existing generic profiles.
 - **Robin** - Follow-Up ATK and The Planet of Festivities.
 - **Fu Xuan / Seele** - Quantum Resonance and Belobog.

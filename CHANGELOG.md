@@ -72,6 +72,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Engine support for `getBoothillStandoff`, `useBoothillBasic`/`useBoothillSkill`/`useBoothillUltimate`, Standoff availability locks, Pocket gain and Boothill Break damage.
 - Evernight added as a 4-cost both-position passive: team CRIT/Lucky buffs plus off-field Night memosprite, Memory, extra-turn ultimate and Darkest Night.
 - Engine support for Night's custom memosprite turn, `addEvernightMemory`, `healEvernightPair`, Evernight ultimate/Darkest Night, array-based summon speed and Memory/Darkest Night state/UI.
+- Hysilens added as a 4-cost on-field DoT DPS: Deep Sea Echo application, Echo/other-DoT detonation on attack, and HSR-base Skill/Ultimate placeholders.
+- Engine support for `detonateHysilensEchoes`, `useHysilensSkill`/`useHysilensUltimate`, Echo DoT entries and detonation throttling.
 - All in-game ability, Talent, status and mechanic names are now English. HSR/Currency Wars English names are used where available instead of mixing Chinese and English in the Character Lab, battle log, run UI and Codex.
 - Clicking a fielded run character card now opens the Character Lab kit overlay for that character and its actual on/off-field position; bench cards still deploy on click, and drag-to-bench/move/sell remains available.
 - Character Lab, shop and run unit cards now use muted cost-tinted backgrounds: 1-cost gray, 2-cost green, 3-cost blue, 4-cost purple and 5-cost gold, mixed into the dark surface instead of bright cost-badge colours.

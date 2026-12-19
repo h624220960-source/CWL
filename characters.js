@@ -2144,6 +2144,79 @@
     };
   }
 
+  function hysilensKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    return {
+      initials: "HY",
+      role: "dot",
+      maxEnergy: 110,
+      startEnergy: 55,
+      basic: {
+        name: "Small Tune: Echoes in Still Water",
+        multiplier: 1.0,
+        toughnessDamage: 20,
+        spGain: 1,
+        energyGain: 20
+      },
+      skill: {
+        name: "Overtone Hum: Chorus After Dark Tides",
+        type: "hysilensSkill",
+        multiplier: 1.40,
+        spCost: 1,
+        energyGain: 30,
+        dmgTakenPct: 0.20,
+        debuffTurns: 3
+      },
+      ultimate: {
+        name: "Deep Sea Resounding Waves, Soul-Devouring Dance",
+        type: "hysilensUltimate",
+        energyCost: 110,
+        multiplierByStar: [2.50, 3.12, 4.50],
+        atkDownPct: 0.15,
+        defDownPct: 0.25,
+        zoneTurns: 3,
+        spGain: 1,
+        energyGain: 5
+      },
+      talent: {
+        echoDotPctByStar: [0.60, 1.00, 2.00],
+        echoTurns: 2,
+        echoOtherDotPctByStar: [0.80, 1.20, 2.40]
+      },
+      hooks: {
+        afterHit: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.target || ctx.target.side !== "enemy" ||
+              !ctx.target.alive) {
+            return;
+          }
+          var action = ctx.battle.actionCount;
+          if (ctx.attacker && ctx.attacker.uid === self.uid) {
+            if (ctx.target.hysilensEchoAppliedAction === action) {
+              return;
+            }
+            ctx.battle.detonateHysilensEchoes(ctx.target, self, action);
+            ctx.target.hysilensEchoAppliedAction = action;
+            ctx.target.hysilensDetonateAction = action;
+            if (ctx.target.alive) {
+              ctx.battle.applyDot(ctx.target, {
+                type: "Deep Sea Echo",
+                multiplier: starValue(self.kit.talent.echoDotPctByStar, self),
+                turns: self.kit.talent.echoTurns || 2,
+                element: "Physical"
+              }, self);
+            }
+          } else {
+            ctx.battle.detonateHysilensEchoes(ctx.target, self, action);
+          }
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -4925,6 +4998,29 @@
             { slot: "Memosprite", name: "Night", text: "A full memosprite with its own HP, SPD and turn. It has 50% of Evernight's Max HP, 200%/250%/300% of her SPD and +35% CRIT Rate. Its Max-HP damage is scaled through its Max HP in this engine." },
             { slot: "Memosprite Skill", name: "Chasing Memories, Fluttering Like Rain", text: "Deals 100%/125%/180% of Night's Max HP as Ice DMG to one enemy, plus one extra 20%/25%/36% hit per 4 Memory. After attacking, Night heals itself and Evernight for 50% of their own Max HP and grants Evernight 8 Memory." },
             { slot: "Memosprite Skill", name: "Dream, Loss, Like Dew", text: "Consumes all Memory. For each Memory, deals 24%/30%/43.2% of Night's Max HP to the main target and 12%/15%/21.6% to other enemies. Then sets Evernight and Night to 1 HP and permanently enters Darkest Night: enemies take +30%/35%/40% DMG and Evernight/Night deal +60%/80%/100% DMG." }
+          ]
+        }
+      }
+    },
+    {
+      id: "hysilens",
+      name: "Hysilens",
+      cost: 4,
+      element: "Physical",
+      path: "Nihility",
+      position: "on",
+      bonds: ["Day Demigod", "DoT"],
+      stats: { hp: 1150, atk: 700, def: 450, spd: 100 },
+      combat: hysilensKit(),
+      note: "On-field DoT DPS. The zero-sum page lists only the Deep Sea Echo Talent; HSR-base Basic, Skill and Ultimate are added as flagged remake placeholders. After each Hysilens attack action on a target, one Deep Sea Echo DoT is applied (60%/100%/200% ATK, 2-turn placeholder; the zero-sum page does not state a duration). Each stack ticks as a Physical DoT. When a target with Deep Sea Echo is attacked, its current Echo stacks detonate for 40% of their total damage on that target and the first adjacent enemy, and one other random DoT on the target detonates for 80%/120%/240% of its original damage; this is throttled once per action per target. The Skill deals 140% ATK to all enemies and applies +20% DMG taken for 3 turns. The Ultimate costs 110 Energy, deals 250%/312%/450% ATK to all enemies, applies ATK -15% and DEF -25% for 3 turns, and restores 1 Skill Point. HSR-base Zone additional DoT triggers, the HSR-base 4-DoT talent and the Ultimate's Zone DoT detonation are not modelled; the HSR-base Skill/Ultimate debuffs are placeholders.",
+      slots: {
+        on: {
+          empowerment: "Deep Sea Echo: After Hysilens attacks a target, apply 1 Deep Sea Echo stack: a Physical DoT for 60%/100%/200% ATK per turn (2-turn placeholder). Each stack also detonates when the target is attacked: all current Echo stacks deal 40% of their total damage to the target and the first adjacent enemy, and 1 other random DoT on the target deals 80%/120%/240% of its original damage. Skill: 140% ATK all enemies and +20% DMG taken for 3 turns. Ultimate: 110 Energy, 250%/312%/450% ATK all enemies, ATK -15%/DEF -25% for 3 turns, +1 Skill Point. HSR-base Basic/Skill/Ultimate are remake placeholders.",
+          abilities: [
+            { slot: "Basic", name: "Small Tune: Echoes in Still Water", text: "HSR-base placeholder: 100% ATK Physical DMG to one enemy and +1 Skill Point." },
+            { slot: "Skill", name: "Overtone Hum: Chorus After Dark Tides", text: "Deals 140% ATK Physical DMG to all enemies and applies +20% DMG taken for 3 turns." },
+            { slot: "Ultimate", name: "Deep Sea Resounding Waves, Soul-Devouring Dance", text: "Costs 110 Energy. Deals 250%/312%/450% ATK Physical DMG to all enemies, applies ATK -15% and DEF -25% for 3 turns, and restores 1 Skill Point. The HSR-base Zone extra DoT and DoT-detonation triggers are not modelled." },
+            { slot: "Talent", name: "Song of the Sea", text: "After Hysilens attacks, apply 1 Deep Sea Echo stack to the target for 60%/100%/200% ATK Physical DoT (2-turn placeholder). When a target with Deep Sea Echo is attacked, all Echo stacks deal 40% of their total damage to the target and the first adjacent enemy, and one other random DoT deals 80%/120%/240% of its original damage, once per action per target." }
           ]
         }
       }

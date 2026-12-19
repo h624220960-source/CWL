@@ -1318,6 +1318,113 @@
     this.addEvernightMemory(owner, talent.memoryPerNightTurn || 8);
   };
 
+  Battle.prototype.detonateHysilensEchoes = function (target, source, action) {
+    if (!target || target.side !== "enemy" || !target.alive) {
+      return;
+    }
+    if (target.hysilensDetonateAction === action) {
+      return;
+    }
+    var dots = target.dots || [];
+    var echoes = dots.filter(function (dot) {
+      return dot.type === "Deep Sea Echo";
+    });
+    if (!echoes.length) {
+      return;
+    }
+    target.hysilensDetonateAction = action;
+    var totalEcho = 0;
+    echoes.forEach(function (dot) {
+      totalEcho += dot.damage;
+    });
+    var echoDamage = Math.floor(totalEcho * 0.40);
+    var adjacent = this.getLiving("enemy").filter(function (enemy) {
+      return enemy.uid !== target.uid;
+    })[0];
+    [target, adjacent].forEach(function (enemy) {
+      if (!enemy || !enemy.alive || echoDamage <= 0) {
+        return;
+      }
+      enemy.hp = Math.max(0, enemy.hp - echoDamage);
+      this.recordDamage(enemy.uid, echoDamage, "Physical", source, "dot", source);
+      this.writeLog("Deep Sea Echo detonates for " + echoDamage +
+        " Physical DMG on " + enemy.name + ".");
+    }, this);
+    var otherDots = dots.filter(function (dot) {
+      return dot.type !== "Deep Sea Echo";
+    });
+    if (otherDots.length) {
+      var chosen = this.rng.pick(otherDots);
+      var otherPct = byStar(source.kit.talent.echoOtherDotPctByStar,
+        source.star, 0.80);
+      var otherDamage = Math.floor(chosen.damage * otherPct);
+      if (otherDamage > 0) {
+        target.hp = Math.max(0, target.hp - otherDamage);
+        this.recordDamage(target.uid, otherDamage, chosen.element,
+          source, "dot", source);
+        this.writeLog("Deep Sea Echo detonates a " + chosen.type +
+          " for " + otherDamage + " DMG.");
+      }
+    }
+  };
+
+  Battle.prototype.useHysilensSkill = function (unit, skill, spCost, freeSkill) {
+    this.sp = clamp(this.sp - spCost, 0, this.maxSp);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 30);
+    }
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    var enemies = this.getLiving("enemy");
+    var multiplier = byStar(skill.multiplierByStar, unit.star,
+      skill.multiplier || 1.4);
+    enemies.forEach(function (enemy) {
+      this.hitEnemy(unit, enemy, multiplier, 20, false);
+    }, this);
+    enemies.forEach(function (enemy) {
+      if (enemy.alive) {
+        this.applyStatus(enemy, {
+          id: "hysilens_vulnerable",
+          name: "Deep Sea Resonance",
+          kind: "debuff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: skill.debuffTurns || 3,
+          sourceUid: unit.uid,
+          data: { dmgTakenPct: skill.dmgTakenPct || 0.20 }
+        });
+      }
+    }, this);
+  };
+
+  Battle.prototype.useHysilensUltimate = function (unit, ultimate) {
+    this.writeLog(unit.name + " uses " + ultimate.name + ".");
+    var enemies = this.getLiving("enemy");
+    enemies.forEach(function (enemy) {
+      this.applyStatus(enemy, {
+        id: "hysilens_zone",
+        name: "Deep Sea Zone",
+        kind: "debuff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: ultimate.zoneTurns || 3,
+        sourceUid: unit.uid,
+        data: {
+          atkPct: -(ultimate.atkDownPct || 0.15),
+          defReduction: ultimate.defDownPct || 0.25
+        }
+      });
+    }, this);
+    var multiplier = byStar(ultimate.multiplierByStar, unit.star,
+      ultimate.multiplier || 2.5);
+    enemies.forEach(function (enemy) {
+      if (enemy.alive) {
+        this.hitEnemy(unit, enemy, multiplier, 20, false);
+      }
+    }, this);
+    this.sp = clamp(this.sp + (ultimate.spGain || 1), 0, this.maxSp);
+    this.gainEnergy(unit, ultimate.energyGain || 5);
+  };
+
   Battle.prototype.pickLowestHpFrontlinePlayer = function () {
     var front = this.getFrontlinePlayers();
     if (!front.length) {
@@ -3050,7 +3157,7 @@
         id: "skill",
         name: skillName,
         available: canPaySkill,
-        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill", "himekoNovaSkill", "cerydraSkill", "luochaHeal", "silverWolfSkill", "robinConcerto"].indexOf(skill.type) === -1,
+        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill", "himekoNovaSkill", "cerydraSkill", "luochaHeal", "silverWolfSkill", "robinConcerto", "hysilensSkill"].indexOf(skill.type) === -1,
         reason: skillReason
       });
     }
@@ -4464,6 +4571,11 @@
       return;
     }
 
+    if (skill.type === "hysilensSkill") {
+      this.useHysilensSkill(unit, skill, spCost, freeSkill);
+      return;
+    }
+
     if (skill.type === "cerydraSkill") {
       this.useCerydraSkill(unit, skill, spCost, freeSkill);
       return;
@@ -4790,6 +4902,13 @@
     if (ultimate.type === "boothillUltimate") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
       this.useBoothillUltimate(unit, ultimate, target);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
+    if (ultimate.type === "hysilensUltimate") {
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      this.useHysilensUltimate(unit, ultimate);
       this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
       return;
     }

@@ -371,6 +371,15 @@ The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: all numeric values, both position variants, Night stats and Memory/Darkest Night rules. Night's Max-HP scaling uses Night's Max HP as its ATK. The team buff snapshots living players plus living summons when applied. Other-memosprite Memory gain is hooked at turn end; HP-consumption triggers are not modelled. The extra-turn ultimate does not run normal turn-end heal/Memory. Darkest Night attaches only to enemies alive at resolution.
 
+## Hysilens sources
+
+The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E6%B5%B7%E7%91%9F%E9%9F%B3?action=raw — 4-cost on-field, Day Demigod + DoT, Physical/Nihility. Zero-sum Talent 海之歌 (Deep Sea Echo): after Hysilens attacks, apply 1 stack to the target; each stack deals 60%/100%/200% ATK Physical DoT at target turn start; when the target is attacked, current Echo stacks deal 40% of their original damage to the target and adjacent enemies, and one other random DoT deals 80%/120%/240% of its original damage.
+- HSR base reference for the missing Basic/Skill/Ultimate: https://game8.co/games/Honkai-Star-Rail/archives/529701 and https://www.4gamers.com.tw/news/detail/73517/honkai-star-rail-hysilens-guide — Basic 100% ATK; Skill 140% ATK all and +20% DMG taken for 3 turns; Ultimate 110 Energy, ATK -15%/DEF -25%, 250%/312%/450% ATK all, restores 1 SP, Zone and DoT-detonation package.
+
+Used: Deep Sea Echo values/detonation and HSR base action values as placeholders. Echo duration (2 turns), adjacent selection (first other living enemy), the 4-DoT HSR talent, Zone triggers and Ultimate Zone DoT detonation are approximations or not modelled.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.
