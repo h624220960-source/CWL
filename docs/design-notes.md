@@ -17,7 +17,7 @@ Running notes that should survive across implementation sessions. These are desi
 
 - **Wealth Gem:** Red Gem + Blue Gem merge and equipping the result raises the team size/off-field cap; the source's gold-over-time component is not modelled.
 
-- **Equipment unique hooks:** 20 advanced effects are wired through equipment-event dispatch (Weapon Master, Hard Armor, Flash Grenade, Cover Generator, Firestorm Tide, Star Chaser, Anti-Grav Boots, Electric Boots, Cold Joke Engine, Confidence Injector, Adaptive Exoskeleton, Meteor Wing, Victory Banner, Light Speed Propeller, Boiling Fist, Evolution Manual, Kinetic Sword, Berserk, Molecular Solvent, Light Shield). The rest remain stat-only/text-only.
+- **Equipment unique hooks:** 27 advanced effects are wired through equipment-event dispatch, adding Electromagnetic Catapult, Step Bloom, High-frequency Chainsaw, Anti-Satellite Sniper, Ring of Life, Planetary Drill and Absolute Heat to the earlier 20. The rest remain stat-only/text-only.
 
 - **Equipment UI foundation:** equipment has icons; a visible inventory bar; drag equipment onto unit cards; drag one item onto another to merge via recipes. The catalog now has 10 basic items and all 36 advanced items with recipes. Advanced stat components are applied; most unique advanced effects are text-only. Special equipment, bond-emblem crafting and consumables still need full data/effects.
 

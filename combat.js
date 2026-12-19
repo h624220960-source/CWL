@@ -639,6 +639,106 @@
         ctx.target.equipLightShieldUsed = true;
         ctx.battle.addShield(ctx.target, ctx.target.maxHp * 0.20);
       }
+    },
+    electromagnetic_catapult: {
+      battleStart: function (ctx) {
+        ctx.battle.advanceUnit(ctx.self, 0.50);
+      }
+    },
+    step_bloom: {
+      battleStart: function (ctx) {
+        ctx.battle.getFrontlinePlayers().forEach(function (ally) {
+          var increase = Math.floor(ally.maxHp * 0.70);
+          ally.maxHp += increase;
+          ally.hp += increase;
+        });
+        ctx.battle.getFrontlinePlayers().forEach(function (ally) {
+          ctx.battle.applyStatus(ally, {
+            id: "equip_step_bloom",
+            name: "Step Bloom",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { dmgPct: 0.30 }
+          });
+        });
+      }
+    },
+    chainsaw: {
+      battleStart: function (ctx) {
+        ctx.battle.getLiving("player").forEach(function (ally) {
+          if (ally.position !== "on") {
+            return;
+          }
+          ctx.battle.applyStatus(ally, {
+            id: "equip_chainsaw",
+            name: "High-frequency Chainsaw",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { luckyDmg: 0.10 }
+          });
+        });
+      }
+    },
+    anti_satellite: {
+      battleStart: function (ctx) {
+        ctx.battle.getLiving("player").forEach(function (ally) {
+          if (ally.position !== "off") {
+            return;
+          }
+          ctx.battle.applyStatus(ally, {
+            id: "equip_anti_satellite",
+            name: "Anti-Satellite Sniper",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: ctx.self.uid,
+            data: { luckyDmg: 0.10 }
+          });
+        });
+      }
+    },
+    ring_of_life: {
+      battleStart: function (ctx) {
+        ctx.battle.getLiving("player").forEach(function (ally) {
+          var increase = Math.floor(ally.maxHp * 0.15);
+          ally.maxHp += increase;
+          ally.hp += increase;
+        });
+      }
+    },
+    planetary_drill: {
+      afterHit: function (ctx) {
+        if (ctx.attacker && ctx.attacker.uid === ctx.self.uid &&
+            ctx.target && ctx.target.side === "enemy" && ctx.target.alive) {
+          ctx.battle.applyStatus(ctx.target, {
+            id: "equip_planetary_drill",
+            name: "Planetary Drill",
+            kind: "debuff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: 2,
+            sourceUid: ctx.self.uid,
+            data: { dmgTakenPct: 0.35 }
+          });
+        }
+      }
+    },
+    absolute_heat: {
+      allyAction: function (ctx) {
+        if (!ctx.actor || ctx.actor.side !== "player") {
+          return;
+        }
+        ctx.battle.getLiving("player").forEach(function (ally) {
+          ctx.battle.healPlayer(ally, ally.maxHp * 0.20);
+        });
+      }
     }
   };
 
