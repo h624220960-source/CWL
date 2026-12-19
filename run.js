@@ -238,8 +238,22 @@
     });
   };
 
+  Run.prototype.wealthGemCount = function () {
+    var count = 0;
+    var equipment = this.equipment || {};
+    Object.keys(equipment).forEach(function (uid) {
+      (equipment[uid] || []).forEach(function (itemId) {
+        if (itemId === "wealth_gem") {
+          count += 1;
+        }
+      });
+    });
+    return count;
+  };
+
   Run.prototype.teamSize = function () {
-    return Math.min(CONFIG.maxLevel, this.level) + this.teamSizeBonus;
+    return Math.min(CONFIG.maxLevel, this.level) + this.teamSizeBonus +
+      this.wealthGemCount();
   };
 
   Run.prototype.maxOnFieldSlots = function () {
@@ -247,7 +261,7 @@
   };
 
   Run.prototype.maxOffFieldSlots = function () {
-    return CONFIG.maxOffField + this.offFieldBonus;
+    return CONFIG.maxOffField + this.offFieldBonus + this.wealthGemCount();
   };
 
   Run.prototype.maxLevel = function () {
@@ -695,14 +709,15 @@
     if (!idA || !idB) {
       return null;
     }
-    var recipe = DATA.equipment.advanced.filter(function (item) {
-      var ingredients = item.ingredients || [];
-      if (ingredients.length !== 2) {
-        return false;
-      }
-      return (ingredients[0] === idA && ingredients[1] === idB) ||
-        (ingredients[0] === idB && ingredients[1] === idA);
-    })[0];
+    var recipe = DATA.equipment.advanced.concat(DATA.equipment.special)
+      .filter(function (item) {
+        var ingredients = item.ingredients || [];
+        if (ingredients.length !== 2) {
+          return false;
+        }
+        return (ingredients[0] === idA && ingredients[1] === idB) ||
+          (ingredients[0] === idB && ingredients[1] === idA);
+      })[0];
     if (!recipe) {
       this.writeLog("No equipment merge recipe for " + idA + " + " + idB + ".");
       return null;

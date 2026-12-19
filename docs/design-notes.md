@@ -15,6 +15,8 @@ Running notes that should survive across implementation sessions. These are desi
 
 - **Battle-to-run Gold bridge (Topaz & Numby):** `battle.bonusGold` is the first explicit character-to-meta channel. Topaz's Payment Trouble? rolls bonus Gold per target (30/50/100% for 1/1/5, cap 3/5/99 per battle), stores it on the battle, and `Battle.openRun`'s result carries it to `Run.finishBattle`. Run records it on `lastBattle` and adds it to run Gold only on victory. The battle Gold header shows the starting run Gold plus the battle bonus. This pattern should be reused for later 5-cost meta rewards (Archer's Grail rewards, Black Swan's divination, Welt's countdown, Cyrene's empowerment) rather than mutating run state during combat.
 
+- **Wealth Gem:** Red Gem + Blue Gem merge and equipping the result raises the team size/off-field cap; the source's gold-over-time component is not modelled.
+
 - **Equipment UI foundation:** equipment has icons; a visible inventory bar; drag equipment onto unit cards; drag one item onto another to merge via recipes. The catalog now has 10 basic items and all 36 advanced items with recipes. Advanced stat components are applied; most unique advanced effects are text-only. Special equipment, bond-emblem crafting and consumables still need full data/effects.
 
 - **Night Demigod:** member-only front/back strength is wired at 30/60/120/240% for bond levels 2/4/7/9. The Lunar Essence reward track is not modelled.

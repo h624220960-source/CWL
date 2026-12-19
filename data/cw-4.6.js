@@ -418,7 +418,7 @@
     { id: "privileged", name: "Privileged Equipment", icon: "✦", effect: "enhanced version of advanced equipment (same name), stronger stats + effect. Upgrade via \"Special Privilege Card\".", provenance: "documented" },
     { id: "emblem", name: "Bond Emblem", icon: "❖", effect: "Bond Emblem equipment; equipping on a non-bond unit adds them to that Bond (gains the buff + counts toward the Bond count). Crafted from Red/Blue Gems + basic equipment.", provenance: "documented" },
     { id: "gems", name: "Red Gem / Blue Gem", icon: "◆", effect: "RED GEM / BLUE GEM - rare synthesis mats. Combine gems to make Bond Emblems, or combine 2 gems -> a WEALTH GEM.", provenance: "documented" },
-    { id: "wealth_gem", name: "Wealth Gem", icon: "💰", effect: "very rare; increases team size limit by +1; while equipped also grants Gold Coins over time.", provenance: "documented" }
+    { id: "wealth_gem", name: "Wealth Gem", icon: "💰", ingredients: ["red_gem", "blue_gem"], effect: "very rare; increases team size limit by +1; while equipped also grants Gold Coins over time.", text: "Merge Red Gem + Blue Gem. While equipped, increases team size limit by +1.", provenance: "documented" }
   ];
 
   var consumables = [

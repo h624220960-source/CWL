@@ -452,6 +452,23 @@ function playRun(seed) {
     "An unknown pair should not merge");
 })();
 
+(function testWealthGemTeamSize() {
+  var run = RunEngine.createRun({ seed: 24 });
+  run.inventory = [];
+  run.addEquipment("red_gem");
+  run.addEquipment("blue_gem");
+  var merged = run.mergeEquipment("red_gem", "blue_gem");
+  assert.strictEqual(merged, "wealth_gem",
+    "Red Gem + Blue Gem should merge into a Wealth Gem");
+  var before = run.teamSize();
+  var unit = run.units[0];
+  assert(run.equip(unit.uid, "wealth_gem"), "Wealth Gem should be equippable");
+  assert.strictEqual(run.teamSize(), before + 1,
+    "An equipped Wealth Gem should increase the team size limit by one");
+  assert.strictEqual(run.wealthGemCount(), 1,
+    "The run should count equipped Wealth Gems");
+})();
+
 (function testCompleteEquipmentCatalog() {
   assert.strictEqual(DATA.equipment.basic.length, 10,
     "The catalog should include ten basic equipment items, including both gems");
