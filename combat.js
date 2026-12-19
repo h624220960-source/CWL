@@ -310,6 +310,7 @@
     this.sp = options.startSp === undefined ? 3 : options.startSp;
     this.maxSp = options.maxSp || 5;
     this.elapsedAV = 0;
+    this.bonusGold = 0;
     this.actionCount = 0;
     this.uidCounter = 0;
     this.status = "active";
@@ -2090,6 +2091,42 @@
           trafficGain + " Traffic).");
       }
     }
+  };
+
+  Battle.prototype.advanceUnit = function (unit, pct) {
+    if (!unit || !unit.alive || !(pct > 0)) {
+      return;
+    }
+    var baseAv = 10000 / Math.max(1, this.getSpd(unit));
+    unit.av = Math.max(0, (unit.av || 0) - baseAv * pct);
+  };
+
+  Battle.prototype.useTopazSkill = function (unit, skill, spCost, freeSkill) {
+    this.sp = clamp(this.sp - spCost, 0, this.maxSp);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 0);
+    }
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    var enemies = this.getLiving("enemy");
+    var multiplier = byStar(skill.multiplierByStar, unit.star,
+      skill.multiplier || 11.0);
+    var chance = byStar(skill.goldChanceByStar, unit.star, 0.30);
+    var amount = byStar(skill.goldAmountByStar, unit.star, 1);
+    var cap = byStar(skill.goldCapByStar, unit.star, 3);
+    enemies.forEach(function (enemy) {
+      if (!enemy.alive) {
+        return;
+      }
+      this.hitEnemy(unit, enemy, multiplier, 20, false);
+      if (enemy.alive && (unit.topazGoldEarned || 0) < cap &&
+          this.rng.next() < chance) {
+        var gain = Math.min(amount, cap - (unit.topazGoldEarned || 0));
+        unit.topazGoldEarned = (unit.topazGoldEarned || 0) + gain;
+        this.bonusGold += gain;
+        this.writeLog(unit.name + " earns " + gain + " bonus Gold (" +
+          unit.topazGoldEarned + "/" + cap + " this battle).");
+      }
+    }, this);
   };
 
   Battle.prototype.pickLowestHpFrontlinePlayer = function () {
@@ -5270,6 +5307,11 @@
       return;
     }
 
+    if (skill.type === "topazSkill") {
+      this.useTopazSkill(unit, skill, spCost, freeSkill);
+      return;
+    }
+
     if (skill.type === "theHertaSkill") {
       this.useTheHertaSkill(unit, skill, target, spCost, freeSkill);
       return;
@@ -6311,6 +6353,7 @@
       status: this.status,
       elapsedAV: Math.round(this.elapsedAV * 10) / 10,
       turnLimitAV: this.turnLimitAV,
+      bonusGold: this.bonusGold,
       sp: this.sp,
       maxSp: this.maxSp,
       punchline: this.punchline,
@@ -6399,6 +6442,7 @@
           trailMemCharge: isPlayer ? (unit.trailMemCharge || 0) : undefined,
           sparxieTraffic: isPlayer ? (unit.sparxieTraffic || 0) : undefined,
           sparxieFans: isPlayer ? (unit.sparxieFans || 0) : undefined,
+          topazGoldEarned: isPlayer ? (unit.topazGoldEarned || 0) : undefined,
           cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,

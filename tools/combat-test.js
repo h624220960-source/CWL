@@ -4225,6 +4225,51 @@ function runAutoBattle(options) {
 
 
 
+(function testTopazBonusGoldAndDebtProof() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "topaz", position: "off", star: 3 },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 270,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var topaz = battle.players.filter(function (player) {
+    return player.characterId === "topaz";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  battle.enemies.forEach(function (enemy) {
+    var debt = battle.getStatus(enemy, "topaz_debt");
+    assert(debt && Math.abs(debt.data.dmgTakenPct - 0.50) < 0.001,
+      "Topaz should apply Debt Proof (+50% DMG taken) to every enemy");
+  });
+
+  battle.bonusGold = 0;
+  topaz.topazGoldEarned = 0;
+  battle.actionCount += 1;
+  battle.useSkill(topaz, null, { free: true });
+  assert.strictEqual(battle.bonusGold, 10,
+    "A 3-star Topaz should earn 5 bonus Gold per target at 100% chance");
+  assert.strictEqual(topaz.topazGoldEarned, 10,
+    "Topaz should track her per-battle bonus Gold");
+  assert.strictEqual(battle.getState().bonusGold, 10,
+    "Battle state should expose bonus Gold");
+
+  var baseAv = 10000 / battle.getSpd(topaz);
+  topaz.av = baseAv;
+  battle.emit("allyAction", {
+    actor: aglaea,
+    actionId: "basic",
+    target: battle.enemies[0]
+  });
+  assert(topaz.av < baseAv,
+    "Another squad attack should advance Topaz's action");
+})();
+
 console.log("Combat tests passed.");
 
 

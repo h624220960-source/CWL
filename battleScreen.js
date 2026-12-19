@@ -218,6 +218,9 @@
       return "Traffic " + (unit.sparxieTraffic || 0) + " · Fans " +
         (unit.sparxieFans || 0);
     }
+    if (unit.characterId === "topaz") {
+      return "Bonus Gold +" + (unit.topazGoldEarned || 0);
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +
@@ -966,7 +969,8 @@
       battleSquadHp.textContent = currentConfig && currentConfig.squadHp !== undefined ? currentConfig.squadHp : 100;
     }
     if (battleGold) {
-      battleGold.textContent = currentConfig && currentConfig.gold !== undefined ? currentConfig.gold : 0;
+      battleGold.textContent = (currentConfig && currentConfig.gold !== undefined ? currentConfig.gold : 0) +
+        (state.bonusGold || 0);
     }
   }
 

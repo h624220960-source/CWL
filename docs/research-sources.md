@@ -416,6 +416,15 @@ The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: Traffic thresholds/start, Top Traffic tier values, crystal chance and Fan values. The run-wide crystal-mine system is replaced by one battle-level crystal; Aha moments are approximated by 100 shared Punchline; Fan stacks accrue +1 per Aha; Aha stat-copy and Elation damage tagging are not modelled.
 
+## Topaz & Numby sources
+
+The biligame 5-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E6%89%98%E5%B8%95%26%E8%B4%A6%E8%B4%A6?action=raw — 5-cost off-field, IPC + Follow-Up ATK, Fire/Hunt. Skill 支付困难？: hits all enemies for 1100%/1375%/5500% ATK Fire; per target hit, 30%/50%/100% chance to earn 1/1/5 Gold, max 3/5/99 per battle; treated as a follow-up. Talent 利滚利: other squad targets' attacks advance Topaz 8%/8%/50% (12%/12%/50% if follow-up); all enemies start with Debt Proof (+50% DMG taken).
+- Meta source: The same page's Gold line is the out-of-combat interaction; the run's existing Gold and shop economy are documented in README and run.js. No separate meta page was found for an IPC-specific effect.
+
+Used: Skill/Talent 5-cost values, Gold chance/amount/cap and action-advance values. The Skill is not tagged as a follow-up for other reactions; the IPC and Follow-Up ATK bond effects are not modelled. Battle Gold is carried into run Gold through `battle.bonusGold` and `Run.finishBattle`.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

@@ -2563,6 +2563,75 @@
     };
   }
 
+  function topazKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    return {
+      initials: "TN",
+      role: "support",
+      skillOnly: true,
+      autoOffField: true,
+      offFieldSpeedByStar: [2, 2.5, 3],
+      skill: {
+        name: "Payment Trouble?",
+        type: "topazSkill",
+        multiplier: 11.0,
+        multiplierByStar: [11.0, 13.75, 55.0],
+        spCost: 0,
+        offFieldSpCost: 0,
+        energyGain: 0,
+        toughnessDamage: 20,
+        goldChanceByStar: [0.30, 0.50, 1.00],
+        goldAmountByStar: [1, 1, 5],
+        goldCapByStar: [3, 5, 99]
+      },
+      talent: {
+        debtProofDmgTakenPct: 0.50,
+        advanceNormalByStar: [0.08, 0.08, 0.50],
+        advanceFollowUpByStar: [0.12, 0.12, 0.50]
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          self.topazGoldEarned = 0;
+          ctx.battle.getLiving("enemy").forEach(function (enemy) {
+            ctx.battle.applyStatus(enemy, {
+              id: "topaz_debt",
+              name: "Debt Proof",
+              kind: "debuff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: self.uid,
+              data: { dmgTakenPct: self.kit.talent.debtProofDmgTakenPct }
+            });
+          });
+        },
+        allyAction: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.actor || ctx.actor.side !== "player" ||
+              ctx.actor.uid === self.uid || ctx.actionId === "support") {
+            return;
+          }
+          ctx.battle.advanceUnit(self,
+            starValue(self.kit.talent.advanceNormalByStar, self));
+        },
+        afterFollowUp: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.source ||
+              (ctx.source.side !== "player" && ctx.source.side !== "summon") ||
+              ctx.source.uid === self.uid) {
+            return;
+          }
+          ctx.battle.advanceUnit(self,
+            starValue(self.kit.talent.advanceFollowUpByStar, self));
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -5451,6 +5520,28 @@
             { slot: "Ultimate", name: "Doomshriek, Dawn's Chime", text: "Requires 150000 New Bud. Summons Netherwing at 50% HP and 100% of max New Bud as its Max HP, with 165 SPD and 3 turns, and applies Lost Netherland (+10%/15%/20% DMG taken approximation) to all enemies. HSR-base placeholder; Soul Shards and exact RES reduction are not modelled." },
             { slot: "Talent", name: "Desolation Across Palms", text: "Every 1 HP lost by allies grants New Bud; Ultimate activates at 150000. Ally HP loss grants +17%/26%/35% DMG per stack to Castorice and Netherwing, max 3 stacks for 3 turns. New Bud gain is ×100 engine scaling and gets 200%/120%/70%/30% extra for <=4/5/6/7 living targets. Netherwing prevents New Bud gain; ally HP loss heals Netherwing by the same amount; Netherwing kills restore 15000 HP." },
             { slot: "Memosprite", name: "Netherwing", text: "A full memosprite with its own HP, 165 SPD, 150000 Max HP and 3-turn duration. Starts at 50% HP when summoned. Breath Scorches the Shadow consumes 25% Max HP and deals 12% Castorice Max HP to all enemies; disappearing casts Wail, Death's Herald for 6 random hits of 40% Max HP and heals all allies 6% Max HP + 800." }
+          ]
+        }
+      }
+    },
+    {
+      id: "topaz",
+      name: "Topaz & Numby",
+      cost: 5,
+      element: "Fire",
+      path: "Hunt",
+      position: "off",
+      bonds: ["IPC", "Follow-Up ATK"],
+      stats: { hp: 1100, atk: 700, def: 450, spd: 100 },
+      combat: topazKit(),
+      note: "Off-field 5-cost Follow-Up unit. The zero-sum page lists Skill and Talent only; payment trouble hits all enemies for 1100%/1375%/5500% ATK Fire and, for each target hit, has a 30%/50%/100% chance to earn 1/1/5 bonus Gold, capped at 3/5/99 Gold per battle. Bonus Gold is carried out of combat into the run's Gold on victory through battleState.bonusGold and Run.finishBattle. The Talent applies Debt Proof (+50% DMG taken) to all enemies and advances Topaz's action by 8%/8%/50% after another squad attack (12%/12%/50% if it was a follow-up). The skill is considered a follow-up in the source but is not tagged as one in engine logs. IPC and Follow-Up bonds' own effects are not modelled.",
+      slots: {
+        off: {
+          empowerment: "Payment Trouble?: Acts at 200%/250%/300% speed. Hits all enemies for 1100%/1375%/5500% ATK Fire; each target hit has a 30%/50%/100% chance to earn 1/1/5 bonus Gold, up to 3/5/99 per battle. Bonus Gold is awarded to the run on victory. Talent: all enemies enter with Debt Proof (+50% DMG taken); another squad attack advances Topaz's action by 8%/8%/50% (12%/12%/50% for a follow-up).",
+          abilities: [
+            { slot: "Skill", name: "Payment Trouble?", text: "Deals 1100%/1375%/5500% ATK Fire DMG to all enemies. Each target hit has a 30%/50%/100% chance to earn 1/1/5 bonus Gold, capped at 3/5/99 Gold per battle. Bonus Gold is carried into the run on victory." },
+            { slot: "Talent", name: "Compound Interest", text: "All enemies start with Debt Proof, increasing DMG taken by 50%. After another squad target attacks, advance Topaz's action by 8%/8%/50%; if that attack was a follow-up, advance by 12%/12%/50%." },
+            { slot: "Meta", name: "Battle Gold", text: "Gold earned in battle is stored in battleState.bonusGold and added to run Gold by Run.finishBattle on victory; it is not added on defeat." }
           ]
         }
       }

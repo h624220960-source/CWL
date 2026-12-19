@@ -305,6 +305,29 @@ function playRun(seed) {
   assert.strictEqual(run.getState().teamSize, 5, "teamSizeBonus should raise team size");
 })();
 
+(function testBattleBonusGoldCarriesIntoRun() {
+  function finishWithBonus(bonus) {
+    var run = RunEngine.createRun({ seed: 18 });
+    run.chooseEnvironment(run.getState().environmentOffer[0].id);
+    run.phase = "battle";
+    run.activeNode = { plane: 0, index: 1, type: "battle" };
+    run.gold = 0;
+    run.finishBattle({
+      victory: true,
+      elapsedAV: 0,
+      turnLimit: 100,
+      bonusGold: bonus
+    });
+    return run.getState();
+  }
+  var base = finishWithBonus(0);
+  var withBonus = finishWithBonus(7);
+  assert.strictEqual(withBonus.lastBattle.bonusGold, 7,
+    "Run state should record battle bonus Gold");
+  assert(withBonus.gold - base.gold >= 7,
+    "Battle bonus Gold should carry into run Gold on victory");
+})();
+
 console.log("Run tests passed.");
 
 

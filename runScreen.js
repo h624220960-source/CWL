@@ -492,7 +492,8 @@
       run.finishBattle({
         victory: battleState.status === "victory",
         elapsedAV: battleState.elapsedAV,
-        turnLimit: battleState.turnLimitAV
+        turnLimit: battleState.turnLimitAV,
+        bonusGold: battleState.bonusGold || 0
       });
       CW.showScreen(screen);
       render();

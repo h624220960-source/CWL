@@ -934,7 +934,8 @@
       type: type,
       victory: victory,
       elapsedAV: result.elapsedAV || 0,
-      turnLimit: result.turnLimit || 0
+      turnLimit: result.turnLimit || 0,
+      bonusGold: result.bonusGold || 0
     };
 
     if (victory) {
@@ -945,6 +946,10 @@
         gold += CONFIG.encounterHardBonusGold;
       }
       this.gold += gold;
+      if (result.bonusGold > 0) {
+        this.gold += result.bonusGold;
+        this.writeLog("Battle bonus: +" + result.bonusGold + " Gold.");
+      }
       var interest = this.interest();
       this.gold += interest;
       this.gainXp(type === "boss" ? CONFIG.battleWinXp * 2 : CONFIG.battleWinXp);

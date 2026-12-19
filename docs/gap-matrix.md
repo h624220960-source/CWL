@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 63 / 71 (89%) | 8 characters |
-| Authored combat kits | 42 / 71 (59%) | 29 (incl. 21 generic profiles) |
+| Roster | 64 / 71 (90%) | 7 characters |
+| Authored combat kits | 43 / 71 (61%) | 28 (incl. 21 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -103,11 +103,11 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Sparxie | yes | generic profile | Galactic Voyager, Skill Points, Elation |
 | Silver Wolf | yes | authored | Stellaron Hunters, Quantum Resonance |
 
-### 5-cost — 1 / 9 (11%)
+### 5-cost — 2 / 9 (22%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
-| Topaz & Numby | no | — | IPC, Follow-Up ATK |
+| Topaz & Numby | yes | authored | IPC, Follow-Up ATK |
 | Jing Yuan | no | — | Xianzhou, AoE ATK |
 | Yunli | no | — | Wolf Hunt, Energy |
 | Firefly | yes | authored | Break, Stellaron Hunters |
@@ -133,9 +133,9 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Stellaron Hunters | faction | no | 4 / 4 | documented |
 | Holy Grail of Destiny | faction | no | 3 / 4 | documented |
 | Galaxy Ranger | faction | no | 4 / 4 | documented |
-| IPC | faction | no | 2 / 3 | documented |
+| IPC | faction | no | 3 / 3 | documented |
 | Break | school | yes | 7 / 7 | placeholder |
-| Follow-Up ATK | school | yes | 6 / 7 | placeholder |
+| Follow-Up ATK | school | yes | 7 / 7 | placeholder |
 | Energy | school | yes | 6 / 11 | placeholder |
 | AoE ATK | school | no | 6 / 7 | documented |
 | Bloodflame | school | no | 6 / 7 | documented |
