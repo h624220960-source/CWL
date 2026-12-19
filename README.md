@@ -177,10 +177,10 @@ That is roughly 4-7 weeks of full-time work, or 10-16 weeks at 20 h/week, assumi
 - 2026-12-19: Anaxa (3-cost, off-field) added with multi-hit random Skill, temporary Weakness implants, Qualitative Exposure damage/extra Skill, and team DMG / CRIT DMG support.
 - 2026-12-19: Dr. Ratio (3-cost, on-field) added with Skill vulnerability, debuff-scaled follow-up chance, 420/525/756% follow-ups and Wiseman's Folly ally-triggered follow-ups.
 - 2026-12-19: Sunday (3-cost, both positions) added with ally action advance, Energy restoration, Blessed targets, off-field 1 Blessing and off-field DMG support.
-- 2026-12-19: Acheron (3-cost, on-field) added with Slashed Dream, Crimson Knot, 飞雷紫 marks, 9-stack Ultimate bonus damage and The Abyss Nihility scaling.
+- 2026-12-19: Acheron (3-cost, on-field) added with Slashed Dream, Crimson Knot, Violet Lightning marks, 9-stack Ultimate bonus damage and The Abyss Nihility scaling.
 - 2026-12-19: Himeko • Nova added as a flagged partial 3-cost on-field template with the Navigator's Banner squad/self DMG buff; Assist Skills, Starblazer, Ultimate and Basic are not implemented.
-- 2026-12-19: Cerydra added as a flagged 3-cost both-position skill-only support with Merit/Nobility, Charge, 奇袭 Skill/Basic copying, SP restore, extra Wind damage and off-field crit stats.
-- 2026-12-19: Fugue added as a passive off-field 3-cost with 云火昭 extra Toughness, team 50% ignore-weakness Toughness reduction, team superbreak, Toughness-based Energy gain and an auto-cast vulnerability Ultimate.
+- 2026-12-19: Cerydra added as a flagged 3-cost both-position skill-only support with Merit/Nobility, Charge, Assault Skill/Basic copying, SP restore, extra Wind damage and off-field crit stats.
+- 2026-12-19: Fugue added as a passive off-field 3-cost with Cloudfire extra Toughness, team 50% ignore-weakness Toughness reduction, team superbreak, Toughness-based Energy gain and an auto-cast vulnerability Ultimate.
 - 2026-12-19: Silver Wolf LV.999 added as a flagged 3-cost on-field Elation template with Hidden Score, Punchline conversion, +40% high-score DMG proxy and placeholder HSR Basic/Skill; Aha stats, Elation Skill, transformation and Ultimate are not implemented.
 - 2026-12-19: Phainon added as a flagged 3-cost on-field template with 4 starting Coreflame, 12-point Coreflame, Basic/Skill HSR placeholders, a 12-Coreflame transformation with 8 extra turns, and +3 Coreflame after transformation.
 

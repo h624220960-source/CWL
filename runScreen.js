@@ -283,8 +283,10 @@
     return "<div class='cw-unit-card cost-" + unit.cost +
       (compact ? " compact" : "") +
       (unit.position ? " deployed" : " benched") + "' draggable='true' data-uid='" + unit.uid +
-      "' data-run-action='unit' data-position='" + (unit.position || "") + "' style='--el:" +
-      elementColor(unit.element) + "'>" +
+      "' data-char='" + esc(character.id) + "' data-run-action='unit' data-position='" +
+      (unit.position || "") + "' title='" +
+      (unit.position ? "Click for kit; drag to bench, move or sell" : "Click to deploy") +
+      "' style='--el:" + elementColor(unit.element) + "'>" +
       "<div class='cw-unit-top'><span class='cw-cost-pill cost-" + unit.cost + "'>" + unit.cost +
       "</span><span class='cw-stars'>" + starPips(unit.star) + "</span></div>" +
       "<div class='cw-unit-portrait'>" + esc(initials(unit.name)) + "</div>" +
@@ -583,8 +585,10 @@
       }
       var uid = target.getAttribute("data-uid");
       if (target.getAttribute("data-position")) {
-        run.benchUnit(uid);
-        render();
+        var characterId = target.getAttribute("data-char");
+        if (characterId && window.CWLab && window.CWLab.openCharacter) {
+          window.CWLab.openCharacter(characterId, target.getAttribute("data-position"));
+        }
       } else if (!deployFirstAvailable(uid)) {
         flashHint("Only one copy of a character can be deployed at a time.");
       } else {

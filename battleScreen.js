@@ -208,7 +208,7 @@
       parts.push("Broken");
     }
     if (unit.cloudToughness > 0) {
-      parts.push("云火昭 " + Math.ceil(unit.cloudToughness) + "/" +
+      parts.push("Cloudfire " + Math.ceil(unit.cloudToughness) + "/" +
         Math.ceil(unit.cloudMaxToughness || 0));
     }
     if (unit.dots && unit.dots.length) {
@@ -633,7 +633,7 @@
       if (actionId === "skill") {
         return "160%/100% ATK · 1 SP · Crimson Knot";
       }
-      return "9 Slashed Dream · 372%/300% + 飞雷紫 bonus";
+      return "9 Slashed Dream · 372%/300% + Violet Lightning bonus";
     }
     if (characterId === "sunday") {
       if (actionId === "basic") {
@@ -699,7 +699,7 @@
     if (characterId === "danhengil") {
       if (actionId === "basic") {
         return action && kit.basic.enhanced && action.name === kit.basic.enhanced.name
-          ? "盘拏耀跃 · 600% / 216% ATK · 4 Squama"
+          ? "Fulgurant Leap · 600% / 216% ATK · 4 Squama"
           : "50% ATK · +1 SP";
       }
       if (actionId === "skill") {

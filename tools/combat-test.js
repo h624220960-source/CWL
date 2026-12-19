@@ -803,8 +803,8 @@ function runAutoBattle(options) {
   var logBefore = battle.log.length;
   battle.useBasic(dhil, enemy);
   assert(battle.log.slice(logBefore).some(function (entry) {
-    return entry.text.indexOf("盘拏耀跃") !== -1;
-  }), "4 Squama should turn the Basic ATK into 盘拏耀跃");
+    return entry.text.indexOf("Fulgurant Leap") !== -1;
+  }), "4 Squama should turn the Basic ATK into Fulgurant Leap");
   assert.strictEqual(dhil.resources.squama, 0, "the Enhanced Basic should consume 4 Squama");
 
   dhil.energy = dhil.maxEnergy;
@@ -1014,14 +1014,14 @@ function runAutoBattle(options) {
   var logBefore = battle.log.length;
   battle.useUltimateFree(argenti.uid, enemy.uid);
   assert(battle.log.slice(logBefore).some(function (entry) {
-    return entry.text.indexOf("驻于花庭，赐与尽美") !== -1;
+    return entry.text.indexOf("Reside in the Garden, Bestow All Beauty") !== -1;
   }), "90 Energy should cast the base Ultimate");
 
   argenti.energy = 180;
   logBefore = battle.log.length;
   battle.useUltimateFree(argenti.uid, enemy.uid);
   assert(battle.log.slice(logBefore).some(function (entry) {
-    return entry.text.indexOf("驻「我」华庭，授予至勋") !== -1;
+    return entry.text.indexOf("Reside in 'My' Garden, Grant Supreme Merit") !== -1;
   }), "180 Energy should cast the enhanced Ultimate");
 })();
 
@@ -1050,7 +1050,7 @@ function runAutoBattle(options) {
   var logBefore = battle.log.length;
   battle.stepOnce();
   assert(battle.log.slice(logBefore).some(function (entry) {
-    return entry.text.indexOf("公正，此处盛放") !== -1;
+    return entry.text.indexOf("Justice, Blooms Here") !== -1;
   }), "off-field Argenti should act with his off-field skill");
 })();
 
@@ -1078,7 +1078,7 @@ function runAutoBattle(options) {
   var logBefore = battle.log.length;
   battle.stepOnce();
   assert(battle.log.slice(logBefore).some(function (entry) {
-    return entry.text.indexOf("驻「我」华庭，授予至勋") !== -1;
+    return entry.text.indexOf("Reside in 'My' Garden, Grant Supreme Merit") !== -1;
   }), "off-field Argenti's Lucky Strike roll should upgrade the Ultimate");
 })();
 
@@ -1693,7 +1693,7 @@ function runAutoBattle(options) {
     "Seele should be the first waiting player in this test");
   battle.performAction("skill", target.uid, { autoStep: false });
 
-  assert(!target.alive, "斩决 should execute a target below the threshold");
+  assert(!target.alive, "Execution should execute a target below the threshold");
   var executeEvents = battle.damageEvents.filter(function (event) {
     return event.kind === "execute";
   });
@@ -1743,7 +1743,7 @@ function runAutoBattle(options) {
   assert(target.hp < hpBefore,
     "Seele should automatically cast Skill when an ally leaves the target at 70% HP or less");
   assert(battle.log.slice(logBefore).some(function (entry) {
-    return entry.text.indexOf("Seele uses 归刃") !== -1;
+    return entry.text.indexOf("Seele uses Returning Blade") !== -1;
   }), "The automatic action should be Seele's Skill");
   assert.strictEqual(battle.sp, spBefore,
     "Seele's automatic Skill should not spend Skill Points");
@@ -1900,7 +1900,7 @@ function runAutoBattle(options) {
   assert.strictEqual(jingliu.hp, jingliu.maxHp,
     "Jingliu should auto-cast her low-HP Ultimate, heal 100%, and end above the threshold");
   assert(battle.log.some(function (entry) {
-    return entry.text.indexOf("Jingliu uses 昙华生灭，天河泻梦") !== -1;
+    return entry.text.indexOf("Jingliu uses Ephemeral Blossom, Dream of the Heavenly River") !== -1;
   }), "The low-HP Ultimate should appear in the battle log");
 })();
 
@@ -2559,7 +2559,7 @@ function runAutoBattle(options) {
   assert(battle.getStatus(enemy, "crimson_knot"),
     "The Skill should apply Crimson Knot");
   assert.strictEqual(battle.getStatus(enemy, "feileizi").stacks, 1,
-    "Entering a debuff state should apply 1 飞雷紫");
+    "Entering a debuff state should apply 1 Violet Lightning");
 
   battle.waitingForPlayer = acheron;
   battle.performAction("basic", enemy.uid, { autoStep: false });
@@ -2599,7 +2599,7 @@ function runAutoBattle(options) {
   enemy.toughness = enemy.maxToughness;
   battle.applyStatus(enemy, {
     id: "feileizi",
-    name: "飞雷紫",
+    name: "Violet Lightning",
     kind: "marker",
     stacks: 3,
     maxStacks: 9,
@@ -2615,9 +2615,9 @@ function runAutoBattle(options) {
   assert(secondEvents.length >= 1, "The second Ultimate should hit the target");
   assert(secondEvents[secondEvents.length - 1].amount >
     firstEvents[firstEvents.length - 1].amount,
-    "Each 飞雷紫 stack should add 30% ATK damage at 1 star");
+    "Each Violet Lightning stack should add 30% ATK damage at 1 star");
   assert(!battle.getStatus(enemy, "feileizi"),
-    "The Ultimate should remove 飞雷紫 after dealing its bonus damage");
+    "The Ultimate should remove Violet Lightning after dealing its bonus damage");
 })();
 
 (function testAcheronDebuffThrottle() {
@@ -2656,7 +2656,7 @@ function runAutoBattle(options) {
   assert.strictEqual(acheron.resources.slashedDream, 1,
     "Debuff-triggered Slashed Dream should be limited to once per action");
   assert.strictEqual(battle.getStatus(enemy, "feileizi").stacks, 1,
-    "飞雷紫 should be limited to once per target per action");
+    "Violet Lightning should be limited to once per target per action");
   battle.actionCount++;
   battle.applyStatus(enemy, {
     id: "test_debuff_3",
@@ -2670,7 +2670,7 @@ function runAutoBattle(options) {
   assert.strictEqual(acheron.resources.slashedDream, 2,
     "A new action should allow another debuff-triggered Slashed Dream");
   assert.strictEqual(battle.getStatus(enemy, "feileizi").stacks, 2,
-    "A new action should allow another 飞雷紫 stack");
+    "A new action should allow another Violet Lightning stack");
   battle.actionCount++;
   battle.applyDot(enemy, {
     type: "Test DoT",
@@ -2681,7 +2681,7 @@ function runAutoBattle(options) {
   assert.strictEqual(acheron.resources.slashedDream, 3,
     "A newly applied DoT should count as a debuff for Slashed Dream");
   assert.strictEqual(battle.getStatus(enemy, "feileizi").stacks, 3,
-    "A newly applied DoT should add 飞雷紫");
+    "A newly applied DoT should add Violet Lightning");
 })();
 
 (function testAcheronAbyssTrace() {
@@ -2846,13 +2846,13 @@ function runAutoBattle(options) {
     return event.sourceUid === ratio.uid;
   }).length;
   assert(hitsAfter > hitsBefore,
-    "奇袭 should cast the Nobility holder's Skill again");
+    "Assault should cast the Nobility holder's Skill again");
   assert(!battle.getStatus(ratio, "cerydra_title"),
-    "奇袭 should revert Nobility to Merit");
+    "Assault should revert Nobility to Merit");
   assert(battle.getStatus(ratio, "cerydra_merit"),
     "The Merit status should remain after Nobility reverts");
   assert.strictEqual(cerydra.cerydraCharge, 2,
-    "奇袭 should gain 1 Charge from the action, then consume 6");
+    "Assault should gain 1 Charge from the action, then consume 6");
 })();
 
 (function testCerydraExtraDamageAndSp() {
@@ -3030,7 +3030,7 @@ function runAutoBattle(options) {
   assert.strictEqual(fugue.maxEnergy, 130,
     "Fugue should have 130 max Energy");
   assert.strictEqual(enemy.cloudToughness, 20,
-    "云火昭 should start at 50% of the enemy's 40 max Toughness");
+    "Cloudfire should start at 50% of the enemy's 40 max Toughness");
 
   enemy.weakness = ["Fire"];
   enemy.toughness = 40;
@@ -3041,7 +3041,7 @@ function runAutoBattle(options) {
   assert.strictEqual(fugue.energy, 70,
     "10 Toughness reduction should restore 5 Energy");
   assert.strictEqual(enemy.cloudToughness, 20,
-    "云火昭 should not be reduced before the base Toughness breaks");
+    "Cloudfire should not be reduced before the base Toughness breaks");
 
   enemy.weakness = ["Lightning"];
   enemy.toughness = 40;
@@ -3066,11 +3066,11 @@ function runAutoBattle(options) {
     return event.kind === "break";
   }).length;
   assert.strictEqual(enemy.cloudToughness, 0,
-    "云火昭 should be reducible after the base Toughness breaks");
+    "Cloudfire should be reducible after the base Toughness breaks");
   assert(enemy.cloudBroken,
-    "云火昭 should be marked broken when it reaches 0");
+    "Cloudfire should be marked broken when it reaches 0");
   assert(breaksAfter > breaksBefore,
-    "Depleting 云火昭 should deal Weakness Break damage again");
+    "Depleting Cloudfire should deal Weakness Break damage again");
 })();
 
 (function testFugueEnergyAutoUltimate() {
@@ -3094,7 +3094,7 @@ function runAutoBattle(options) {
   enemy.weakness = ["Lightning"];
   battle.applyToughnessDamage(enemy, 20, aglaea);
   assert(battle.log.some(function (entry) {
-    return entry.text.indexOf("Fugue uses 阳极照世") !== -1;
+    return entry.text.indexOf("Fugue uses Yang Flame Illuminates the World") !== -1;
   }), "Fugue should auto-cast her Ultimate when Energy reaches 130");
   var vulnerability = battle.getStatus(enemy, "fugue_vulnerability");
   assert(vulnerability &&

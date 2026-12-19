@@ -77,7 +77,7 @@
         toughnessDamage: 20
       },
       skill: {
-        name: "鞭哨，逐尽恶兽",
+        name: "Whip Call, Hunting the Beasts",
         type: "baitStrike",
         multiplier: 2.0,
         multiplierByStar: [2.0, 2.5, 3.6, 5.6],
@@ -92,7 +92,7 @@
         toughnessDamage: 20
       },
       ultimate: {
-        name: "飨宴，自始无终",
+        name: "Feast Without Beginning or End",
         energyCost: 150,
         targets: "single",
         multiplier: ultimateByStar[0],
@@ -241,7 +241,7 @@
       maxEnergy: 360,
       startEnergy: 180,
       basic: {
-        name: "漫不经心",
+        name: "Carefree",
         multiplier: 1.0,
         multiplierByStar: [1.0, 1.25, 1.8, 2.8],
         targets: 1,
@@ -250,7 +250,7 @@
         toughnessDamage: 20
       },
       skill: {
-        name: "王之财宝",
+        name: "King's Treasure",
         multiplier: 3.0,
         multiplierByStar: [3.0, 3.75, 5.4, 8.4],
         adjacentMultiplier: 1.5,
@@ -272,7 +272,7 @@
         }
       },
       ultimate: {
-        name: "天地乖离•开辟之星",
+        name: "Enuma Elish",
         energyCost: 360,
         targets: "all",
         multiplier: 6.0,
@@ -401,7 +401,7 @@
       maxEnergy: 90,
       startEnergy: 45,
       ultimate: {
-        name: "新生之礼",
+        name: "Gift of Rebirth",
         type: "giftOfRebirth",
         energyCost: 90,
         healMaxHpPctByStar: onField
@@ -482,7 +482,7 @@
       autoOffFieldUltimate: false,
       offFieldSpeedByStar: [2, 2.5, 3],
       skill: {
-        name: "寒川映月",
+        name: "Cold River Mirrors the Moon",
         type: "jingliuBlade",
         targets: 1,
         spCost: 0,
@@ -499,7 +499,7 @@
         formCritDmgByStar: [2.20, 2.60, 3.00]
       },
       ultimate: {
-        name: "昙华生灭，天河泻梦",
+        name: "Ephemeral Blossom, Dream of the Heavenly River",
         type: "jingliuMoon",
         trigger: "lowHp",
         hpThreshold: 0.05,
@@ -539,7 +539,7 @@
       autoOffField: true,
       offFieldSpeedByStar: [2, 2.5, 3],
       skill: {
-        name: "熔核爆裂",
+        name: "Meltcore Burst",
         multiplier: 3.2,
         multiplierByStar: [3.2, 4.0, 5.76],
         adjacentMultiplier: 1.6,
@@ -642,7 +642,7 @@
       maxEnergy: 360,
       startEnergy: 180,
       basic: {
-        name: "解放的金色王权",
+        name: "Golden Royalty Unleashed",
         type: "saberBasic",
         multiplier: 2.0,
         multiplierByStar: [2.0, 2.5, 3.6],
@@ -655,7 +655,7 @@
         toughnessDamage: 20
       },
       ultimate: {
-        name: "誓约胜利之剑",
+        name: "Excalibur",
         type: "saberExcalibur",
         energyCost: 360,
         targets: "all",
@@ -729,7 +729,7 @@
       autoOffField: true,
       offFieldSpeedByStar: [2, 2.5, 3],
       skill: {
-        name: "分形，驱逐虚知",
+        name: "Fractal, Expel False Knowledge",
         type: "anaxaSkill",
         multiplier: 1.4,
         multiplierByStar: [1.4, 1.75, 2.52],
@@ -929,7 +929,7 @@
         toughnessDamage: 20
       },
       skill: {
-        name: "纸与仪典的恩赐",
+        name: "Benison of Paper and Rites",
         type: "sundaySkill",
         targets: 1,
         spCost: 1,
@@ -940,7 +940,7 @@
         critRate: 0.20
       },
       ultimate: {
-        name: "轻与伤痕的赞颂",
+        name: "Hymn of Light and Wounds",
         type: "sundayBlessing",
         energyCost: 130,
         targets: "single",
@@ -989,7 +989,7 @@
         target.acheronMarkAction = battle.actionCount;
         battle.applyStatus(target, {
           id: "feileizi",
-          name: "飞雷紫",
+          name: "Violet Lightning",
           kind: "marker",
           stacks: 1,
           maxStacks: (self.kit.talent && self.kit.talent.maxFeileizi) || 9,
@@ -1080,7 +1080,7 @@
       role: "buffer",
       skillOnly: true,
       skill: {
-        name: "升起领航的烽火",
+        name: "Raise the Navigator's Beacon",
         type: "himekoNovaSkill",
         spCost: 0,
         energyGain: 0,
@@ -1109,7 +1109,7 @@
       autoOffField: true,
       offFieldSpeedByStar: [2, 2.5, 3],
       skill: {
-        name: "升变，士皆可帅",
+        name: "Promotion: Every Soldier May Lead",
         type: "cerydraSkill",
         spCost: 1,
         offFieldSpCost: 0,
@@ -1197,7 +1197,7 @@
           if (!self.cerydraAssaultGuard && hadTitle && copyAllowed &&
               target && target.side === "enemy" && target.alive) {
             self.cerydraAssaultGuard = true;
-            battle.writeLog(self.name + " triggers an Assist attack (奇袭).");
+            battle.writeLog(self.name + " triggers an Assist attack (Assault).");
             if (ctx.actionId === "skill") {
               battle.useSkill(actor, target, { free: true });
             } else {
@@ -1253,7 +1253,7 @@
       maxEnergy: 130,
       startEnergy: 65,
       ultimate: {
-        name: "阳极照世，离火满缀",
+        name: "Yang Flame Illuminates the World, Li Fire Fills All",
         energyCost: 130,
         targets: "all",
         multiplierByStar: [2.00, 3.00, 4.00],
@@ -1432,7 +1432,7 @@
         adjacentToughnessDamage: 15
       },
       ultimate: {
-        name: "永劫燔世，其将背负",
+        name: "Eternal Flame, Bearing the World",
         type: "phainonUltimate",
         resource: "coreflame",
         resourceCost: 12,
@@ -2721,7 +2721,7 @@
           spGain: 1,
           toughnessDamage: 20,
           enhanced: {
-            name: "盘拏耀跃",
+            name: "Fulgurant Leap",
             multiplier: 6.0,
             otherMultiplier: 2.16,
             energyGain: 0,
@@ -2788,13 +2788,13 @@
           }
         }
       },
-      note: "Position-locked. On-Field Dan Heng • Imbibitor Lunae is the 2-cost Skill Point carry. The kit is a remake template based on the 零和博弈 wiki; exact SP sequencing and the 4.6 talent additions still need verification.",
+      note: "Position-locked. On-Field Dan Heng • Imbibitor Lunae is the 2-cost Skill Point carry. The kit is a remake template based on the Zero-Sum Game wiki; exact SP sequencing and the 4.6 talent additions still need verification.",
       slots: {
         on: {
-          empowerment: "Dragon's Reverse Scale (Currency Wars): allies' Skill Point spending can grant Squama Sacrosancta (max 4). At 4 stacks, his next Basic ATK becomes 盘拏耀跃, hitting the main target and all other enemies.",
+          empowerment: "Dragon's Reverse Scale (Currency Wars): allies' Skill Point spending can grant Squama Sacrosancta (max 4). At 4 stacks, his next Basic ATK becomes Fulgurant Leap, hitting the main target and all other enemies.",
           abilities: [
             { slot: "Basic ATK", name: "Transcendence", text: "Deals 50% ATK Imaginary DMG to one enemy." },
-            { slot: "Enhanced Basic", name: "盘拏耀跃", text: "Consumes 4 Squama Sacrosancta to deal 600% ATK Imaginary DMG to the target and 216% ATK to all other enemies." },
+            { slot: "Enhanced Basic", name: "Fulgurant Leap", text: "Consumes 4 Squama Sacrosancta to deal 600% ATK Imaginary DMG to the target and 216% ATK to all other enemies." },
             { slot: "Skill", name: "Fulgurant Leap", text: "Deals 100% ATK Imaginary DMG to one enemy and gains 1 Squama Sacrosancta." },
             { slot: "Ultimate", name: "Azure's Sanctuary", text: "Deals 180% ATK Imaginary DMG to all enemies and gains 1 Squama Sacrosancta." },
             { slot: "Talent", name: "Righteous Heart", text: "When another ally spends a Skill Point, 30% chance to gain 1 Squama Sacrosancta (max 4)." }
@@ -2912,7 +2912,7 @@
           }
         }
       },
-      note: "Position-locked. On-Field Lingsha is the 2-cost Heal/Break sustain who deploys Fuyuan as extra actions. Fuyuan are not memosprites and have no HP or stats of their own. Basic/Skill/Ultimate values are remake placeholders; the Fuyuan numbers follow the 零和博弈 biligame page.",
+      note: "Position-locked. On-Field Lingsha is the 2-cost Heal/Break sustain who deploys Fuyuan as extra actions. Fuyuan are not memosprites and have no HP or stats of their own. Basic/Skill/Ultimate values are remake placeholders; the Fuyuan numbers follow the Zero-Sum Game biligame page.",
       slots: {
         on: {
           empowerment: "Fuyuan Banner (Currency Wars): Fuyuan are extra actions, not memosprites. They have no HP or stats of their own and scale from Lingsha's ATK. Skill and Ultimate summon Fuyuan; each living Fuyuan raises the squad's DMG and DMG reduction.",
@@ -2956,14 +2956,14 @@
             toughnessDamage: 20
           },
           ultimate: {
-            name: "驻于花庭，赐与尽美",
+            name: "Reside in the Garden, Bestow All Beauty",
             energyCost: 90,
             targets: "all",
             multiplier: 1.44,
             perEnemyMultiplier: 0.22,
             toughnessDamage: 20,
             enhanced: {
-              name: "驻「我」华庭，授予至勋",
+              name: "Reside in 'My' Garden, Grant Supreme Merit",
               energyCost: 180,
               targets: "all",
               multiplier: 2.52,
@@ -3024,7 +3024,7 @@
             toughnessDamage: 20
           },
           skill: {
-            name: "公正，此处盛放",
+            name: "Justice, Blooms Here",
             multiplier: 1.2,
             targets: "all",
             energyGain: 30,
@@ -3032,13 +3032,13 @@
             toughnessDamage: 20
           },
           ultimate: {
-            name: "驻于花庭，赐与尽美",
+            name: "Reside in the Garden, Bestow All Beauty",
             energyCost: 90,
             targets: "all",
             multiplier: 1.2,
             toughnessDamage: 20,
             enhanced: {
-              name: "驻「我」华庭，授予至勋",
+              name: "Reside in 'My' Garden, Grant Supreme Merit",
               energyCost: 90,
               luckyRateScale: [0.6, 0.8, 1.0, 1.0],
               targets: "all",
@@ -3088,25 +3088,25 @@
           }
         }
       },
-      note: "Both positions. Argenti's on-field kit uses two Ultimate tiers; his off-field kit acts automatically and has a Lucky Strike Rate chance to upgrade its Ultimate. The kit follows the biligame 零和博弈 page; Basic/Skill and star-scaled multipliers are remake placeholders.",
+      note: "Both positions. Argenti's on-field kit uses two Ultimate tiers; his off-field kit acts automatically and has a Lucky Strike Rate chance to upgrade its Ultimate. The kit follows the biligame Zero-Sum Game page; Basic/Skill and star-scaled multipliers are remake placeholders.",
       slots: {
         on: {
-          empowerment: "美美与共 (Shared Beauty): Basic, Skill and Ultimate hits grant the whole squad 1 Uplift stack (CRIT Rate +2.1%, ATK +4.2% per stack, max 10) and restore 3 Energy per enemy hit. At 180 Energy, Ultimate becomes 驻「我」华庭，授予至勋.",
+          empowerment: "Shared Beauty: Basic, Skill and Ultimate hits grant the whole squad 1 Uplift stack (CRIT Rate +2.1%, ATK +4.2% per stack, max 10) and restore 3 Energy per enemy hit. At 180 Energy, Ultimate becomes Reside in 'My' Garden, Grant Supreme Merit.",
           abilities: [
             { slot: "Basic ATK", name: "Spear of the Beauty", text: "Deals 50% ATK Physical DMG to one enemy." },
             { slot: "Skill", name: "Heritage of the Baroque", text: "Deals 100% ATK Physical DMG to all enemies." },
-            { slot: "Ultimate", name: "驻于花庭，赐与尽美", text: "Costs 90 Energy. Deals 144% ATK Physical DMG to all enemies; the multiplier increases by 22% for each attackable enemy on the field." },
-            { slot: "Ultimate", name: "驻「我」华庭，授予至勋", text: "Costs 180 Energy. Deals 252% ATK Physical DMG to all enemies, then 6 hits of 85% ATK to random enemies and 6 hits of 85% ATK to the highest-HP enemy." },
-            { slot: "Talent", name: "崇高的客体", text: "Each enemy hit by Basic, Skill or Ultimate restores 3 Energy and grants the squad 1 Uplift stack (CRIT Rate +2.1%, ATK +4.2%/6.3%/8.5%/10.6%, max 10 stacks)." }
+            { slot: "Ultimate", name: "Reside in the Garden, Bestow All Beauty", text: "Costs 90 Energy. Deals 144% ATK Physical DMG to all enemies; the multiplier increases by 22% for each attackable enemy on the field." },
+            { slot: "Ultimate", name: "Reside in 'My' Garden, Grant Supreme Merit", text: "Costs 180 Energy. Deals 252% ATK Physical DMG to all enemies, then 6 hits of 85% ATK to random enemies and 6 hits of 85% ATK to the highest-HP enemy." },
+            { slot: "Talent", name: "Sublime Object", text: "Each enemy hit by Basic, Skill or Ultimate restores 3 Energy and grants the squad 1 Uplift stack (CRIT Rate +2.1%, ATK +4.2%/6.3%/8.5%/10.6%, max 10 stacks)." }
           ]
         },
         off: {
-          empowerment: "美美与共 (Shared Beauty): Acts automatically, using 公正，此处盛放 and casting an Ultimate at 90 Energy. The Ultimate has a Lucky Strike Rate ×60/80/100/100% chance to become 驻「我」华庭，授予至勋. Hits grant Uplift (CRIT Rate +2.5%, ATK +5.0%/7.5%/10.0%/12.5%, max 10 stacks) and restore 3 Energy; entering battle restores 5 Energy.",
+          empowerment: "Shared Beauty: Acts automatically, using Justice, Blooms Here and casting an Ultimate at 90 Energy. The Ultimate has a Lucky Strike Rate ×60/80/100/100% chance to become Reside in 'My' Garden, Grant Supreme Merit. Hits grant Uplift (CRIT Rate +2.5%, ATK +5.0%/7.5%/10.0%/12.5%, max 10 stacks) and restore 3 Energy; entering battle restores 5 Energy.",
           abilities: [
-            { slot: "Skill", name: "公正，此处盛放", text: "Acts at 200%/250%/300%/350% SPD. Deals 120% ATK Physical DMG to all enemies." },
-            { slot: "Ultimate", name: "驻于花庭，赐与尽美", text: "At 90 Energy, deals 120% ATK Physical DMG to all enemies." },
-            { slot: "Ultimate", name: "驻「我」华庭，授予至勋", text: "Lucky Strike Rate ×60/80/100/100% chance to replace the base Ultimate. Deals 120% ATK Physical DMG to all enemies plus 5 hits of 100% ATK to random enemies." },
-            { slot: "Talent", name: "崇高的客体", text: "Each enemy hit by Skill or Ultimate restores 3 Energy and grants the squad 1 Uplift stack (CRIT Rate +2.5%, ATK +5.0%/7.5%/10.0%/12.5%, max 10 stacks). On enemy entry, restores 5 Energy." }
+            { slot: "Skill", name: "Justice, Blooms Here", text: "Acts at 200%/250%/300%/350% SPD. Deals 120% ATK Physical DMG to all enemies." },
+            { slot: "Ultimate", name: "Reside in the Garden, Bestow All Beauty", text: "At 90 Energy, deals 120% ATK Physical DMG to all enemies." },
+            { slot: "Ultimate", name: "Reside in 'My' Garden, Grant Supreme Merit", text: "Lucky Strike Rate ×60/80/100/100% chance to replace the base Ultimate. Deals 120% ATK Physical DMG to all enemies plus 5 hits of 100% ATK to random enemies." },
+            { slot: "Talent", name: "Sublime Object", text: "Each enemy hit by Skill or Ultimate restores 3 Energy and grants the squad 1 Uplift stack (CRIT Rate +2.5%, ATK +5.0%/7.5%/10.0%/12.5%, max 10 stacks). On enemy entry, restores 5 Energy." }
           ]
         }
       }
@@ -3174,7 +3174,7 @@
       note: "Position-locked. On-Field Hyacine is the 2-cost Remembrance healer whose memosprite Little Ica converts recorded healing into Wind damage. Ica has her own HP, SPD and turn, is targetable, and must not be modeled as a statless extra action. Basic/Skill/Ultimate and stat values are remake placeholders.",
       slots: {
         on: {
-          empowerment: "飞天神马小伊卡 (Skyborne Ica): Little Ica records the squad's healing and turns it into damaging Wind attacks. After Ica acts, she clears 12% of the recorded healing tally.",
+          empowerment: "Skyborne Ica: Little Ica records the squad's healing and turns it into damaging Wind attacks. After Ica acts, she clears 12% of the recorded healing tally.",
           abilities: [
             { slot: "Basic ATK", name: "Aid to the Weary", text: "Deals 50% ATK Wind DMG to one enemy." },
             { slot: "Skill", name: "Love Over the Rainbow", text: "Heals all allies for 8% of Hyacine's max HP + 160, heals Little Ica for 10% of Hyacine's max HP + 200, and summons Little Ica." },
@@ -3503,7 +3503,7 @@
         offFieldSpeedByStar: [2, 2.5, 3, 3],
         skillOnly: true,
         skill: {
-          name: "渊渟岳峙，地载八荒",
+          name: "Abyssal Stillness, Earth Bears the World",
           type: "bondmateShield",
           shieldAtkPctByStar: [0.44, 0.66, 0.88, 1.10],
           shieldFlatByStar: [600, 900, 1200, 1500],
@@ -3534,13 +3534,13 @@
           bondmateAtkPctByStar: [0.15, 0.20, 0.30, 0.40]
         }
       },
-      note: "Position-locked off-field. The 4.6 zero-sum kit has only a Skill and Talent (skillOnly), no Basic or Ultimate. Souldragon is a standard untargetable summon hosted by the Bondmate, not a memosprite. The Skill auto-selects the highest-ATK front-line ally as Bondmate; shields and the Souldragon action follow the biligame 零和博弈 page. Values are remake templates where noted.",
+      note: "Position-locked off-field. The 4.6 zero-sum kit has only a Skill and Talent (skillOnly), no Basic or Ultimate. Souldragon is a standard untargetable summon hosted by the Bondmate, not a memosprite. The Skill auto-selects the highest-ATK front-line ally as Bondmate; shields and the Souldragon action follow the biligame Zero-Sum Game page. Values are remake templates where noted.",
       slots: {
         off: {
-          empowerment: "龙灵在天 (Souldragon): The Skill makes the highest-ATK front-line ally the Bondmate, grants them flat ATK equal to 15%/20%/30%/40% of Dan Heng's ATK, and shields all front-line allies for 44%/66%/88%/110% ATK + 600/900/1200/1500 (cap 300% of the Skill shield). The Bondmate's Souldragon acts at 220/280/340/400 SPD: it cleanses 1 debuff, shields the front line for 21%/31.5%/42%/52.5% ATK + 300/450/600/750, then follows up for 100%/200%/400%/600% Dan Heng ATK Physical DMG to all enemies plus 100%/200%/400%/600% Bondmate ATK of their element.",
+          empowerment: "Souldragon: The Skill makes the highest-ATK front-line ally the Bondmate, grants them flat ATK equal to 15%/20%/30%/40% of Dan Heng's ATK, and shields all front-line allies for 44%/66%/88%/110% ATK + 600/900/1200/1500 (cap 300% of the Skill shield). The Bondmate's Souldragon acts at 220/280/340/400 SPD: it cleanses 1 debuff, shields the front line for 21%/31.5%/42%/52.5% ATK + 300/450/600/750, then follows up for 100%/200%/400%/600% Dan Heng ATK Physical DMG to all enemies plus 100%/200%/400%/600% Bondmate ATK of their element.",
           abilities: [
-            { slot: "Skill", name: "渊渟岳峙，地载八荒", text: "Auto-targets the highest-ATK front-line ally as Bondmate. That ally gains flat ATK equal to 15%/20%/30%/40% of Dan Heng's ATK. Shields all front-line allies for 44%/66%/88%/110% ATK + 600/900/1200/1500 for 3 turns. Repeated shields stack up to 300% of the current Skill shield. Off-field auto-action." },
-            { slot: "Talent", name: "生生之德，品物流形", text: "When an ally becomes Bondmate, summon Souldragon for them at 220/280/340/400 SPD. When Souldragon acts, it cleanses 1 debuff from all front-line allies, shields them for 21%/31.5%/42%/52.5% ATK + 300/450/600/750 for 3 turns, and launches a follow-up attack dealing 100%/200%/400%/600% Dan Heng ATK Physical DMG to all enemies plus 100%/200%/400%/600% Bondmate ATK of their element. The latest Bondmate only is active; Souldragon is untargetable and has no HP." },
+            { slot: "Skill", name: "Abyssal Stillness, Earth Bears the World", text: "Auto-targets the highest-ATK front-line ally as Bondmate. That ally gains flat ATK equal to 15%/20%/30%/40% of Dan Heng's ATK. Shields all front-line allies for 44%/66%/88%/110% ATK + 600/900/1200/1500 for 3 turns. Repeated shields stack up to 300% of the current Skill shield. Off-field auto-action." },
+            { slot: "Talent", name: "Virtue of Life, Forms Take Shape", text: "When an ally becomes Bondmate, summon Souldragon for them at 220/280/340/400 SPD. When Souldragon acts, it cleanses 1 debuff from all front-line allies, shields them for 21%/31.5%/42%/52.5% ATK + 300/450/600/750 for 3 turns, and launches a follow-up attack dealing 100%/200%/400%/600% Dan Heng ATK Physical DMG to all enemies plus 100%/200%/400%/600% Bondmate ATK of their element. The latest Bondmate only is active; Souldragon is untargetable and has no HP." },
             { slot: "Summon", name: "Souldragon", text: "A standard summon owned by the Bondmate and scaled from Dan Heng's and the Bondmate's ATK. It is not a memosprite." }
           ]
         }
@@ -3562,22 +3562,22 @@
       note: "Both positions. Bait marks the newest target; while Bait is on the field all enemies lose DEF by star. Ashveil starts with 2 Charge (max 3); front-line ally attacks on Bait restore 8 Energy and, with Charge, trigger a follow-up and 2 Gluttony (max 16). Ultimate marks Bait, deals star-scaled damage, triggers an enhanced follow-up (extra hits consume 4 Gluttony each) and grants 3 Charge. On-field Basic/Skill are inferred from the HSR base kit because the zero-sum on-field section is under construction; Galaxy Ranger bond effects and the team follow-up CRIT DMG bonus are not implemented.",
       slots: {
         on: {
-          empowerment: "贪婪之手 (Greedy Hand): Bait marks one enemy; while Bait exists, all enemies' DEF is reduced by 30%/40%/50%/60%. Front-line allies' attacks on Bait restore 8 Energy and trigger a Charge-consuming follow-up (175%/218%/315%/490% ATK) that grants 2 Gluttony. Ultimate marks Bait, performs an enhanced follow-up, consumes 4 Gluttony per extra hit (175%/218%/315%/490%), and grants 3 Charge. Team CRIT DMG +40%.",
+          empowerment: "Greedy Hand: Bait marks one enemy; while Bait exists, all enemies' DEF is reduced by 30%/40%/50%/60%. Front-line allies' attacks on Bait restore 8 Energy and trigger a Charge-consuming follow-up (175%/218%/315%/490% ATK) that grants 2 Gluttony. Ultimate marks Bait, performs an enhanced follow-up, consumes 4 Gluttony per extra hit (175%/218%/315%/490%), and grants 3 Charge. Team CRIT DMG +40%.",
           abilities: [
             { slot: "Basic ATK", name: "Talons: Inculcate Decorum", text: "Deals 100% ATK Lightning DMG to one enemy." },
-            { slot: "Skill", name: "鞭哨，逐尽恶兽", text: "Marks the target as Bait and deals 200%/250%/360%/560% ATK Lightning DMG. If the target was already Bait, deals an extra 100%/125%/180%/280% ATK hit. If no Bait exists, marks the lowest-HP enemy. While Bait exists, all enemies' DEF is reduced by 30%/40%/50%/60%." },
-            { slot: "Ultimate", name: "飨宴，自始无终", text: "Costs 150 Energy. Marks Bait, deals 350%/437%/630%/980% ATK Lightning DMG to the target, then immediately launches an enhanced follow-up. The enhanced follow-up does not consume Charge; each 4 Gluttony consumed adds an extra hit of 175%/218%/315%/490% ATK, continuing on kills to the new Bait until Gluttony is below 4. Grants 3 Charge." },
-            { slot: "Talent", name: "宿怨，切齿奉还", text: "Starts with 2 Charge (max 3). After Bait is attacked by another front-line ally, restores 8 Energy, consumes 1 Charge to follow up for 175%/218%/315%/490% ATK and gains 2 Gluttony (max 16). Follow-ups restore 5 Energy. When another ally defeats an enemy, gains 2 Gluttony." },
-            { slot: "Talent", name: "千万流星，汇聚一心", text: "Team CRIT DMG is increased by 40%. Ashveil's follow-ups deal +80%/100%/120%/140% and +10%/12%/15%/17% per Gluttony stack. Galaxy Ranger bond effects are not yet modelled." }
+            { slot: "Skill", name: "Whip Call, Hunting the Beasts", text: "Marks the target as Bait and deals 200%/250%/360%/560% ATK Lightning DMG. If the target was already Bait, deals an extra 100%/125%/180%/280% ATK hit. If no Bait exists, marks the lowest-HP enemy. While Bait exists, all enemies' DEF is reduced by 30%/40%/50%/60%." },
+            { slot: "Ultimate", name: "Feast Without Beginning or End", text: "Costs 150 Energy. Marks Bait, deals 350%/437%/630%/980% ATK Lightning DMG to the target, then immediately launches an enhanced follow-up. The enhanced follow-up does not consume Charge; each 4 Gluttony consumed adds an extra hit of 175%/218%/315%/490% ATK, continuing on kills to the new Bait until Gluttony is below 4. Grants 3 Charge." },
+            { slot: "Talent", name: "Grudge, Repaid in Kind", text: "Starts with 2 Charge (max 3). After Bait is attacked by another front-line ally, restores 8 Energy, consumes 1 Charge to follow up for 175%/218%/315%/490% ATK and gains 2 Gluttony (max 16). Follow-ups restore 5 Energy. When another ally defeats an enemy, gains 2 Gluttony." },
+            { slot: "Talent", name: "A Thousand Meteors, One Heart", text: "Team CRIT DMG is increased by 40%. Ashveil's follow-ups deal +80%/100%/120%/140% and +10%/12%/15%/17% per Gluttony stack. Galaxy Ranger bond effects are not yet modelled." }
           ]
         },
         off: {
-          empowerment: "Off-Field 贪婪之手: When acting, the Skill applies Bait. Front-line allies attacking Bait restore Ashveil 8 Energy and trigger a Charge-consuming follow-up whenever Charge is available. After Ultimate, Ashveil launches an enhanced follow-up and gains 3 Charge. Ashveil can gain Galaxy Ranger bond effects by star while off-field (bond effects not yet modelled).",
+          empowerment: "Off-Field Greedy Hand: When acting, the Skill applies Bait. Front-line allies attacking Bait restore Ashveil 8 Energy and trigger a Charge-consuming follow-up whenever Charge is available. After Ultimate, Ashveil launches an enhanced follow-up and gains 3 Charge. Ashveil can gain Galaxy Ranger bond effects by star while off-field (bond effects not yet modelled).",
           abilities: [
-            { slot: "Skill", name: "鞭哨，逐尽恶兽", text: "Acts at 200%/250%/300%/300% SPD. Marks the target as Bait and deals 200%/250%/360%/560% ATK Lightning DMG; if it was already Bait, adds 100%/125%/180%/280% ATK. If no Bait exists, marks the lowest-HP enemy. All enemies lose 30%/40%/50%/60% DEF while Bait exists. Gains 1 Gluttony when used off-field." },
-            { slot: "Ultimate", name: "飨宴，自始无终", text: "Costs 150 Energy. Marks Bait, deals 400%/500%/720%/1120% ATK Lightning DMG, launches an enhanced follow-up, and gains 3 Charge and 2 Gluttony. Each 4 Gluttony consumed adds an extra hit of 240%/300%/432%/672% ATK; on kills it continues to the new Bait until Gluttony is below 4." },
-            { slot: "Talent", name: "宿怨，切齿奉还", text: "Starts with 2 Charge (max 3). Front-line allies attacking Bait restore 8 Energy and, with Charge, trigger a follow-up for 240%/300%/432%/672% ATK and 2 Gluttony (max 16). Follow-ups restore 5 Energy. Enemy defeats grant 2 Gluttony; Skill/Ultimate grant 1/2 Gluttony off-field." },
-            { slot: "Talent", name: "千万流星，汇聚一心", text: "Team CRIT DMG +40%/50%/60%/70%. Ashveil's follow-ups deal +80%/100%/120%/140% and +10%/12%/15%/17% per Gluttony stack. Team follow-up CRIT DMG and Galaxy Ranger bond effects are not yet modelled." }
+            { slot: "Skill", name: "Whip Call, Hunting the Beasts", text: "Acts at 200%/250%/300%/300% SPD. Marks the target as Bait and deals 200%/250%/360%/560% ATK Lightning DMG; if it was already Bait, adds 100%/125%/180%/280% ATK. If no Bait exists, marks the lowest-HP enemy. All enemies lose 30%/40%/50%/60% DEF while Bait exists. Gains 1 Gluttony when used off-field." },
+            { slot: "Ultimate", name: "Feast Without Beginning or End", text: "Costs 150 Energy. Marks Bait, deals 400%/500%/720%/1120% ATK Lightning DMG, launches an enhanced follow-up, and gains 3 Charge and 2 Gluttony. Each 4 Gluttony consumed adds an extra hit of 240%/300%/432%/672% ATK; on kills it continues to the new Bait until Gluttony is below 4." },
+            { slot: "Talent", name: "Grudge, Repaid in Kind", text: "Starts with 2 Charge (max 3). Front-line allies attacking Bait restore 8 Energy and, with Charge, trigger a follow-up for 240%/300%/432%/672% ATK and 2 Gluttony (max 16). Follow-ups restore 5 Energy. Enemy defeats grant 2 Gluttony; Skill/Ultimate grant 1/2 Gluttony off-field." },
+            { slot: "Talent", name: "A Thousand Meteors, One Heart", text: "Team CRIT DMG +40%/50%/60%/70%. Ashveil's follow-ups deal +80%/100%/120%/140% and +10%/12%/15%/17% per Gluttony stack. Team follow-up CRIT DMG and Galaxy Ranger bond effects are not yet modelled." }
           ]
         }
       }
@@ -3592,26 +3592,26 @@
       bonds: ["Holy Grail of Destiny", "Energy"],
       stats: { hp: 1100, atk: 750, def: 440, spd: 105 },
       combat: gilgameshKit(),
-      note: "Both positions. Implemented: team equipment Lucky Strike DMG, team ATK/CRIT DMG aura, Interest from allied actions/ultimates with SPD and CRIT DMG stacks, King's Recognition DEF ignore, Enuma Elish, and on/off auto actions. Not modelled: Saber joint follow-up, the Interest-enhanced '来兴致了' skill-only state and Interest clear, the initial auto Basic, exact on/off equipment-amplification differences, and Energy-bond mechanics.",
+      note: "Both positions. Implemented: team equipment Lucky Strike DMG, team ATK/CRIT DMG aura, Interest from allied actions/ultimates with SPD and CRIT DMG stacks, King's Recognition DEF ignore, Enuma Elish, and on/off auto actions. Not modelled: Saber joint follow-up, the Interest-enhanced 'Interest Piqued' skill-only state and Interest clear, the initial auto Basic, exact on/off equipment-amplification differences, and Energy-bond mechanics.",
       slots: {
         on: {
           empowerment: "King's Presence: Each squad equipment grants the team +2% Lucky Strike DMG; Gilgamesh receives 200%/300%/400%/500% of that effect. Team ATK and CRIT DMG +30%, plus +1% per Max Energy above 140 up to +60%. Gilgamesh starts with 3/4/5/6 Interest; each Interest gives +5% SPD and +20%/25%/30%/35% CRIT DMG (max 6 stacks).",
           abilities: [
-            { slot: "Basic ATK", name: "漫不经心", text: "Deals 100%/125%/180%/280% ATK Lightning DMG to one enemy." },
-            { slot: "Skill", name: "王之财宝", text: "Restores 30 Energy. Grants King's Recognition (ignore 30% DEF for 3 turns). Deals 300%/375%/540%/840% ATK Lightning DMG to one enemy and 150%/187%/270%/420% to adjacent enemies. Costs no Skill Points." },
-            { slot: "Ultimate", name: "天地乖离•开辟之星", text: "Costs 360 Energy. Deals 600%/750%/1080%/1680% ATK Lightning DMG to all enemies, plus 10 hits of 60%/75%/108%/168% ATK to random enemies." },
-            { slot: "Talent", name: "王律键", text: "Each squad equipment gives the team +2% Lucky Strike DMG; Gilgamesh gets 200%/300%/400%/500% of that effect. At battle start he gains 3/4/5/6 Interest." },
-            { slot: "Talent", name: "「本王允许你进攻」", text: "While Gilgamesh is present, team ATK and CRIT DMG +30%; each point of an ally's Max Energy above 140 adds +1% to both, up to +60%." },
-            { slot: "Talent", name: "「尽情取悦本王吧」", text: "Other allies' actions grant 1 Interest. When another ally uses Ultimate, Gilgamesh gains 3 Interest, restores 30% of that Ultimate's Energy cost, and gains King's Burden (Ultimate DMG +25%/30%/35%/40% for 2 turns). His own Ultimate grants 2 Interest. Interest grants +5% SPD each; every Interest gained this battle also grants +20%/25%/30%/35% CRIT DMG, max 6 stacks." }
+            { slot: "Basic ATK", name: "Carefree", text: "Deals 100%/125%/180%/280% ATK Lightning DMG to one enemy." },
+            { slot: "Skill", name: "King's Treasure", text: "Restores 30 Energy. Grants King's Recognition (ignore 30% DEF for 3 turns). Deals 300%/375%/540%/840% ATK Lightning DMG to one enemy and 150%/187%/270%/420% to adjacent enemies. Costs no Skill Points." },
+            { slot: "Ultimate", name: "Enuma Elish", text: "Costs 360 Energy. Deals 600%/750%/1080%/1680% ATK Lightning DMG to all enemies, plus 10 hits of 60%/75%/108%/168% ATK to random enemies." },
+            { slot: "Talent", name: "Key of the King's Law", text: "Each squad equipment gives the team +2% Lucky Strike DMG; Gilgamesh gets 200%/300%/400%/500% of that effect. At battle start he gains 3/4/5/6 Interest." },
+            { slot: "Talent", name: "I Permit Your Attack", text: "While Gilgamesh is present, team ATK and CRIT DMG +30%; each point of an ally's Max Energy above 140 adds +1% to both, up to +60%." },
+            { slot: "Talent", name: "Entertain Me to Your Heart's Content", text: "Other allies' actions grant 1 Interest. When another ally uses Ultimate, Gilgamesh gains 3 Interest, restores 30% of that Ultimate's Energy cost, and gains King's Burden (Ultimate DMG +25%/30%/35%/40% for 2 turns). His own Ultimate grants 2 Interest. Interest grants +5% SPD each; every Interest gained this battle also grants +20%/25%/30%/35% CRIT DMG, max 6 stacks." }
           ]
         },
         off: {
           empowerment: "Off-Field King's Presence: Acts automatically at 200%/250%/300%/300% SPD. Each squad equipment grants the team +2% Lucky Strike DMG; Gilgamesh receives 200%/300%/400%/500% of that effect. Team ATK and CRIT DMG +30%, plus up to +60% based on each ally's Max Energy over 140. Interest increases his SPD and CRIT DMG as he acts with the squad.",
           abilities: [
-            { slot: "Skill", name: "王之财宝", text: "Acts at 200%/250%/300%/300% SPD. Restores 30 Energy, gains King's Recognition (ignore 30% DEF, 3 turns), deals 300%/375%/540%/840% ATK Lightning DMG to one target and 150%/187%/270%/420% to adjacent enemies. Costs no Skill Points." },
-            { slot: "Ultimate", name: "天地乖离•开辟之星", text: "Costs 360 Energy. Deals 600%/750%/1080%/1680% ATK Lightning DMG to all enemies, plus 10 hits of 60%/75%/108%/168% ATK to random enemies." },
-            { slot: "Talent", name: "王律键", text: "Equipment-based team Lucky Strike DMG and 3/4/5/6 starting Interest." },
-            { slot: "Talent", name: "「尽情取悦本王吧」", text: "Other allies' actions grant 1 Interest. Other allies' Ultimates grant 3 Interest, restore 30% of the Energy consumed, and grant King's Burden (Ultimate DMG +25%/30%/35%/40%, 2 turns). Gilgamesh's own Ultimate grants 2 Interest. Interest grants +5% SPD each and +20%/25%/30%/35% CRIT DMG per stack gained, max 6." }
+            { slot: "Skill", name: "King's Treasure", text: "Acts at 200%/250%/300%/300% SPD. Restores 30 Energy, gains King's Recognition (ignore 30% DEF, 3 turns), deals 300%/375%/540%/840% ATK Lightning DMG to one target and 150%/187%/270%/420% to adjacent enemies. Costs no Skill Points." },
+            { slot: "Ultimate", name: "Enuma Elish", text: "Costs 360 Energy. Deals 600%/750%/1080%/1680% ATK Lightning DMG to all enemies, plus 10 hits of 60%/75%/108%/168% ATK to random enemies." },
+            { slot: "Talent", name: "Key of the King's Law", text: "Equipment-based team Lucky Strike DMG and 3/4/5/6 starting Interest." },
+            { slot: "Talent", name: "Entertain Me to Your Heart's Content", text: "Other allies' actions grant 1 Interest. Other allies' Ultimates grant 3 Interest, restore 30% of the Energy consumed, and grant King's Burden (Ultimate DMG +25%/30%/35%/40%, 2 turns). Gilgamesh's own Ultimate grants 2 Interest. Interest grants +5% SPD each and +20%/25%/30%/35% CRIT DMG per stack gained, max 6." }
           ]
         }
       }
@@ -3639,7 +3639,7 @@
           toughnessDamage: 20
         },
         skill: {
-          name: "归刃",
+          name: "Returning Blade",
           multiplier: 4.8,
           multiplierByStar: [4.8, 6.0, 9.6],
           targets: 1,
@@ -3729,17 +3729,17 @@
           }
         }
       },
-      note: "On-field only. The zero-sum page lists Skill and Talents and references the Ultimate through the 迸发 Talent but omits Basic/Ultimate entries; Basic 100% and the 4.2-enhanced 720% Ultimate base come from the HSR kit. Quantum Resonance stacks are not implemented, so 斩决 currently uses 0 Resonance. The automatic Skill is throttled to once per action as the engine approximation of 'once per turn'.",
+      note: "On-field only. The zero-sum page lists Skill and Talents and references the Ultimate through the Burst Talent but omits Basic/Ultimate entries; Basic 100% and the 4.2-enhanced 720% Ultimate base come from the HSR kit. Quantum Resonance stacks are not implemented, so Execution currently uses 0 Resonance. The automatic Skill is throttled to once per action as the engine approximation of 'once per turn'.",
       slots: {
         on: {
           empowerment: "Slay the Weak: Skill multiplier +120%/240%/600% and Ultimate +240%/480%/1200% over their 360%/720% bases. Seele's attacks execute targets below 9%/12%/15% Max HP (+3%/4%/5% per Quantum Resonance stack). After any allied attack leaves the target at 70% HP or less, Seele automatically casts her Skill once per action without SP or Energy cost. A kill grants an extra turn and Amplified (+80% DMG for 3 turns); this cannot chain during that extra turn.",
           abilities: [
             { slot: "Basic ATK", name: "Sheathed Blade", text: "Deals 100% ATK Quantum DMG to one enemy." },
-            { slot: "Skill", name: "归刃", text: "Increases Seele's SPD by 25% for 3 turns and deals 360% ATK Quantum DMG to one enemy. After any allied attack, if the damaged enemy is at 70% HP or less, Seele automatically uses this Skill once per action; the automatic cast costs no Skill Points and restores no Energy." },
+            { slot: "Skill", name: "Returning Blade", text: "Increases Seele's SPD by 25% for 3 turns and deals 360% ATK Quantum DMG to one enemy. After any allied attack, if the damaged enemy is at 70% HP or less, Seele automatically uses this Skill once per action; the automatic cast costs no Skill Points and restores no Energy." },
             { slot: "Ultimate", name: "Butterfly Flurry", text: "Costs 120 Energy. Enters Amplified for 3 turns (+80% DMG) and deals 720% ATK Quantum DMG to one enemy." },
-            { slot: "Talent", name: "再现", text: "If Seele defeats an enemy with an attack, she gains an extra turn and enters Amplified (+80% DMG, 3 turns). This cannot trigger during the extra turn granted by 再现." },
-            { slot: "Talent", name: "迸发", text: "Seele's Skill multiplier increases by 120%/240%/600% and her Ultimate multiplier increases by 240%/480%/1200%." },
-            { slot: "Talent", name: "斩决", text: "After Seele attacks an enemy, if its current HP is below 9%/12%/15% of its Max HP (+3%/4%/5% per Quantum Resonance stack), she deals fixed Quantum DMG equal to its current HP. Once per enemy per attack; Quantum Resonance stacks are not yet modelled." }
+            { slot: "Talent", name: "Resurgence", text: "If Seele defeats an enemy with an attack, she gains an extra turn and enters Amplified (+80% DMG, 3 turns). This cannot trigger during the extra turn granted by Resurgence." },
+            { slot: "Talent", name: "Burst", text: "Seele's Skill multiplier increases by 120%/240%/600% and her Ultimate multiplier increases by 240%/480%/1200%." },
+            { slot: "Talent", name: "Execution", text: "After Seele attacks an enemy, if its current HP is below 9%/12%/15% of its Max HP (+3%/4%/5% per Quantum Resonance stack), she deals fixed Quantum DMG equal to its current HP. Once per enemy per attack; Quantum Resonance stacks are not yet modelled." }
           ]
         }
       }
@@ -3757,20 +3757,20 @@
         on: natashaKit("on"),
         off: natashaKit("off")
       },
-      note: "Ultimate-only passive healer; the zero-sum page lists only 新生之礼 for both positions. Natasha does not take turns. Energy is gained when an enemy attacks (throttled once per enemy action using base 15; the source's +5 is treated as an eidolon/extra), and her Ultimate auto-casts at 90 Energy. Gift stack count is 1-3 rolled once per cast for all front-line allies. Gift's on-action heal triggers at turn start. Passive units are excluded from AV and turn order.",
+      note: "Ultimate-only passive healer; the zero-sum page lists only Gift of Rebirth for both positions. Natasha does not take turns. Energy is gained when an enemy attacks (throttled once per enemy action using base 15; the source's +5 is treated as an eidolon/extra), and her Ultimate auto-casts at 90 Energy. Gift stack count is 1-3 rolled once per cast for all front-line allies. Gift's on-action heal triggers at turn start. Passive units are excluded from AV and turn order.",
       slots: {
         on: {
-          empowerment: "Gift of Love: 新生之礼 heals all front-line allies for 10.5%/12.2%/15.7% Max HP + 210/245/315 and grants 1~3 Gift. Each Gift stack grants +20%/30%/40% DMG for 2 turns (max 5 stacks) and heals its holder for 5.2%/6.1%/7.8% Max HP + 105/122/157 when they begin a turn. Natasha is passive, never takes turns, gains 15 Energy after enemy attacks, and automatically casts at 90 Energy.",
+          empowerment: "Gift of Love: Gift of Rebirth heals all front-line allies for 10.5%/12.2%/15.7% Max HP + 210/245/315 and grants 1~3 Gift. Each Gift stack grants +20%/30%/40% DMG for 2 turns (max 5 stacks) and heals its holder for 5.2%/6.1%/7.8% Max HP + 105/122/157 when they begin a turn. Natasha is passive, never takes turns, gains 15 Energy after enemy attacks, and automatically casts at 90 Energy.",
           abilities: [
-            { slot: "Ultimate", name: "新生之礼", text: "Costs 90 Energy. Heals all front-line allies for 10.5%/12.2%/15.7% of Natasha's Max HP + 210/245/315, grants 1~3 Gift stacks (max 5, 2 turns), and each stack gives +20%/30%/40% DMG. Gift holders heal for 5.2%/6.1%/7.8% Max HP + 105/122/157 at the start of their turns." },
-            { slot: "Passive", name: "爱的礼物", text: "Natasha has no Basic or Skill and never enters the action order. After an enemy attack she gains 15 Energy (once per enemy action). At 90 Energy her Ultimate is cast automatically." }
+            { slot: "Ultimate", name: "Gift of Rebirth", text: "Costs 90 Energy. Heals all front-line allies for 10.5%/12.2%/15.7% of Natasha's Max HP + 210/245/315, grants 1~3 Gift stacks (max 5, 2 turns), and each stack gives +20%/30%/40% DMG. Gift holders heal for 5.2%/6.1%/7.8% Max HP + 105/122/157 at the start of their turns." },
+            { slot: "Passive", name: "Gift of Love", text: "Natasha has no Basic or Skill and never enters the action order. After an enemy attack she gains 15 Energy (once per enemy action). At 90 Energy her Ultimate is cast automatically." }
           ]
         },
         off: {
-          empowerment: "Gift of Love (Off-Field): 新生之礼 heals all front-line allies for 12%/14%/18% Max HP + 240/280/360 and grants 1~3 Gift. Each Gift stack grants +20%/30%/40% DMG for 2 turns (max 5) and heals 6%/7%/9% Max HP + 120/140/180 when its holder begins a turn. Natasha gains 15 Energy after enemy attacks and automatically casts at 90 Energy.",
+          empowerment: "Gift of Love (Off-Field): Gift of Rebirth heals all front-line allies for 12%/14%/18% Max HP + 240/280/360 and grants 1~3 Gift. Each Gift stack grants +20%/30%/40% DMG for 2 turns (max 5) and heals 6%/7%/9% Max HP + 120/140/180 when its holder begins a turn. Natasha gains 15 Energy after enemy attacks and automatically casts at 90 Energy.",
           abilities: [
-            { slot: "Ultimate", name: "新生之礼", text: "Costs 90 Energy. At full Energy, heals all front-line allies for 12%/14%/18% of Natasha's Max HP + 240/280/360, grants 1~3 Gift stacks (max 5, 2 turns), and each stack gives +20%/30%/40% DMG. Gift holders heal for 6%/7%/9% Max HP + 120/140/180 at turn start." },
-            { slot: "Passive", name: "爱的礼物", text: "Natasha does not take turns. After enemy attacks she restores 15 Energy (once per enemy action); at 90 Energy she automatically casts her Ultimate." }
+            { slot: "Ultimate", name: "Gift of Rebirth", text: "Costs 90 Energy. At full Energy, heals all front-line allies for 12%/14%/18% of Natasha's Max HP + 240/280/360, grants 1~3 Gift stacks (max 5, 2 turns), and each stack gives +20%/30%/40% DMG. Gift holders heal for 6%/7%/9% Max HP + 120/140/180 at turn start." },
+            { slot: "Passive", name: "Gift of Love", text: "Natasha does not take turns. After enemy attacks she restores 15 Energy (once per enemy action); at 90 Energy she automatically casts her Ultimate." }
           ]
         }
       }
@@ -3785,14 +3785,14 @@
       bonds: ["Wolf Hunt", "Bloodflame"],
       stats: { hp: 1400, atk: 680, def: 480, spd: 96 },
       combat: jingliuKit(),
-      note: "Off-field only. The zero-sum page is marked 施工中 and the only on-field data is from 入画奇航, which is ignored; the zero-sum off-field kit is implemented. Basic is omitted because the zero-sum page lists none. The low-HP Ultimate triggers below 5% Max HP at turn start and after ally actions, including Jingliu's own Skill. Bloodflame count includes Jingliu and every other Bloodflame-bond squad member; the bond's own effects are not implemented. Max-HP-based damage is converted to an ATK multiplier for the engine.",
+      note: "Off-field only. The zero-sum page is marked under construction and the only on-field data is from Voyage Into the Canvas, which is ignored; the zero-sum off-field kit is implemented. Basic is omitted because the zero-sum page lists none. The low-HP Ultimate triggers below 5% Max HP at turn start and after ally actions, including Jingliu's own Skill. Bloodflame count includes Jingliu and every other Bloodflame-bond squad member; the bond's own effects are not implemented. Max-HP-based damage is converted to an ATK multiplier for the engine.",
       slots: {
         off: {
           empowerment: "Cold Moon: Acts at 200%/250%/300% SPD. On action, consumes 33% of Jingliu's Max HP, grants the squad +60%/80%/100% CRIT DMG for 3 turns, then consumes 2% of each front-line ally's Max HP per Bloodflame member in the squad. Deals 240%/300%/432% of Jingliu's Max HP as Ice DMG to one enemy and 120%/150%/216% to adjacent enemies. On her first action each battle she enters Frostbane permanently: CRIT Rate +50% and CRIT DMG +220%/260%/300%. When her HP is below 5% of her Max HP, she casts her Ultimate: 600%/750%/1080% Max HP Ice DMG to one enemy and 300%/375%/540% to adjacent enemies, then heals 100% of her Max HP.",
           abilities: [
-            { slot: "Skill", name: "寒川映月", text: "Acts at 200%/250%/300% SPD. Consumes 33% of Jingliu's Max HP (cannot reduce her below 1 HP), grants the squad +60%/80%/100% CRIT DMG for 3 turns, and consumes 2% of all front-line allies' Max HP for each Bloodflame member in the squad (can leave them at 1 HP). Deals 240%/300%/432% of Jingliu's Max HP as Ice DMG to one enemy and 120%/150%/216% to adjacent enemies." },
-            { slot: "Ultimate", name: "昙华生灭，天河泻梦", text: "Cast automatically when Jingliu's HP is below 5% of her Max HP. Deals 600%/750%/1080% of Jingliu's Max HP as Ice DMG to one enemy and 300%/375%/540% to adjacent enemies, then heals Jingliu for 100% of her Max HP." },
-            { slot: "Talent", name: "冰魄凝霜雪", text: "The first time Jingliu acts each battle, she enters Frostbane permanently: CRIT Rate +50% and CRIT DMG +220%/260%/300%." }
+            { slot: "Skill", name: "Cold River Mirrors the Moon", text: "Acts at 200%/250%/300% SPD. Consumes 33% of Jingliu's Max HP (cannot reduce her below 1 HP), grants the squad +60%/80%/100% CRIT DMG for 3 turns, and consumes 2% of all front-line allies' Max HP for each Bloodflame member in the squad (can leave them at 1 HP). Deals 240%/300%/432% of Jingliu's Max HP as Ice DMG to one enemy and 120%/150%/216% to adjacent enemies." },
+            { slot: "Ultimate", name: "Ephemeral Blossom, Dream of the Heavenly River", text: "Cast automatically when Jingliu's HP is below 5% of her Max HP. Deals 600%/750%/1080% of Jingliu's Max HP as Ice DMG to one enemy and 300%/375%/540% to adjacent enemies, then heals Jingliu for 100% of her Max HP." },
+            { slot: "Talent", name: "Frostbane", text: "The first time Jingliu acts each battle, she enters Frostbane permanently: CRIT Rate +50% and CRIT DMG +220%/260%/300%." }
           ]
         }
       }
@@ -3812,8 +3812,8 @@
         off: {
           empowerment: "Searing Pursuit: Acts at 200%/250%/300% SPD. Skill deals 320%/400%/576% ATK Fire DMG to one enemy and 160%/200%/288% to adjacent, ignoring Weakness to reduce Toughness and triggering Fire Break. Break Effect +100%/150%/250%. Start with 1 Charge; each enemy Weakness Break grants 1 Charge (max 3). After an allied attack action at 3 Charge, Himeko immediately launches a follow-up attack against all enemies for 200%/250%/360% ATK Fire DMG, applies +10%/15%/20% DMG taken for 2 turns, and consumes 3 Charge.",
           abilities: [
-            { slot: "Skill", name: "熔核爆裂", text: "Acts at 200%/250%/300% SPD. Deals 320%/400%/576% ATK Fire DMG to one enemy and 160%/200%/288% to adjacent enemies. Ignores Weakness when reducing Toughness and triggers Fire Break on break." },
-            { slot: "Talent", name: "乘胜追击", text: "Break Effect +100%/150%/250%. Start battle with 1 Charge; each time an enemy's Weakness is broken, gain 1 Charge (max 3). After an allied attack action, if Charge is 3, immediately launch a follow-up attack against all enemies for 200%/250%/360% ATK Fire DMG, apply +10%/15%/20% DMG taken for 2 turns, and consume 3 Charge." }
+            { slot: "Skill", name: "Meltcore Burst", text: "Acts at 200%/250%/300% SPD. Deals 320%/400%/576% ATK Fire DMG to one enemy and 160%/200%/288% to adjacent enemies. Ignores Weakness when reducing Toughness and triggers Fire Break on break." },
+            { slot: "Talent", name: "Pursuit of Victory", text: "Break Effect +100%/150%/250%. Start battle with 1 Charge; each time an enemy's Weakness is broken, gain 1 Charge (max 3). After an allied attack action, if Charge is 3, immediately launch a follow-up attack against all enemies for 200%/250%/360% ATK Fire DMG, apply +10%/15%/20% DMG taken for 2 turns, and consume 3 Charge." }
           ]
         }
       }
@@ -3836,17 +3836,17 @@
         on: {
           empowerment: "King's Heart: Other allied Ultimates grant Saber 5/6/7 Core Resonance and increase her Ultimate's random-target hit count by 1/2/3 (max 4/8/12). Saber's CRIT DMG is increased by 88%/100%/120%. Saber can store up to 120 overflow Energy; after her Ultimate, the overflow is cleared and restored as Energy.",
           abilities: [
-            { slot: "Basic ATK", name: "解放的金色王权", text: "Deals 200%/250%/360% ATK Wind DMG to all enemies. If there are 2 enemies at cast, deals an additional 200%/250%/360% ATK Wind DMG to all enemies; if there is 1 enemy, deals an additional 300%/375%/540%. Removes all Core Resonance and restores 10 Energy per stack." },
-            { slot: "Ultimate", name: "誓约胜利之剑", text: "Costs 360 Energy. Deals 360%/450%/648% ATK Wind DMG to all enemies and 10 extra hits of 140%/175%/252% ATK to random enemies, plus the accumulated bonus hits. Removes all Core Resonance, restores 10 Energy per stack, then clears and restores overflow Energy." },
-            { slot: "Talent", name: "王之心", text: "Other allied Ultimates grant 5/6/7 Core Resonance and +1/2/3 bonus Ultimate hits, capped at 4/8/12. CRIT DMG +88%/100%/120%. Saber can store up to 120 overflow Energy; after using Ultimate, overflow is cleared and restored as Energy. Starting Core Resonance: 1." }
+            { slot: "Basic ATK", name: "Golden Royalty Unleashed", text: "Deals 200%/250%/360% ATK Wind DMG to all enemies. If there are 2 enemies at cast, deals an additional 200%/250%/360% ATK Wind DMG to all enemies; if there is 1 enemy, deals an additional 300%/375%/540%. Removes all Core Resonance and restores 10 Energy per stack." },
+            { slot: "Ultimate", name: "Excalibur", text: "Costs 360 Energy. Deals 360%/450%/648% ATK Wind DMG to all enemies and 10 extra hits of 140%/175%/252% ATK to random enemies, plus the accumulated bonus hits. Removes all Core Resonance, restores 10 Energy per stack, then clears and restores overflow Energy." },
+            { slot: "Talent", name: "King's Heart", text: "Other allied Ultimates grant 5/6/7 Core Resonance and +1/2/3 bonus Ultimate hits, capped at 4/8/12. CRIT DMG +88%/100%/120%. Saber can store up to 120 overflow Energy; after using Ultimate, overflow is cleared and restored as Energy. Starting Core Resonance: 1." }
           ]
         },
         off: {
           empowerment: "King's Heart (Off-Field): Acts automatically at 200%/250%/300% SPD. Other allied Ultimates grant Saber 5/6/7 Core Resonance and increase her Ultimate's random-target hit count by 1 (max 4/6/8). CRIT DMG +88%/100%/120%. Saber can store up to 120 overflow Energy; after her Ultimate, the overflow is cleared and restored as Energy.",
           abilities: [
-            { slot: "Basic ATK", name: "解放的金色王权", text: "Acts at 200%/250%/300% SPD. Deals 200%/250%/360% ATK Wind DMG to all enemies. If there are 2 enemies at cast, deals an additional 200%/250%/360% to all enemies; if there is 1 enemy, deals an additional 300%/375%/540%. Removes all Core Resonance and restores 10 Energy per stack." },
-            { slot: "Ultimate", name: "誓约胜利之剑", text: "Costs 360 Energy. At full Energy, deals 360%/450%/648% ATK Wind DMG to all enemies and 10 extra hits of 140%/175%/252% ATK to random enemies, plus accumulated bonus hits. Removes all Core Resonance for 10 Energy per stack, then clears and restores overflow Energy." },
-            { slot: "Talent", name: "王之心", text: "Other allied Ultimates grant 5/6/7 Core Resonance and +1 bonus Ultimate hit, capped at 4/6/8. CRIT DMG +88%/100%/120%. Up to 120 overflow Energy can be stored and is restored after using Ultimate. Starting Core Resonance: 1." }
+            { slot: "Basic ATK", name: "Golden Royalty Unleashed", text: "Acts at 200%/250%/300% SPD. Deals 200%/250%/360% ATK Wind DMG to all enemies. If there are 2 enemies at cast, deals an additional 200%/250%/360% to all enemies; if there is 1 enemy, deals an additional 300%/375%/540%. Removes all Core Resonance and restores 10 Energy per stack." },
+            { slot: "Ultimate", name: "Excalibur", text: "Costs 360 Energy. At full Energy, deals 360%/450%/648% ATK Wind DMG to all enemies and 10 extra hits of 140%/175%/252% ATK to random enemies, plus accumulated bonus hits. Removes all Core Resonance for 10 Energy per stack, then clears and restores overflow Energy." },
+            { slot: "Talent", name: "King's Heart", text: "Other allied Ultimates grant 5/6/7 Core Resonance and +1 bonus Ultimate hit, capped at 4/6/8. CRIT DMG +88%/100%/120%. Up to 120 overflow Energy can be stored and is restored after using Ultimate. Starting Core Resonance: 1." }
           ]
         }
       }
@@ -3866,9 +3866,9 @@
         off: {
           empowerment: "Study of Weakness: Acts at 200%/250%/300% SPD. The Skill deals 140%/175%/252% ATK Wind DMG to the target plus 4/5/6 extra hits of 140%/175%/252% to random enemies, prioritizing enemies not yet hit by that Skill. Damage is increased by 20% for each attackable enemy present at cast. Every hit applies a random Weakness the target does not yet have for 3 turns. Enemies with at least 5 distinct Weaknesses are in Qualitative Exposure: Anaxa deals +30%/45%/60% to them, and after using Basic or Skill on one she casts an extra free Skill (it cannot retrigger). CRIT DMG +140%/180%/240%; team DMG +25%/30%/40%, with bond members receiving double.",
           abilities: [
-            { slot: "Skill", name: "分形，驱逐虚知", text: "Acts at 200%/250%/300% SPD. Deals 140%/175%/252% ATK Wind DMG to one enemy, then 4/5/6 additional hits of 140%/175%/252% ATK Wind DMG to random enemies, prioritizing enemies not yet hit this Skill. The Skill's damage is increased by 20% for each attackable enemy at cast. Every hit applies a random Weakness the target does not have for 3 turns." },
-            { slot: "Talent", name: "四分明哲，三重至高", text: "When Anaxa hits an enemy, add 1 random Weakness it does not have for 3 turns. While Anaxa is present, enemies with at least 5 distinct Weaknesses are in Qualitative Exposure; Anaxa deals +30%/45%/60% to them. After Anaxa uses Basic or Skill on such an enemy, she casts an extra Skill against it (or a random enemy if it dies first); the extra Skill costs no Skill Points and cannot trigger this effect again." },
-            { slot: "Talent", name: "启智讲堂", text: "Anaxa's CRIT DMG +140%/180%/240%. The squad deals +25%/30%/40% DMG; bond members receive double the increase." }
+            { slot: "Skill", name: "Fractal, Expel False Knowledge", text: "Acts at 200%/250%/300% SPD. Deals 140%/175%/252% ATK Wind DMG to one enemy, then 4/5/6 additional hits of 140%/175%/252% ATK Wind DMG to random enemies, prioritizing enemies not yet hit this Skill. The Skill's damage is increased by 20% for each attackable enemy at cast. Every hit applies a random Weakness the target does not have for 3 turns." },
+            { slot: "Talent", name: "Fourfold Wisdom, Triple Supremacy", text: "When Anaxa hits an enemy, add 1 random Weakness it does not have for 3 turns. While Anaxa is present, enemies with at least 5 distinct Weaknesses are in Qualitative Exposure; Anaxa deals +30%/45%/60% to them. After Anaxa uses Basic or Skill on such an enemy, she casts an extra Skill against it (or a random enemy if it dies first); the extra Skill costs no Skill Points and cannot trigger this effect again." },
+            { slot: "Talent", name: "Lecture of Enlightenment", text: "Anaxa's CRIT DMG +140%/180%/240%. The squad deals +25%/30%/40% DMG; bond members receive double the increase." }
           ]
         }
       }
@@ -3891,7 +3891,7 @@
             { slot: "Basic ATK", name: "Mind is Might", text: "Deals 100% ATK Imaginary DMG to one enemy." },
             { slot: "Skill", name: "Intellectual Midwifery", text: "Deals 150% ATK Imaginary DMG to one enemy and applies +25%/35%/50% DMG taken for 2 turns. Has a 60%/120%/180% fixed chance to launch one follow-up attack for 420%/525%/756% ATK Imaginary DMG; each debuff on the target adds +40% chance, capped at 180%/240%/300%. Each full 100% of final chance launches one follow-up; below 100% it rolls once." },
             { slot: "Ultimate", name: "Syllogistic Paradox", text: "Costs 140 Energy. Deals 240% ATK Imaginary DMG to one enemy and marks it with Wiseman's Folly. While marked, other allies attacking it trigger Dr. Ratio's follow-up, up to 2 times; a new Ultimate resets the mark." },
-            { slot: "Talent", name: "我思故我在", text: "Follow-up attacks deal 420%/525%/756% ATK Imaginary DMG and target a random enemy if the intended target is already defeated. Each follow-up restores 5 Energy. Wiseman's Folly is a non-debuff mark and is not counted as a negative effect." }
+            { slot: "Talent", name: "I Think, Therefore I Am", text: "Follow-up attacks deal 420%/525%/756% ATK Imaginary DMG and target a random enemy if the intended target is already defeated. Each follow-up restores 5 Energy. Wiseman's Folly is a non-debuff mark and is not counted as a negative effect." }
           ]
         }
       }
@@ -3915,19 +3915,19 @@
           empowerment: "Grace of the Earth: The Skill grants the chosen front-line ally and their summons +30% DMG (+50% more if the ally has a summon) for 2 turns, +20% CRIT Rate for 3 turns, dispels 1 debuff, gives Sunday 30 Energy, gives 1 Skill Point if the target is Blessed, and makes the ally and their summons act immediately unless the ally is Harmony. The Ultimate restores 20% of the target's Max Energy, grants the target and summons Blessed (CRIT DMG +25.5%/34%/42.5% of Sunday's CRIT DMG + 11%/15%/19%), restores 10% Max Energy to other front-line allies, and also Blesses off-field slot 1. While Blessed exists, off-field allies deal +20%/40%/80% DMG (bond members double).",
           abilities: [
             { slot: "Basic ATK", name: "Light of the Fount", text: "Deals 100% ATK Imaginary DMG to one enemy." },
-            { slot: "Skill", name: "纸与仪典的恩赐", text: "Auto-targets a front-line ally. The ally and their summons gain +30% DMG (+50% more if the ally has a summon) for 2 turns, the ally gains +20% CRIT Rate for 3 turns and loses 1 debuff, and Sunday gains 30 Energy. If the target is not Harmony, the ally and their summons immediately act. If the target is Blessed, restore 1 Skill Point." },
-            { slot: "Ultimate", name: "轻与伤痕的赞颂", text: "Costs 130 Energy. Restores 20% of the target's Max Energy and makes the target and their summons Blessed (+25.5%/34%/42.5% of Sunday's CRIT DMG + 11%/15%/19% CRIT DMG). Other front-line allies restore 10% Max Energy. Off-field slot 1 also becomes Blessed and restores energy. While Blessed exists, off-field allies deal +20%/40%/80% DMG, bond members double." },
-            { slot: "Talent", name: "光与我等同在", text: "After Sunday uses his Ultimate, off-field slot 1 also becomes Blessed and restores energy. While any Blessed exists, off-field allies deal +20%/40%/80% DMG; bond members receive double." },
-            { slot: "Talent", name: "倾诉之肉身", text: "Using the Skill grants the target +20% CRIT Rate for 3 turns and dispels 1 debuff. The Ultimate's energy restore has a minimum of 40 when Sunday is off-field." }
+            { slot: "Skill", name: "Benison of Paper and Rites", text: "Auto-targets a front-line ally. The ally and their summons gain +30% DMG (+50% more if the ally has a summon) for 2 turns, the ally gains +20% CRIT Rate for 3 turns and loses 1 debuff, and Sunday gains 30 Energy. If the target is not Harmony, the ally and their summons immediately act. If the target is Blessed, restore 1 Skill Point." },
+            { slot: "Ultimate", name: "Hymn of Light and Wounds", text: "Costs 130 Energy. Restores 20% of the target's Max Energy and makes the target and their summons Blessed (+25.5%/34%/42.5% of Sunday's CRIT DMG + 11%/15%/19% CRIT DMG). Other front-line allies restore 10% Max Energy. Off-field slot 1 also becomes Blessed and restores energy. While Blessed exists, off-field allies deal +20%/40%/80% DMG, bond members double." },
+            { slot: "Talent", name: "Light With Us", text: "After Sunday uses his Ultimate, off-field slot 1 also becomes Blessed and restores energy. While any Blessed exists, off-field allies deal +20%/40%/80% DMG; bond members receive double." },
+            { slot: "Talent", name: "Flesh That Speaks", text: "Using the Skill grants the target +20% CRIT Rate for 3 turns and dispels 1 debuff. The Ultimate's energy restore has a minimum of 40 when Sunday is off-field." }
           ]
         },
         off: {
           empowerment: "Grace of the Earth (Off-Field): Acts at 100%/125%/150% SPD. The Skill auto-targets a front-line ally, grants the ally and summons +30% DMG (+50% more if the ally has a summon) for 2 turns, gives the ally +20% CRIT Rate for 3 turns and dispels 1 debuff, restores 30 Energy to Sunday, grants 1 Skill Point if the target is Blessed, and makes the non-Harmony ally and summons act immediately. The Ultimate restores 20% Max Energy (minimum 40) to the target, 10% to other front-line allies, and to off-field slot 1, and Blesses the target/summons and off-field slot 1. Blessed grants CRIT DMG equal to 30%/40%/50% of Sunday's CRIT DMG + 12%/16%/20%. While Blessed exists, off-field allies deal +30%/45%/60% DMG (bond members double).",
           abilities: [
-            { slot: "Skill", name: "纸与仪典的恩赐", text: "Acts at 100%/125%/150% SPD and auto-targets a front-line ally. Grants the ally and summons +30% DMG (+50% more if the ally has a summon) for 2 turns, +20% CRIT Rate for 3 turns and dispels 1 debuff from the ally, restores 30 Energy to Sunday, and restores 1 Skill Point if the target is Blessed. A non-Harmony ally and their summons immediately act." },
-            { slot: "Ultimate", name: "轻与伤痕的赞颂", text: "Costs 130 Energy. Restores 20% Max Energy (minimum 40) to the target, 10% Max Energy to other front-line allies, and to off-field slot 1. Makes the target, their summons, and off-field slot 1 Blessed with CRIT DMG +30%/40%/50% of Sunday's CRIT DMG + 12%/16%/20%. While Blessed exists, off-field allies deal +30%/45%/60% DMG, bond members double." },
-            { slot: "Talent", name: "光与我等同在", text: "After the Ultimate, off-field slot 1 becomes Blessed and restores energy. While any Blessed exists, off-field allies deal +30%/45%/60% DMG; bond members double." },
-            { slot: "Talent", name: "倾诉之肉身", text: "The Skill grants +20% CRIT Rate for 3 turns and dispels 1 debuff. The Ultimate's energy restore has a minimum of 40." }
+            { slot: "Skill", name: "Benison of Paper and Rites", text: "Acts at 100%/125%/150% SPD and auto-targets a front-line ally. Grants the ally and summons +30% DMG (+50% more if the ally has a summon) for 2 turns, +20% CRIT Rate for 3 turns and dispels 1 debuff from the ally, restores 30 Energy to Sunday, and restores 1 Skill Point if the target is Blessed. A non-Harmony ally and their summons immediately act." },
+            { slot: "Ultimate", name: "Hymn of Light and Wounds", text: "Costs 130 Energy. Restores 20% Max Energy (minimum 40) to the target, 10% Max Energy to other front-line allies, and to off-field slot 1. Makes the target, their summons, and off-field slot 1 Blessed with CRIT DMG +30%/40%/50% of Sunday's CRIT DMG + 12%/16%/20%. While Blessed exists, off-field allies deal +30%/45%/60% DMG, bond members double." },
+            { slot: "Talent", name: "Light With Us", text: "After the Ultimate, off-field slot 1 becomes Blessed and restores energy. While any Blessed exists, off-field allies deal +30%/45%/60% DMG; bond members double." },
+            { slot: "Talent", name: "Flesh That Speaks", text: "The Skill grants +20% CRIT Rate for 3 turns and dispels 1 debuff. The Ultimate's energy restore has a minimum of 40." }
           ]
         }
       }
@@ -3942,15 +3942,15 @@
       bonds: ["Galaxy Ranger", "Debuff"],
       stats: { hp: 1200, atk: 750, def: 450, spd: 105 },
       combat: acheronKit(),
-      note: "On-field only. The zero-sum page is marked 施工中 and lists the 飞雷紫 talent plus a note about The Abyss trace; Basic 100%, Skill 160%/100%, Ultimate 372%/300%, Slashed Dream (0-9), Crimson Knot and 9-stack Ultimate requirement are HSR base. Debuff-based Slashed Dream and 飞雷紫 are throttled to once per action and once per target per action respectively. The Ultimate removes 飞雷紫 and Crimson Knot and adds each target's 飞雷紫 stack bonus to that target's hit multiplier; the HSR multi-hit Rainblade/Stygian sequence is simplified to one hit per enemy. The Abyss trace counts off-field Nihility allies and is applied as a separate 115%/160% damage multiplier.",
+      note: "On-field only. The zero-sum page is marked under construction and lists the Violet Lightning talent plus a note about The Abyss trace; Basic 100%, Skill 160%/100%, Ultimate 372%/300%, Slashed Dream (0-9), Crimson Knot and 9-stack Ultimate requirement are HSR base. Debuff-based Slashed Dream and Violet Lightning are throttled to once per action and once per target per action respectively. The Ultimate removes Violet Lightning and Crimson Knot and adds each target's Violet Lightning stack bonus to that target's hit multiplier; the HSR multi-hit Rainblade/Stygian sequence is simplified to one hit per enemy. The Abyss trace counts off-field Nihility allies and is applied as a separate 115%/160% damage multiplier.",
       slots: {
         on: {
-          empowerment: "Violet Skybreaker: Enemies entering a debuff state gain 1 飞雷紫 (max 9); Acheron gains 1 Slashed Dream (max 9, once per action). When enemies enter a debuff, each target can gain one 飞雷紫 per action. At 9 Slashed Dream she can cast her Ultimate, dealing 372% ATK to the main target and 300% to other enemies, plus 30%/45%/75% ATK per 飞雷紫 stack on each target, then removing all 飞雷紫 and Crimson Knot. 飞雷紫 cannot be applied during the Ultimate. If 1/2 other Nihility characters are present (including off-field), Acheron's Basic/Skill/Ultimate damage is multiplied by 115%/160%.",
+          empowerment: "Violet Skybreaker: Enemies entering a debuff state gain 1 Violet Lightning (max 9); Acheron gains 1 Slashed Dream (max 9, once per action). When enemies enter a debuff, each target can gain one Violet Lightning per action. At 9 Slashed Dream she can cast her Ultimate, dealing 372% ATK to the main target and 300% to other enemies, plus 30%/45%/75% ATK per Violet Lightning stack on each target, then removing all Violet Lightning and Crimson Knot. Violet Lightning cannot be applied during the Ultimate. If 1/2 other Nihility characters are present (including off-field), Acheron's Basic/Skill/Ultimate damage is multiplied by 115%/160%.",
           abilities: [
             { slot: "Basic ATK", name: "Trilateral Wiltcross", text: "Deals 100% ATK Lightning DMG to one enemy and gains 1 Slashed Dream." },
-            { slot: "Skill", name: "Octobolt Flash", text: "Deals 160% ATK Lightning DMG to one enemy and 100% to adjacent enemies, gains 1 Slashed Dream, and applies 1 Crimson Knot stack (a debuff) to the main target. Enemies entering a debuff state gain 飞雷紫; Acheron gains Slashed Dream from such debuffs once per action." },
-            { slot: "Ultimate", name: "Slashed Dream Cries in Red", text: "Requires 9 Slashed Dream. Deals 372% ATK Lightning DMG to the selected target and 300% to other enemies, plus 30%/45%/75% ATK per 飞雷紫 stack on each target. Removes all 飞雷紫 and Crimson Knot from enemies. 飞雷紫 cannot be applied during the Ultimate." },
-            { slot: "Talent", name: "紫电断空", text: "When an enemy enters a debuff state, it gains 1 飞雷紫 (max 9) and Acheron gains 1 Slashed Dream (once per action). 飞雷紫 is a marker, not a debuff. During the Ultimate, no 飞雷紫 can be applied." },
+            { slot: "Skill", name: "Octobolt Flash", text: "Deals 160% ATK Lightning DMG to one enemy and 100% to adjacent enemies, gains 1 Slashed Dream, and applies 1 Crimson Knot stack (a debuff) to the main target. Enemies entering a debuff state gain Violet Lightning; Acheron gains Slashed Dream from such debuffs once per action." },
+            { slot: "Ultimate", name: "Slashed Dream Cries in Red", text: "Requires 9 Slashed Dream. Deals 372% ATK Lightning DMG to the selected target and 300% to other enemies, plus 30%/45%/75% ATK per Violet Lightning stack on each target. Removes all Violet Lightning and Crimson Knot from enemies. Violet Lightning cannot be applied during the Ultimate." },
+            { slot: "Talent", name: "Violet Lightning Breaks the Sky", text: "When an enemy enters a debuff state, it gains 1 Violet Lightning (max 9) and Acheron gains 1 Slashed Dream (once per action). Violet Lightning is a marker, not a debuff. During the Ultimate, no Violet Lightning can be applied." },
             { slot: "Talent", name: "The Abyss", text: "For each other Nihility character in the squad (including off-field), Acheron's Basic, Skill and Ultimate damage is multiplied by 115% with 1 such ally, up to 160% with 2 or more." }
           ]
         }
@@ -3966,13 +3966,13 @@
       bonds: ["Express Cohort"],
       stats: { hp: 1300, atk: 700, def: 450, spd: 105 },
       combat: himekoNovaKit(),
-      note: "On-field only. The zero-sum page is 施工中 and lists only Skill and Talent: there is no Basic, Ultimate, Starblazer, or Assist Skill system in the available data. This is a flagged partial template: the Navigator's Banner buff is implemented, but the Skill's assist-use restoration, the per-turn assist-use restoration, and the Talent's off-field Assist Skill use are not. The independent 领航员 bond is absent from the dataset, so only Express Cohort is listed. SP cost is set to 0 because no Basic exists in this template, and the energy bar is hidden because there is no Ultimate.",
+      note: "On-field only. The zero-sum page is under construction and lists only Skill and Talent: there is no Basic, Ultimate, Starblazer, or Assist Skill system in the available data. This is a flagged partial template: the Navigator's Banner buff is implemented, but the Skill's assist-use restoration, the per-turn assist-use restoration, and the Talent's off-field Assist Skill use are not. The independent Navigator bond is absent from the dataset, so only Express Cohort is listed. SP cost is set to 0 because no Basic exists in this template, and the energy bar is hidden because there is no Ultimate.",
       slots: {
         on: {
           empowerment: "Navigator's Banner: Using the Skill restores all Assist Skill uses and grants Navigator's Banner for 3 turns. While it is active, the squad deals +100%/150%/200% DMG and Himeko • Nova deals an additional +100%/150%/200% DMG. Each turn, restore 1 Assist Skill use. Assist Skill uses and the off-field Assist Skill system are not implemented in this remake.",
           abilities: [
-            { slot: "Skill", name: "升起领航的烽火", text: "Restores all Assist Skill uses (not modelled), then grants Navigator's Banner for 3 turns: squad DMG +100%/150%/200% and Himeko • Nova an additional +100%/150%/200% DMG. Each turn restores 1 Assist Skill use (not modelled)." },
-            { slot: "Talent", name: "银轨同行", text: "Off-field Express Cohort characters can also use Assist Skills while acting. This Assist Skill system is not implemented in the current remake." }
+            { slot: "Skill", name: "Raise the Navigator's Beacon", text: "Restores all Assist Skill uses (not modelled), then grants Navigator's Banner for 3 turns: squad DMG +100%/150%/200% and Himeko • Nova an additional +100%/150%/200% DMG. Each turn restores 1 Assist Skill use (not modelled)." },
+            { slot: "Talent", name: "Silver Rail Companions", text: "Off-field Express Cohort characters can also use Assist Skills while acting. This Assist Skill system is not implemented in the current remake." }
           ]
         }
       }
@@ -3987,22 +3987,22 @@
       bonds: ["Night Demigod", "Skill Points"],
       stats: { hp: 1200, atk: 650, def: 450, spd: 105 },
       combat: { on: cerydraKit("on"), off: cerydraKit("off") },
-      note: "Both positions. The zero-sum page lists only Skill and Talents; Basic/Ultimate are HSR base and are not implemented, so this is a skill-only template. The Skill auto-targets the current Merit/Nobility holder, otherwise a front-line ally (pickSundayAlly). Merit is unique to the latest target; changing target clears Merit/Nobility and resets Charge to 0. Charge upgrades to Nobility at 6, including from a holder's Basic/Skill. 奇袭 copies the holder's enemy-targeted Skill, or a Skill Points bond original member's enemy-targeted Basic, once; it is free, does not re-trigger, and Cerydra's extra damage is suppressed during the copy. After 奇袭 it consumes 6 Charge and reverts Nobility to Merit. HSR's 奇袭 effect is inferred from the base kit plus the zero-sum Basic-trigger clause; the 入画-only extensions are not used. RES PEN is approximated as +DMG%, Skill CRIT DMG as general CRIT DMG, and control-debuff cleanse on Nobility is omitted. The front group omits 荣光属于凯撒; its Merit/Charge/extra-damage effects are applied in both positions for consistency. On-field SP cost is 1, off-field 0; on-field turn start restores 1/1/2 SP, off-field after-action restores 1/2/4 SP. Off-field CRIT Rate +100% and CRIT DMG +360%/400%/440% are applied; the front template does not receive them. Off-field CRIT stats and SP restore may make her stronger off-field than the raw front section.",
+      note: "Both positions. The zero-sum page lists only Skill and Talents; Basic/Ultimate are HSR base and are not implemented, so this is a skill-only template. The Skill auto-targets the current Merit/Nobility holder, otherwise a front-line ally (pickSundayAlly). Merit is unique to the latest target; changing target clears Merit/Nobility and resets Charge to 0. Charge upgrades to Nobility at 6, including from a holder's Basic/Skill. Assault copies the holder's enemy-targeted Skill, or a Skill Points bond original member's enemy-targeted Basic, once; it is free, does not re-trigger, and Cerydra's extra damage is suppressed during the copy. After Assault it consumes 6 Charge and reverts Nobility to Merit. HSR's Assault effect is inferred from the base kit plus the zero-sum Basic-trigger clause; the Voyage Into the Canvas-only extensions are not used. RES PEN is approximated as +DMG%, Skill CRIT DMG as general CRIT DMG, and control-debuff cleanse on Nobility is omitted. The front group omits Glory to Caesar; its Merit/Charge/extra-damage effects are applied in both positions for consistency. On-field SP cost is 1, off-field 0; on-field turn start restores 1/1/2 SP, off-field after-action restores 1/2/4 SP. Off-field CRIT Rate +100% and CRIT DMG +360%/400%/440% are applied; the front template does not receive them. Off-field CRIT stats and SP restore may make her stronger off-field than the raw front section.",
       slots: {
         on: {
-          empowerment: "Levée en Masse: The Skill grants Merit to a front-line ally. Merit gives ATK +18%/24%/30% of Cerydra's ATK. If the target already has Merit, the Skill grants an extra 1/2/3 Charge; Charge reaches 6 -> Nobility (Skill CRIT DMG +63%/84%/105%, All-Type RES PEN +9.5%, counts as Merit). A Nobility holder's enemy-targeted Skill triggers 奇袭, which copies that Skill and then consumes 6 Charge and reverts Nobility to Merit. A Skill Points bond original member with Nobility can trigger the same on an enemy-targeted Basic. At Cerydra's turn start, restore 1/1/2 SP. Changing the Merit target clears Merit/Nobility and resets Charge to 0.",
+          empowerment: "Levée en Masse: The Skill grants Merit to a front-line ally. Merit gives ATK +18%/24%/30% of Cerydra's ATK. If the target already has Merit, the Skill grants an extra 1/2/3 Charge; Charge reaches 6 -> Nobility (Skill CRIT DMG +63%/84%/105%, All-Type RES PEN +9.5%, counts as Merit). A Nobility holder's enemy-targeted Skill triggers Assault, which copies that Skill and then consumes 6 Charge and reverts Nobility to Merit. A Skill Points bond original member with Nobility can trigger the same on an enemy-targeted Basic. At Cerydra's turn start, restore 1/1/2 SP. Changing the Merit target clears Merit/Nobility and resets Charge to 0.",
           abilities: [
-            { slot: "Skill", name: "升变，士皆可帅", text: "Auto-targets a front-line ally. Grants Merit (ATK +18%/24%/30% of Cerydra's ATK) and 1 Charge; if the target already had Merit, gain an extra 1/2/3 Charge. At 6 Charge, upgrade Merit to Nobility: Skill CRIT DMG +63%/84%/105% and All-Type RES PEN +9.5%, while still counting as Merit. On-field SP cost 1; off-field 0." },
-            { slot: "Talent", name: "荣光属于凯撒", text: "Merit holders gain ATK +18%/24%/30% of Cerydra's ATK. When a Merit holder uses Basic or Skill, Cerydra gains 1 Charge; when a Merit holder attacks, Cerydra deals 120%/180%/360% ATK Wind additional damage. Only the latest Merit target is valid; changing target resets Charge to 0. During 奇袭 Cerydra cannot gain Charge." },
-            { slot: "Talent", name: "君主威严", text: "On-field: at Cerydra's turn start, restore 1/1/2 SP. If a [Skill Points] bond original member has Nobility, their enemy-targeted Basic also triggers 奇袭. Off-field: CRIT Rate +100%, CRIT DMG +360%/400%/440%; after Cerydra acts, restore 1/2/4 SP. 奇袭 copies the triggering enemy-targeted Skill (or the Basic for a Skill Points original member), then consumes 6 Charge and reverts Nobility to Merit." }
+            { slot: "Skill", name: "Promotion: Every Soldier May Lead", text: "Auto-targets a front-line ally. Grants Merit (ATK +18%/24%/30% of Cerydra's ATK) and 1 Charge; if the target already had Merit, gain an extra 1/2/3 Charge. At 6 Charge, upgrade Merit to Nobility: Skill CRIT DMG +63%/84%/105% and All-Type RES PEN +9.5%, while still counting as Merit. On-field SP cost 1; off-field 0." },
+            { slot: "Talent", name: "Glory to Caesar", text: "Merit holders gain ATK +18%/24%/30% of Cerydra's ATK. When a Merit holder uses Basic or Skill, Cerydra gains 1 Charge; when a Merit holder attacks, Cerydra deals 120%/180%/360% ATK Wind additional damage. Only the latest Merit target is valid; changing target resets Charge to 0. During Assault Cerydra cannot gain Charge." },
+            { slot: "Talent", name: "Majesty of the Sovereign", text: "On-field: at Cerydra's turn start, restore 1/1/2 SP. If a [Skill Points] bond original member has Nobility, their enemy-targeted Basic also triggers Assault. Off-field: CRIT Rate +100%, CRIT DMG +360%/400%/440%; after Cerydra acts, restore 1/2/4 SP. Assault copies the triggering enemy-targeted Skill (or the Basic for a Skill Points original member), then consumes 6 Charge and reverts Nobility to Merit." }
           ]
         },
         off: {
-          empowerment: "Levée en Masse: Off-field Cerydra acts at 200%/250%/300% Speed, grants Merit to the current front-line ally, and generates SP. Merit gives ATK +18%/24%/30% of Cerydra's ATK; Charge reaches 6 -> Nobility (Skill CRIT DMG +72%/96%/120%, All-Type RES PEN +10.0%). A Nobility holder's enemy-targeted Skill triggers 奇袭; a Skill Points bond original member with Nobility triggers it on an enemy-targeted Basic. 奇袭 copies that action, consumes 6 Charge and reverts Nobility to Merit. Changing the Merit target clears Merit/Nobility and resets Charge. Off-field Cerydra has CRIT Rate +100% and CRIT DMG +360%/400%/440%, and restores 1/2/4 SP after acting.",
+          empowerment: "Levée en Masse: Off-field Cerydra acts at 200%/250%/300% Speed, grants Merit to the current front-line ally, and generates SP. Merit gives ATK +18%/24%/30% of Cerydra's ATK; Charge reaches 6 -> Nobility (Skill CRIT DMG +72%/96%/120%, All-Type RES PEN +10.0%). A Nobility holder's enemy-targeted Skill triggers Assault; a Skill Points bond original member with Nobility triggers it on an enemy-targeted Basic. Assault copies that action, consumes 6 Charge and reverts Nobility to Merit. Changing the Merit target clears Merit/Nobility and resets Charge. Off-field Cerydra has CRIT Rate +100% and CRIT DMG +360%/400%/440%, and restores 1/2/4 SP after acting.",
           abilities: [
-            { slot: "Skill", name: "升变，士皆可帅", text: "Auto-targets a front-line ally. Grants Merit (ATK +18%/24%/30% of Cerydra's ATK) and 1 Charge; if the target already had Merit, gain an extra 1/2/3 Charge. At 6 Charge, upgrade Merit to Nobility: Skill CRIT DMG +72%/96%/120% and All-Type RES PEN +10.0%, while still counting as Merit. Off-field SP cost 0." },
-            { slot: "Talent", name: "荣光属于凯撒", text: "Merit holders gain ATK +18%/24%/30% of Cerydra's ATK. When a Merit holder uses Basic or Skill, Cerydra gains 1 Charge; when a Merit holder attacks, Cerydra deals 120%/180%/360% ATK Wind additional damage. During 奇袭 Cerydra cannot gain Charge." },
-            { slot: "Talent", name: "君主威严", text: "Off-field: CRIT Rate +100%, CRIT DMG +360%/400%/440%; after Cerydra acts, restore 1/2/4 SP. A [Skill Points] bond original member holding Nobility may trigger 奇袭 with an enemy-targeted Basic. 奇袭 copies the triggering action, consumes 6 Charge and reverts Nobility to Merit." }
+            { slot: "Skill", name: "Promotion: Every Soldier May Lead", text: "Auto-targets a front-line ally. Grants Merit (ATK +18%/24%/30% of Cerydra's ATK) and 1 Charge; if the target already had Merit, gain an extra 1/2/3 Charge. At 6 Charge, upgrade Merit to Nobility: Skill CRIT DMG +72%/96%/120% and All-Type RES PEN +10.0%, while still counting as Merit. Off-field SP cost 0." },
+            { slot: "Talent", name: "Glory to Caesar", text: "Merit holders gain ATK +18%/24%/30% of Cerydra's ATK. When a Merit holder uses Basic or Skill, Cerydra gains 1 Charge; when a Merit holder attacks, Cerydra deals 120%/180%/360% ATK Wind additional damage. During Assault Cerydra cannot gain Charge." },
+            { slot: "Talent", name: "Majesty of the Sovereign", text: "Off-field: CRIT Rate +100%, CRIT DMG +360%/400%/440%; after Cerydra acts, restore 1/2/4 SP. A [Skill Points] bond original member holding Nobility may trigger Assault with an enemy-targeted Basic. Assault copies the triggering action, consumes 6 Charge and reverts Nobility to Merit." }
           ]
         }
       }
@@ -4017,13 +4017,13 @@
       bonds: ["Xianzhou", "Break"],
       stats: { hp: 1300, atk: 650, def: 450, spd: 105 },
       combat: fugueKit(),
-      note: "Off-field passive. The zero-sum page lists only the Ultimate and Talent; energy 65/130 and the 20 Toughness ultimate value are taken from HSR base because the zero-sum page does not show them. 云火昭 is a second toughness bar at 50% of max Toughness: it is untouched until the base bar breaks, can then be reduced, and its depletion deals Break DMG again and emits a secondary afterBreak. The team ignores weakness at 50% of normal Toughness reduction; Fugue's own Ultimate is exempt and uses full Toughness damage. The zero-sum team superbreak is 100%/160%/240%, but the engine's superbreak model is Max-HP based, so this template implements it as 5% Max HP × (attack Toughness after the 50% rule / 30) × the 100/160/240% star scale. Energy is accumulated globally across enemy Toughness reductions, 5 Energy per 10, rather than per target. [Break] bond effects are not modelled. 云火昭 is an extra toughness bar, not a status.",
+      note: "Off-field passive. The zero-sum page lists only the Ultimate and Talent; energy 65/130 and the 20 Toughness ultimate value are taken from HSR base because the zero-sum page does not show them. Cloudfire is a second toughness bar at 50% of max Toughness: it is untouched until the base bar breaks, can then be reduced, and its depletion deals Break DMG again and emits a secondary afterBreak. The team ignores weakness at 50% of normal Toughness reduction; Fugue's own Ultimate is exempt and uses full Toughness damage. The zero-sum team superbreak is 100%/160%/240%, but the engine's superbreak model is Max-HP based, so this template implements it as 5% Max HP × (attack Toughness after the 50% rule / 30) × the 100/160/240% star scale. Energy is accumulated globally across enemy Toughness reductions, 5 Energy per 10, rather than per target. [Break] bond effects are not modelled. Cloudfire is an extra toughness bar, not a status.",
       slots: {
         off: {
-          empowerment: "Searing Embers: While Fugue is present, every enemy gains 云火昭 equal to 50% of its max Toughness. The squad ignores Weakness to reduce Toughness at 50% of the normal value; Fugue's own Ultimate is exempt. After the base Toughness breaks, 云火昭 can be reduced; when it reaches 0 the target takes Weakness Break DMG again. Attacks on a Weakness-Broken enemy convert the attack's Toughness reduction into superbreak damage at 100%/160%/240%; in this remake that is approximated as 5% Max HP × (adjusted Toughness / 30) × scale. Fugue restores 5 Energy for every 10 cumulative enemy Toughness reduction and auto-casts her Ultimate at full Energy. The Ultimate deals 200%/300%/400% ATK Fire to all enemies, reduces Toughness while ignoring Weakness, and applies +35%/45%/60% DMG Taken for 2 turns.",
+          empowerment: "Searing Embers: While Fugue is present, every enemy gains Cloudfire equal to 50% of its max Toughness. The squad ignores Weakness to reduce Toughness at 50% of the normal value; Fugue's own Ultimate is exempt. After the base Toughness breaks, Cloudfire can be reduced; when it reaches 0 the target takes Weakness Break DMG again. Attacks on a Weakness-Broken enemy convert the attack's Toughness reduction into superbreak damage at 100%/160%/240%; in this remake that is approximated as 5% Max HP × (adjusted Toughness / 30) × scale. Fugue restores 5 Energy for every 10 cumulative enemy Toughness reduction and auto-casts her Ultimate at full Energy. The Ultimate deals 200%/300%/400% ATK Fire to all enemies, reduces Toughness while ignoring Weakness, and applies +35%/45%/60% DMG Taken for 2 turns.",
           abilities: [
-            { slot: "Ultimate", name: "阳极照世，离火满缀", text: "At full Energy (130), deals 200%/300%/400% ATK Fire DMG to all enemies, reduces their Toughness while ignoring Weakness, and triggers Fire Weakness Break. All enemies take +35%/45%/60% DMG for 2 turns. Whenever enemy Toughness is reduced by 10 cumulative points, restore 5 Energy." },
-            { slot: "Talent", name: "善盈后福，德气流布", text: "This zero-sum version gives enemies 云火昭 equal to 50% of max Toughness. It can be reduced only after the base Toughness bar breaks; when 云火昭 reaches 0, the enemy takes Weakness Break DMG again. The squad's attacks reduce Toughness while ignoring Weakness at 50% of the normal value. Attacks on a Weakness-Broken enemy convert the attack's Toughness reduction into 100%/160%/240% superbreak damage." }
+            { slot: "Ultimate", name: "Yang Flame Illuminates the World, Li Fire Fills All", text: "At full Energy (130), deals 200%/300%/400% ATK Fire DMG to all enemies, reduces their Toughness while ignoring Weakness, and triggers Fire Weakness Break. All enemies take +35%/45%/60% DMG for 2 turns. Whenever enemy Toughness is reduced by 10 cumulative points, restore 5 Energy." },
+            { slot: "Talent", name: "Blessings Abound, Virtue Spreads", text: "This zero-sum version gives enemies Cloudfire equal to 50% of max Toughness. It can be reduced only after the base Toughness bar breaks; when Cloudfire reaches 0, the enemy takes Weakness Break DMG again. The squad's attacks reduce Toughness while ignoring Weakness at 50% of the normal value. Attacks on a Weakness-Broken enemy convert the attack's Toughness reduction into 100%/160%/240% superbreak damage." }
           ]
         }
       }
@@ -4045,8 +4045,8 @@
           abilities: [
             { slot: "Basic ATK", name: "System Warning", text: "Placeholder HSR-base Basic: deals 100% ATK Imaginary DMG to one enemy and gains 10 shared Punchline." },
             { slot: "Skill", name: "Keyboard Attack", text: "Placeholder HSR-base Skill: deals 160% ATK Imaginary DMG to all enemies, costs 1 SP and gains 5 shared Punchline." },
-            { slot: "Talent", name: "隐藏关卡", text: "Hidden Score max tier is increased by 1. On entering battle, gain 20/40/60 Hidden Score by star. At 180+ Hidden Score during transformation, Silver Wolf LV.999 gains +40% DMG. This remake applies the +40% whenever Hidden Score is 180+ because transformation is not implemented." },
-            { slot: "Talent", name: "骇客笑语", text: "While casting an Elation Skill, gain 100% of Aha's front/back strength increase, DMG, Lucky Strike Rate, Lucky Strike DMG, Break Efficiency and Break Effect. While casting a Basic ATK, gain 60%/70%/80% of those values. The Aha stat-copy system is not implemented in this remake." }
+            { slot: "Talent", name: "Hidden Stage", text: "Hidden Score max tier is increased by 1. On entering battle, gain 20/40/60 Hidden Score by star. At 180+ Hidden Score during transformation, Silver Wolf LV.999 gains +40% DMG. This remake applies the +40% whenever Hidden Score is 180+ because transformation is not implemented." },
+            { slot: "Talent", name: "Hacker's Laughter", text: "While casting an Elation Skill, gain 100% of Aha's front/back strength increase, DMG, Lucky Strike Rate, Lucky Strike DMG, Break Efficiency and Break Effect. While casting a Basic ATK, gain 60%/70%/80% of those values. The Aha stat-copy system is not implemented in this remake." }
           ]
         }
       }
@@ -4061,15 +4061,15 @@
       bonds: ["Deliverer / Savior"],
       stats: { hp: 1300, atk: 800, def: 450, spd: 105 },
       combat: phainonKit(),
-      note: "On-field template. The zero-sum page is 施工中 and lists only the Talent: battle start with 4 Coreflame, during transformation Khaslana's extra-turn speed scales with the character's speed increase, and each other front-line ally's star raises Phainon's front-line strength by 40%/80%/120%. Basic 50% single, Skill 150% main/60% adjacent, Coreflame max 12, Skill +2 Coreflame, the 12-Coreflame Ultimate transformation, 8 extra turns and +3 Coreflame after transformation are HSR base. The transformation does not remove other allies, does not grant all-enemy Physical Weakness, does not implement the final hit, and its 8 extra turns use normal speed rather than 60% base speed / the zero-sum speed scaling. The normal turn and 7 extra turns follow the Ultimate, yielding 8 actions. Front-line strength, the star-scaling Talent sentence and the independent Deliverer/Savior bond effect are not modelled; the bond is listed.",
+      note: "On-field template. The zero-sum page is under construction and lists only the Talent: battle start with 4 Coreflame, during transformation Khaslana's extra-turn speed scales with the character's speed increase, and each other front-line ally's star raises Phainon's front-line strength by 40%/80%/120%. Basic 50% single, Skill 150% main/60% adjacent, Coreflame max 12, Skill +2 Coreflame, the 12-Coreflame Ultimate transformation, 8 extra turns and +3 Coreflame after transformation are HSR base. The transformation does not remove other allies, does not grant all-enemy Physical Weakness, does not implement the final hit, and its 8 extra turns use normal speed rather than 60% base speed / the zero-sum speed scaling. The normal turn and 7 extra turns follow the Ultimate, yielding 8 actions. Front-line strength, the star-scaling Talent sentence and the independent Deliverer/Savior bond effect are not modelled; the bond is listed.",
       slots: {
         on: {
           empowerment: "Coreflame: Start with 4 Coreflame. Each Skill grants +2 Coreflame (not while transformed), up to 12. At 12 Coreflame, the Ultimate transforms Phainon into Khaslana, granting 8 extra turns; when those end, Phainon returns and gains +3 Coreflame. Basic 50% ATK single; Skill 150% ATK main and 60% adjacent. The zero-sum transformation speed scaling, star-based front strength and other-ally removal are not implemented.",
           abilities: [
             { slot: "Basic ATK", name: "Stride to Deliverance", text: "Placeholder HSR-base Basic: deals 50% ATK Physical DMG to one enemy." },
             { slot: "Skill", name: "Let There Be Light", text: "Placeholder HSR-base Skill: gains 2 Coreflame, deals 150% ATK Physical DMG to one enemy and 60% to adjacent enemies." },
-            { slot: "Ultimate", name: "永劫燔世，其将背负", text: "Consumes 12 Coreflame. Transforms into Khaslana and grants 8 extra turns; after the transformation ends, gain 3 Coreflame. The zero-sum speed/extra-turn and ally-removal mechanics are not implemented." },
-            { slot: "Talent", name: "背负希望", text: "At battle start, gain 4 Coreflame. During transformation, Khaslana's extra-turn speed scales with Phainon's speed increase. Each star of every other front-line ally raises Phainon's front-line strength by 40%/80%/120%. The front strength and speed scaling are not implemented in this remake." }
+            { slot: "Ultimate", name: "Eternal Flame, Bearing the World", text: "Consumes 12 Coreflame. Transforms into Khaslana and grants 8 extra turns; after the transformation ends, gain 3 Coreflame. The zero-sum speed/extra-turn and ally-removal mechanics are not implemented." },
+            { slot: "Talent", name: "Bearing Hope", text: "At battle start, gain 4 Coreflame. During transformation, Khaslana's extra-turn speed scales with Phainon's speed increase. Each star of every other front-line ally raises Phainon's front-line strength by 40%/80%/120%. The front strength and speed scaling are not implemented in this remake." }
           ]
         }
       }

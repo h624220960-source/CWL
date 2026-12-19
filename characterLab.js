@@ -191,10 +191,12 @@
       "Position rules and the documented empowerment follow the 4.6 research snapshot.</p>";
   }
 
-  function openCharacter(id) {
+  function openCharacter(id, position) {
     activeId = id;
     var character = DATA.byId(id);
-    activePos = character && character.position === "both" ? "on" : character && character.position;
+    activePos = character && position && character.slots[position]
+      ? position
+      : (character && character.position === "both" ? "on" : character && character.position);
     renderDetail();
     overlay.hidden = false;
     document.body.style.overflow = "hidden";

@@ -20,7 +20,8 @@ These captures show the blue "preparation board" layout used across the 3.7-4.x 
 - Board: On-Field Area (4 slots) above a glowing divider, Off-Field Area (6 slots) below.
 - Bottom: Purchase Experience card, waiting area, Gold, Store, Battle.
 - Character cards show portrait, name, Bonds, cost, stars and Trial status.
-- Drag a card onto an occupied slot to replace it (field-to-field swaps); holding a card reveals Sell zones at both ends of the bench.
+- Clicking a fielded character card opens that character's Character Lab kit overlay at the matching on/off-field position. Benched cards deploy on click.
+- Drag a card onto an occupied slot to replace it (field-to-field swaps); dragging to the bench benches it, and holding a card reveals Sell zones at both ends of the bench.
 
 ### Investment Environment
 
