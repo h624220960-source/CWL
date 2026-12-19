@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 55 / 71 (77%) | 16 characters |
-| Authored combat kits | 38 / 71 (54%) | 33 (incl. 17 generic profiles) |
+| Roster | 56 / 71 (79%) | 15 characters |
+| Authored combat kits | 39 / 71 (55%) | 32 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -85,7 +85,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Silver Wolf LV.999 | yes | authored | Stellaron Hunters, Elation, Headliner |
 | Himeko | yes | authored | Express Cohort, Break |
 
-### 4-cost — 5 / 13 (38%)
+### 4-cost — 6 / 13 (46%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Luocha | yes | authored | Galactic Voyager, Heal |
 | Fu Xuan | yes | authored | Xianzhou, Heal, Quantum Resonance |
 | Yanqing | yes | authored | Xianzhou, Wolf Hunt, Debuff |
-| Robin | no | — | The Planet of Festivities, Follow-Up ATK |
+| Robin | yes | authored | The Planet of Festivities, Follow-Up ATK |
 | Boothill | no | — | Galaxy Ranger, Break |
 | The Herta | no | — | Cosmic Scholar, AoE ATK |
 | Castorice | no | — | Night Demigod, Bloodflame |
@@ -129,13 +129,13 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Express Cohort | faction | no | 4 / 10 | documented |
 | Cosmic Scholar | faction | yes | 4 / 5 | placeholder |
 | Galactic Voyager | faction | no | 4 / 6 | documented |
-| The Planet of Festivities | faction | no | 3 / 5 | documented |
+| The Planet of Festivities | faction | no | 4 / 5 | documented |
 | Stellaron Hunters | faction | no | 4 / 4 | documented |
 | Holy Grail of Destiny | faction | no | 3 / 4 | documented |
 | Galaxy Ranger | faction | no | 3 / 4 | documented |
 | IPC | faction | no | 2 / 3 | documented |
 | Break | school | yes | 6 / 7 | placeholder |
-| Follow-Up ATK | school | yes | 5 / 7 | placeholder |
+| Follow-Up ATK | school | yes | 6 / 7 | placeholder |
 | Energy | school | yes | 5 / 11 | placeholder |
 | AoE ATK | school | no | 5 / 7 | documented |
 | Bloodflame | school | no | 4 / 7 | documented |

@@ -345,6 +345,15 @@ The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: all listed numeric values, weakness/RES/Defect/Fatal rules and transfer. 同频 is approximated as the Quantum Resonance member count; elemental/all-type RES reductions are approximated as DMG Taken; base chances are deterministic. The full off-field talent package is applied in both positions, and the Expert Advisor slot is not modelled.
 
+## Robin sources
+
+The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%9F%A5%E6%9B%B4%E9%B8%9F?action=raw — 4-cost, off-field, The Planet of Festivities + Follow-Up ATK, Physical/Harmony. Skill 翎之咏叹调 (battle start): squad DMG +30%/45%/60%, bond members double, until battle end. Ultimate 千音迭奏，群星赋格: acts at 100%/125%/150% speed, enters Concerto, all front-line immediately act, squad ATK +16%/20%/26% of Robin's ATK + 150/200/250 (bond members double), after each squad attack 2 additional Physical hits of 120%/150%/216% ATK with fixed 100% CRIT Rate and 150%/200%/250% CRIT DMG, considered follow-up; 200-SPD Concerto countdown; Robin passive during Concerto; countdown end exits and she immediately acts.
+- Fandom Currency Wars page for the English ability names: https://honkai-star-rail.fandom.com/wiki/Robin_(Currency_Wars).
+
+Used: Aria values, Concerto ATK/extra-hit values, action speed, countdown speed and loop. The extra hits are throttled once per action instead of once per hit; they are not marked as follow-up in engine logs. Bond doubling uses any shared bond name. No Energy/Ultimate resource exists in the zero-sum page.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

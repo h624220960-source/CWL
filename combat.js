@@ -900,6 +900,127 @@
     return candidates[0] || null;
   };
 
+  Battle.prototype.sharesBond = function (a, b) {
+    if (!a || !b || !a.bonds || !b.bonds) {
+      return false;
+    }
+    return a.bonds.some(function (bond) {
+      return b.bonds.indexOf(bond) !== -1;
+    });
+  };
+
+  Battle.prototype.startRobinConcerto = function (owner, skill) {
+    if (!owner || !owner.alive || owner.robinConcerto) {
+      return;
+    }
+    owner.robinConcerto = true;
+    owner.passive = true;
+    this.applyStatus(owner, {
+      id: "robin_concerto",
+      name: "Concerto",
+      kind: "buff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: null,
+      sourceUid: owner.uid,
+      data: {}
+    });
+    var atkValue = this.getAtk(owner) *
+      byStar(skill.atkPctByStar, owner.star, 0) +
+      byStar(skill.atkFlatByStar, owner.star, 0);
+    this.getLiving("player").forEach(function (ally) {
+      var doubled = ally.uid !== owner.uid && this.sharesBond(owner, ally);
+      this.applyStatus(ally, {
+        id: "robin_concerto_buff",
+        name: "Concerto",
+        kind: "buff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: null,
+        sourceUid: owner.uid,
+        data: { atkFlat: atkValue * (doubled ? 2 : 1) }
+      });
+    }, this);
+    var countdown = this.units.filter(function (unit) {
+      return unit.isCountdown && unit.countdownOwnerUid === owner.uid &&
+        unit.countdownKind === "robinConcerto";
+    })[0];
+    var speed = skill.countdownSpd || 200;
+    if (!countdown) {
+      countdown = {
+        uid: "c" + (++this.uidCounter),
+        side: "countdown",
+        name: "Concerto",
+        initials: "CO",
+        element: "Physical",
+        color: "#ffd75e",
+        base: { hp: 1, atk: 0, def: 0, spd: speed },
+        maxHp: 1,
+        hp: 1,
+        spd: speed,
+        av: 10000 / speed,
+        alive: true,
+        isCountdown: true,
+        countdownKind: "robinConcerto",
+        countdownOwnerUid: owner.uid,
+        kit: { talent: {}, empowerment: null },
+        buffs: [],
+        statuses: []
+      };
+      this.units.push(countdown);
+    } else {
+      countdown.alive = true;
+      countdown.av = 10000 / speed;
+    }
+    this.getFrontlinePlayers().forEach(function (ally) {
+      this.grantExtraTurn(ally);
+    }, this);
+    this.writeLog(owner.name + " enters Concerto.");
+  };
+
+  Battle.prototype.endRobinConcerto = function (owner) {
+    if (!owner || !owner.robinConcerto) {
+      return;
+    }
+    owner.robinConcerto = false;
+    owner.passive = false;
+    this.removeStatus(owner, "robin_concerto");
+    this.players.forEach(function (player) {
+      this.removeStatus(player, "robin_concerto_buff");
+    }, this);
+    this.units = this.units.filter(function (unit) {
+      return !(unit.isCountdown && unit.countdownOwnerUid === owner.uid &&
+        unit.countdownKind === "robinConcerto");
+    });
+    owner.av = 0;
+    this.grantExtraTurn(owner);
+    this.writeLog(owner.name + " exits Concerto and acts.");
+  };
+
+  Battle.prototype.robinBeatHits = function (unit) {
+    if (!unit || !unit.alive || !unit.robinConcerto) {
+      return;
+    }
+    var oldCritRate = unit.critRate;
+    var oldCritDmg = unit.critDmg;
+    unit.critRate = 1;
+    unit.critDmg = byStar(unit.kit.skill.beatCritDmgByStar, unit.star, 0.5);
+    try {
+      for (var i = 0; i < 2; i++) {
+        var living = this.getLiving("enemy");
+        if (!living.length) {
+          break;
+        }
+        var target = this.rng.pick(living);
+        this.hitEnemy(unit, target,
+          byStar(unit.kit.skill.beatMultByStar, unit.star, 1.2), 0, false);
+      }
+    } finally {
+      unit.critRate = oldCritRate;
+      unit.critDmg = oldCritDmg;
+    }
+  };
+
   Battle.prototype.pickLowestHpFrontlinePlayer = function () {
     var front = this.getFrontlinePlayers();
     if (!front.length) {
@@ -2464,6 +2585,20 @@
   };
 
   Battle.prototype.countdownTurn = function (countdown) {
+    if (countdown.countdownKind === "robinConcerto") {
+      this.writeLog("The Concerto countdown reaches zero.");
+      countdown.alive = false;
+      this.units = this.units.filter(function (unit) {
+        return unit.uid !== countdown.uid;
+      });
+      var robinOwner = this.players.filter(function (player) {
+        return player.uid === countdown.countdownOwnerUid;
+      })[0];
+      if (robinOwner) {
+        this.endRobinConcerto(robinOwner);
+      }
+      return;
+    }
     if (countdown.countdownKind === "completeCombustion") {
       this.writeLog("The Complete Combustion countdown reaches zero.");
       var owner = this.players.filter(function (player) {
@@ -2602,7 +2737,7 @@
         id: "skill",
         name: skillName,
         available: canPaySkill,
-        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill", "himekoNovaSkill", "cerydraSkill", "luochaHeal", "silverWolfSkill"].indexOf(skill.type) === -1,
+        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill", "himekoNovaSkill", "cerydraSkill", "luochaHeal", "silverWolfSkill", "robinConcerto"].indexOf(skill.type) === -1,
         reason: skillReason
       });
     }
@@ -3964,6 +4099,18 @@
     }, this);
   };
 
+  Battle.prototype.useRobinConcerto = function (unit, skill, spCost, freeSkill) {
+    if (!unit.alive || unit.robinConcerto) {
+      return;
+    }
+    this.spendSkillPoints(unit, spCost);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 0);
+    }
+    this.writeLog(unit.name + " performs " + skill.name + ".");
+    this.startRobinConcerto(unit, skill);
+  };
+
   Battle.prototype.useSkill = function (unit, target, options) {
     var skill = unit.kit.skill;
     var freeSkill = !!(options && options.free);
@@ -3986,6 +4133,11 @@
 
     if (skill.type === "silverWolfSkill") {
       this.useSilverWolfSkill(unit, skill, target, spCost, freeSkill);
+      return;
+    }
+
+    if (skill.type === "robinConcerto") {
+      this.useRobinConcerto(unit, skill, spCost, freeSkill);
       return;
     }
 
@@ -5059,6 +5211,7 @@
           luochaFirstAid: isPlayer ? (unit.luochaFirstAid || 0) : undefined,
           gepardCharge: isPlayer ? (unit.gepardCharge || 0) : undefined,
           fuxuanFlips: isPlayer ? (unit.fuxuanFlips || 0) : undefined,
+          robinConcerto: isPlayer ? !!unit.robinConcerto : undefined,
           cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,

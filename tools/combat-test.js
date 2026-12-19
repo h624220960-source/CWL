@@ -3622,6 +3622,90 @@ function runAutoBattle(options) {
     "Silver Wolf's Weakness should transfer to an enemy without it on defeat");
 })();
 
+(function testRobinAriaConcerto() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "robin", position: "off" },
+      { id: "aglaea", position: "on" },
+      { id: "drratio", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 190,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var robin = battle.players.filter(function (player) {
+    return player.characterId === "robin";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var ratio = battle.players.filter(function (player) {
+    return player.characterId === "drratio";
+  })[0];
+  var enemy = battle.enemies[0];
+  var stateRobin = battle.getState().units.filter(function (unit) {
+    return unit.uid === robin.uid;
+  })[0];
+  assert(stateRobin.hasUltimate === false,
+    "Robin should have no Ultimate/Energy bar in this template");
+  var ariaAglaea = battle.getStatus(aglaea, "robin_aria");
+  var ariaRatio = battle.getStatus(ratio, "robin_aria");
+  assert(ariaAglaea && Math.abs(ariaAglaea.data.dmgPct - 0.30) < 0.001,
+    "Aria should give non-bond allies +30% DMG at 1 star");
+  assert(ariaRatio && Math.abs(ariaRatio.data.dmgPct - 0.60) < 0.001,
+    "Aria should double the bond for shared-bond allies");
+
+  battle.useSkill(robin, null);
+  assert(robin.robinConcerto && robin.passive,
+    "Robin should enter Concerto and become passive");
+  var atkAglaea = battle.getStatus(aglaea, "robin_concerto_buff");
+  var atkRatio = battle.getStatus(ratio, "robin_concerto_buff");
+  assert(atkAglaea && Math.abs(atkAglaea.data.atkFlat - 254) < 0.1,
+    "Concerto should grant 16% of Robin's ATK + 150 at 1 star");
+  assert(atkRatio && Math.abs(atkRatio.data.atkFlat - 508) < 0.1,
+    "Concerto ATK should double for shared-bond allies");
+  var countdowns = battle.units.filter(function (unit) {
+    return unit.isCountdown && unit.countdownKind === "robinConcerto";
+  });
+  assert(countdowns.length === 1 && countdowns[0].spd === 200,
+    "Concerto should create one 200-SPD countdown");
+  assert(ratio.extraTurnActive,
+    "Front-line allies should receive immediate action advance");
+
+  robin.critRate = 0;
+  var hitsBefore = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === robin.uid;
+  }).length;
+  battle.hitEnemy(aglaea, enemy, 1, 20, false);
+  var hitsAfter = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === robin.uid;
+  }).length;
+  assert.strictEqual(hitsAfter - hitsBefore, 2,
+    "Concerto should deal 2 additional hits after a squad attack action");
+  var extraHits = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === robin.uid;
+  }).slice(-2);
+  assert(extraHits.every(function (event) { return event.crit; }),
+    "Concerto's additional hits should have a fixed 100% CRIT Rate");
+  battle.hitEnemy(aglaea, enemy, 1, 20, false);
+  var hitsAfterSecond = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === robin.uid;
+  }).length;
+  assert.strictEqual(hitsAfterSecond, hitsAfter,
+    "Concerto additional hits should be throttled once per action");
+
+  battle.countdownTurn(countdowns[0]);
+  assert(!robin.robinConcerto && !robin.passive,
+    "The countdown should end Concerto and restore Robin's active state");
+  assert(!battle.getStatus(aglaea, "robin_concerto_buff"),
+    "Concerto's ATK buff should be removed at countdown end");
+  assert(battle.getStatus(aglaea, "robin_aria"),
+    "Aria should persist until battle end");
+  assert(robin.extraTurnActive,
+    "Robin should immediately act after the Concerto countdown ends");
+})();
+
 console.log("Combat tests passed.");
 
 

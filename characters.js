@@ -1880,6 +1880,65 @@
     };
   }
 
+  function robinKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    return {
+      initials: "RO",
+      role: "support",
+      skillOnly: true,
+      autoOffField: true,
+      offFieldSpeedByStar: [1, 1.25, 1.5],
+      skill: {
+        name: "Thousand-Voiced Refrain, Fugue of Stars",
+        type: "robinConcerto",
+        spCost: 0,
+        offFieldSpCost: 0,
+        energyGain: 0,
+        ariaDmgPctByStar: [0.30, 0.45, 0.60],
+        atkPctByStar: [0.16, 0.20, 0.26],
+        atkFlatByStar: [150, 200, 250],
+        beatMultByStar: [1.20, 1.50, 2.16],
+        beatCritDmgByStar: [0.50, 1.00, 1.50],
+        countdownSpd: 200
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          var aria = starValue(self.kit.skill.ariaDmgPctByStar, self);
+          ctx.battle.getLiving("player").forEach(function (ally) {
+            var doubled = ally.uid !== self.uid &&
+              ctx.battle.sharesBond(self, ally);
+            ctx.battle.applyStatus(ally, {
+              id: "robin_aria",
+              name: "Aria of the Feather",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: self.uid,
+              data: { dmgPct: aria * (doubled ? 2 : 1) }
+            });
+          });
+        },
+        afterHit: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !self.robinConcerto || !ctx.attacker ||
+              ctx.attacker.side !== "player" || ctx.attacker.uid === self.uid) {
+            return;
+          }
+          if (self.robinBeatAction === ctx.battle.actionCount) {
+            return;
+          }
+          self.robinBeatAction = ctx.battle.actionCount;
+          ctx.battle.robinBeatHits(self);
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -4585,6 +4644,27 @@
             { slot: "Skill", name: "Is Change Permitted?", text: "Adds the first squad member's element as a Weakness to the selected enemy for 3 turns, reduces all-type RES by 13%/18%/30% for 2 turns, and deals 480%/600%/864% ATK Quantum DMG to all enemies. New Weaknesses also reduce the matching elemental RES by 20%. Each hit enemy receives 1 random Defect for 3 turns." },
             { slot: "Talent", name: "Algorithm Flaw", text: "Each active Defect increases the enemy's DMG taken by 3%/6%/9% + 1%/2%/3% × Synchronized Frequency (Fatal Defect)." },
             { slot: "Talent", name: "Waiting for Program Response", text: "After attacking, implant 1 random Defect on each hit enemy for 3 turns: ATK -10%/12%/15%, DEF -8%/10%/12% or SPD -6%/7%/8%. Enemies have DEF reduced by 30%/40%/60%. Enemy defeats transfer Silver Wolf's Weakness to a living enemy without it, prioritizing bosses." }
+          ]
+        }
+      }
+    },
+    {
+      id: "robin",
+      name: "Robin",
+      cost: 4,
+      element: "Physical",
+      path: "Harmony",
+      position: "off",
+      bonds: ["The Planet of Festivities", "Follow-Up ATK"],
+      stats: { hp: 1150, atk: 650, def: 450, spd: 100 },
+      combat: robinKit(),
+      note: "Off-field skill-only support with no Basic, Ultimate or Energy. The zero-sum page lists Skill and Ultimate. Aria of the Feather is a battle-start team DMG aura (+30%/45%/60%, bond members double, until battle end). Her action is implemented as a skill that enters Concerto: all front-line allies immediately act (extra-turn priority), the squad gains ATK equal to 16%/20%/26% of Robin's ATK + 150/200/250 (bond members double), and a Concerto countdown is created at 200 SPD. After each squad attack action, Robin deals 2 extra Physical hits of 120%/150%/216% ATK to random enemies with fixed 100% CRIT Rate and 150%/200%/250% CRIT DMG; this is throttled once per action instead of once per hit. While Concerto is active Robin is passive and does not act; when the countdown ends she exits, the team ATK buff is removed, and she immediately acts again. Bond-member double is approximated as any shared bond name. The extra hits are not marked as follow-up damage in the engine, and control immunity is not modelled.",
+      slots: {
+        off: {
+          empowerment: "Concerto: Aria of the Feather is applied at battle start: squad DMG +30%/45%/60% until battle end, doubled for bond members. Acting at 100%/125%/150% speed, Robin enters Concerto, immediately advancing all front-line allies, granting squad ATK equal to 16%/20%/26% of Robin's ATK + 150/200/250 (bond members double), and placing a 200-SPD Concerto countdown. While active, Robin is passive. After each squad attack action, Robin deals 2 Physical additional hits of 120%/150%/216% ATK to random enemies with fixed 100% CRIT Rate and 150%/200%/250% CRIT DMG. When the countdown ends, Robin exits Concerto and immediately acts. No Basic, Ultimate or Energy.",
+          abilities: [
+            { slot: "Skill", name: "Aria of the Feather", text: "Applied at battle start: squad DMG +30%/45%/60% until battle end; bond members receive double. This is passive and does not consume an action." },
+            { slot: "Ultimate", name: "Thousand-Voiced Refrain, Fugue of Stars", text: "Enters Concerto. All front-line allies immediately act. Squad ATK increases by 16%/20%/26% of Robin's ATK + 150/200/250 (bond members double). Creates a 200-SPD Concerto countdown. After each squad attack action, Robin deals 2 Physical hits of 120%/150%/216% ATK to random enemies with fixed 100% CRIT Rate and 150%/200%/250% CRIT DMG. While in Concerto Robin is passive; when the countdown ends, Robin exits and immediately acts." }
           ]
         }
       }
