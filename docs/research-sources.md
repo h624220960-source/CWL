@@ -515,6 +515,12 @@ Only the member stat components are modelled for these two bonds.
 
 Only the stat/vulnerability components are modelled.
 
+## Skill Points sources
+
+- [Biligame Skill Points bond page](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E6%88%98%E6%8A%80%E7%82%B9) — team SPD 12/24/40/80%, team DMG 12/24/48/80%, max SP +2/+3/+4/+5 at thresholds 2/4/6/8; SP lottery.
+
+Only the stat/max-SP components are modelled.
+
 ## Equipment sources
 
 - [HSR Knowledge Base equipment index](https://ganmayou2333.github.io/hsr-knowledge-base/pages/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E8%A3%85%E5%A4%87%E5%9B%BE%E9%89%B4.html) — 10 basic items, all 36 advanced recipes and their stat/effect table. Used for the full advanced catalog and recipe ingredients; unique effects are now hooked in combat.

@@ -271,9 +271,14 @@
       type: "school",
       members: ["Rin Tohsaka", "Dan Heng \u2022 Imbibitor Lunae", "Sparkle", "Cerydra", "Sparxie", "Archer"],
       advisors: ["Qingque"],
-      effect: "Raises ally max Skill Points; when SP-bond members spend SP they \"draw for a prize\" - chance of DMG Boost, SP restore, immediate action, etc. Very strong (S-tier) with Sparkle/Imbibitor Lunae. Also SP-inducing equipment (e.g. \"Momentum Edge\") is key.",
-      thresholds: [2, 4],
-      implemented: false,
+      effect: "Skill Points bond raises max SP by 2/3/4/5 and grants 12/24/40/80% team SPD plus 12/24/48/80% team DMG at thresholds 2/4/6/8. The SP lottery is not modelled.",
+      thresholds: [2, 4, 6, 8],
+      implemented: true,
+      combat: {
+        teamSpdPctByLevel: [0.12, 0.24, 0.40, 0.80],
+        teamDmgPctByLevel: [0.12, 0.24, 0.48, 0.80],
+        maxSpByLevel: [2, 3, 4, 5]
+      },
       provenance: "documented"
     },
     {

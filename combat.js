@@ -306,6 +306,18 @@
         battle.bondMods.enemyDmgTakenPct +=
           combat.enemyDmgTakenPctByLevel[vulnerabilityIndex] || 0;
       }
+      if (combat.teamSpdPctByLevel) {
+        var teamSpdIndex = Math.min(level, combat.teamSpdPctByLevel.length) - 1;
+        battle.bondMods.spdPct += combat.teamSpdPctByLevel[teamSpdIndex] || 0;
+      }
+      if (combat.teamDmgPctByLevel) {
+        var teamDmgIndex = Math.min(level, combat.teamDmgPctByLevel.length) - 1;
+        battle.bondMods.dmgPct += combat.teamDmgPctByLevel[teamDmgIndex] || 0;
+      }
+      if (combat.maxSpByLevel) {
+        var maxSpIndex = Math.min(level, combat.maxSpByLevel.length) - 1;
+        battle.bondMods.maxSp += combat.maxSpByLevel[maxSpIndex] || 0;
+      }
     });
   }
 
@@ -864,10 +876,14 @@
       healPct: 0,
       shieldPct: 0,
       followUpDmgPct: 0,
-      enemyDmgTakenPct: 0
+      enemyDmgTakenPct: 0,
+      dmgPct: 0,
+      maxSp: 0
     };
 
     applyBondEffects(this, options.bonds || []);
+    this.maxSp += this.bondMods.maxSp;
+    this.sp = Math.min(this.sp, this.maxSp);
 
     var roster = options.roster;
     if (!roster) {
@@ -1101,7 +1117,7 @@
       luckyRate: 0.05 + equipMods.luckyRate,
       luckyDmg: 0.5 + equipMods.luckyDmg,
       shieldPct: equipMods.shieldPct,
-      dmgPct: equipMods.dmgPct,
+      dmgPct: equipMods.dmgPct + this.bondMods.dmgPct,
       dmgReduction: equipMods.dmgReduction,
       breakEfficiency: equipMods.breakEfficiency,
       breakEffect: equipMods.breakEffect,

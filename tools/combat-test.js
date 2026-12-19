@@ -4967,6 +4967,22 @@ function runAutoBattle(options) {
     "Debuff level 1 (2 members) should grant +20% front/back strength");
 })();
 
+(function testSkillPointsBond() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "aglaea", position: "on" }],
+    bonds: [{ id: "skill_points", level: 1 }],
+    enemies: ["debtCollector"],
+    seed: 353,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players[0];
+  assert.strictEqual(battle.maxSp, 7,
+    "Skill Points level 1 should raise max SP by 2");
+  assert(Math.abs(aglaea.dmgPct - 0.12) < 0.001,
+    "Skill Points level 1 should grant +12% team DMG");
+})();
+
 (function testQuantumResonanceAndBloodflame() {
   var quantumBattle = Combat.createBattle({
     roster: [{ id: "sparkle", position: "on" }],
