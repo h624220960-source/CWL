@@ -142,6 +142,10 @@
     this.grailOffer = null;
     this.grailMission = null;
     this.grailCompleted = 0;
+    this.divinationBattles = 0;
+    this.divinationOffer = null;
+    this.divinationFirstOpened = false;
+    this.divinationCards = {};
 
     this.units = [];
     this.deployment = {};
@@ -325,7 +329,16 @@
   };
 
   Run.prototype.shopOdds = function () {
-    return CONFIG.shopOdds[Math.min(CONFIG.maxLevel, this.level)] || CONFIG.shopOdds[CONFIG.maxLevel];
+    var odds = CONFIG.shopOdds[Math.min(CONFIG.maxLevel, this.level)] || CONFIG.shopOdds[CONFIG.maxLevel];
+    if (!this.divinationCards.lucky) {
+      return odds;
+    }
+    var adjusted = {};
+    Object.keys(odds).forEach(function (key) {
+      adjusted[key] = odds[key];
+    });
+    adjusted["5"] = (adjusted["5"] || 0) + 0.03;
+    return adjusted;
   };
 
   Run.prototype.rollShopSlot = function () {
@@ -895,6 +908,84 @@
     return true;
   };
 
+  Run.prototype.divinationCardCatalog = function () {
+    return [
+      { id: "assertion", name: "Assertion", cost: 5, effect: "At battle start, while Black Swan is active, deal 10% of each enemy's Max HP as true DMG to all enemies." },
+      { id: "deep_arcana", name: "Deep Arcana", cost: 5, effect: "Arcana's stack cap increases by 49 and each Arcana stack adds +20% more multiplier." },
+      { id: "original_arcana", name: "Original Arcana", cost: 5, effect: "Enemies enter battle with 7 Arcana stacks." },
+      { id: "agile", name: "Agility", cost: 5, effect: "The squad gains +16% SPD." },
+      { id: "lucky", name: "Lucky", cost: 5, effect: "5-cost character shop odds increase by 3%." },
+      { id: "blank_card", name: "Blank Card", cost: 0, effect: "Black Swan's off-field strength increases by 25%." }
+    ];
+  };
+
+  Run.prototype.openDivinationRoom = function () {
+    var self = this;
+    var available = this.divinationCardCatalog().filter(function (card) {
+      return !self.divinationCards[card.id];
+    });
+    if (!available.length) {
+      return false;
+    }
+    this.divinationOffer = shuffle(available, this.rng).slice(0, 3).map(function (card) {
+      return {
+        id: card.id,
+        name: card.name,
+        cost: card.cost,
+        effect: card.effect
+      };
+    });
+    this.phase = "divination";
+    this.writeLog("Black Swan opens the Divination Room.");
+    return true;
+  };
+
+  Run.prototype.syncDivinationRoom = function () {
+    if (this.phase !== "map" || this.divinationOffer) {
+      return false;
+    }
+    if (!this.hasDeployedUnit("blackswan")) {
+      return false;
+    }
+    if (!this.divinationFirstOpened) {
+      this.divinationFirstOpened = true;
+      return this.openDivinationRoom();
+    }
+    if (this.divinationBattles >= 2) {
+      this.divinationBattles = 0;
+      return this.openDivinationRoom();
+    }
+    return false;
+  };
+
+  Run.prototype.chooseDivinationCard = function (id) {
+    if (this.phase !== "divination" || !this.divinationOffer) {
+      return false;
+    }
+    var card = this.divinationOffer.filter(function (candidate) {
+      return candidate.id === id;
+    })[0];
+    if (!card || this.gold < card.cost) {
+      return false;
+    }
+    this.gold -= card.cost;
+    this.divinationCards[card.id] = true;
+    this.divinationOffer = null;
+    this.phase = "map";
+    this.writeLog("Divination Room: acquired " + card.name + " for " + card.cost + " Gold.");
+    return true;
+  };
+
+  Run.prototype.leaveDivinationRoom = function () {
+    if (this.phase !== "divination" || !this.divinationOffer) {
+      return false;
+    }
+    this.divinationOffer = null;
+    this.phase = "map";
+    this.writeLog("Left the Divination Room without buying a card.");
+    return true;
+  };
+
   Run.prototype.currentNode = function () {
     if (this.phase === "ended") {
       return null;
@@ -1085,6 +1176,13 @@
       nodeType: type,
       squadHp: this.squadHp,
       gold: this.gold,
+      divination: {
+        assertion: !!this.divinationCards.assertion,
+        deepArcana: !!this.divinationCards.deep_arcana,
+        originalArcana: !!this.divinationCards.original_arcana,
+        blankCard: !!this.divinationCards.blank_card
+      },
+      runSpdBonus: this.divinationCards.agile ? 0.16 : 0,
       maxOnField: this.maxOnFieldSlots(),
       maxOffField: this.maxOffFieldSlots(),
       autoDeploy: true
@@ -1140,6 +1238,9 @@
       }
       this.addEquipment(this.randomBasicEquipment());
       this.progressGrailMission(result);
+      if (this.hasDeployedUnit("blackswan")) {
+        this.divinationBattles++;
+      }
     } else {
       this.winStreak = 0;
       this.lossStreak++;
@@ -1262,6 +1363,9 @@
     if (this.phase === "map") {
       this.syncHolyGrail();
     }
+    if (this.phase === "map") {
+      this.syncDivinationRoom();
+    }
     var nodes = this.nodesView();
     return {
       phase: this.phase,
@@ -1300,6 +1404,10 @@
       grailMission: this.grailMission,
       grailBondLevel: this.grailBondLevel,
       grailCompleted: this.grailCompleted,
+      divinationOffer: this.divinationOffer ? this.divinationOffer.slice() : null,
+      divinationCards: Object.keys(this.divinationCards).slice(),
+      divinationBattles: this.divinationBattles,
+      divinationFirstOpened: this.divinationFirstOpened,
       pendingReward: this.pendingReward,
       encounterDifficulty: this.encounterDifficulty,
       battleConfig: this.battleConfig,

@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 66 / 71 (93%) | 5 characters |
-| Authored combat kits | 45 / 71 (63%) | 26 (incl. 21 generic profiles) |
+| Roster | 67 / 71 (94%) | 4 characters |
+| Authored combat kits | 46 / 71 (65%) | 25 (incl. 21 generic profiles) |
 | Bonds | 9 / 25 (36%) | 16 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -103,7 +103,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Sparxie | yes | generic profile | Galactic Voyager, Skill Points, Elation |
 | Silver Wolf | yes | authored | Stellaron Hunters, Quantum Resonance |
 
-### 5-cost — 4 / 9 (44%)
+### 5-cost — 5 / 9 (56%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -115,7 +115,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Bronya | no | — | Belobog, Bloodflame |
 | Welt | yes | authored | Express Cohort, Galactic Voyager, Debuff |
 | Archer | yes | authored | Holy Grail of Destiny, Skill Points, Magician |
-| Black Swan | no | — | The Planet of Festivities, DoT |
+| Black Swan | yes | authored | The Planet of Festivities, DoT, Destiny Diviner |
 
 ## Bonds
 
@@ -129,7 +129,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Express Cohort | faction | no | 6 / 10 | documented |
 | Cosmic Scholar | faction | yes | 5 / 5 | placeholder |
 | Galactic Voyager | faction | no | 6 / 6 | documented |
-| The Planet of Festivities | faction | no | 4 / 5 | documented |
+| The Planet of Festivities | faction | no | 5 / 5 | documented |
 | Stellaron Hunters | faction | no | 4 / 4 | documented |
 | Holy Grail of Destiny | faction | yes | 4 / 4 | documented |
 | Galaxy Ranger | faction | no | 4 / 4 | documented |
@@ -142,7 +142,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Elation | school | no | 4 / 5 | documented |
 | Debuff | school | no | 6 / 6 | documented |
 | Skill Points | school | no | 6 / 6 | documented |
-| DoT | school | yes | 4 / 5 | placeholder |
+| DoT | school | yes | 5 / 5 | placeholder |
 | Quantum Resonance | school | no | 4 / 4 | documented |
 | Heal | school | yes | 6 / 6 | placeholder |
 | Shield | school | yes | 4 / 4 | placeholder |

@@ -36,6 +36,9 @@ function playRun(seed) {
       run.chooseStrategy(state.strategyOffer[0].id);
     } else if (state.phase === "grail") {
       run.chooseGrailWish(state.grailOffer[0].id);
+    } else if (state.phase === "divination") {
+      run.chooseDivinationCard(state.divinationOffer[0].id) ||
+        run.leaveDivinationRoom();
     } else {
       throw new Error("Run stalled in phase " + state.phase);
     }
@@ -369,6 +372,44 @@ function playRun(seed) {
     "Completed Grail mission should pay its Gold reward");
   assert.strictEqual(run.grailCompleted, 1,
     "Completed Grail mission should increment the wish counter");
+})();
+
+(function testDivinationRoomAndBattleFlags() {
+  var run = RunEngine.createRun({ seed: 20 });
+  run.chooseEnvironment(run.getState().environmentOffer[0].id);
+  run.units = [];
+  run.deployment = {};
+  run.addUnit("blackswan", 1);
+  run.deployUnit(run.units[0].uid, "off");
+  var state = run.getState();
+  assert.strictEqual(state.phase, "divination",
+    "First deploying Black Swan should open the Divination Room");
+  assert.strictEqual(state.divinationOffer.length, 3,
+    "The Divination Room should offer three Revelation Cards");
+  run.gold = 100;
+  var chosen = run.chooseDivinationCard(state.divinationOffer[0].id);
+  assert(chosen, "A Revelation Card should be purchasable");
+  assert.strictEqual(run.getState().phase, "map",
+    "Buying a card should return to the map");
+  assert(run.divinationCards[state.divinationOffer[0].id],
+    "The purchased card should be recorded");
+
+  run.divinationCards = {
+    assertion: true,
+    deep_arcana: true,
+    original_arcana: true,
+    agile: true,
+    lucky: true,
+    blank_card: true
+  };
+  run.phase = "map";
+  run.activeNode = { plane: 0, index: 1, type: "battle" };
+  var config = run.startBattle(null);
+  assert(config.divination.assertion && config.divination.deepArcana &&
+    config.divination.originalArcana && config.divination.blankCard,
+    "Divination flags should be passed into the battle config");
+  assert.strictEqual(config.runSpdBonus, 0.16,
+    "Agility should pass a 16% squad SPD bonus into the battle");
 })();
 
 console.log("Run tests passed.");

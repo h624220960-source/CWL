@@ -4453,6 +4453,93 @@ function runAutoBattle(options) {
     "Six Magician Charges should grant temporary equipment to allies");
 })();
 
+(function testBlackSwanArcanaAndBuffs() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "blackswan", position: "off", star: 3 },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 300,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000,
+    divination: {
+      assertion: false,
+      deepArcana: true,
+      originalArcana: false,
+      blankCard: true,
+      agile: true
+    },
+    runSpdBonus: 0.16
+  });
+  var swan = battle.players.filter(function (player) {
+    return player.characterId === "blackswan";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var enemy = battle.enemies[0];
+  battle.enemies.forEach(function (target) {
+    target.maxHp = 100000;
+    target.hp = 100000;
+  });
+
+  var teamStatus = battle.getStatus(swan, "blackswan_team");
+  assert(teamStatus && Math.abs(teamStatus.data.dmgPct - 1.20) < 0.001,
+    "A 3-star Black Swan should grant the squad +120% DMG");
+  assert(battle.getStatus(swan, "blackswan_blank_card"),
+    "Blank Card should grant Black Swan an off-field buff");
+  assert(battle.getSpd(aglaea) > aglaea.base.spd,
+    "Agility should raise squad SPD through the run meta");
+
+  battle.removeStatus(enemy, "blackswan_arcana");
+  battle.applyBlackSwanArcana(swan, enemy, 5);
+  var arcana = battle.getStatus(enemy, "blackswan_arcana");
+  assert.strictEqual(arcana.stacks, 5, "Arcana should track stacks");
+  var hpBefore = enemy.hp;
+  battle.actionCount += 1;
+  battle.tickBlackSwanArcana(swan, enemy);
+  assert(enemy.hp < hpBefore, "Arcana should deal DoT damage at turn start");
+  assert.strictEqual(enemy.statuses.filter(function (status) {
+    return status.id === "blackswan_arcana";
+  })[0].stacks, 2, "Arcana stacks should halve after damage without Revealed");
+
+  battle.applyStatus(enemy, {
+    id: "blackswan_revealed",
+    name: "Revealed",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 2,
+    sourceUid: swan.uid,
+    data: { dmgTakenPct: 0.50 }
+  });
+  battle.applyBlackSwanArcana(swan, enemy, 1);
+  assert.strictEqual(battle.getStatus(enemy, "blackswan_arcana").stacks, 4,
+    "Revealed should add an extra Arcana stack to each application");
+  var stacksBefore = battle.getStatus(enemy, "blackswan_arcana").stacks;
+  battle.tickBlackSwanArcana(swan, enemy);
+  assert.strictEqual(battle.getStatus(enemy, "blackswan_arcana").stacks, stacksBefore,
+    "Revealed should prevent Arcana stacks from halving");
+
+  battle.sp = 5;
+  battle.actionCount += 1;
+  battle.useSkill(swan, enemy);
+  assert(battle.getStatus(enemy, "blackswan_def"),
+    "Black Swan's Skill should reduce enemy DEF");
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("Fallen, the False God's Dusk") !== -1;
+  }), "Black Swan's Skill should resolve");
+
+  swan.energy = swan.maxEnergy;
+  battle.actionCount += 1;
+  battle.useUltimate(swan, null);
+  battle.enemies.forEach(function (target) {
+    assert(battle.getStatus(target, "blackswan_revealed"),
+      "Black Swan's Ultimate should apply Revealed to every enemy");
+  });
+})();
+
 console.log("Combat tests passed.");
 
 

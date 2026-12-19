@@ -261,6 +261,14 @@
         return dot.type + " " + dot.turns;
       }).join(", "));
     }
+    if (unit.statuses) {
+      var arcana = unit.statuses.filter(function (status) {
+        return status.id === "blackswan_arcana";
+      })[0];
+      if (arcana) {
+        parts.push("Arcana " + (arcana.stacks || 0));
+      }
+    }
     if (unit.statuses && unit.statuses.some(function (status) {
       return status.id === "ashveil_bait";
     })) {

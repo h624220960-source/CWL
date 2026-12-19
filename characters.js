@@ -2841,6 +2841,140 @@
     };
   }
 
+  function blackswanKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    return {
+      initials: "BS",
+      role: "dot",
+      autoOffField: true,
+      offFieldSpeedByStar: [2, 2.5, 3],
+      basic: {
+        name: "Pale Flame",
+        multiplier: 1.0,
+        targets: 1,
+        energyGain: 20,
+        spGain: 1,
+        toughnessDamage: 20
+      },
+      skill: {
+        name: "Fallen, the False God's Dusk",
+        type: "blackswanSkill",
+        multiplier: 3.0,
+        multiplierByStar: [3.0, 3.75, 15.0],
+        spCost: 1,
+        offFieldSpCost: 0,
+        energyGain: 30,
+        defReductionByStar: [0.20, 0.30, 0.40]
+      },
+      ultimate: {
+        name: "At the Edge of the World",
+        type: "blackswanUltimate",
+        energyCost: 120,
+        multiplier: 5.0,
+        multiplierByStar: [5.0, 6.25, 25.0],
+        revealDmgTakenByStar: [0.25, 0.35, 0.50],
+        energyGain: 5
+      },
+      talent: {
+        arcanaBaseByStar: [3.0, 3.75, 15.0],
+        arcanaPerStackByStar: [0.20, 0.25, 1.00],
+        arcanaMaxStacks: 50,
+        deepArcanaBonus: 49,
+        arcanaChance: 0.65,
+        arcanaEnergyPerStack: 0.5,
+        teamDmgByStar: [0.72, 0.90, 1.20]
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          var battle = ctx.battle;
+          var talent = self.kit.talent;
+          var teamDmg = starValue(talent.teamDmgByStar, self);
+          battle.getLiving("player").forEach(function (ally) {
+            battle.applyStatus(ally, {
+              id: "blackswan_team",
+              name: "Black Swan's Prophecy",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: self.uid,
+              data: { dmgPct: teamDmg }
+            });
+          });
+          if (battle.divination && battle.divination.blankCard) {
+            battle.applyStatus(self, {
+              id: "blackswan_blank_card",
+              name: "Blank Card",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: self.uid,
+              data: { dmgPct: 0.25 }
+            });
+          }
+          var enemies = battle.getLiving("enemy");
+          if (battle.divination && battle.divination.assertion) {
+            enemies.forEach(function (enemy) {
+              if (isFinite(enemy.maxHp)) {
+                battle.dealDirectDamage(enemy, Math.floor(enemy.maxHp * 0.10),
+                  "Wind", "true", self);
+              }
+            });
+          }
+          enemies.forEach(function (enemy) {
+            if (!enemy.alive) {
+              return;
+            }
+            if (battle.divination && battle.divination.originalArcana) {
+              battle.applyBlackSwanArcana(self, enemy, 7);
+            } else if (battle.rng.next() < talent.arcanaChance) {
+              battle.applyBlackSwanArcana(self, enemy, 1);
+            }
+          });
+        },
+        afterHit: function (ctx) {
+          var self = ctx.self;
+          var target = ctx.target;
+          if (!self.alive || !target || target.side !== "enemy" || !target.alive ||
+              !ctx.attacker ||
+              (ctx.attacker.side !== "player" && ctx.attacker.side !== "summon")) {
+            return;
+          }
+          var action = ctx.battle.actionCount;
+          if (target.blackswanArcanaAction === action) {
+            return;
+          }
+          target.blackswanArcanaAction = action;
+          if (ctx.battle.rng.next() < self.kit.talent.arcanaChance) {
+            ctx.battle.applyBlackSwanArcana(self, target, 1);
+          }
+        },
+        dotApplied: function (ctx) {
+          var self = ctx.self;
+          var target = ctx.target;
+          if (!self.alive || !target || target.side !== "enemy" || !target.alive) {
+            return;
+          }
+          if (ctx.battle.rng.next() < self.kit.talent.arcanaChance) {
+            ctx.battle.applyBlackSwanArcana(self, target, 1);
+          }
+        },
+        turnStart: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.unit || ctx.unit.side !== "enemy") {
+            return;
+          }
+          ctx.battle.tickBlackSwanArcana(self, ctx.unit);
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -5799,6 +5933,29 @@
             { slot: "Ultimate", name: "Unlimited Blade Works", text: "Costs 220 Energy. Deals 900%/1125%/4500% ATK to the target and 450%/562%/2250% to other enemies; gains 2 Charge (max 4)." },
             { slot: "Talent", name: "Mind's Eye (True)", text: "When another ally attacks, consume 1 Charge to follow up for 200% ATK and restore 1 SP. HSR-base Talent added for the Charge loop." },
             { slot: "Bond", name: "Magician", text: "After Archer attacks, gain 1 Magician Charge. At 6 Charges, consume them and grant temporary role-matched equipment to 3 random squad characters; 3-star Archer grants Privileged Equipment. Equipment is battle-only." }
+          ]
+        }
+      }
+    },
+    {
+      id: "blackswan",
+      name: "Black Swan",
+      cost: 5,
+      element: "Wind",
+      path: "Nihility",
+      position: "off",
+      bonds: ["The Planet of Festivities", "DoT", "Destiny Diviner"],
+      stats: { hp: 1100, atk: 700, def: 450, spd: 100 },
+      combat: blackswanKit(),
+      note: "Off-field 5-cost DoT DPS. The zero-sum page lists Skill, Ultimate and Talent. Talent: enemies entering battle or receiving DoT have a 65% chance to gain 1 Arcana; after any squad attack, 65% chance to gain 1 Arcana. Arcana is a status that ticks at enemy turn start for 300%/375%/1500% ATK Wind DoT plus 20%/25%/100% per stack, halves after damage, ignores 20% DEF, and deals adjacent damage; Revealed prevents halving and adds +1 stack per application. Skill hits target and first adjacent for 300%/375%/1500% and applies -20%/30%/40% DEF for 3 turns. Ultimate 120 Energy, 500%/625%/2500% to all enemies and Revealed (+25%/35%/50% DMG taken, 2 turns). Talent also gives the squad +72%/90%/120% DMG. The Destiny Diviner room and its Assertion, Deep Arcana, Original Arcana, Agility, Lucky and Blank Card cards are implemented in the run layer; the 3-star Revelation card is not modelled. The 20% DEF ignore is approximated with direct DoT damage, the source's overflow-over-50 stack rule is capped, and DoT bond/Planet of Festivities effects are not modelled. Basic is HSR-base 100%.",
+      slots: {
+        off: {
+          empowerment: "Arcana: Enemies entering battle or receiving a DoT have a 65% chance to gain 1 Arcana; after any squad attack, 65% chance to gain 1 Arcana. Arcana ticks at enemy turn start for 300%/375%/1500% ATK Wind DoT plus 20%/25%/100% per stack, ignores 20% DEF, hits the first adjacent enemy, and halves after damage; Revealed prevents halving and adds +1 stack per application. Skill: 300%/375%/1500% ATK to target and first adjacent, -20%/30%/40% DEF for 3 turns. Ultimate: 120 Energy, 500%/625%/2500% all enemies, Revealed (+25%/35%/50% DMG taken, 2 turns). Talent: squad +72%/90%/120% DMG. Destiny Diviner room opens in the run layer; Revelation card effects are stored in run divination flags.",
+          abilities: [
+            { slot: "Basic", name: "Pale Flame", text: "HSR-base: deals 100% ATK Wind DMG to one enemy." },
+            { slot: "Skill", name: "Fallen, the False God's Dusk", text: "Deals 300%/375%/1500% ATK Wind DMG to the target and the first adjacent enemy; applies -20%/30%/40% DEF for 3 turns." },
+            { slot: "Ultimate", name: "At the Edge of the World", text: "Costs 120 Energy. Deals 500%/625%/2500% ATK Wind DMG to all enemies and applies Revealed (+25%/35%/50% DMG taken, 2 turns)." },
+            { slot: "Talent", name: "At the Edge of the World", text: "Arcana: 65% chance to apply 1 stack when enemies enter battle, take a DoT, or after squad attacks. At enemy turn start, deal 300%/375%/1500% ATK Wind DoT plus 20%/25%/100% per stack, hit the first adjacent enemy, then halve stacks; Revealed prevents halving and adds +1 stack per application. Squad DMG +72%/90%/120%." }
           ]
         }
       }

@@ -312,6 +312,8 @@
     this.elapsedAV = 0;
     this.bonusGold = 0;
     this.allyDefeated = false;
+    this.divination = options.divination || {};
+    this.runSpdBonus = options.runSpdBonus || 0;
     this.actionCount = 0;
     this.uidCounter = 0;
     this.status = "active";
@@ -2143,6 +2145,158 @@
     unit.av = Math.max(0, (unit.av || 0) - baseAv * pct);
   };
 
+  Battle.prototype.applyBlackSwanArcana = function (unit, target, count) {
+    if (!unit || !target || !target.alive) {
+      return 0;
+    }
+    var existing = this.getStatus(target, "blackswan_arcana");
+    var current = existing ? (existing.stacks || 0) : 0;
+    var deep = !!(this.divination && this.divination.deepArcana);
+    var talent = unit.kit.talent || {};
+    var cap = (talent.arcanaMaxStacks || 50) +
+      (deep ? (talent.deepArcanaBonus || 49) : 0);
+    var add = count || 1;
+    if (this.hasStatus(target, "blackswan_revealed")) {
+      add += 1;
+    }
+    var next = Math.min(cap, current + add);
+    if (next <= 0) {
+      return 0;
+    }
+    if (existing) {
+      existing.stacks = next;
+      existing.maxStacks = cap;
+    } else {
+      this.applyStatus(target, {
+        id: "blackswan_arcana",
+        name: "Arcana",
+        kind: "debuff",
+        stacks: next,
+        maxStacks: cap,
+        turns: null,
+        sourceUid: unit.uid,
+        data: {}
+      });
+    }
+    return next - current;
+  };
+
+  Battle.prototype.tickBlackSwanArcana = function (unit, target) {
+    if (!unit || !unit.alive || !target || !target.alive) {
+      return false;
+    }
+    var status = this.getStatus(target, "blackswan_arcana");
+    if (!status || !(status.stacks > 0)) {
+      return false;
+    }
+    var talent = unit.kit.talent;
+    var stacks = status.stacks;
+    var base = byStar(talent.arcanaBaseByStar, unit.star, 3.0);
+    var perStack = byStar(talent.arcanaPerStackByStar, unit.star, 0.20) +
+      (this.divination && this.divination.deepArcana ? 0.20 : 0);
+    var multiplier = base + stacks * perStack;
+    var revealed = this.hasStatus(target, "blackswan_revealed");
+    var damage = Math.floor(this.getAtk(unit) * multiplier);
+    this.writeLog(unit.name + " triggers Arcana (" + stacks +
+      " stack(s)) for " + damage + " Wind DMG on " + target.name + ".");
+    this.dealDirectDamage(target, damage, "Wind", "dot", unit);
+    var adjacent = this.getLiving("enemy").filter(function (enemy) {
+      return enemy.uid !== target.uid;
+    })[0];
+    if (adjacent) {
+      var adjacentDamage = Math.floor(this.getAtk(unit) * base);
+      this.writeLog(unit.name + " deals " + adjacentDamage +
+        " adjacent Arcana DMG to " + adjacent.name + ".");
+      this.dealDirectDamage(adjacent, adjacentDamage, "Wind", "dot", unit);
+    }
+    if (unit.alive) {
+      this.gainEnergy(unit, stacks * (talent.arcanaEnergyPerStack || 0.5));
+    }
+    if (!revealed) {
+      var remaining = Math.floor(stacks / 2);
+      if (remaining <= 0) {
+        this.removeStatus(target, "blackswan_arcana");
+      } else {
+        status.stacks = remaining;
+      }
+    }
+    return true;
+  };
+
+  Battle.prototype.useBlackSwanSkill = function (unit, skill, target, spCost, freeSkill) {
+    this.sp = clamp(this.sp - spCost, 0, this.maxSp);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 30);
+    }
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    var enemies = this.getLiving("enemy");
+    if (!enemies.length) {
+      return;
+    }
+    if (!target || target.side !== "enemy" || !target.alive) {
+      target = enemies[0];
+    }
+    var multiplier = byStar(skill.multiplierByStar, unit.star,
+      skill.multiplier || 3.0);
+    var targets = [target];
+    var adjacent = enemies.filter(function (enemy) {
+      return enemy.uid !== target.uid;
+    })[0];
+    if (adjacent) {
+      targets.push(adjacent);
+    }
+    targets.forEach(function (enemy) {
+      if (!enemy.alive) {
+        return;
+      }
+      this.hitEnemy(unit, enemy, multiplier, 0, false);
+      if (enemy.alive) {
+        this.applyStatus(enemy, {
+          id: "blackswan_def",
+          name: "Defense Down",
+          kind: "debuff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: 3,
+          sourceUid: unit.uid,
+          data: {
+            defReduction: byStar(skill.defReductionByStar, unit.star, 0.20)
+          }
+        });
+      }
+    }, this);
+  };
+
+  Battle.prototype.useBlackSwanUltimate = function (unit, ultimate) {
+    var enemies = this.getLiving("enemy");
+    if (!enemies.length) {
+      return;
+    }
+    this.writeLog(unit.name + " uses " + ultimate.name + ".");
+    var multiplier = byStar(ultimate.multiplierByStar, unit.star,
+      ultimate.multiplier || 5.0);
+    var reveal = byStar(ultimate.revealDmgTakenByStar, unit.star, 0.25);
+    enemies.forEach(function (enemy) {
+      if (!enemy.alive) {
+        return;
+      }
+      this.applyStatus(enemy, {
+        id: "blackswan_revealed",
+        name: "Revealed",
+        kind: "debuff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: 2,
+        sourceUid: unit.uid,
+        data: { dmgTakenPct: reveal }
+      });
+      if (enemy.alive) {
+        this.hitEnemy(unit, enemy, multiplier, 0, false);
+      }
+    }, this);
+    this.gainEnergy(unit, ultimate.energyGain || 0);
+  };
+
   Battle.prototype.grantArcherTemporaryEquipment = function (unit, target, privileged) {
     if (!unit || !target || !target.alive) {
       return;
@@ -2694,6 +2848,10 @@
     }
 
     this.emit("turnStart", { unit: unit });
+    if (!unit.alive) {
+      this.checkEnd();
+      return this.getState();
+    }
     this.enemyTurn(unit);
     this.tickBuffs(unit);
     this.tickStatuses(unit);
@@ -3054,6 +3212,9 @@
     }
     if (unit.interest && unit.kit.talent && unit.kit.talent.interestSpdPct) {
       total *= 1 + unit.interest * unit.kit.talent.interestSpdPct;
+    }
+    if (this.runSpdBonus) {
+      total *= 1 + this.runSpdBonus;
     }
     return total;
   };
@@ -5637,6 +5798,11 @@
       return;
     }
 
+    if (skill.type === "blackswanSkill") {
+      this.useBlackSwanSkill(unit, skill, target, spCost, freeSkill);
+      return;
+    }
+
     if (skill.type === "theHertaSkill") {
       this.useTheHertaSkill(unit, skill, target, spCost, freeSkill);
       return;
@@ -5999,6 +6165,12 @@
     if (ultimate.type === "archerUltimate") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
       this.useArcherUltimate(unit, ultimate, target);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
+    if (ultimate.type === "blackswanUltimate") {
+      this.useBlackSwanUltimate(unit, ultimate);
       this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
       return;
     }

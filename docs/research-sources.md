@@ -443,6 +443,16 @@ The biligame 5-cost page and Fate/CW bond notes were fetched on 2026-12-19:
 
 Used: 5-cost Skill/Ultimate values, Circuit Connection rules, Magician unique bond. HSR-base Basic/Charge Talent are flagged additions. Magician temporary equipment is approximated with role-matched basic effects. Holy Grail run wishes are implemented with win/no-defeat/Gilgamesh/Archer missions and Gold/Archer rewards; Fate equipment (Avalon/Ea/Jewel Sword), Emblems, the full mission table and Skill Points bond effects are not modelled.
 
+## Black Swan and Destiny Diviner sources
+
+The biligame 5-cost Black Swan page, biligame Destiny Diviner bond page and Fandom Currency Wars pages were fetched on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E9%BB%91%E5%A4%A9%E9%B9%85?action=raw — 5-cost off-field, The Planet of Festivities + DoT + Destiny Diviner, Wind/Nihility. Skill 失坠，伪神的黄昏: 300%/375%/1500% target + adjacent, -20%/30%/40% DEF for 3 turns. Ultimate 沉醉于彼界的臂湾: 120 Energy, 500%/625%/2500% all, Revealed +25%/35%/50% DMG taken for 2 turns; Arcana does not halve while Revealed and each application adds 1 extra stack. Talent: 65% base chance 1 Arcana on battle entry, each DoT, and after squad attacks; Arcana ticks at enemy turn start for 300%/375%/1500% ATK plus 20%/25%/100% per stack, hits an adjacent target, halves after damage, ignores 20% DEF; squad +72%/90%/120% DMG.
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E5%91%BD%E8%BF%90%E5%8D%9C%E8%80%85?action=raw — Destiny Diviner independent bond. Black Swan accumulates two battles then opens the Divination Room; first field can also open it. Cards: Assertion (5 Gold), Deep Arcana (5), Original Arcana (5), Agility (5), Lucky (5), Blank Card (0), Revelation (3-star). The card list/effects are transcribed from this page and the Fandom Bonds page.
+- Fandom Currency Wars Bonds / Black Swan page — confirms the divination-card room structure and card list.
+
+Used: 5-cost Skill/Ultimate/Talent values, Arcana tick and Revealed behavior, and the Divination Room card list. The 20% DEF ignore is direct damage, stack overflow is capped, Arcana is not treated as all four DoT types, and the 3-star Revelation card/advanced Fate cards are not modelled. Divination flags flow through `battleConfig.divination`; Agility adds a `runSpdBonus`; Lucky modifies 5-cost shop odds.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

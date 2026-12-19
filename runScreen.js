@@ -448,6 +448,17 @@
       return;
     }
 
+    if (state.phase === "divination") {
+      showOverlay("", setupHead("Icon Details", "Divination Room", "Choose one") +
+        "<div class='cw-setup-cards'>" + (state.divinationOffer || []).map(function (card) {
+          return choiceCard("pick-divination", card.id, card.name,
+            card.cost + " Gold", card.effect, false);
+        }).join("") + "</div>" +
+        "<div class='cw-setup-confirm'><button class='cw-skip' type='button' data-run-action='skip-divination'>Leave</button></div>",
+        false, true);
+      return;
+    }
+
     if (state.phase === "grail") {
       showOverlay("", setupHead("Icon Details", "Holy Grail Wish", "Choose one") +
         "<div class='cw-setup-cards'>" + (state.grailOffer || []).map(function (mission) {
@@ -654,6 +665,18 @@
     }
     if (action === "pick-grail") {
       if (run.chooseGrailWish(target.getAttribute("data-id"))) {
+        render();
+      }
+      return;
+    }
+    if (action === "pick-divination") {
+      if (run.chooseDivinationCard(target.getAttribute("data-id"))) {
+        render();
+      }
+      return;
+    }
+    if (action === "skip-divination") {
+      if (run.leaveDivinationRoom()) {
         render();
       }
       return;
