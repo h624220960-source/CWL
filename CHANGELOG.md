@@ -82,6 +82,9 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Engine support for `hpLost` on `playerDamaged`, Castorice New Bud/damage stacks, Netherwing custom turn, Wail/territory cleanup and New Bud UI.
 - Sparxie added as a 4-cost passive Elation unit: Traffic, Top Traffic tiers, crystal rolls, Fan stacks and an Aha-moment approximation at 100 Punchline.
 - Engine support for `useSparxieTopTraffic`, Traffic level/state checks and Aha/Fan hooks.
+- Corrected The Herta's Puppet Battle to 1/3/5 mini Hertas by star, with each puppet dealing AoE damage.
+- Deferred the four authored Elation kits (Yao Guang, Evanescia, Silver Wolf LV.999, Sparxie) to generic profiles until the Aha/Elation implementation pass.
+- Hysilens now uses the HSR base kit (four-DoT Talent, Ultimate DoT detonation, three-turn Deep Sea Zone and Zone triggers) with the zero-sum Deep Sea Echo layered on top.
 - All in-game ability, Talent, status and mechanic names are now English. HSR/Currency Wars English names are used where available instead of mixing Chinese and English in the Character Lab, battle log, run UI and Codex.
 - Clicking a fielded run character card now opens the Character Lab kit overlay for that character and its actual on/off-field position; bench cards still deploy on click, and drag-to-bench/move/sell remains available.
 - Character Lab, shop and run unit cards now use muted cost-tinted backgrounds: 1-cost gray, 2-cost green, 3-cost blue, 4-cost purple and 5-cost gold, mixed into the dark surface instead of bright cost-badge colours.

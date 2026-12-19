@@ -102,7 +102,7 @@ Still needed: a pinned 4.6 table for her Basic/Skill/Ultimate, memosprite HP/SPD
 - Fandom Bonds page: https://honkai-star-rail.fandom.com/wiki/Currency_Wars:_Zero-Sum_Game/Bonds — Elation thresholds/effects and Aha mechanics.
 - Biligame character pages (e.g. https://wiki.biligame.com/sr?curid=28971 for Sparkle) show the later "Aha Instant" and "Certified Banger" interactions.
 
-Design used in the remake: `battle.punchline` is a shared pool; Elation units are detected by the `Elation` bond tag; `gainPunchline`/`spendPunchline` reject non-Elation units; Yao Guang is the first Elation unit wired to it. Full Aha equipment and lottery mechanics are still future work.
+Design used in the remake: `battle.punchline` is a shared pool; Elation units are detected by the `Elation` bond tag; `gainPunchline`/`spendPunchline` reject non-Elation units; Yao Guang was the first Elation unit wired to it. The user review on 2026-12-19 deferred all four authored Elation kits (Yao Guang, Evanescia, Silver Wolf LV.999, Sparxie) to generic profiles until the Aha/Elation pass; the engine helpers remain, but no authored Elation kit is active.
 
 ## Evanescia / Elation implementation sources
 
@@ -376,9 +376,9 @@ Used: all numeric values, both position variants, Night stats and Memory/Darkest
 The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 - https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E6%B5%B7%E7%91%9F%E9%9F%B3?action=raw — 4-cost on-field, Day Demigod + DoT, Physical/Nihility. Zero-sum Talent 海之歌 (Deep Sea Echo): after Hysilens attacks, apply 1 stack to the target; each stack deals 60%/100%/200% ATK Physical DoT at target turn start; when the target is attacked, current Echo stacks deal 40% of their original damage to the target and adjacent enemies, and one other random DoT deals 80%/120%/240% of its original damage.
-- HSR base reference for the missing Basic/Skill/Ultimate: https://game8.co/games/Honkai-Star-Rail/archives/529701 and https://www.4gamers.com.tw/news/detail/73517/honkai-star-rail-hysilens-guide — Basic 100% ATK; Skill 140% ATK all and +20% DMG taken for 3 turns; Ultimate 110 Energy, ATK -15%/DEF -25%, 250%/312%/450% ATK all, restores 1 SP, Zone and DoT-detonation package.
+- HSR base reference: https://game8.co/games/Honkai-Star-Rail/archives/529701, https://www.icy-veins.com/honkai-star-rail/hysilens-profile and https://www.4gamers.com.tw/news/detail/73517/honkai-star-rail-hysilens-guide — Basic 100% ATK; Skill 140% ATK all and +20% DMG taken for 3 turns; Ultimate 110 Energy, 200% ATK all, ATK -15%/DEF -25%, 150% DoT detonation, 1 SP restore, 3-turn Zone with 80% ATK additional DoT max 8; Talent applies Wind Shear/Bleed/Burn/Shock on ally attacks (25% ATK; Bleed 20% Max HP up to 25% ATK; 2 turns).
 
-Used: Deep Sea Echo values/detonation and HSR base action values as placeholders. Echo duration (2 turns), adjacent selection (first other living enemy), the 4-DoT HSR talent, Zone triggers and Ultimate Zone DoT detonation are approximations or not modelled.
+Used: Deep Sea Echo values/detonation and HSR base action values. The HSR base 4-DoT Talent, Ultimate DoT detonation and Zone additional DoT are implemented. Echo duration (2 turns), adjacent selection (first other living enemy) and the Zone trigger throttle (once per action/target, max 8, rather than per DoT instance) are approximations.
 
 ## The Herta sources
 

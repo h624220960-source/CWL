@@ -9,7 +9,7 @@ A missing character is listed by roster name. `Generic profile` means the charac
 | Track | Done | Remaining |
 | --- | --- | --- |
 | Roster | 63 / 71 (89%) | 8 characters |
-| Authored combat kits | 46 / 71 (65%) | 25 (incl. 17 generic profiles) |
+| Authored combat kits | 42 / 71 (59%) | 29 (incl. 21 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -35,7 +35,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Aglaea | yes | authored | Day Demigod, Energy |
 | Mydei | yes | generic profile | Night Demigod, Bloodflame |
 | Cipher | yes | generic profile | Night Demigod, Follow-Up ATK, Debuff |
-| Yao Guang | yes | authored | Xianzhou, Elation |
+| Yao Guang | yes | generic profile | Xianzhou, Elation |
 | Rin Tohsaka | yes | generic profile | Holy Grail of Destiny, Skill Points |
 | The Hunt March 7th | yes | generic profile | Express Cohort, Shield |
 | Asta | yes | generic profile | Cosmic Scholar, DoT |
@@ -62,7 +62,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Dan Heng • Permansor Terrae | yes | authored | Night Demigod, Shield |
 | Ashveil | yes | authored | Galaxy Ranger, Follow-Up ATK |
 | Mortenax Blade | yes | authored | Stellaron Hunters, Bloodflame, Debuff |
-| Evanescia | yes | authored | Galactic Voyager, Elation |
+| Evanescia | yes | generic profile | Galactic Voyager, Elation |
 | Gilgamesh | yes | authored | Holy Grail of Destiny, Energy |
 | Pela | yes | authored | Belobog, Debuff |
 
@@ -82,7 +82,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Cerydra | yes | authored | Night Demigod, Skill Points |
 | Phainon | yes | authored | Deliverer / Savior |
 | Himeko • Nova | yes | authored | Express Cohort |
-| Silver Wolf LV.999 | yes | authored | Stellaron Hunters, Elation, Headliner |
+| Silver Wolf LV.999 | yes | generic profile | Stellaron Hunters, Elation, Headliner |
 | Himeko | yes | authored | Express Cohort, Break |
 
 ### 4-cost — 13 / 13 (100%)
@@ -100,7 +100,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Evernight | yes | authored | Night Demigod, Bloodflame |
 | Remembrance Trailblazer | yes | authored | Express Cohort, Energy |
 | Hysilens | yes | authored | Day Demigod, DoT |
-| Sparxie | yes | authored | Galactic Voyager, Skill Points, Elation |
+| Sparxie | yes | generic profile | Galactic Voyager, Skill Points, Elation |
 | Silver Wolf | yes | authored | Stellaron Hunters, Quantum Resonance |
 
 ### 5-cost — 1 / 9 (11%)

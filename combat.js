@@ -1368,6 +1368,82 @@
     }
   };
 
+  Battle.prototype.dealDirectDamage = function (target, amount, element, kind, source) {
+    if (!target || !target.alive || !(amount > 0)) {
+      return;
+    }
+    target.hp = Math.max(0, target.hp - amount);
+    this.recordDamage(target.uid, amount, element, null, kind || "dot", source);
+    if (!target.infiniteHp && target.hp === 0) {
+      target.alive = false;
+      this.writeLog(target.name + " is defeated.");
+      this.emit("unitDefeated", { unit: target, killer: source });
+    }
+  };
+
+  Battle.prototype.applyHysilensBaseDot = function (unit, target) {
+    if (!unit || !target || !target.alive) {
+      return;
+    }
+    var talent = unit.kit.talent;
+    var existing = (target.dots || []).map(function (dot) {
+      return dot.type;
+    });
+    var types = ["Wind Shear", "Bleed", "Burn", "Shock"];
+    var candidates = types.filter(function (type) {
+      return existing.indexOf(type) === -1;
+    });
+    if (!candidates.length) {
+      candidates = types;
+    }
+    var type = this.rng.pick(candidates);
+    var element = type === "Wind Shear" ? "Wind" :
+      (type === "Bleed" ? "Physical" : (type === "Burn" ? "Fire" : "Lightning"));
+    var atk = Math.max(1, this.getAtk(unit));
+    var multiplier = talent.baseDotAtkPct || 0.25;
+    if (type === "Bleed") {
+      var cap = talent.baseBleedAtkCapPct || 0.25;
+      if (isFinite(target.maxHp)) {
+        multiplier = Math.min(cap,
+          (target.maxHp * (talent.baseBleedMaxHpPct || 0.20)) / atk);
+      } else {
+        multiplier = cap;
+      }
+    }
+    this.applyDot(target, {
+      type: type,
+      multiplier: multiplier,
+      turns: talent.baseDotTurns || 2,
+      element: element
+    }, unit);
+  };
+
+  Battle.prototype.triggerHysilensZoneDot = function (unit, target, action) {
+    if (!unit || !target || !target.alive || target.side !== "enemy" ||
+        !this.hasStatus(target, "hysilens_zone") ||
+        !(target.dots && target.dots.length)) {
+      return false;
+    }
+    var talent = unit.kit.talent;
+    if ((unit.hysilensZoneTriggers || 0) >= (talent.zoneDotMax || 8)) {
+      return false;
+    }
+    if (action !== null && action !== undefined &&
+        target.hysilensZoneTriggerAction === action) {
+      return false;
+    }
+    if (action !== null && action !== undefined) {
+      target.hysilensZoneTriggerAction = action;
+    }
+    unit.hysilensZoneTriggers = (unit.hysilensZoneTriggers || 0) + 1;
+    var damage = Math.floor(this.getAtk(unit) *
+      (talent.zoneDotAtkPct || 0.80) * (1 + this.bondMods.dotDmgPct));
+    this.writeLog(unit.name + " triggers the Deep Sea Zone DoT for " +
+      damage + " Physical DMG on " + target.name + ".");
+    this.dealDirectDamage(target, damage, "Physical", "dot", unit);
+    return true;
+  };
+
   Battle.prototype.useHysilensSkill = function (unit, skill, spCost, freeSkill) {
     this.sp = clamp(this.sp - spCost, 0, this.maxSp);
     if (!freeSkill) {
@@ -1398,6 +1474,7 @@
 
   Battle.prototype.useHysilensUltimate = function (unit, ultimate) {
     var enemies = this.getLiving("enemy");
+    unit.hysilensZoneTriggers = 0;
     enemies.forEach(function (enemy) {
       this.applyStatus(enemy, {
         id: "hysilens_zone",
@@ -1413,8 +1490,24 @@
         }
       });
     }, this);
+    var detonate = ultimate.detonatePct || 1.5;
+    enemies.forEach(function (enemy) {
+      if (!enemy.alive) {
+        return;
+      }
+      var total = 0;
+      (enemy.dots || []).forEach(function (dot) {
+        total += dot.damage;
+      });
+      if (total > 0) {
+        var detonateDamage = Math.floor(total * detonate);
+        this.writeLog(unit.name + " detonates all DoTs on " + enemy.name +
+          " for " + detonateDamage + " DMG.");
+        this.dealDirectDamage(enemy, detonateDamage, "Physical", "dot", unit);
+      }
+    }, this);
     var multiplier = byStar(ultimate.multiplierByStar, unit.star,
-      ultimate.multiplier || 2.5);
+      ultimate.multiplier || 2.0);
     enemies.forEach(function (enemy) {
       if (enemy.alive) {
         this.hitEnemy(unit, enemy, multiplier, 20, false);

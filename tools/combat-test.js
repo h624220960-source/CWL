@@ -1116,37 +1116,7 @@ function runAutoBattle(options) {
   assert.strictEqual(battle.punchline, 0, "Punchline should decrease after spending");
 })();
 
-(function testYaoGuangAhaInstant() {
-  var battle = Combat.createBattle({
-    roster: [
-      { id: "aglaea", position: "on" },
-      { id: "yaoguang", position: "off" }
-    ],
-    enemies: ["debtCollector"],
-    seed: 49,
-    turnLimitAV: 5000,
-    infiniteEnemyHp: true
-  });
-  var yaoGuang = battle.players.filter(function (player) {
-    return player.characterId === "yaoguang";
-  })[0];
-  battle.punchline = 0;
-  yaoGuang.punchlineActionCounter = 0;
-  for (var i = 0; i < 3; i++) {
-    battle.emit("allyAction", { actor: battle.players[0], actionId: "basic", target: null });
-  }
-  assert.strictEqual(battle.punchline, 20, "three ally actions should add 20 Punchline");
 
-  battle.punchline = 100;
-  battle.sp = 2;
-  var logBefore = battle.log.length;
-  battle.emit("allyAction", { actor: battle.players[0], actionId: "basic", target: null });
-  assert(battle.log.slice(logBefore).some(function (entry) {
-    return entry.text.indexOf("triggers Aha Instant") !== -1;
-  }), "100 Punchline should trigger Aha Instant");
-  assert.strictEqual(battle.punchline, 0, "Aha Instant should spend 100 Punchline");
-  assert.strictEqual(battle.sp, 3, "Aha Instant should restore 1 Skill Point");
-})();
 
 (function testOffFieldSpeedRule() {
   var battle = Combat.createBattle({
@@ -1207,108 +1177,13 @@ function runAutoBattle(options) {
   }), "Hyacine Ultimate should make Little Ica act immediately");
 })();
 
-(function testEvanesciaEnergyBangerLoop() {
-  var battle = Combat.createBattle({
-    roster: [{ id: "evanescia", position: "on" }],
-    enemies: ["debtCollector"],
-    seed: 52,
-    startSp: 5,
-    infiniteEnemyHp: true
-  });
-  var evanescia = battle.players[0];
-  battle.removeStatus(evanescia, "certified_banger");
-  evanescia.energy = 0;
-  battle.gainEnergy(evanescia, 30);
-  assert.strictEqual(evanescia.energy, 60,
-    "One Energy gain should cascade into an equal Energy gain from Certified Banger");
-  assert.strictEqual(battle.getCertifiedBanger(evanescia), 30,
-    "Evanescia should convert Energy into Certified Banger");
-})();
 
-(function testEvanesciaUltimateMasterFox() {
-  var battle = Combat.createBattle({
-    roster: [{ id: "evanescia", position: "on" }],
-    enemies: ["debtCollector", "debtCollector"],
-    seed: 53,
-    startSp: 5
-  });
-  var evanescia = battle.players[0];
-  battle.enemies.forEach(function (enemy) {
-    enemy.hp = 99999;
-    enemy.maxHp = 99999;
-  });
-  evanescia.energy = evanescia.maxEnergy;
-  battle.punchline = 240;
-  var logBefore = battle.log.length;
-  battle.useUltimateFree(evanescia.uid, battle.enemies[0].uid);
-  var newLogs = battle.log.slice(logBefore).map(function (entry) {
-    return entry.text;
-  }).join("\n");
-  assert(newLogs.indexOf("Swordsong: Absolution Denied") !== -1,
-    "Evanescia's Ultimate should resolve");
-  assert(newLogs.indexOf("triggers Master Fox") !== -1,
-    "Evanescia's Ultimate should trigger Master Fox");
-  assert(newLogs.indexOf("uses Scarlet: Elation or Execution (Elation Skill)") !== -1,
-    "Master Fox should trigger an Elation Skill");
-  assert(battle.hasStatus(evanescia, "petal_rain"),
-    "Evanescia should gain a Petal Rain stack");
-  assert(battle.hasStatus(battle.enemies[0], "fox_marked"),
-    "Master Fox should apply Fox-Marked vulnerability");
-  assert(battle.getElation(evanescia) > 0,
-    "Evanescia gains Elation from her CRIT DMG");
-  assert(battle.getCertifiedBanger(evanescia) > 0,
-    "Evanescia should hold Certified Banger after the Elation Skill");
-})();
 
-(function testEvanesciaSkillExtraElationHit() {
-  var battle = Combat.createBattle({
-    roster: [{ id: "evanescia", position: "on" }],
-    enemies: ["debtCollector"],
-    seed: 54,
-    startSp: 5
-  });
-  var evanescia = battle.players[0];
-  battle.enemies.forEach(function (enemy) {
-    enemy.hp = 99999;
-    enemy.maxHp = 99999;
-  });
-  battle.punchline = 0;
-  battle.gainCertifiedBanger(evanescia, 20, 2, evanescia);
-  var logBefore = battle.log.length;
-  battle.performAction("skill", battle.enemies[0].uid, { autoStep: false });
-  var newLogs = battle.log.slice(logBefore).map(function (entry) {
-    return entry.text;
-  }).join("\n");
-  assert(newLogs.indexOf("triggers an additional Physical Elation hit") !== -1,
-    "Evanescia should deal an extra Elation hit while holding Certified Banger");
-  assert(battle.punchline >= 10,
-    "Evanescia's Skill should add shared Punchline");
-})();
 
-(function testEvanesciaOffFieldCopiesBanger() {
-  var battle = Combat.createBattle({
-    roster: [
-      { id: "aglaea", position: "on" },
-      { id: "evanescia", position: "off" }
-    ],
-    enemies: ["debtCollector"],
-    seed: 55,
-    infiniteEnemyHp: true
-  });
-  var evanescia = battle.players.filter(function (player) {
-    return player.characterId === "evanescia";
-  })[0];
-  var aglaea = battle.players.filter(function (player) {
-    return player.characterId === "aglaea";
-  })[0];
-  battle.removeStatus(evanescia, "certified_banger");
-  evanescia.energy = 0;
-  battle.gainCertifiedBanger(aglaea, 20, 2, aglaea);
-  assert.strictEqual(battle.getCertifiedBanger(evanescia), 20,
-    "Off-field Evanescia should copy an ally's Certified Banger");
-  assert.strictEqual(evanescia.energy, 20,
-    "The copied Certified Banger should restore an equal amount of Energy");
-})();
+
+
+
+
 
 (function testMortenaxBladeZone() {
   var battle = Combat.createBattle({
@@ -3146,48 +3021,7 @@ function runAutoBattle(options) {
     "The superbreak should be credited to the attacking ally");
 })();
 
-(function testSilverWolfLv999Template() {
-  var battle = Combat.createBattle({
-    roster: [{ id: "silverwolf999", position: "on" }],
-    enemies: ["debtCollector"],
-    seed: 120,
-    infiniteEnemyHp: true,
-    turnLimitAV: 5000
-  });
-  var wolf = battle.players[0];
-  var enemy = battle.enemies[0];
-  var stateWolf = battle.getState().units[0];
-  assert.strictEqual(wolf.resources.hiddenScore, 20,
-    "Silver Wolf LV.999 should start with 20 Hidden Score at 1 star");
-  assert.strictEqual(wolf.bonds.indexOf("Elation") !== -1, true,
-    "The Silver Wolf LV.999 template should be an Elation unit");
-  assert(stateWolf.hasUltimate === false,
-    "The template should have no Ultimate because the zero-sum page does not provide one");
-  var actions = battle.getAvailableActions();
-  assert(actions.length === 2 &&
-    actions[0].id === "basic" && actions[1].id === "skill",
-    "The template should expose Basic and Skill only");
-  battle.performAction("basic", enemy.uid, { autoStep: false });
-  assert.strictEqual(wolf.resources.hiddenScore, 30,
-    "A Basic that gains 10 Punchline should add 10 Hidden Score");
-  battle.waitingForPlayer = wolf;
-  battle.performAction("skill", enemy.uid, { autoStep: false });
-  assert.strictEqual(wolf.resources.hiddenScore, 35,
-    "A Skill that gains 5 Punchline should add 5 Hidden Score");
-  wolf.resources.hiddenScore = 175;
-  battle.waitingForPlayer = wolf;
-  battle.performAction("basic", enemy.uid, { autoStep: false });
-  assert.strictEqual(wolf.resources.hiddenScore, 185,
-    "Hidden Score should rise 1:1 with Punchline gained");
-  var highScore = battle.getStatus(wolf, "sw999_high_score");
-  assert(highScore && Math.abs(highScore.data.dmgPct - 0.40) < 0.001,
-    "Crossing 180 Hidden Score should apply the +40% DMG proxy");
-  wolf.resources.hiddenScore = 295;
-  battle.waitingForPlayer = wolf;
-  battle.performAction("basic", enemy.uid, { autoStep: false });
-  assert.strictEqual(wolf.resources.hiddenScore, 300,
-    "Hidden Score should be capped at 300");
-})();
+
 
 (function testPhainonCoreflameAndTransformation() {
   var battle = Combat.createBattle({
@@ -3970,6 +3804,10 @@ function runAutoBattle(options) {
     "Hysilens attacks should apply 1 Deep Sea Echo stack");
   assert.strictEqual(echoes[0].damage, 420,
     "Deep Sea Echo should deal 60% ATK at 1 star");
+  var baseTypes = ["Wind Shear", "Bleed", "Burn", "Shock"];
+  assert(enemy.dots.some(function (dot) {
+    return baseTypes.indexOf(dot.type) !== -1;
+  }), "Hysilens's HSR base Talent should apply one of the four DoTs");
   battle.actionCount += 1;
   battle.useBasic(hysilens, enemy);
   echoes = enemy.dots.filter(function (dot) {
@@ -4038,6 +3876,11 @@ function runAutoBattle(options) {
   });
   assert(ultimateEchoes.length === 1,
     "Hysilens's Ultimate should apply Deep Sea Echo to each hit enemy");
+  assert(ultimateHysilens.hysilensZoneTriggers > 0,
+    "The Deep Sea Zone should trigger its additional DoT after the Ultimate attack");
+  assert(ultimateBattle.log.some(function (entry) {
+    return entry.text.indexOf("Zone DoT") !== -1;
+  }), "Zone trigger damage should be logged");
 
   var otherDotBattle = Combat.createBattle({
     roster: [{ id: "hysilens", position: "on" }],
@@ -4065,6 +3908,29 @@ function runAutoBattle(options) {
   assert(otherDotBattle.log.some(function (entry) {
     return entry.text.indexOf("detonates a Burn") !== -1;
   }), "Deep Sea Echo should detonate one other random DoT");
+
+  var allyDotBattle = Combat.createBattle({
+    roster: [
+      { id: "hysilens", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 224,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var allyHysilens = allyDotBattle.players.filter(function (player) {
+    return player.characterId === "hysilens";
+  })[0];
+  var allyAttacker = allyDotBattle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var allyEnemy = allyDotBattle.enemies[0];
+  allyDotBattle.actionCount += 1;
+  allyDotBattle.useBasic(allyAttacker, allyEnemy);
+  assert(allyEnemy.dots.some(function (dot) {
+    return baseTypes.indexOf(dot.type) !== -1;
+  }), "An ally attack should trigger Hysilens's base Talent DoT");
 })();
 
 (function testTheHertaInterpretationAndPuppets() {
@@ -4357,80 +4223,7 @@ function runAutoBattle(options) {
     "Ally HP loss from enemy damage should grant New Bud");
 })();
 
-(function testSparxieTrafficAndAha() {
-  var battle = Combat.createBattle({
-    roster: [
-      { id: "sparxie", position: "on" },
-      { id: "aglaea", position: "on" }
-    ],
-    enemies: ["debtCollector"],
-    seed: 260,
-    infiniteEnemyHp: true,
-    turnLimitAV: 5000
-  });
-  var sparxie = battle.players.filter(function (player) {
-    return player.characterId === "sparxie";
-  })[0];
-  var stateSparxie = battle.getState().units.filter(function (unit) {
-    return unit.uid === sparxie.uid;
-  })[0];
-  assert(stateSparxie.passive === true,
-    "Sparxie should be passive and rely on Aha moments");
-  assert.strictEqual(sparxie.sparxieTraffic, 0,
-    "A 1-star Sparxie should start at 0 Traffic");
-  assert.strictEqual(sparxie.sparxieFans, 20,
-    "Sparxie should start with 20 Fan stacks");
-  assert.strictEqual(sparxie.sparxieCrystalGained, false,
-    "Sparxie should not start with a crystal");
-  var hitsBefore = battle.damageEvents.filter(function (event) {
-    return event.sourceUid === sparxie.uid;
-  }).length;
-  battle.gainPunchline(sparxie, 100);
-  var hitsAfter = battle.damageEvents.filter(function (event) {
-    return event.sourceUid === sparxie.uid;
-  }).length;
-  assert.strictEqual(battle.punchline, 0,
-    "An Aha moment should spend the 100 Punchline");
-  assert.strictEqual(sparxie.sparxieFans, 21,
-    "An Aha moment should add 1 Fan stack in this approximation");
-  assert.strictEqual(hitsAfter - hitsBefore, 6,
-    "White Top Traffic should make 6 random hits");
-  assert(battle.log.some(function (entry) {
-    return entry.text.indexOf("Sparxie reaches an Aha moment") !== -1;
-  }), "100 Punchline should trigger Sparxie's Top Traffic");
-  assert(!battle.getStatus(sparxie, "sparxie_fan"),
-    "Fan Growth should only apply during the Aha Top Traffic");
 
-  sparxie.sparxieTraffic = 190;
-  sparxie.sparxieCrystalGained = true;
-  var prismBefore = battle.damageEvents.filter(function (event) {
-    return event.sourceUid === sparxie.uid;
-  }).length;
-  battle.useSparxieTopTraffic(sparxie);
-  var prismAfter = battle.damageEvents.filter(function (event) {
-    return event.sourceUid === sparxie.uid;
-  }).length;
-  assert.strictEqual(prismAfter - prismBefore, 14,
-    "Prism Top Traffic should make white 6 + blue all + gold 6 + prism all hits");
-
-  var starBattle = Combat.createBattle({
-    roster: [
-      { id: "sparxie", position: "on", star: 3 },
-      { id: "aglaea", position: "on" }
-    ],
-    enemies: ["debtCollector"],
-    seed: 261,
-    infiniteEnemyHp: true,
-    turnLimitAV: 5000
-  });
-  var starSparxie = starBattle.players.filter(function (player) {
-    return player.characterId === "sparxie";
-  })[0];
-  assert.strictEqual(starSparxie.sparxieTraffic, 140,
-    "A 3-star Sparxie should start with 140 Traffic");
-  assert.strictEqual(starSparxie.sparxieFans, 20,
-    "A 3-star Sparxie should still start with 20 Fan stacks");
-})();
 
 console.log("Combat tests passed.");
 

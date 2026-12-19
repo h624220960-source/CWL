@@ -2174,7 +2174,8 @@
         name: "Deep Sea Resounding Waves, Soul-Devouring Dance",
         type: "hysilensUltimate",
         energyCost: 110,
-        multiplierByStar: [2.50, 3.12, 4.50],
+        multiplierByStar: [2.00, 2.00, 2.00],
+        detonatePct: 1.50,
         atkDownPct: 0.15,
         defDownPct: 0.25,
         zoneTurns: 3,
@@ -2182,6 +2183,12 @@
         energyGain: 5
       },
       talent: {
+        baseDotAtkPct: 0.25,
+        baseDotTurns: 2,
+        baseBleedMaxHpPct: 0.20,
+        baseBleedAtkCapPct: 0.25,
+        zoneDotAtkPct: 0.80,
+        zoneDotMax: 8,
         echoDotPctByStar: [0.60, 1.00, 2.00],
         echoTurns: 2,
         echoOtherDotPctByStar: [0.80, 1.20, 2.40]
@@ -2194,7 +2201,15 @@
             return;
           }
           var action = ctx.battle.actionCount;
-          if (ctx.attacker && ctx.attacker.uid === self.uid) {
+          var attacker = ctx.attacker;
+          if (attacker && (attacker.side === "player" || attacker.side === "summon")) {
+            if (ctx.target.hysilensBaseDotAction !== action) {
+              ctx.target.hysilensBaseDotAction = action;
+              ctx.battle.applyHysilensBaseDot(self, ctx.target);
+            }
+            ctx.battle.triggerHysilensZoneDot(self, ctx.target, action);
+          }
+          if (attacker && attacker.uid === self.uid) {
             if (ctx.target.hysilensEchoAppliedAction === action) {
               return;
             }
@@ -2212,6 +2227,13 @@
           } else {
             ctx.battle.detonateHysilensEchoes(ctx.target, self, action);
           }
+        },
+        turnStart: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.unit || ctx.unit.side !== "enemy") {
+            return;
+          }
+          ctx.battle.triggerHysilensZoneDot(self, ctx.unit, null);
         }
       }
     };
@@ -3089,7 +3111,8 @@
       position: "off",
       bonds: ["Xianzhou", "Elation"],
       stats: { hp: 1030, atk: 600, def: 430, spd: 105 },
-      combat: {
+      combat: undefined,
+      _deferredCombat: {
         initials: "YG",
         role: "debuff",
         autoOffField: true,
@@ -3149,7 +3172,7 @@
           }
         }
       },
-      note: "Position-locked. Off-Field Yao Guang is the documented Elation core and a Xianzhou bridge piece. Punchline is a shared Elation pool; any Elation unit can read it through the battle helpers.",
+      note: "Deferred: Elation/Aha implementation. The authored Elation kit is cut out until the Aha pass; this entry currently uses the generic slice profile.",
       slots: {
         off: {
           empowerment: "Aha's Favorite: Punchline is a shared Elation pool. At 100 Punchline Yao Guang spends it to trigger Aha Instant, dealing 150% ATK Lightning DMG to all enemies and restoring 1 Skill Point.",
@@ -4255,7 +4278,8 @@
       position: "both",
       bonds: ["Galactic Voyager", "Elation"],
       stats: { hp: 1047, atk: 737, def: 460, spd: 104 },
-      combat: {
+      combat: undefined,
+      _deferredCombat: {
         initials: "EV",
         role: "attacker",
         autoOffField: true,
@@ -4410,7 +4434,7 @@
           }
         }
       },
-      note: "Both positions. Evanescia is a 2-cost Physical Elation DPS. She loops Energy into Certified Banger and back, copies Certified Banger while off-field, and after her 240-Energy Ultimate triggers Master Fox and an Elation Skill. Elation DMG is approximated with ATK plus the Elation stat; Aha's stat copy and the full Aha Instant system are not implemented yet. Stats and exact values are remake placeholders.",
+      note: "Deferred: Elation/Aha implementation. The authored Elation kit is cut out until the Aha pass; this entry currently uses the generic slice profile.",
       slots: {
         on: {
           empowerment: "Petal Rain (Master Fox): Each Ultimate triggers Master Fox, which deals 25% ATK Physical Elation DMG to all enemies, applies Fox-Marked (+12% DMG taken for 3 turns), restores 10/20/30/40 Energy, then triggers Elation Skill. Each Ultimate also permanently grants +2% DMG (max 20 stacks).",
@@ -5098,8 +5122,9 @@
       position: "on",
       bonds: ["Stellaron Hunters", "Elation", "Headliner"],
       stats: { hp: 1200, atk: 750, def: 450, spd: 110 },
-      combat: silverWolfLv999Kit(),
-      note: "On-field Elation template. The zero-sum page lists only Talents; Basic 100% and Skill 160% AoE +5 Punchline are HSR base placeholders, and the Elation Skill, transformation, Ultimate and Aha stat-copy mechanics are not implemented. Hidden Score starts at 20/40/60 by star and rises 1:1 from Punchline gained (HSR base), capped at 300. The zero-sum 180-point damage increase is applied as +40% DMG whenever Hidden Score is at least 180; this is a proxy because there is no transformation state. The tier cap increase, Aha stat buffs during Basic/Elation Skill and the independent Headliner bond's effect are not modelled; Headliner was added to the independent-bond dataset from the zero-sum page.",
+      combat: undefined,
+      _deferredCombat: silverWolfLv999Kit(),
+      note: "Deferred: Elation/Aha implementation; currently uses the generic slice profile. On-field Elation template. The zero-sum page lists only Talents; Basic 100% and Skill 160% AoE +5 Punchline are HSR base placeholders, and the Elation Skill, transformation, Ultimate and Aha stat-copy mechanics are not implemented. Hidden Score starts at 20/40/60 by star and rises 1:1 from Punchline gained (HSR base), capped at 300. The zero-sum 180-point damage increase is applied as +40% DMG whenever Hidden Score is at least 180; this is a proxy because there is no transformation state. The tier cap increase, Aha stat buffs during Basic/Elation Skill and the independent Headliner bond's effect are not modelled; Headliner was added to the independent-bond dataset from the zero-sum page.",
       slots: {
         on: {
           empowerment: "Keyboard Attack: Hidden Score starts at 20/40/60 by star and gains Hidden Score equal to all Punchline gained, capped at 300. At 180+ Hidden Score, Silver Wolf LV.999 gains +40% DMG (transformation proxy). Hidden Score is shown under her unit; no Ultimate is implemented. The Aha stat bonuses during Basic and Elation Skill, the Elation Skill, transformation and Ultimate are not yet implemented.",
@@ -5336,15 +5361,16 @@
       bonds: ["Day Demigod", "DoT"],
       stats: { hp: 1150, atk: 700, def: 450, spd: 100 },
       combat: hysilensKit(),
-      note: "On-field DoT DPS. The zero-sum page lists only the Deep Sea Echo Talent; HSR-base Basic, Skill and Ultimate are added as flagged remake placeholders. After each Hysilens attack action on a target, one Deep Sea Echo DoT is applied (60%/100%/200% ATK, 2-turn placeholder; the zero-sum page does not state a duration). Each stack ticks as a Physical DoT. When a target with Deep Sea Echo is attacked, its current Echo stacks detonate for 40% of their total damage on that target and the first adjacent enemy, and one other random DoT on the target detonates for 80%/120%/240% of its original damage; this is throttled once per action per target. The Skill deals 140% ATK to all enemies and applies +20% DMG taken for 3 turns. The Ultimate costs 110 Energy, deals 250%/312%/450% ATK to all enemies, applies ATK -15% and DEF -25% for 3 turns, and restores 1 Skill Point. HSR-base Zone additional DoT triggers, the HSR-base 4-DoT talent and the Ultimate's Zone DoT detonation are not modelled; the HSR-base Skill/Ultimate debuffs are placeholders.",
+      note: "On-field DoT DPS using the HSR base kit plus the zero-sum Deep Sea Echo modifier. HSR base: Basic 100% ATK; Skill 140% ATK all enemies and +20% DMG taken for 3 turns; Ultimate 110 Energy, 200% ATK all enemies, ATK -15%/DEF -25% for 3 turns, detonates all current DoTs at 150% of their original damage, restores 1 Skill Point, and opens a 3-turn Zone. HSR base Talent Sirenic Serenade: any ally attack applies one of Wind Shear/Bleed/Burn/Shock with priority on missing states, once per action per target; wind/fire/lightning are 25% ATK DoTs for 2 turns and Bleed is 20% target Max HP up to 25% Hysilens ATK for 2 turns. Deep Sea Echo (zero-sum modifier): Hysilens attacks apply 1 Echo stack (60%/100%/200% ATK Physical DoT, 2 turns); when a target with Echo is attacked, all Echo stacks detonate for 40% of their total damage on the target and first adjacent enemy, and one other random DoT detonates for 80%/120%/240% of its original damage, once per action per target. Zone: when an enemy in the Zone has a DoT and is attacked, or at its turn start, Hysilens deals 80% ATK Physical DoT, up to 8 triggers per Ultimate. The HSR Ultimate name/values and the exact multi-trigger per DoT rule are approximate; Echo uses a 2-turn placeholder and Zone triggers are throttled once per action/target.",
       slots: {
         on: {
-          empowerment: "Deep Sea Echo: After Hysilens attacks a target, apply 1 Deep Sea Echo stack: a Physical DoT for 60%/100%/200% ATK per turn (2-turn placeholder). Each stack also detonates when the target is attacked: all current Echo stacks deal 40% of their total damage to the target and the first adjacent enemy, and 1 other random DoT on the target deals 80%/120%/240% of its original damage. Skill: 140% ATK all enemies and +20% DMG taken for 3 turns. Ultimate: 110 Energy, 250%/312%/450% ATK all enemies, ATK -15%/DEF -25% for 3 turns, +1 Skill Point. HSR-base Basic/Skill/Ultimate are remake placeholders.",
+          empowerment: "Sirenic Serenade: Any ally attack applies one of Wind Shear/Bleed/Burn/Shock (25% ATK for 2 turns; Bleed 20% Max HP capped at 25% ATK), prioritizing missing states. Skill: 140% ATK all enemies and +20% DMG taken for 3 turns. Ultimate: 110 Energy, 200% ATK all enemies, ATK -15%/DEF -25% for 3 turns, detonates all current DoTs at 150%, restores 1 SP and opens a 3-turn Zone. Zone: when a Zoned enemy with a DoT is attacked or starts its turn, Hysilens deals 80% ATK Physical DoT, up to 8 times. Deep Sea Echo: Hysilens attacks stack a 60%/100%/200% ATK Physical DoT; attacking an Echo target detonates all Echo stacks at 40% to the target and first adjacent enemy and one other DoT at 80%/120%/240%.",
           abilities: [
-            { slot: "Basic", name: "Small Tune: Echoes in Still Water", text: "HSR-base placeholder: 100% ATK Physical DMG to one enemy and +1 Skill Point." },
+            { slot: "Basic", name: "Small Tune: Echoes in Still Water", text: "Deals 100% ATK Physical DMG to one enemy and recovers 1 Skill Point." },
             { slot: "Skill", name: "Overtone Hum: Chorus After Dark Tides", text: "Deals 140% ATK Physical DMG to all enemies and applies +20% DMG taken for 3 turns." },
-            { slot: "Ultimate", name: "Deep Sea Resounding Waves, Soul-Devouring Dance", text: "Costs 110 Energy. Deals 250%/312%/450% ATK Physical DMG to all enemies, applies ATK -15% and DEF -25% for 3 turns, and restores 1 Skill Point. The HSR-base Zone extra DoT and DoT-detonation triggers are not modelled." },
-            { slot: "Talent", name: "Song of the Sea", text: "After Hysilens attacks, apply 1 Deep Sea Echo stack to the target for 60%/100%/200% ATK Physical DoT (2-turn placeholder). When a target with Deep Sea Echo is attacked, all Echo stacks deal 40% of their total damage to the target and the first adjacent enemy, and one other random DoT deals 80%/120%/240% of its original damage, once per action per target." }
+            { slot: "Ultimate", name: "Deep Sea Resounding Waves, Soul-Devouring Dance", text: "Costs 110 Energy. Deals 200% ATK Physical DMG to all enemies, applies ATK -15% and DEF -25% for 3 turns, detonates all current DoTs at 150% of their original damage, restores 1 Skill Point and opens the Deep Sea Zone." },
+            { slot: "Talent", name: "Sirenic Serenade", text: "When an ally attacks, inflict one of Wind Shear/Bleed/Burn/Shock on the target, prioritizing missing states, once per action per target. Wind Shear/Burn/Shock deal 25% ATK at turn start for 2 turns; Bleed deals 20% target Max HP (cap 25% Hysilens ATK) for 2 turns. HSR base Talent." },
+            { slot: "Talent", name: "Song of the Sea", text: "Zero-sum modifier: after Hysilens attacks, apply 1 Deep Sea Echo stack (60%/100%/200% ATK Physical DoT for 2 turns). When an Echo target is attacked, all Echo stacks deal 40% of their total damage to the target and the first adjacent enemy, and one other random DoT deals 80%/120%/240% of its original damage, once per action per target." }
           ]
         }
       }
@@ -5435,8 +5461,9 @@
       position: "on",
       bonds: ["Galactic Voyager", "Skill Points", "Elation"],
       stats: { hp: 1150, atk: 650, def: 450, spd: 100 },
-      combat: sparxieKit(),
-      note: "On-field passive Elation unit; the zero-sum page lists no Basic, Skill or Ultimate, only the Top Traffic Elation Skill and Talents. Aha moments are approximated as reaching 100 shared Punchline: Sparxie spends 100 and casts Top Traffic immediately. Traffic starts at 0/40/140 for 1/2/3 stars and determines Top Traffic's level at 30/90/180: white 6 random hits at 80/90/120% ATK, blue adds an all-enemy hit at 120/135/180%, gold adds 6 random hits at 80/90/120%, prism adds an all-enemy hit at 240/270/360%. After the attack there is a 4%/4%/20% chance to open one battle-max crystal (1/2/8/40 Traffic by current level). Every Aha moment adds 1 Fan stack (start 20, max 50); +3% DMG per stack applies during that Top Traffic. The source's crystal-mine run progression, SP-consumption Fan stacking, Aha stat copy and the full Aha-moment schedule are not modelled; the Elation stat is read through the existing helper.",
+      combat: undefined,
+      _deferredCombat: sparxieKit(),
+      note: "Deferred: Elation/Aha implementation; currently uses the generic slice profile. On-field passive Elation unit; the zero-sum page lists no Basic, Skill or Ultimate, only the Top Traffic Elation Skill and Talents. Aha moments are approximated as reaching 100 shared Punchline: Sparxie spends 100 and casts Top Traffic immediately. Traffic starts at 0/40/140 for 1/2/3 stars and determines Top Traffic's level at 30/90/180: white 6 random hits at 80/90/120% ATK, blue adds an all-enemy hit at 120/135/180%, gold adds 6 random hits at 80/90/120%, prism adds an all-enemy hit at 240/270/360%. After the attack there is a 4%/4%/20% chance to open one battle-max crystal (1/2/8/40 Traffic by current level). Every Aha moment adds 1 Fan stack (start 20, max 50); +3% DMG per stack applies during that Top Traffic. The source's crystal-mine run progression, SP-consumption Fan stacking, Aha stat copy and the full Aha-moment schedule are not modelled; the Elation stat is read through the existing helper.",
       slots: {
         on: {
           empowerment: "Top Traffic: At 100 Punchline (Aha approximation), spend 100 and cast Top Traffic. Traffic starts at 0/40/140 for 1/2/3 stars; thresholds 30/90/180 unlock blue/gold/prism tiers: white 6 random hits 80/90/120% ATK, blue all-enemy 120/135/180%, gold 6 random 80/90/120%, prism all-enemy 240/270/360%. After the attack, 4%/4%/20% chance for one battle-max crystal (1/2/8/40 Traffic by current level). Start with 20 Fan stacks (max 50); each Aha adds 1 stack and +3% DMG per stack applies during Top Traffic. No Basic, Skill, Ultimate or Energy.",
