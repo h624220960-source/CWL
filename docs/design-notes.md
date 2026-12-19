@@ -16,6 +16,7 @@ Running notes that should survive across implementation sessions. These are desi
 - **Battle-to-run Gold bridge (Topaz & Numby):** `battle.bonusGold` is the first explicit character-to-meta channel. Topaz's Payment Trouble? rolls bonus Gold per target (30/50/100% for 1/1/5, cap 3/5/99 per battle), stores it on the battle, and `Battle.openRun`'s result carries it to `Run.finishBattle`. Run records it on `lastBattle` and adds it to run Gold only on victory. The battle Gold header shows the starting run Gold plus the battle bonus. This pattern should be reused for later 5-cost meta rewards (Archer's Grail rewards, Black Swan's divination, Welt's countdown, Cyrene's empowerment) rather than mutating run state during combat.
 
 - **Wealth Gem:** Red Gem + Blue Gem merge and equipping the result raises the team size/off-field cap; the source's gold-over-time component is not modelled.
+- **Bond Emblems:** all 16 craftable emblems are implemented: red gem + matching faction basic, or blue gem + matching class basic. Equipping one adds its bond to the wearer for activeBonds and battle membership. Emblem-specific secondary effects beyond the stat/bond text are not modelled.
 
 - **Equipment unique hooks:** all advanced unique effects are wired, including Eye for an Eye (front-line DEF shield and non-lethal 250% pre-hit-shield reflection). Star Cleaver and Orbital Cannon are stat-only by source.
 

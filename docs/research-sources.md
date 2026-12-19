@@ -532,6 +532,9 @@ Only the member stat components are modelled.
 
 - [HSR Knowledge Base equipment index](https://ganmayou2333.github.io/hsr-knowledge-base/pages/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E8%A3%85%E5%A4%87%E5%9B%BE%E9%89%B4.html) — 10 basic items, all 36 advanced recipes and their stat/effect table. Used for the full advanced catalog and recipe ingredients; unique effects are now hooked in combat.
 - [Biligame equipment list](https://wiki.biligame.com/sr/%E8%A3%85%E5%A4%87%E4%B8%80%E8%A7%88) — Eye for an Eye's 300% DEF front-line shield and 250% pre-hit-shield non-lethal reflection; Lv. / privileged variants.
+- [Biligame Roller Skates](https://wiki.biligame.com/sr/%E8%BD%AE%E6%BB%91%E9%9E%8B) — confirms Roller Skates + Red Gem = Day Demigod Emblem.
+- [Biligame Folding Knife](https://wiki.biligame.com/sr/%E6%8A%98%E5%8F%A0%E5%B0%8F%E5%88%80) — confirms Folding Knife + Red Gem = Xianzhou Emblem.
+- Bond Emblem pairings follow the paired source order for the 8 basics against the 8 faction emblems and 8 class emblems; the Roller Skates and Folding Knife pairings were spot-checked on the individual Biligame item pages. Remaining pairings should be re-confirmed in-game when possible.
 - [Biligame Currency Wars index](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89) — season rules and earlier equipment/bond references.
 
 ## Extraction plan

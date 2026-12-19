@@ -211,6 +211,22 @@
     return characterById(unit.id);
   };
 
+  Run.prototype.unitBonds = function (unit) {
+    var character = this.characterOf(unit);
+    var names = (character.bonds || []).slice();
+    (this.equipment[unit.uid] || []).forEach(function (equipmentId) {
+      var item = DATA.equipmentById(equipmentId);
+      if (!item || !item.bond) {
+        return;
+      }
+      var bond = DATA.bondById(item.bond);
+      if (bond && names.indexOf(bond.name) === -1) {
+        names.push(bond.name);
+      }
+    });
+    return names;
+  };
+
   Run.prototype.hasUnit = function (id, minStar) {
     return this.units.some(function (unit) {
       return unit.id === id && (minStar === undefined || unit.star >= minStar);
@@ -272,8 +288,7 @@
     var counts = {};
     var self = this;
     this.deployedUnits().forEach(function (unit) {
-      var character = self.characterOf(unit);
-      character.bonds.forEach(function (bondName) {
+      self.unitBonds(unit).forEach(function (bondName) {
         counts[bondName] = (counts[bondName] || 0) + 1;
       });
     });
@@ -1244,6 +1259,7 @@
         id: unit.id,
         position: this.deployment[unit.uid],
         star: unit.star,
+        bonds: this.unitBonds(unit),
         equipment: (this.equipment[unit.uid] || []).slice()
       };
     }, this);

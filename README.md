@@ -78,7 +78,8 @@ The combat implementation notes are in `docs/combat-spec.md`; design rationale a
 - The data catalog now covers **10 basic items** (eight regular items plus Red Gem and Blue Gem) and **all 36 advanced items**, each with two ingredients and an icon. Every advanced recipe is registered in `Run.mergeEquipment`.
 - Basic stats are applied through the engine. Advanced items apply their stat component (SPD, front/back strength, Lucky, HP, mitigation, Break Efficiency, Break Effect, energy and initial energy). An equipment-hook path now wires the unique effects of every advanced item. Star Cleaver and Orbital Cannon are stat-only by source. Eye for an Eye applies its front-line DEF-based shield and its 250% pre-hit-shield reflection (capped so it cannot defeat the target).
 - **Wealth Gem** is wired: Red Gem + Blue Gem merges into it, and equipping it raises the team size and off-field cap by 1.
-- Privileged equipment, bond-emblem crafting/equipping, the remaining special equipment and consumables are not yet fully wired. Bond effects remain the main run-meta gap.
+- **Bond Emblems** are wired: 8 red-gem faction emblems and 8 blue-gem class emblems craft from the matching gem + basic equipment. Equipping one adds that bond to the wearer for run bond counting and battle membership.
+- Privileged equipment, the remaining special equipment and consumables are not yet fully wired. Bond effects remain the main run-meta gap.
 - Equipment icons also appear on unit gear chips.
 - Source for the 36-item table: [HSR Knowledge Base equipment index](https://ganmayou2333.github.io/hsr-knowledge-base/pages/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E8%A3%85%E5%A4%87%E5%9B%BE%E9%89%B4.html).
 
@@ -116,7 +117,7 @@ This section is the forward plan. It was written after an audit of the repositor
 | Bonds | 25 regular + 4 independent, each with icon metadata | 19 wired (Day Demigod, Night Demigod, Galaxy Ranger, IPC, Belobog, Stellaron Hunters, AoE ATK, Debuff, Quantum Resonance, Bloodflame, Skill Points, Cosmic Scholar, Holy Grail of Destiny, Break, Follow-Up ATK, Energy, DoT, Heal, Shield); bond rail uses icons and marks unwired bonds | 6 regular bonds and the remaining independent effects |
 | Investment Strategies | 40 | 4 have run/combat effects | 36 |
 | Investment Environments | 17 | 8 have run/combat effects | 9, including the Age environments and Expert Advisor unlock environments |
-| Equipment | 10 basic, 36 advanced, special items, 5 consumables | Basic drops, 3 slots, equip/unequip, icons, visible bar, drag-equip, all 36 recipe merges and stat components, Wealth Gem team-size bonus, all advanced unique effects | Privileged synthesis, Emblems, Emblem crafting, consumables, recommendations |
+| Equipment | 10 basic, 36 advanced, 20 special items, 5 consumables | Basic drops, 3 slots, equip/unequip, icons, visible bar, drag-equip, all 36 recipe merges and stat components, Wealth Gem team-size bonus, all advanced unique effects, 16 Bond Emblems and emblem membership | Privileged synthesis, consumables, recommendations |
 | Enemies | 4 templates | 4 used by the run, all placeholder numbers | Verified values, more competitor/boss variety, difficulty affixes |
 | Run structure | Standard Gambit slice | 3 planes x 5 fixed nodes, economy, shop, merge, rating | Overclock Gambit, rank ladder A0-A8, saved/resumable runs, optional branching map |
 | Dev tools | Sandbox, Character Lab, Itinerary | Working | Keep green as the roster grows |

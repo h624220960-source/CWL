@@ -293,6 +293,22 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Bond Emblem | special | Bond Emblem equipment; equipping on a non-bond unit adds them to that Bond (gains the buff + counts toward the Bond count). Crafted from Red/Blue Gems + basic equipment. | documented |
 | Red Gem / Blue Gem | special | RED GEM / BLUE GEM - rare synthesis mats. Combine gems to make Bond Emblems, or combine 2 gems -> a WEALTH GEM. | documented |
 | Wealth Gem | special | very rare; increases team size limit by +1; while equipped also grants Gold Coins over time. | documented |
+| Day Demigod Emblem | special | Wearer joins the Day Demigod bond. | documented |
+| Xianzhou Emblem | special | Wearer joins the Xianzhou bond. | documented |
+| Night Demigod Emblem | special | Wearer joins the Night Demigod bond. | documented |
+| Planet of Festivities Emblem | special | Wearer joins the Planet of Festivities bond. | documented |
+| Wolf Hunt Emblem | special | Wearer joins the Wolf Hunt bond. | documented |
+| Belobog Emblem | special | Wearer joins the Belobog bond. | documented |
+| Galactic Voyager Emblem | special | Wearer joins the Galactic Voyager bond. | documented |
+| Cosmic Scholar Emblem | special | Wearer joins the Cosmic Scholar bond. | documented |
+| Follow-Up Emblem | special | Wearer joins the Follow-Up ATK bond. | documented |
+| Skill Points Emblem | special | Wearer joins the Skill Points bond. | documented |
+| Debuff Emblem | special | Wearer joins the Debuff bond. | documented |
+| AoE ATK Emblem | special | Wearer joins the AoE ATK bond. | documented |
+| Bloodflame Emblem | special | Wearer joins the Bloodflame bond. | documented |
+| DoT Emblem | special | Wearer joins the DoT bond. | documented |
+| Break Emblem | special | Wearer joins the Break bond. | documented |
+| Energy Emblem | special | Wearer joins the Energy bond. | documented |
 | Disassembly Wrench | consumable | remove all gear from a character (single use; a "Precision" version is infinite). | documented |
 | Smelting Furnace | consumable | transform a piece of gear into a random piece of the same type. | documented |
 | Staff Projector | consumable | copy a 3-cost-or-lower character (1-star) into prep. ("Perfect Projector" copies any character.) | documented |

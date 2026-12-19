@@ -1016,7 +1016,7 @@
 
     var bondIds = [];
     var battleRef = this;
-    character.bonds.forEach(function (bondName) {
+    (spec.bonds || character.bonds).forEach(function (bondName) {
       var def = DATASET && DATASET.bonds ? DATASET.bonds.filter(function (candidate) {
         return candidate.name === bondName;
       })[0] : null;

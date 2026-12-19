@@ -469,6 +469,31 @@ function playRun(seed) {
     "The run should count equipped Wealth Gems");
 })();
 
+(function testBondEmblemMembership() {
+  var run = RunEngine.createRun({ seed: 26 });
+  var unit = run.units[0];
+  run.inventory = [];
+  run.addEquipment("red_gem");
+  run.addEquipment("roller_skates");
+  var emblem = run.mergeEquipment("red_gem", "roller_skates");
+  assert.strictEqual(emblem, "emblem_day_demigod",
+    "Red Gem + Roller Skates should craft the Day Demigod Emblem");
+  assert(run.equip(unit.uid, "emblem_day_demigod"),
+    "The Bond Emblem should be equippable");
+  run.deployUnit(unit.uid, "on");
+  assert(run.unitBonds(unit).indexOf("Day Demigod") !== -1,
+    "An equipped Bond Emblem should add its bond to the wearer");
+  assert(run.activeBonds().some(function (bond) {
+    return bond.id === "day_demigod";
+  }), "The wearer's emblem bond should appear in activeBonds");
+  run.phase = "map";
+  run.activeNode = { plane: 0, index: 1, type: "battle" };
+  var config = run.startBattle(null);
+  assert(config.roster.some(function (spec) {
+    return spec.bonds && spec.bonds.indexOf("Day Demigod") !== -1;
+  }), "The emblem bond should be passed into the battle roster");
+})();
+
 (function testRandomDiceNodeEquipment() {
   var run = RunEngine.createRun({ seed: 25 });
   var unit = run.units[0];
@@ -500,6 +525,20 @@ function playRun(seed) {
     var merged = run.mergeEquipment(item.ingredients[0], item.ingredients[1]);
     assert.strictEqual(merged, item.id,
       item.name + " should merge from " + item.ingredients.join(" + "));
+  });
+  var craftableSpecials = DATA.equipment.special.filter(function (item) {
+    return item.ingredients && item.ingredients.length === 2;
+  });
+  assert.strictEqual(craftableSpecials.length, 17,
+    "The special catalog should contain the Wealth Gem and 16 Bond Emblems");
+  craftableSpecials.forEach(function (item) {
+    var run = RunEngine.createRun({ seed: 27 });
+    run.inventory = [];
+    item.ingredients.forEach(function (ingredient) {
+      run.addEquipment(ingredient);
+    });
+    assert.strictEqual(run.mergeEquipment(item.ingredients[0], item.ingredients[1]),
+      item.id, item.name + " should craft from its ingredients");
   });
 })();
 
