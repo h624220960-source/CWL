@@ -1055,6 +1055,38 @@
           var hpIndex = Math.min(bondLevel, bondCombat.memberHpPctByLevel.length) - 1;
           equipMods.hpPct += bondCombat.memberHpPctByLevel[hpIndex] || 0;
         }
+        if (bondCombat.memberStatsByName &&
+            bondCombat.memberStatsByName[character.name]) {
+          var statScale = bondCombat.memberStatScaleByLevel
+            ? (bondCombat.memberStatScaleByLevel[Math.min(bondLevel,
+              bondCombat.memberStatScaleByLevel.length) - 1] || 1)
+            : 1;
+          var memberStats = bondCombat.memberStatsByName[character.name];
+          if (memberStats.onFieldDmgPct && position === "on") {
+            equipMods.dmgPct += memberStats.onFieldDmgPct * statScale;
+          }
+          if (memberStats.offFieldDmgPct && position === "off") {
+            equipMods.dmgPct += memberStats.offFieldDmgPct * statScale;
+          }
+          if (memberStats.spdPct) {
+            equipMods.spdPct += memberStats.spdPct * statScale;
+          }
+          if (memberStats.luckyRate) {
+            equipMods.luckyRate += memberStats.luckyRate * statScale;
+          }
+          if (memberStats.hpPct) {
+            equipMods.hpPct += memberStats.hpPct * statScale;
+          }
+          if (memberStats.dmgReduction) {
+            equipMods.dmgReduction += memberStats.dmgReduction * statScale;
+          }
+          if (memberStats.initialEnergy) {
+            equipMods.initialEnergy += memberStats.initialEnergy * statScale;
+          }
+          if (memberStats.breakEfficiency) {
+            equipMods.breakEfficiency += memberStats.breakEfficiency * statScale;
+          }
+        }
       }
     });
 

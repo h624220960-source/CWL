@@ -535,6 +535,10 @@ Only the member stat components are modelled.
 
 Only the member stat components are modelled. Thresholds remain the project's 4.6 values.
 
+## Galactic Voyager sources
+
+- [Biligame Galactic Voyager bond page](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E6%98%9F%E9%97%B4%E6%97%85%E4%BA%BA) — per-character stats (Argenti, Evanescia, Dr. Ratio, Luocha, Welt; Sparxie's rotating stat) and 100/120/145/175/210/250/300% scaling. The first three thresholds and character stats are modelled.
+
 ## Equipment sources
 
 - [HSR Knowledge Base equipment index](https://ganmayou2333.github.io/hsr-knowledge-base/pages/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E8%A3%85%E5%A4%87%E5%9B%BE%E9%89%B4.html) — 10 basic items, all 36 advanced recipes and their stat/effect table. Used for the full advanced catalog and recipe ingredients; unique effects are now hooked in combat.

@@ -34,6 +34,7 @@ Running notes that should survive across implementation sessions. These are desi
 - **Stellaron Hunters:** member DMG and Max HP are wired at 24/48/80% and 12/24/36%; Star Hunter assignment and coordinated attacks are not modelled.
 - **Xianzhou:** member front/back strength and SPD are wired at 20/40/80/200% and 8/16/32/60% for thresholds 4/6/8/10. The Lightning-Lord summon and attack-count mechanic are not modelled.
 - **Wolf Hunt:** member front/back strength is wired at 15/30/50/90% for thresholds 4/6/8/10. The BorisIn summon, EXP and evolution mechanics are not modelled.
+- **Galactic Voyager:** per-character signature stats are wired at 100/120/145% scaling: Argenti On-Field, Evanescia Initial Energy, Dr. Ratio SPD, Luocha Off-Field and Welt Lucky Rate. Sparxie's rotating node stat is not modelled.
 
 - **Cyrene approximation:** on-field Remembrance support with a `cyreneRecollection` resource, 9/9/27 start, +3 Skill gain and 24-cost Ultimate. Golden Epic applies 1/2/99 stacks to the twelve Golden Blood characters; all twelve table rows are wired, including Cipher's recorded-damage/Old-Patron row, while Cipher's own 1-cost base kit remains generic. First Ultimate activates all off-field Ultimates and makes the 2-turn Paradise zone permanent; the zone adds 21/26/31% True DMG after player/summon hits. HSR-base Basic/Ultimate and the Demiurge summon are approximations; the source's Ultimate-once-per-battle and off-field wording are not fully modelled.
 

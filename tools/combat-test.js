@@ -5006,6 +5006,30 @@ function runAutoBattle(options) {
     "Off-field ally damage to the Old Patron should record 50%");
 })();
 
+(function testGalacticVoyagerBond() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "argenti", position: "on" },
+      { id: "luocha", position: "off" }
+    ],
+    bonds: [{ id: "galactic_voyager", level: 1 }],
+    enemies: ["debtCollector"],
+    seed: 359,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var argenti = battle.players.filter(function (player) {
+    return player.characterId === "argenti";
+  })[0];
+  var luocha = battle.players.filter(function (player) {
+    return player.characterId === "luocha";
+  })[0];
+  assert(Math.abs(argenti.dmgPct - 0.20) < 0.001,
+    "Galactic Voyager should give Argenti +20% On-Field Strength");
+  assert(Math.abs(luocha.dmgPct - 0.20) < 0.001,
+    "Galactic Voyager should give Luocha +20% Off-Field Strength");
+})();
+
 (function testXianzhouAndWolfHuntBonds() {
   var xianzhouBattle = Combat.createBattle({
     roster: [

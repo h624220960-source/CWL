@@ -112,9 +112,19 @@
       type: "faction",
       members: ["Argenti", "Evanescia", "Dr. Ratio", "Luocha", "Sparxie", "Welt"],
       advisors: ["Sampo"],
-      effect: "faction buff (member-count scaling).",
+      effect: "Galactic Voyager members grant their signature team stat at 100%/120%/145% scaling for thresholds 2/4/6: Argenti +20% On-Field, Evanescia +15 Initial Energy, Dr. Ratio +10% SPD, Luocha +20% Off-Field, Welt +10% Lucky Rate. Sparxie's rotating node stat is not modelled.",
       thresholds: [2, 4, 6],
-      implemented: false,
+      implemented: true,
+      combat: {
+        memberStatScaleByLevel: [1.00, 1.20, 1.45],
+        memberStatsByName: {
+          "Argenti": { onFieldDmgPct: 0.20 },
+          "Evanescia": { initialEnergy: 15 },
+          "Dr. Ratio": { spdPct: 0.10 },
+          "Luocha": { offFieldDmgPct: 0.20 },
+          "Welt": { luckyRate: 0.10 }
+        }
+      },
       provenance: "documented"
     },
     {
