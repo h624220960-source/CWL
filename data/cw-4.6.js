@@ -89,9 +89,10 @@
       type: "faction",
       members: ["The Hunt March 7th", "Dan Heng \u2022 Imbibitor Lunae", "Sunday", "Himeko \u2022 Nova", "Destruction Trailblazer", "Preservation Trailblazer", "Harmony Trailblazer", "Remembrance Trailblazer", "Elation Trailblazer", "Welt"],
       advisors: ["Himeko"],
-      effect: "Summons the \"Astral Express\"/\"Light Rail\" for additional damage/support; strength scales with member count. Himeko • Nova's \"Navigator\" independent bond lets her copy another Express member's School Bond.",
-      thresholds: [4, 6, 8, 10],
-      implemented: false,
+      effect: "Express Cohort grants the squad 20%/40%/60% front/back strength at thresholds 2/4/6. The Astral Express/Light Rail summon, action advance and defense shred are not modelled.",
+      thresholds: [2, 4, 6],
+      implemented: true,
+      combat: { teamDmgPctByLevel: [0.20, 0.40, 0.60] },
       provenance: "documented"
     },
     {

@@ -5006,6 +5006,25 @@ function runAutoBattle(options) {
     "Off-field ally damage to the Old Patron should record 50%");
 })();
 
+(function testExpressCohortBond() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "sunday", position: "on" },
+      { id: "welt", position: "off" }
+    ],
+    bonds: [{ id: "express_cohort", level: 1 }],
+    enemies: ["debtCollector"],
+    seed: 360,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var sunday = battle.players.filter(function (player) {
+    return player.characterId === "sunday";
+  })[0];
+  assert(Math.abs(sunday.dmgPct - 0.20) < 0.001,
+    "Express Cohort level 1 should grant the squad +20% front/back strength");
+})();
+
 (function testGalacticVoyagerBond() {
   var battle = Combat.createBattle({
     roster: [
