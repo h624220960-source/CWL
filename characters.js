@@ -526,6 +526,107 @@
     };
   }
 
+  function himekoKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+
+    return {
+      initials: "HI",
+      role: "attacker",
+      skillOnly: true,
+      autoOffField: true,
+      offFieldSpeedByStar: [2, 2.5, 3],
+      skill: {
+        name: "熔核爆裂",
+        multiplier: 3.2,
+        multiplierByStar: [3.2, 4.0, 5.76],
+        adjacentMultiplier: 1.6,
+        adjacentMultiplierByStar: [1.6, 2.0, 2.88],
+        targets: 1,
+        spCost: 0,
+        offFieldSpCost: 0,
+        energyGain: 0,
+        toughnessDamage: 30,
+        adjacentToughnessDamage: 15
+      },
+      talent: {
+        breakEffectByStar: [1.0, 1.5, 2.5],
+        followUpByStar: [2.0, 2.5, 3.6],
+        followUpToughnessDamage: 20,
+        vulnerabilityByStar: [0.10, 0.15, 0.20],
+        vulnerabilityTurns: 2,
+        startCharge: 1,
+        maxCharge: 3
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          ctx.self.himekoCharge = ctx.self.kit.talent.startCharge || 1;
+        },
+        afterBreak: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive) {
+            return;
+          }
+          var maxCharge = (self.kit.talent && self.kit.talent.maxCharge) || 3;
+          if ((self.himekoCharge || 0) < maxCharge) {
+            self.himekoCharge = (self.himekoCharge || 0) + 1;
+            ctx.battle.writeLog(self.name + " gains Charge (" +
+              self.himekoCharge + "/" + maxCharge + ").");
+          }
+        },
+        afterHit: function (ctx) {
+          if (!ctx.self.alive || !ctx.attacker ||
+              ctx.attacker.side === "enemy") {
+            return;
+          }
+          ctx.self.himekoAttackAction = ctx.battle.actionCount;
+        },
+        allyAction: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive ||
+              (self.himekoCharge || 0) < 3 ||
+              self.himekoAttackAction !== ctx.battle.actionCount ||
+              self.himekoFollowUpAction === ctx.battle.actionCount) {
+            return;
+          }
+          self.himekoFollowUpAction = ctx.battle.actionCount;
+          self.himekoCharge = 0;
+          ctx.battle.queueFollowUp({
+            source: self,
+            targets: "all",
+            multiplier: starValue(self.kit.talent.followUpByStar, self),
+            toughnessDamage: self.kit.talent.followUpToughnessDamage || 20,
+            allowExtra: false,
+            log: self.name + " launches a follow-up attack.",
+            himeko: true
+          });
+        },
+        afterFollowUp: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.source || ctx.source.uid !== self.uid ||
+              !ctx.entry || !ctx.entry.himeko) {
+            return;
+          }
+          var vulnerability = starValue(self.kit.talent.vulnerabilityByStar, self);
+          ctx.battle.getLiving("enemy").forEach(function (enemy) {
+            ctx.battle.applyStatus(enemy, {
+              id: "himeko_vulnerability",
+              name: "Himeko's Mark",
+              kind: "debuff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: self.kit.talent.vulnerabilityTurns || 2,
+              sourceUid: self.uid,
+              data: { dmgTakenPct: vulnerability }
+            });
+          });
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -2839,6 +2940,27 @@
             { slot: "Skill", name: "寒川映月", text: "Acts at 200%/250%/300% SPD. Consumes 33% of Jingliu's Max HP (cannot reduce her below 1 HP), grants the squad +60%/80%/100% CRIT DMG for 3 turns, and consumes 2% of all front-line allies' Max HP for each Bloodflame member in the squad (can leave them at 1 HP). Deals 240%/300%/432% of Jingliu's Max HP as Ice DMG to one enemy and 120%/150%/216% to adjacent enemies." },
             { slot: "Ultimate", name: "昙华生灭，天河泻梦", text: "Cast automatically when Jingliu's HP is below 5% of her Max HP. Deals 600%/750%/1080% of Jingliu's Max HP as Ice DMG to one enemy and 300%/375%/540% to adjacent enemies, then heals Jingliu for 100% of her Max HP." },
             { slot: "Talent", name: "冰魄凝霜雪", text: "The first time Jingliu acts each battle, she enters Frostbane permanently: CRIT Rate +50% and CRIT DMG +220%/260%/300%." }
+          ]
+        }
+      }
+    },
+    {
+      id: "himeko",
+      name: "Himeko",
+      cost: 3,
+      element: "Fire",
+      path: "Erudition",
+      position: "off",
+      bonds: ["Express Cohort", "Break"],
+      stats: { hp: 1300, atk: 700, def: 450, spd: 105 },
+      combat: himekoKit(),
+      note: "Off-field only. The wiki lists Himeko as an Expert Advisor; the run's advisor slot is not modelled yet, so this is a normal off-field kit. Skill-only (no Basic/Ultimate) following the zero-sum page; off-field auto-casts the Skill. Charge starts at 1, breaks grant 1 (cap 3), and after an allied attack action at 3 Charge Himeko launches an all-enemy follow-up and consumes the Charge. Follow-up attacks do not emit an ally action, so they do not chain another Himeko follow-up in this remake. The skill's ignore-weakness clause is not distinct because the engine always allows toughness damage; Fire break-specific effects are not modelled.",
+      slots: {
+        off: {
+          empowerment: "Searing Pursuit: Acts at 200%/250%/300% SPD. Skill deals 320%/400%/576% ATK Fire DMG to one enemy and 160%/200%/288% to adjacent, ignoring Weakness to reduce Toughness and triggering Fire Break. Break Effect +100%/150%/250%. Start with 1 Charge; each enemy Weakness Break grants 1 Charge (max 3). After an allied attack action at 3 Charge, Himeko immediately launches a follow-up attack against all enemies for 200%/250%/360% ATK Fire DMG, applies +10%/15%/20% DMG taken for 2 turns, and consumes 3 Charge.",
+          abilities: [
+            { slot: "Skill", name: "熔核爆裂", text: "Acts at 200%/250%/300% SPD. Deals 320%/400%/576% ATK Fire DMG to one enemy and 160%/200%/288% to adjacent enemies. Ignores Weakness when reducing Toughness and triggers Fire Break on break." },
+            { slot: "Talent", name: "乘胜追击", text: "Break Effect +100%/150%/250%. Start battle with 1 Charge; each time an enemy's Weakness is broken, gain 1 Charge (max 3). After an allied attack action, if Charge is 3, immediately launch a follow-up attack against all enemies for 200%/250%/360% ATK Fire DMG, apply +10%/15%/20% DMG taken for 2 turns, and consume 3 Charge." }
           ]
         }
       }

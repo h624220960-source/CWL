@@ -1904,6 +1904,98 @@ function runAutoBattle(options) {
   }), "The low-HP Ultimate should appear in the battle log");
 })();
 
+(function testHimekoChargeFollowUpAndVulnerability() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "himeko", position: "off" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 71,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var himeko = battle.players.filter(function (player) {
+    return player.characterId === "himeko";
+  })[0];
+  var stateHimeko = battle.getState().units.filter(function (unit) {
+    return unit.uid === himeko.uid;
+  })[0];
+  assert(stateHimeko.hasUltimate === false,
+    "Skill-only Himeko should not show an Energy bar");
+  assert(himeko.himekoCharge === 1,
+    "Himeko should start with 1 Charge");
+
+  himeko.himekoCharge = 1;
+  battle.emit("afterBreak", { target: battle.enemies[0], attacker: aglaea });
+  battle.emit("afterBreak", { target: battle.enemies[0], attacker: aglaea });
+  battle.emit("afterBreak", { target: battle.enemies[0], attacker: aglaea });
+  assert.strictEqual(himeko.himekoCharge, 3,
+    "Enemy Weakness Breaks should raise Himeko's Charge, capped at 3");
+
+  himeko.himekoCharge = 3;
+  himeko.himekoFollowUpAction = -1;
+  himeko.himekoAttackAction = -1;
+  battle.enemies.forEach(function (enemy) {
+    enemy.toughness = enemy.maxToughness;
+    enemy.broken = false;
+  });
+  battle.actionCount++;
+  battle.emit("afterHit", {
+    attacker: aglaea,
+    target: battle.enemies[0],
+    amount: 0,
+    hit: {},
+    wasBroken: false
+  });
+  battle.emit("allyAction", {
+    actor: aglaea,
+    actionId: "basic",
+    target: battle.enemies[0]
+  });
+
+  assert.strictEqual(himeko.himekoCharge, 0,
+    "The 3-Charge follow-up should consume all Charge");
+  battle.enemies.forEach(function (enemy) {
+    var mark = battle.getStatus(enemy, "himeko_vulnerability");
+    assert(mark && Math.abs(mark.data.dmgTakenPct - 0.10) < 0.001,
+      "Himeko's follow-up should apply +10% DMG taken at 1 star");
+  });
+})();
+
+(function testHimekoBreakEffectScaling() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "himeko", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 72,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var himeko = battle.players.filter(function (player) {
+    return player.characterId === "himeko";
+  })[0];
+  var enemy = battle.enemies[0];
+  enemy.infiniteHp = false;
+  enemy.maxHp = 10000;
+  enemy.hp = 10000;
+  enemy.toughness = 10;
+  enemy.broken = false;
+
+  battle.applyToughnessDamage(enemy, 10, himeko);
+  var breakEvents = battle.damageEvents.filter(function (event) {
+    return event.kind === "break" && event.sourceUid === himeko.uid;
+  });
+  assert(breakEvents.length >= 1, "Breaking the enemy should record Break DMG");
+  assert.strictEqual(breakEvents[breakEvents.length - 1].amount, 2000,
+    "Himeko's 1-star +100% Break Effect should double a 10% Max HP Break");
+})();
+
 console.log("Combat tests passed.");
 
 

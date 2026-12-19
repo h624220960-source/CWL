@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 39 implemented characters; 22 have authored combat kits. Other characters use a generic slice profile until ported.
+- 40 implemented characters; 23 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`) and Jingliu (`turnStart`, `allyAction`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`).
 
 ### Statuses
 
@@ -487,6 +487,13 @@ The engine now separates two kinds of player-side companion:
 - `ultimate.type: "jingliuMoon"` deals 600/750/1080% Max HP to the target and 300/375/540% to an adjacent enemy, then heals 100% of Jingliu's Max HP.
 - Off-field kits may omit `basic`; the off-field auto action uses their Skill. `validate-data` now allows this for off-field characters and allows an Ultimate cost to be replaced by a low-HP trigger.
 
+### Charge, follow-ups and Himeko
+
+- `talent.breakEffectByStar` is now read by the Break DMG formula and the Complete Combustion formula; existing static `talent.breakEffect` still works. Himeko uses +100/150/250% Break Effect at 1/2/3 stars.
+- Himeko is a `skillOnly` off-field kit with no Basic or Ultimate. Her Charge starts at 1 through `battleStart`; `afterBreak` adds 1 (cap 3). An `afterHit` hook records that an allied attack occurred in the current action, and an `allyAction` hook launches the all-target follow-up once per action at 3 Charge, consuming it.
+- The follow-up is queued with `{targets: "all", himeko: true}` at 200/250/360% ATK. Its `afterFollowUp` hook applies `himeko_vulnerability` (+10/15/20% DMG taken, 2 turns) to every living enemy. Follow-ups do not emit `allyAction`, so they do not chain another Himeko follow-up in this remake.
+- `getState().units[].himekoCharge` and the unit resource line expose Charge. The expert-advisor deployment slot is not modelled; Himeko currently deploys as a normal off-field unit.
+
 ### Extra turns, executions and Seele
 
 - `grantExtraTurn(unit)` sets `extraTurnActive` and `av = 0` immediately, unless the unit is the current waiting player, in which case `extraTurns` is queued for the end of the current action. `stepOnce` prioritizes units with `extraTurnActive`, and `performAction` clears the flag when an extra-turn action ends. `getState().units[].extraTurnActive` and the unit status label expose it.
@@ -521,3 +528,4 @@ The engine now separates two kinds of player-side companion:
 - Seele's Quantum Resonance stacks are not implemented, so the 斩决 threshold uses zero Resonance. Her auto-Skill is throttled to once per action as a stand-in for the source's "once per turn". The zero-sum page omits Basic/Ultimate; Basic 100% and the 4.2-enhanced 720% Ultimate base are taken from the HSR kit. Extra-turn ordering is prioritized, but the engine does not yet model normal HSR action-value interplay around extra turns.
 - Natasha's zero-sum page lists only Ultimate (no Basic/Skill); her passive implementation never acts. The 15(+5) Energy wording is implemented as base 15, the 1-3 Gift roll is shared across targets, and Gift's on-action heal fires at turn start. Passive units do not tick their own statuses because they never take turns; a passive on-field Natasha can still be targeted and healed by her own Ultimate.
 - Jingliu's zero-sum page is marked 施工中; only the off-field kit is implemented, and the on-field 入画奇航 data was ignored. Basic is omitted because zero-sum lists none. The low-HP Ultimate checks at turn start and after ally actions (including her own Skill) rather than immediately on HP loss. Bloodflame member counting uses the bond name because the bond itself is not yet implemented; the Bloodflame bond's own effects are not modelled. Max-HP damage is converted to an ATK multiplier for the shared damage formula.
+- Himeko is an Expert Advisor in the wiki; the advisor slot is not yet part of the run. She is skill-only and has no Energy bar. Follow-up attacks do not trigger another Himeko follow-up in the same action, and the engine's toughness system already lets every attack reduce Toughness, so the Skill's ignore-weakness clause is not distinct. Element-specific Fire Break effects are not modelled.

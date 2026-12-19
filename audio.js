@@ -43,7 +43,8 @@
     gilgamesh: [1479.98, "sawtooth", 0.22, 0.17, -30],
     seele: [1567.98, "triangle", 0.16, 0.14, 45],
     natasha: [1661.22, "sine", 0.14, 0.11, -20],
-    jingliu: [1760.00, "sawtooth", 0.20, 0.16, -55]
+    jingliu: [1760.00, "sawtooth", 0.20, 0.16, -55],
+    himeko: [1864.66, "triangle", 0.17, 0.15, 35]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.

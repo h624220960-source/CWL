@@ -194,6 +194,15 @@ The biligame zero-sum page was fetched as raw wikitext on 2026-12-19; it is mark
 
 Used: zero-sum off-field kit, max-HP scaling, self HP cost, Bloodflame-member front-line drain, team CRIT DMG, Frostbane and low-HP Ultimate. On-field zero-sum data is unavailable (施工中). The 15(+5) style extras and 入画奇航 values were not used.
 
+## Himeko sources
+
+The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E5%A7%AC%E5%AD%90?action=raw — 3-cost, off-field, Express Cohort + Break, Expert Advisor; Skill 熔核爆裂 at 200%/250%/300% speed for 320/400/576% ATK to target and 160/200/288% to adjacent, ignoring Weakness; Talent 乘胜追击 with Break Effect +100/150/250%, 1 starting Charge, +1 Charge per enemy Weakness Break, all-enemy follow-up at 200/250/360% ATK at 3 Charge, +10/15/20% DMG taken for 2 turns.
+- The 4.4 adjustment notice identifies Himeko as an Expert Advisor.
+
+Used: zero-sum off-field skill and talent, Charge max 3, starting Charge 1, per-break Charge gain, follow-up and vulnerability. The advisor-slot deployment is not modelled. No Basic/Ultimate is listed on the zero-sum page.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

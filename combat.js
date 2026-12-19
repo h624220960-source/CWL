@@ -1313,8 +1313,13 @@
           target.brokenTurns = Math.max(target.brokenTurns, 1 + player.kit.empowerment.brokenExtraTurns);
         }
       });
-      var breakEffect = attacker && attacker.kit && attacker.kit.talent &&
-        attacker.kit.talent.breakEffect ? attacker.kit.talent.breakEffect : 0;
+      var attackerTalent = attacker && attacker.kit && attacker.kit.talent
+        ? attacker.kit.talent : null;
+      var breakEffect = attackerTalent
+        ? (attackerTalent.breakEffectByStar
+          ? byStar(attackerTalent.breakEffectByStar, attacker.star, 0)
+          : (attackerTalent.breakEffect || 0))
+        : 0;
       breakEffect += this.bondMods.breakEffect;
       breakEffect += sumBuff(attacker, "breakEffect");
       var breakDmgBonus = attacker && attacker.completeCombustion && attacker.kit.ultimate &&
@@ -2987,8 +2992,12 @@
         this.writeLog(unit.name + " restores " + combustionHeal + " HP.");
       }
       this.writeLog(unit.name + " uses " + combustionSkill.name + ".");
-      var breakEffect = (unit.kit.talent && unit.kit.talent.breakEffect ? unit.kit.talent.breakEffect : 0) +
-        this.bondMods.breakEffect + sumBuff(unit, "breakEffect");
+      var combustionTalent = unit.kit.talent;
+      var breakEffect = (combustionTalent
+        ? (combustionTalent.breakEffectByStar
+          ? byStar(combustionTalent.breakEffectByStar, unit.star, 0)
+          : (combustionTalent.breakEffect || 0))
+        : 0) + this.bondMods.breakEffect + sumBuff(unit, "breakEffect");
       breakEffect = clamp(breakEffect, 0, combustionSkill.breakEffectCap || 3.6);
       var skillTarget = target && target.alive ? target : null;
       if (!skillTarget) {
@@ -3895,6 +3904,7 @@
             ? (unit.kit.ultimate.trigger || null)
             : undefined,
           ashveilCharge: isPlayer ? (unit.ashveilCharge || 0) : undefined,
+          himekoCharge: isPlayer ? (unit.himekoCharge || 0) : undefined,
           gluttony: isPlayer ? (unit.gluttony || 0) : undefined,
           interest: isPlayer ? (unit.interest || 0) : undefined,
           resources: isPlayer ? (function () {

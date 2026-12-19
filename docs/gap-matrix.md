@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 39 / 71 (55%) | 32 characters |
-| Authored combat kits | 22 / 71 (31%) | 49 (incl. 17 generic profiles) |
+| Roster | 40 / 71 (56%) | 31 characters |
+| Authored combat kits | 23 / 71 (32%) | 48 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -66,7 +66,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Gilgamesh | yes | authored | Holy Grail of Destiny, Energy |
 | Pela | yes | authored | Belobog, Debuff |
 
-### 3-cost — 3 / 14 (21%)
+### 3-cost — 4 / 14 (29%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Phainon | no | — | — |
 | Himeko • Nova | no | — | Express Cohort |
 | Silver Wolf LV.999 | no | — | Stellaron Hunters, Elation |
-| Himeko | no | — | — |
+| Himeko | yes | authored | Express Cohort, Break |
 
 ### 4-cost — 0 / 13 (0%)
 
