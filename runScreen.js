@@ -448,6 +448,20 @@
       return;
     }
 
+    if (state.phase === "grail") {
+      showOverlay("", setupHead("Icon Details", "Holy Grail Wish", "Choose one") +
+        "<div class='cw-setup-cards'>" + (state.grailOffer || []).map(function (mission) {
+          var reward = mission.reward === "archer"
+            ? "Archer (or Gold if already owned)"
+            : (mission.gold || 0) + " Gold";
+          return choiceCard("pick-grail", mission.id, mission.name,
+            "Grail wish " + mission.level,
+            mission.description + " Target: " + mission.target +
+              " battle(s). Reward: " + reward + ".", false);
+        }).join("") + "</div>", false, true);
+      return;
+    }
+
     if (state.phase === "ended") {
       showOverlay(state.outcome === "victory" ? "Run Complete" : "Run Failed",
         "<div class='run-result-grade'>" + esc(state.rating) + "</div>" +
@@ -493,7 +507,8 @@
         victory: battleState.status === "victory",
         elapsedAV: battleState.elapsedAV,
         turnLimit: battleState.turnLimitAV,
-        bonusGold: battleState.bonusGold || 0
+        bonusGold: battleState.bonusGold || 0,
+        allyDefeated: !!battleState.allyDefeated
       });
       CW.showScreen(screen);
       render();
@@ -633,6 +648,12 @@
     }
     if (action === "skip-strategy") {
       if (run.skipStrategy()) {
+        render();
+      }
+      return;
+    }
+    if (action === "pick-grail") {
+      if (run.chooseGrailWish(target.getAttribute("data-id"))) {
         render();
       }
       return;

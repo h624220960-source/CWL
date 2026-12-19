@@ -10,7 +10,7 @@ A missing character is listed by roster name. `Generic profile` means the charac
 | --- | --- | --- |
 | Roster | 66 / 71 (93%) | 5 characters |
 | Authored combat kits | 45 / 71 (63%) | 26 (incl. 21 generic profiles) |
-| Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
+| Bonds | 9 / 25 (36%) | 16 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
 | Basic equipment | 8 defined | synthesis paths not wired |
@@ -131,7 +131,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Galactic Voyager | faction | no | 6 / 6 | documented |
 | The Planet of Festivities | faction | no | 4 / 5 | documented |
 | Stellaron Hunters | faction | no | 4 / 4 | documented |
-| Holy Grail of Destiny | faction | no | 4 / 4 | documented |
+| Holy Grail of Destiny | faction | yes | 4 / 4 | documented |
 | Galaxy Ranger | faction | no | 4 / 4 | documented |
 | IPC | faction | no | 3 / 3 | documented |
 | Break | school | yes | 7 / 7 | placeholder |

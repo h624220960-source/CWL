@@ -168,7 +168,7 @@ Lingsha's Fuyuan are extra actions, not memosprites. They have no HP or stats of
 Continue by cost tier:
 
 - **4-cost tier** - 12 of 13 complete. Luocha, Yanqing, Gepard, Fu Xuan, Silver Wolf, Robin, Boothill, Evernight, Hysilens, The Herta, Remembrance Trailblazer and Castorice are complete; Sparxie is deferred with the Elation/Aha pass. Yao Guang, Evanescia and Silver Wolf LV.999 are also deferred to the generic profile until the Elation/Aha pass.
-- **5-cost tier** - Topaz & Numby, Welt, Archer and Firefly are implemented; Jing Yuan, Yunli, Cyrene, Bronya and Black Swan remain. Each 5-cost must be reviewed for out-of-combat/meta hooks as well as combat: Topaz's battle Gold is wired through `bonusGold`; Welt's Ultimate extends `turnLimitAV`; Archer's Magician bond projects temporary equipment and his Holy Grail wishes are still pending; later units need similar treatment for equipment, divination, Holy Grail and empowerment systems.
+- **5-cost tier** - Topaz & Numby, Welt, Archer and Firefly are implemented; Jing Yuan, Yunli, Cyrene, Bronya and Black Swan remain. Each 5-cost must be reviewed for out-of-combat/meta hooks as well as combat: Topaz's battle Gold is wired through `bonusGold`; Welt's Ultimate extends `turnLimitAV`; Archer's Magician bond projects temporary equipment and his Holy Grail bond now opens run-level two-mission wishes; later units need similar treatment for equipment, divination and empowerment systems.
 - **Generic-profile upgrades** - Tribbie and the other 16 existing generic profiles.
 - **Robin** - Follow-Up ATK and The Planet of Festivities.
 - **Fu Xuan / Seele** - Quantum Resonance and Belobog.

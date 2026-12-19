@@ -138,9 +138,10 @@
       type: "faction",
       members: ["Rin Tohsaka", "Gilgamesh", "Saber", "Archer"],
       advisors: [],
-      effect: "On Bond-level-up, perform a \"Holy Grail Wish\" - the Grail offers two random wish missions; complete one for rewards: Destiny Components (e.g. \"Avalon\", \"Enuma Elish\"), Gold Coins, Emblems. Equipment such as the Jewel Sword, Enuma Elish, Avalon massively buff Fate units. (Before the collab went live, provided temporary team buffs only.)",
+      effect: "On Bond-level-up, perform a \"Holy Grail Wish\" - the Grail offers two random wish missions; complete one for rewards: Destiny Components (e.g. \"Avalon\", \"Enuma Elish\"), Gold Coins, Emblems. Equipment such as the Jewel Sword, Enuma Elish, Avalon massively buff Fate units. (Before the collab went live, provided temporary team buffs only.) The remake currently offers win/no-defeat/Gilgamesh/Archer missions and Gold or Archer rewards; Fate equipment and Emblems are not yet modelled.",
       thresholds: [2, 4],
-      implemented: false,
+      implemented: true,
+      run: { holyGrailWishes: true },
       provenance: "documented"
     },
     {

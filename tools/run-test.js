@@ -25,7 +25,8 @@ function playRun(seed) {
       run.finishBattle({
         victory: battleState.status === "victory",
         elapsedAV: battleState.elapsedAV,
-        turnLimit: battleState.turnLimitAV
+        turnLimit: battleState.turnLimitAV,
+        allyDefeated: !!battleState.allyDefeated
       });
     } else if (state.phase === "reward") {
       run.continueNode();
@@ -33,6 +34,8 @@ function playRun(seed) {
       run.chooseSupply(state.supplyOffer[0].id);
     } else if (state.phase === "strategy") {
       run.chooseStrategy(state.strategyOffer[0].id);
+    } else if (state.phase === "grail") {
+      run.chooseGrailWish(state.grailOffer[0].id);
     } else {
       throw new Error("Run stalled in phase " + state.phase);
     }
@@ -326,6 +329,46 @@ function playRun(seed) {
     "Run state should record battle bonus Gold");
   assert(withBonus.gold - base.gold >= 7,
     "Battle bonus Gold should carry into run Gold on victory");
+})();
+
+(function testHolyGrailWishOfferAndProgress() {
+  var run = RunEngine.createRun({ seed: 19 });
+  run.chooseEnvironment(run.getState().environmentOffer[0].id);
+  run.units = [];
+  run.deployment = {};
+  run.addUnit("saber", 1);
+  run.addUnit("gilgamesh", 1);
+  run.deployUnit(run.units[0].uid, "on");
+  run.deployUnit(run.units[1].uid, "on");
+  var state = run.getState();
+  assert.strictEqual(state.phase, "grail",
+    "A Holy Grail bond level-up should open a Wish");
+  assert.strictEqual(state.grailOffer.length, 2,
+    "A Holy Grail Wish should offer two missions");
+  var chosen = run.chooseGrailWish(state.grailOffer[0].id);
+  assert(chosen, "A Grail mission should be selectable");
+  assert.strictEqual(run.getState().phase, "map",
+    "Choosing a Grail mission should return to the map");
+
+  run.grailMission = {
+    id: "test_mission",
+    name: "Test Wish",
+    description: "Win one battle.",
+    condition: "win_battles",
+    target: 1,
+    gold: 7,
+    reward: "gold",
+    level: 1,
+    progress: 0
+  };
+  var goldBefore = run.gold;
+  run.progressGrailMission({ victory: true, allyDefeated: false });
+  assert.strictEqual(run.grailMission, null,
+    "Completed Grail mission should clear");
+  assert.strictEqual(run.gold, goldBefore + 7,
+    "Completed Grail mission should pay its Gold reward");
+  assert.strictEqual(run.grailCompleted, 1,
+    "Completed Grail mission should increment the wish counter");
 })();
 
 console.log("Run tests passed.");

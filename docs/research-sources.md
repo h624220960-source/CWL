@@ -441,7 +441,7 @@ The biligame 5-cost page and Fate/CW bond notes were fetched on 2026-12-19:
 - https://honkai-star-rail.fandom.com/wiki/Archer_(Currency_Wars) and the Fandom Bonds page — HSR-base Basic 100%, Charge Talent (ally attack: consume 1 Charge, 200% follow-up, restore 1 SP), and Magician unique bond (after Archer attacks gain 1 Charge; at 6 grant temporary matching equipment to 3 random squad characters; 3-star grants Privileged equipment).
 - Official V4.4 notes: https://sr.mihoyo.com/news/165186 — Holy Grail Wish offers two missions on bond-level-up; rewards include Gold, Emblems, Destiny Components and Archer; Fate equipment includes Avalon and Enuma Elish. The exact mission list, wish rewards and Holy Grail equipment data are not yet transcribed in the repository.
 
-Used: 5-cost Skill/Ultimate values, Circuit Connection rules, Magician unique bond. HSR-base Basic/Charge Talent are flagged additions. Magician temporary equipment is approximated with role-matched basic effects; Holy Grail run wishes and Skill Points bond effects are not modelled.
+Used: 5-cost Skill/Ultimate values, Circuit Connection rules, Magician unique bond. HSR-base Basic/Charge Talent are flagged additions. Magician temporary equipment is approximated with role-matched basic effects. Holy Grail run wishes are implemented with win/no-defeat/Gilgamesh/Archer missions and Gold/Archer rewards; Fate equipment (Avalon/Ea/Jewel Sword), Emblems, the full mission table and Skill Points bond effects are not modelled.
 
 ## Extraction plan
 

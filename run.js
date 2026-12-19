@@ -138,6 +138,10 @@
     this.activeNode = null;
     this.battleConfig = null;
     this.lastBattle = null;
+    this.grailBondLevel = 0;
+    this.grailOffer = null;
+    this.grailMission = null;
+    this.grailCompleted = 0;
 
     this.units = [];
     this.deployment = {};
@@ -201,6 +205,19 @@
 
   Run.prototype.characterOf = function (unit) {
     return characterById(unit.id);
+  };
+
+  Run.prototype.hasUnit = function (id, minStar) {
+    return this.units.some(function (unit) {
+      return unit.id === id && (minStar === undefined || unit.star >= minStar);
+    });
+  };
+
+  Run.prototype.hasDeployedUnit = function (id, minStar) {
+    var self = this;
+    return this.deployedUnits().some(function (unit) {
+      return unit.id === id && (minStar === undefined || unit.star >= minStar);
+    });
   };
 
   Run.prototype.deployedUnits = function () {
@@ -725,6 +742,159 @@
     });
   };
 
+  Run.prototype.rollGrailMissions = function (level) {
+    var self = this;
+    var templates = [
+      {
+        id: "grail_bounty",
+        name: "Grail's Bounty",
+        description: "Win battles.",
+        condition: "win_battles",
+        target: 2,
+        gold: 10
+      },
+      {
+        id: "grail_sanctuary",
+        name: "Ideal Sanctuary",
+        description: "Win battles without losing an ally.",
+        condition: "no_defeat_wins",
+        target: 3,
+        gold: 15
+      },
+      {
+        id: "grail_golden",
+        name: "Golden Legend",
+        description: "Win battles with a 2-star Gilgamesh on the field.",
+        condition: "gilgamesh2_wins",
+        target: 3,
+        gold: 20,
+        requires: "gilgamesh2"
+      },
+      {
+        id: "grail_archer",
+        name: "Heroic Spirit",
+        description: "Win battles. Reward: Archer (or Gold if already owned).",
+        condition: "win_battles",
+        target: 2,
+        gold: 0,
+        reward: "archer",
+        requires: "no_archer"
+      }
+    ];
+    var available = templates.filter(function (mission) {
+      if (mission.requires === "gilgamesh2") {
+        return self.hasUnit("gilgamesh", 2);
+      }
+      if (mission.requires === "no_archer") {
+        return !self.hasUnit("archer");
+      }
+      return true;
+    }).map(function (mission) {
+      var copy = {
+        id: mission.id,
+        name: mission.name,
+        description: mission.description,
+        condition: mission.condition,
+        target: mission.target + (level - 1),
+        gold: mission.gold + (mission.gold > 0 ? (level - 1) * 5 : 0),
+        reward: mission.reward || "gold",
+        level: level,
+        progress: 0
+      };
+      return copy;
+    });
+    var picks = shuffle(available, this.rng).slice(0, 2);
+    if (picks.length < 2) {
+      var fallback = {
+        id: "grail_bounty",
+        name: "Grail's Bounty",
+        description: "Win battles.",
+        condition: "win_battles",
+        target: 2 + (level - 1),
+        gold: 10 + (level - 1) * 5,
+        reward: "gold",
+        level: level,
+        progress: 0
+      };
+      picks.push(fallback);
+    }
+    return picks;
+  };
+
+  Run.prototype.syncHolyGrail = function () {
+    if (this.phase !== "map" || this.grailOffer || this.grailMission) {
+      return false;
+    }
+    var level = this.bondLevel("holy_grail");
+    if (level <= this.grailBondLevel) {
+      return false;
+    }
+    this.grailBondLevel = this.grailBondLevel + 1;
+    this.grailOffer = this.rollGrailMissions(this.grailBondLevel);
+    this.phase = "grail";
+    this.writeLog("Holy Grail Wish: choose one of two Grail missions.");
+    return true;
+  };
+
+  Run.prototype.chooseGrailWish = function (id) {
+    if (this.phase !== "grail" || !this.grailOffer) {
+      return false;
+    }
+    var mission = this.grailOffer.filter(function (candidate) {
+      return candidate.id === id;
+    })[0];
+    if (!mission) {
+      return false;
+    }
+    this.grailOffer = null;
+    this.grailMission = mission;
+    this.phase = "map";
+    this.writeLog("Holy Grail Wish accepted: " + mission.name + ".");
+    return true;
+  };
+
+  Run.prototype.progressGrailMission = function (result) {
+    if (!this.grailMission || !result || !result.victory) {
+      return false;
+    }
+    var mission = this.grailMission;
+    if (this.bondLevel("holy_grail") < mission.level) {
+      this.writeLog("Holy Grail Wish paused: the Holy Grail bond is no longer active.");
+      return false;
+    }
+    var qualifies = false;
+    if (mission.condition === "win_battles") {
+      qualifies = true;
+    } else if (mission.condition === "no_defeat_wins") {
+      qualifies = !result.allyDefeated;
+    } else if (mission.condition === "gilgamesh2_wins") {
+      qualifies = this.hasDeployedUnit("gilgamesh", 2);
+    }
+    if (!qualifies) {
+      return false;
+    }
+    mission.progress = (mission.progress || 0) + 1;
+    this.writeLog("Holy Grail Wish progress: " + mission.name + " " +
+      mission.progress + "/" + mission.target + ".");
+    if (mission.progress < mission.target) {
+      return true;
+    }
+    this.grailMission = null;
+    this.grailCompleted++;
+    if (mission.reward === "archer" && !this.hasUnit("archer")) {
+      this.addUnit("archer", 1);
+      this.writeLog("Holy Grail Wish completed: Archer joins the squad.");
+    } else {
+      var reward = mission.gold || 0;
+      if (mission.reward === "archer") {
+        reward += 10;
+      }
+      this.gold += reward;
+      this.writeLog("Holy Grail Wish completed: +" + reward + " Gold.");
+    }
+    return true;
+  };
+
   Run.prototype.currentNode = function () {
     if (this.phase === "ended") {
       return null;
@@ -935,7 +1105,8 @@
       victory: victory,
       elapsedAV: result.elapsedAV || 0,
       turnLimit: result.turnLimit || 0,
-      bonusGold: result.bonusGold || 0
+      bonusGold: result.bonusGold || 0,
+      allyDefeated: !!result.allyDefeated
     };
 
     if (victory) {
@@ -968,6 +1139,7 @@
         this.writeLog("Struggle Protocol restores " + heal + " Squad HP.");
       }
       this.addEquipment(this.randomBasicEquipment());
+      this.progressGrailMission(result);
     } else {
       this.winStreak = 0;
       this.lossStreak++;
@@ -1087,6 +1259,9 @@
 
   Run.prototype.getState = function () {
     var self = this;
+    if (this.phase === "map") {
+      this.syncHolyGrail();
+    }
     var nodes = this.nodesView();
     return {
       phase: this.phase,
@@ -1121,6 +1296,10 @@
       strategies: this.strategies.slice(),
       strategyOffer: this.strategyOffer ? this.strategyOffer.slice() : null,
       supplyOffer: this.supplyOffer ? this.supplyOffer.slice() : null,
+      grailOffer: this.grailOffer ? this.grailOffer.slice() : null,
+      grailMission: this.grailMission,
+      grailBondLevel: this.grailBondLevel,
+      grailCompleted: this.grailCompleted,
       pendingReward: this.pendingReward,
       encounterDifficulty: this.encounterDifficulty,
       battleConfig: this.battleConfig,

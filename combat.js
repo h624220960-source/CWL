@@ -311,6 +311,7 @@
     this.maxSp = options.maxSp || 5;
     this.elapsedAV = 0;
     this.bonusGold = 0;
+    this.allyDefeated = false;
     this.actionCount = 0;
     this.uidCounter = 0;
     this.status = "active";
@@ -651,6 +652,10 @@
     this.eventDepth++;
     try {
       var base = { battle: this, event: event };
+      if (event === "unitDefeated" && payload && payload.unit &&
+          payload.unit.side === "player") {
+        this.allyDefeated = true;
+      }
       if (payload) {
         Object.keys(payload).forEach(function (key) {
           base[key] = payload[key];
@@ -6688,6 +6693,7 @@
       elapsedAV: Math.round(this.elapsedAV * 10) / 10,
       turnLimitAV: this.turnLimitAV,
       bonusGold: this.bonusGold,
+      allyDefeated: this.allyDefeated,
       sp: this.sp,
       maxSp: this.maxSp,
       punchline: this.punchline,
