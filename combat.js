@@ -313,6 +313,7 @@
     this.bonusGold = 0;
     this.allyDefeated = false;
     this.divination = options.divination || {};
+    this.goldenEpicStacks = 0;
     this.runSpdBonus = options.runSpdBonus || 0;
     this.bronyaForm = options.bronyaForm || "belobog";
     this.actionCount = 0;
@@ -1773,7 +1774,10 @@
     var talent = owner.kit.talent;
     this.writeLog(mem.name + " uses Baddies! Trouble!");
     var hitMultiplier = byStar(talent.memSkillHitByStar, owner.star, 3.0);
-    var chance = byStar(talent.memRepeatChanceByStar, owner.star, 0.50);
+    var chance = this.goldenEpicStacks > 0
+      ? byStar(talent.memGoldenRepeatChanceByStar || talent.memRepeatChanceByStar,
+        owner.star, 0.50) + 0.05 * this.goldenEpicStacks
+      : byStar(talent.memRepeatChanceByStar, owner.star, 0.50);
     var finalMultiplier = byStar(talent.memFinalHitByStar, owner.star, 4.5);
     var hitCount = talent.memSkillHitCount || 4;
     var repeatMax = talent.memRepeatMax || 5;
@@ -1831,13 +1835,24 @@
     })[0] || null;
   };
 
+  Battle.prototype.getCastoriceDmgPerStack = function (owner) {
+    if (!owner) {
+      return 0;
+    }
+    var golden = this.goldenEpicStacks || 0;
+    if (golden > 0) {
+      return byStar(owner.kit.talent.goldenDmgBoostByStar || [0.20, 0.30, 0.40],
+        owner.star, 0.20) + 0.05 * golden;
+    }
+    return byStar(owner.kit.talent.dmgBoostPerStackByStar, owner.star, 0.17);
+  };
+
   Battle.prototype.applyCastoriceDamageBoost = function (owner, dragon) {
     if (!owner) {
       return;
     }
     owner.castoriceDmgStacks = Math.min(3, (owner.castoriceDmgStacks || 0) + 1);
-    var perStack = byStar(owner.kit.talent.dmgBoostPerStackByStar,
-      owner.star, 0.17);
+    var perStack = this.getCastoriceDmgPerStack(owner);
     var dmgPct = perStack * owner.castoriceDmgStacks;
     this.applyStatus(owner, {
       id: "castorice_dmg",
@@ -1971,8 +1986,7 @@
       });
     }, this);
     if (owner.castoriceDmgStacks) {
-      var dmgPct = byStar(owner.kit.talent.dmgBoostPerStackByStar,
-        owner.star, 0.17) * owner.castoriceDmgStacks;
+      var dmgPct = this.getCastoriceDmgPerStack(owner) * owner.castoriceDmgStacks;
       this.applyStatus(dragon, {
         id: "castorice_dmg",
         name: "Desolation Across Palms",
@@ -3267,6 +3281,16 @@
     var bonuses = 1 + sumBuff(attacker, "dmgPct") + (attacker.dmgPct || 0) +
       (attacker.tempDmgPct || 0) + puppetDmgPct + sumStatusData(attacker, "dmgPct") +
       this.getZoneDamageBonus(attacker);
+    var goldenAglaea = attacker.characterId === "aglaea" ? attacker : null;
+    if (!goldenAglaea && attacker.side === "summon") {
+      goldenAglaea = this.players.filter(function (player) {
+        return player.uid === attacker.ownerUid && player.characterId === "aglaea";
+      })[0] || null;
+    }
+    if (goldenAglaea && this.goldenEpicStacks > 0) {
+      bonuses += (byStar([0.04, 0.05, 0.06, 0.07], goldenAglaea.star, 0.04) +
+        0.02 * this.goldenEpicStacks) * (goldenAglaea.threads || 0);
+    }
     var attackerTalent = attacker.kit && attacker.kit.talent;
     if (attackerTalent && attackerTalent.exposedWeaknessThreshold &&
         this.getDistinctWeaknesses(target).length >=
@@ -4439,9 +4463,17 @@
     }
 
     var baseMultiplier = summonData.multiplier || 0;
-    if (summonData.damageFromHealingPct) {
+    var healingPct = summonData.damageFromHealingPct;
+    var clearPct = summonData.clearHealingTallyPct;
+    if (owner.characterId === "hyacine" && this.goldenEpicStacks > 0 &&
+        summonData.damageFromHealingPct) {
+      healingPct = byStar(owner.kit.talent.goldenHealingPctByStar,
+        owner.star, 0.25) + 0.05 * this.goldenEpicStacks;
+      clearPct = 0.50;
+    }
+    if (healingPct) {
       var ownerAtk = Math.max(1, this.getAtk(owner));
-      baseMultiplier += (this.healingTally * summonData.damageFromHealingPct) / ownerAtk;
+      baseMultiplier += (this.healingTally * healingPct) / ownerAtk;
     }
     this.writeLog(summon.name + " uses " + summonData.skillName + ".");
     if (summonData.targets === "all") {
@@ -4458,10 +4490,10 @@
         this.hitEnemy(summon, adjacent, summonData.adjacentMultiplier, summonData.toughnessDamage, false);
       }
     }
-    if (summonData.clearHealingTallyPct) {
-      this.healingTally = Math.max(0, this.healingTally * (1 - summonData.clearHealingTallyPct));
+    if (clearPct) {
+      this.healingTally = Math.max(0, this.healingTally * (1 - clearPct));
       this.writeLog(summon.name + " clears " +
-        Math.round(summonData.clearHealingTallyPct * 100) + "% of the healing tally.");
+        Math.round(clearPct * 100) + "% of the healing tally.");
     }
     if (summonData.healMaxHpPct !== undefined || summonData.healMaxHpFlat !== undefined) {
       var summonHeal = owner.maxHp * (summonData.healMaxHpPct || 0) + (summonData.healMaxHpFlat || 0);
@@ -5327,7 +5359,8 @@
     if (bondmate) {
       unit.bondmateUid = bondmate.uid;
       var atkFlat = this.getAtk(unit) *
-        byStar(skill.bondmateAtkPctByStar || [0], unit.star, 0);
+        (byStar(skill.bondmateAtkPctByStar || [0], unit.star, 0) +
+          0.05 * (this.goldenEpicStacks || 0));
       this.applyStatus(bondmate, {
         id: "souldragon_bond",
         name: "Bondmate",
@@ -5481,8 +5514,10 @@
     unit.tempDmgPct = savedTemp + (skill.enemyCountDmgPct || 0.20) *
       enemiesAtCast;
     var hitTargets = {};
-    var multiplier = byStar(skill.multiplierByStar, unit.star,
-      skill.multiplier || 0);
+    var multiplier = this.goldenEpicStacks > 0
+      ? byStar(skill.goldenMultiplierByStar || skill.multiplierByStar,
+        unit.star, 1.2) + 0.30 * this.goldenEpicStacks
+      : byStar(skill.multiplierByStar, unit.star, skill.multiplier || 0);
     this.hitEnemy(unit, target, multiplier, skill.toughnessDamage);
     hitTargets[target.uid] = true;
     this.applyRandomWeakness(target, unit);
@@ -7220,6 +7255,7 @@
       turnLimitAV: this.turnLimitAV,
       bonusGold: this.bonusGold,
       allyDefeated: this.allyDefeated,
+      goldenEpicStacks: this.goldenEpicStacks,
       sp: this.sp,
       maxSp: this.maxSp,
       punchline: this.punchline,

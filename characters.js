@@ -733,6 +733,7 @@
         type: "anaxaSkill",
         multiplier: 1.4,
         multiplierByStar: [1.4, 1.75, 2.52],
+        goldenMultiplierByStar: [1.2, 1.5, 2.16],
         extraHitCountByStar: [4, 5, 6],
         enemyCountDmgPct: 0.20,
         targets: 1,
@@ -1223,7 +1224,8 @@
           self.cerydraExtraAction = ctx.battle.actionCount;
           self.cerydraExtraGuard = true;
           ctx.battle.hitEnemy(self, ctx.target,
-            starValue(self.kit.talent.extraDmgByStar, self), 0, false);
+            starValue(self.kit.talent.extraDmgByStar, self) +
+              0.60 * (ctx.battle.goldenEpicStacks || 0), 0, false);
           self.cerydraExtraGuard = false;
         }
       }
@@ -1403,6 +1405,10 @@
   }
 
   function phainonKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
     var talent = {
       coreflameMax: 12,
       coreflameStart: 4,
@@ -1446,6 +1452,26 @@
           var self = ctx.self;
           self.resources = self.resources || {};
           self.resources.coreflame = self.kit.talent.coreflameStart || 4;
+          var otherFrontStars = 0;
+          ctx.battle.getFrontlinePlayers().forEach(function (ally) {
+            if (ally.uid !== self.uid) {
+              otherFrontStars += ally.star || 1;
+            }
+          });
+          if (otherFrontStars > 0) {
+            var perStar = starValue([0.20, 0.40, 0.60], self) +
+              0.05 * (ctx.battle.goldenEpicStacks || 0);
+            ctx.battle.applyStatus(self, {
+              id: "phainon_front",
+              name: "Bearing Hope",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: self.uid,
+              data: { dmgPct: perStar * otherFrontStars }
+            });
+          }
         },
         allyAction: function (ctx) {
           var self = ctx.self;
@@ -2042,7 +2068,8 @@
       });
       var targets = battle.getLiving("player").concat(summons);
       var count = targets.length;
-      var critDmg = starValue(self.kit.talent.teamCritDmgByStar, self) * count;
+      var critDmg = (starValue(self.kit.talent.teamCritDmgByStar, self) +
+        0.01 * (battle.goldenEpicStacks || 0)) * count;
       var luckyDmg = starValue(self.kit.talent.teamLuckyDmgByStar, self) * count;
       targets.forEach(function (ally) {
         battle.applyStatus(ally, {
@@ -2219,7 +2246,8 @@
             if (ctx.target.alive) {
               ctx.battle.applyDot(ctx.target, {
                 type: "Deep Sea Echo",
-                multiplier: starValue(self.kit.talent.echoDotPctByStar, self),
+                multiplier: starValue(self.kit.talent.echoDotPctByStar, self) +
+                  0.20 * (ctx.battle.goldenEpicStacks || 0),
                 turns: self.kit.talent.echoTurns || 2,
                 element: "Physical"
               }, self);
@@ -2369,6 +2397,7 @@
         memChargeEnergyByStar: [20, 20, 10],
         memSkillHitByStar: [3.00, 3.60, 5.40],
         memRepeatChanceByStar: [0.50, 0.65, 0.75],
+        memGoldenRepeatChanceByStar: [0.50, 0.60, 0.75],
         memFinalHitByStar: [4.50, 5.40, 8.10],
         memDefDownByStar: [0.25, 0.35, 0.50],
         memSkillHitCount: 4,
@@ -2473,6 +2502,7 @@
       talent: {
         newBudHpScale: 100,
         dmgBoostPerStackByStar: [0.17, 0.26, 0.35],
+        goldenDmgBoostByStar: [0.20, 0.30, 0.40],
         territoryResDownByStar: [0.10, 0.15, 0.20],
         summonHpPct: 0,
         summonHpFlat: 150000,
@@ -3118,8 +3148,7 @@
         energyFrontByStar: [12, 12, 60],
         energyEnemyByStar: [20, 20, 120],
         counterMainByStar: [3.20, 4.00, 16.00],
-        counterAdjacentByStar: [1.60, 2.00, 8.00],
-        forgeDmgByEquipment: [0.05, 0.10, 0.20]
+        counterAdjacentByStar: [1.60, 2.00, 8.00]
       },
       hooks: {
         battleStart: function (ctx) {
@@ -3127,26 +3156,6 @@
           var battle = ctx.battle;
           self.yunliSwordShields = self.kit.talent.startShields || 1;
           self.yunliCasting = false;
-          battle.getLiving("player").forEach(function (ally) {
-            if (ally.uid === self.uid) {
-              return;
-            }
-            var count = (ally.equipment || []).length;
-            if (count <= 0) {
-              return;
-            }
-            var index = Math.min(2, count - 1);
-            battle.applyStatus(ally, {
-              id: "yunli_forge",
-              name: "Yunli's Forge",
-              kind: "buff",
-              stacks: 1,
-              maxStacks: 1,
-              turns: null,
-              sourceUid: self.uid,
-              data: { dmgPct: self.kit.talent.forgeDmgByEquipment[index] }
-            });
-          });
           if (battle.canUseUltimate(self)) {
             self.yunliCasting = true;
             battle.useUltimateFree(self.uid, null);
@@ -3233,7 +3242,6 @@
       talent: {
         goldenStacksByStar: [1, 2, 99],
         goldenStacksMax: 99,
-        goldenDmgPerStack: 0.05,
         recollectionStartByStar: [9, 9, 27],
         goldenBlood: [
           "Castorice", "Hysilens", "Remembrance Trailblazer", "Anaxa",
@@ -3249,6 +3257,7 @@
           self.resources.cyreneRecollection =
             starValue(self.kit.talent.recollectionStartByStar, self);
           var stacks = starValue(self.kit.talent.goldenStacksByStar, self);
+          battle.goldenEpicStacks = stacks;
           battle.getLiving("player").forEach(function (ally) {
             if (self.kit.talent.goldenBlood.indexOf(ally.name) === -1) {
               return;
@@ -3261,9 +3270,65 @@
               maxStacks: self.kit.talent.goldenStacksMax,
               turns: null,
               sourceUid: self.uid,
-              data: { dmgPct: self.kit.talent.goldenDmgPerStack }
+              data: {}
             });
           });
+          var tribbie = battle.getLiving("player").filter(function (ally) {
+            return ally.name === "Tribbie";
+          })[0];
+          if (tribbie && stacks > 0) {
+            battle.tribbieGoldenUltCount = 0;
+            battle.getLiving("player").forEach(function (ally) {
+              battle.applyStatus(ally, {
+                id: "tribbie_golden_pen",
+                name: "Golden Epic: Tribbie",
+                kind: "buff",
+                stacks: 1,
+                maxStacks: 1,
+                turns: null,
+                sourceUid: self.uid,
+                data: {
+                  dmgPct: starValue([0.12, 0.15, 0.18, 0.21], tribbie)
+                }
+              });
+            });
+            battle.applyStatus(tribbie, {
+              id: "tribbie_golden_dmg",
+              name: "Golden Epic: Tribbie Damage",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: self.uid,
+              data: { dmgPct: starValue([2.16, 2.43, 2.70, 3.00], tribbie) }
+            });
+          }
+        },
+        afterUltimate: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.unit || ctx.unit.side !== "player") {
+            return;
+          }
+          var tribbie = ctx.battle.getLiving("player").filter(function (ally) {
+            return ally.name === "Tribbie";
+          })[0];
+          if (!tribbie || !(ctx.battle.goldenEpicStacks > 0)) {
+            return;
+          }
+          var count = (ctx.battle.tribbieGoldenUltCount || 0) + 1;
+          if (count < 2) {
+            ctx.battle.tribbieGoldenUltCount = count;
+            return;
+          }
+          ctx.battle.tribbieGoldenUltCount = 0;
+          var pct = starValue([0.18, 0.225, 0.324, 0.504], tribbie) +
+            0.045 * ctx.battle.goldenEpicStacks;
+          var damage = Math.floor(tribbie.maxHp * pct);
+          ctx.battle.getLiving("enemy").forEach(function (enemy) {
+            ctx.battle.dealDirectDamage(enemy, damage, "Quantum", "followUp", tribbie);
+          });
+          ctx.battle.writeLog("Tribbie's Golden Epic follow-up deals " + damage +
+            " Quantum DMG to all enemies.");
         },
         afterHit: function (ctx) {
           var self = ctx.self;
@@ -4980,7 +5045,8 @@
         talent: {
           summonHpPct: 0.5,
           summonHpFlat: 0,
-          summonSpdPct: 0.8
+          summonSpdPct: 0.8,
+          goldenHealingPctByStar: [0.25, 0.29, 0.35, 0.39]
         },
         summon: {
           name: "Little Ica",
@@ -6343,14 +6409,13 @@
       bonds: ["Wolf Hunt", "Energy"],
       stats: { hp: 1150, atk: 680, def: 500, spd: 100 },
       combat: yunliKit(),
-      note: "Off-field 5-cost passive counter/survival unit. The zero-sum page lists Ultimate and Talent only; energy starts full (120/120) and 1 Sword Shield (1/3). Automatic Ultimate 勘破•灭: 480%/600%/2400% ATK to the target, 240%/300%/1200% to the first adjacent, 6 extra random hits of 200%/250%/1000%, and gains 2 Sword Shields (max 3). Talent: when a front-line ally is attacked, consume 1 Sword Shield to negate the first target's damage and counter for 320%/400%/1600% + 160%/200%/800% adjacent. Energy is gained after front/other off-field ally attacks (12/12/60) and enemy attacks (20/20/120). Out-of-combat meta: the 2-cost 入画 back-field equipment talent is restored — other squad members with 1/2/3+ equipped items deal 105%/110%/120% DMG. That equipment talent is not present on the 5-cost zero-sum page; it is included as the documented out-of-combat meta and flagged. Wolf Hunt/Energy bond effects, exact first-target grouping and the 2-cost front equipment branch are not modelled.",
+      note: "Off-field 5-cost passive counter/survival unit. The zero-sum page lists Ultimate and Talent only; energy starts full (120/120) and 1 Sword Shield (1/3). Automatic Ultimate 勘破•灭: 480%/600%/2400% ATK to the target, 240%/300%/1200% to the first adjacent, 6 extra random hits of 200%/250%/1000%, and gains 2 Sword Shields (max 3). Talent: when a front-line ally is attacked, consume 1 Sword Shield to negate the first target's damage and counter for 320%/400%/1600% + 160%/200%/800% adjacent. Energy is gained after front/other off-field ally attacks (12/12/60) and enemy attacks (20/20/120). The 5-cost zero-sum page has no equipment meta; the 2-cost 入画 equipment talent is intentionally not applied to this 5-cost version. Wolf Hunt/Energy bond effects and exact first-target grouping are not modelled.",
       slots: {
         off: {
-          empowerment: "Sword Shields: starts with 1 (max 3). Ultimate auto-casts at full Energy: 勘破•灭 hits target for 480%/600%/2400% ATK, adjacent for 240%/300%/1200%, plus 6 random hits of 200%/250%/1000%; gains 2 Sword Shields. When a front-line ally is attacked, consume 1 Sword Shield to prevent the first target's damage and counter for 320%/400%/1600% plus 160%/200%/800% adjacent. Gain 12/12/60 Energy after front/other off-field ally attacks and 20/20/120 after enemy attacks. Equipment meta restored from the 2-cost 入画 back-field talent: other squad members with 1/2/3+ equipment deal +5%/10%/20% DMG. Wolf Hunt/Energy bond effects are not modelled.",
+          empowerment: "Sword Shields: starts with 1 (max 3). Ultimate auto-casts at full Energy: 勘破•灭 hits target for 480%/600%/2400% ATK, adjacent for 240%/300%/1200%, plus 6 random hits of 200%/250%/1000%; gains 2 Sword Shields. When a front-line ally is attacked, consume 1 Sword Shield to prevent the first target's damage and counter for 320%/400%/1600% plus 160%/200%/800% adjacent. Gain 12/12/60 Energy after front/other off-field ally attacks and 20/20/120 after enemy attacks. This 5-cost page has no equipment meta; the 2-cost equipment talent is not applied. Wolf Hunt/Energy bond effects are not modelled.",
           abilities: [
             { slot: "Ultimate", name: "Sword Is the Land's Measure, Blade Shakes the Sect", text: "Auto-casts at full Energy. Deals 480%/600%/2400% ATK to the target, 240%/300%/1200% to the first adjacent enemy, and 6 random hits of 200%/250%/1000%; gains 2 Sword Shields (max 3)." },
-            { slot: "Talent", name: "Sword Shield / 闪烁", text: "Starts with 1 Sword Shield. When a front-line ally is attacked, consume 1 to negate the first target's damage and counter for 320%/400%/1600% ATK plus 160%/200%/800% adjacent. Energy: +12/12/60 after front or other off-field ally attacks, +20/20/120 after enemy attacks." },
-            { slot: "Meta", name: "Equipment Forge", text: "Restored 2-cost 入画 back-field equipment talent: other squad members with 1/2/3+ equipped items deal +5%/10%/20% DMG. This is an out-of-combat equipment-count meta." }
+            { slot: "Talent", name: "Sword Shield / 闪烁", text: "Starts with 1 Sword Shield. When a front-line ally is attacked, consume 1 to negate the first target's damage and counter for 320%/400%/1600% ATK plus 160%/200%/800% adjacent. Energy: +12/12/60 after front or other off-field ally attacks, +20/20/120 after enemy attacks." }
           ]
         }
       }
@@ -6365,15 +6430,15 @@
       bonds: ["Night Demigod", "Day Demigod", "Beloved One"],
       stats: { hp: 1100, atk: 620, def: 450, spd: 100 },
       combat: cyreneKit(),
-      note: "On-field 5-cost Remembrance support. The zero-sum page lists Talent and Skill; HSR-base Basic and the resource Ultimate are included. Talent: Golden Blood characters (Castorice, Hysilens, Remembrance Trailblazer, Anaxa, Phainon, Cerydra, Evernight, Tribbie, Hyacine, Dan Heng • Permansor Terrae, Aglaea, Cipher) get Golden Epic stacks 1/2/99 by Cyrene star; each stack gives a placeholder +5% DMG (the source's exact per-character empowerment deltas are not fully transcribed). Cyrene starts with 9/9/27 Remembrance; the first Ultimate activates all off-field Ultimates. Skill gains 3 Remembrance and opens a 2-turn Paradise zone; while it is active, each damage instance adds 21%/26%/31% True DMG. The Ultimate makes the zone permanent. HSR-base Basic, Demiurge summon/Ultimate-once-per-battle, exact Golden Epic per-character table, and the source's off-field-only talent wording are not fully modelled.",
+      note: "On-field 5-cost Remembrance support. The zero-sum page lists Talent and Skill; HSR-base Basic and the resource Ultimate are included. Talent: Golden Blood characters (Castorice, Hysilens, Remembrance Trailblazer, Anaxa, Phainon, Cerydra, Evernight, Tribbie, Hyacine, Dan Heng • Permansor Terrae, Aglaea, Cipher) get Golden Epic stacks 1/2/99 by Cyrene star. The Golden Epic table is now applied for eleven of the twelve rows: Castorice (20/30/40 +5%n), Hysilens Echo (+20%n), Trailblazer repeat chance (+5%n), Anaxa skill (+30%n), Phainon per-front-star strength (+5%n), Cerydra extra damage (+60%n), Evernight team CRIT DMG (+1%n), Tribbie's Golden Epic follow-up/RES PEN, Hyacine's healing-tally damage, Dan Heng's Bondmate ATK (+5%n) and Aglaea's per-thread damage (+2%n). Cipher's recorded-damage row is not yet active because her 1-cost kit is still generic. Cyrene starts with 9/9/27 Remembrance; the first Ultimate activates all off-field Ultimates. Skill gains 3 Remembrance and opens a 2-turn Paradise zone; while it is active, each damage instance adds 21%/26%/31% True DMG. The Ultimate makes the zone permanent. HSR-base Basic, Demiurge summon/Ultimate-once-per-battle, Cipher's row and the source's off-field-only talent wording are not fully modelled.",
       slots: {
         on: {
-          empowerment: "Golden Epic: Golden Blood characters gain 1/2/99 stacks by Cyrene star; each stack currently gives a placeholder +5% DMG. Cyrene starts with 9/9/27 Remembrance; the first Ultimate activates all off-field Ultimates. Skill gains 3 Remembrance and opens a 2-turn Paradise zone; while active, every damage instance adds 21%/26%/31% True DMG. Ultimate makes the Zone permanent. HSR-base Basic added; Demiurge/summon and exact per-character Golden Epic table are not modelled.",
+          empowerment: "Golden Epic: Golden Blood characters gain 1/2/99 stacks by Cyrene star. Eleven of the twelve table rows are wired to their kits (Castorice, Hysilens, Trailblazer, Anaxa, Phainon, Cerydra, Evernight, Tribbie, Hyacine, Dan Heng and Aglaea); Cipher's recorded-damage row remains pending because her 1-cost kit is generic. Cyrene starts with 9/9/27 Remembrance; the first Ultimate activates all off-field Ultimates. Skill gains 3 Remembrance and opens a 2-turn Paradise zone; while active, every damage instance adds 21%/26%/31% True DMG. Ultimate makes the Zone permanent.",
           abilities: [
             { slot: "Basic", name: "Reunion at First Sight", text: "HSR-base: deals 100% ATK Ice DMG to one enemy." },
             { slot: "Skill", name: "Bloom, Paradise of Future Rebirth", text: "Gains 3 Remembrance and opens a 2-turn Paradise zone. While active, every squad damage instance deals extra True DMG equal to 21%/26%/31% of that instance." },
             { slot: "Ultimate", name: "Verse · Vow ∞", text: "Costs 24 Remembrance. On the first use, activates every off-field ally's Ultimate and makes the Paradise zone permanent. HSR-base Ultimate; Demiurge summon is not modelled." },
-            { slot: "Talent", name: "Golden Epic", text: "All Golden Blood characters gain 1/2/99 Golden Epic stacks by Cyrene star; each stack currently grants +5% DMG as a placeholder for the source's per-character empowerment table. Cyrene starts with 9/9/27 Remembrance." }
+            { slot: "Talent", name: "Golden Epic", text: "All Golden Blood characters gain 1/2/99 Golden Epic stacks by Cyrene star. Eleven of the twelve table rows are applied as kit-specific modifiers (Castorice, Hysilens, Trailblazer, Anaxa, Phainon, Cerydra, Evernight, Tribbie, Hyacine, Dan Heng and Aglaea); Cipher's recorded-damage row remains pending. Cyrene starts with 9/9/27 Remembrance." }
           ]
         }
       }

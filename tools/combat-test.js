@@ -4712,9 +4712,6 @@ function runAutoBattle(options) {
 
   assert.strictEqual(yunli.yunliSwordShields, 3,
     "Yunli should start with 1 Sword Shield and gain 2 from her auto Ultimate");
-  var forge = battle.getStatus(aglaea, "yunli_forge");
-  assert(forge && Math.abs(forge.data.dmgPct - 0.05) < 0.001,
-    "One equipped item should trigger Yunli's +5% equipment meta buff");
   var initialHits = battle.damageEvents.filter(function (event) {
     return event.sourceUid === yunli.uid;
   }).length;
@@ -4778,6 +4775,13 @@ function runAutoBattle(options) {
   assert(goldenHysilens, "Hysilens should receive Golden Epic");
   assert(!battle.getStatus(swan, "golden_epic"),
     "Non-Golden-Blood characters should not receive Golden Epic");
+  assert.strictEqual(battle.goldenEpicStacks, 1,
+    "Cyrene should expose the current Golden Epic stack count to the battle");
+  battle.applyCastoriceDamageBoost(castorice, null);
+  var castoriceBoost = battle.getStatus(castorice, "castorice_dmg");
+  assert(castoriceBoost &&
+    Math.abs(castoriceBoost.data.dmgPct - 0.25) < 0.001,
+    "Castorice's Golden Epic table row should use 20% base + 5% per stack");
 
   battle.sp = 5;
   battle.actionCount += 1;
@@ -4810,6 +4814,51 @@ function runAutoBattle(options) {
   var permanentZone = battle.getStatus(cyrene, "cyrene_zone");
   assert(permanentZone && permanentZone.turns === null,
     "Cyrene's Ultimate should make the Paradise zone permanent");
+})();
+
+(function testCyreneTribbieGoldenEpic() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "cyrene", position: "on" },
+      { id: "tribbie", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 341,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var cyrene = battle.players.filter(function (player) {
+    return player.characterId === "cyrene";
+  })[0];
+  var tribbie = battle.players.filter(function (player) {
+    return player.characterId === "tribbie";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  assert(battle.getStatus(tribbie, "tribbie_golden_dmg"),
+    "Cyrene should apply Tribbie's Golden Epic damage status");
+  assert(battle.getStatus(aglaea, "tribbie_golden_pen"),
+    "Cyrene should apply Tribbie's Golden Epic team penetration approximation");
+  var before = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === tribbie.uid && event.kind === "followUp";
+  }).length;
+  battle.emit("afterUltimate", {
+    unit: tribbie,
+    target: null,
+    ultimate: { name: "Test Ultimate", type: "test" }
+  });
+  battle.emit("afterUltimate", {
+    unit: cyrene,
+    target: null,
+    ultimate: { name: "Test Ultimate", type: "test" }
+  });
+  var after = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === tribbie.uid && event.kind === "followUp";
+  }).length;
+  assert(after > before,
+    "Every two squad Ultimates should trigger Tribbie's Golden Epic follow-up");
 })();
 
 console.log("Combat tests passed.");

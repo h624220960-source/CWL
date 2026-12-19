@@ -473,12 +473,12 @@ Used: Skill/Ultimate values for both forms and the 50% HP cost. Form selection i
 
 ## Yunli sources
 
-The biligame 5-cost zero-sum Yunli page was fetched on 2026-12-19; the 2-cost 入画 page and a 4.7.54 character page were used for the restored equipment meta:
+The biligame 5-cost zero-sum Yunli page was fetched on 2026-12-19:
 
 - https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E4%BA%91%E7%92%83?action=raw — 5-cost off-field, Wolf Hunt + Energy, Physical/Destruction. Energy 120/120, charge 1/3. Ultimate 剑为地纪，刃惊天宗: auto at full Energy; 480%/600%/2400% target, 240%/300%/1200% adjacent, 6 random hits of 200%/250%/1000%; gains 2 Sword Shields (max 3). Talent 闪烁: when a front-line ally is attacked, consume 1 Sword Shield, prevent the first target's damage and counter for 320%/400%/1600% + 160%/200%/800% adjacent. Energy: 12/12/60 after front/other off-field ally attacks, 20/20/120 after enemy attacks.
-- 2-cost 入画 Yunli page: back-field 镕兵还锋 — other squad members with 1/2/3+ equipment deal 105%/110%/120% damage. This is the out-of-combat equipment meta restored in the 5-cost remake and flagged because the 5-cost zero-sum page lists only Ultimate/Talent.
+- The 2-cost 入画 Yunli page has an equipment talent; it is **not** part of the 5-cost zero-sum page and is not applied to the 5-cost remake.
 
-Used: 5-cost Ultimate/Talent values, full starting Energy and 1/3 Sword Shield. Restored equipment meta; Wolf Hunt/Energy bonds, exact first-target grouping and the 2-cost front-field equipment branch are not modelled.
+Used: 5-cost Ultimate/Talent values, full starting Energy and 1/3 Sword Shield. Wolf Hunt/Energy bonds and exact first-target grouping are not modelled.
 
 ## Cyrene sources
 
@@ -487,7 +487,7 @@ The biligame 5-cost zero-sum Cyrene page was fetched on 2026-12-19 and is marked
 - https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E6%98%94%E6%B6%9F?action=raw — 5-cost on-field, Night Demigod + Day Demigod + Beloved One, Ice/Remembrance. Talent 黄金铸成的史诗: Golden Blood characters gain Golden Epic 1/2/99 stacks and their empowerments scale with stacks; Cyrene starts with 9/9/27 Remembrance; first Ultimate activates all off-field Ultimates; Cyrene's talent damage buff applies to all off-field. Skill 盛放吧，来世的乐土: gain 3 Remembrance and deploy a 2-turn Zone; each squad damage instance deals an extra 21%/26%/31% True DMG. The page's table lists the twelve Golden Blood characters and their per-character empowerment deltas.
 - HSR Cyrene references: Ultimate once per battle, Demiurge memosprite, 24 Recollection first Ultimate cost, permanent Zone. These are HSR-base context; the Currency Wars page lists only Talent/Skill.
 
-Used: 5-cost Talent/Skill wording, 9/9/27 starting Remembrance, 1/2/99 Golden Epic stacks, +3 Skill gain, 24-cost Ultimate, 21/26/31% True DMG and the twelve-character Golden Blood list. The per-character table deltas are not transcribed; Golden Epic is a uniform +5% per stack approximation. Demiurge summon, Ultimate once-per-battle, DoT True DMG and exact off-field wording are not modelled.
+Used: 5-cost Talent/Skill wording, 9/9/27 starting Remembrance, 1/2/99 Golden Epic stacks, +3 Skill gain, 24-cost Ultimate, 21/26/31% True DMG and the twelve-character Golden Blood list. Eleven per-character table rows are wired (Castorice, Hysilens, Trailblazer, Anaxa, Phainon, Cerydra, Evernight, Tribbie, Hyacine, Dan Heng and Aglaea); Cipher's recorded-damage row remains pending because her 1-cost kit is generic. Demiurge summon, Ultimate once-per-battle, DoT True DMG and exact off-field wording are not modelled.
 
 ## Extraction plan
 
