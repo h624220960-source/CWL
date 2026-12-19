@@ -154,6 +154,7 @@ function playRun(seed) {
   var energy = bonds.filter(function (bond) { return bond.id === "energy"; })[0];
   var heal = bonds.filter(function (bond) { return bond.id === "heal"; })[0];
   assert(dayDemigod && dayDemigod.level > 0, "Day Demigod should activate");
+  assert(dayDemigod.icon, "Active bonds should expose an icon to the run UI");
   assert(energy && energy.level > 0, "Energy should activate");
   assert(heal && heal.count > 0, "Heal should track its member");
 

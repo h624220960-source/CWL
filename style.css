@@ -2873,6 +2873,14 @@ main:has(#screen-battle:not([hidden])) {
   background: rgba(40, 70, 140, 0.25);
 }
 
+.cw-bond.unimplemented {
+  opacity: 0.72;
+}
+
+.cw-bond.unimplemented .cw-bond-icon {
+  filter: grayscale(0.65);
+}
+
 .cw-bond-icon {
   width: 26px;
   height: 26px;

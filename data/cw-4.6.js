@@ -317,6 +317,22 @@
 { id: "magician", name: "Magician", owner: "Archer", effect: "\"Magician\" - after Archer attacks, gains 1 Charge; at 6 Charges, consumes them to grant temporary matching equipment to 3 random squad characters. Equipment disappears after combat; 3-star Archer grants Privileged Equipment.", provenance: "documented" }
   ];
 
+  var bondGlyphs = {
+    xianzhou: "🐉", wolf_hunt: "🐺", night_demigod: "🌙", day_demigod: "☀",
+    belobog: "❄", express_cohort: "🚂", cosmic_scholar: "📚",
+    galactic_voyager: "🚀", planet_of_festivities: "🎡",
+    stellaron_hunters: "🎯", holy_grail: "🏆", galaxy_ranger: "🤠",
+    ipc: "💼", break: "💥", follow_up: "🌀", energy: "⚡",
+    aoe_atk: "🔆", bloodflame: "🩸", elation: "🎭", debuff: "☠",
+    skill_points: "🎴", dot: "🔥", quantum_resonance: "🔮",
+    heal: "✚", shield: "🛡", navigator: "🧭", deliverer: "🕊",
+    destiny_diviner: "🔯", beloved_one: "💖", supreme_guardian: "👑",
+    beloved_one_cyrene: "💞", headliner: "🦾", magician: "🎩"
+  };
+  bonds.concat(independentBonds).forEach(function (bond) {
+    bond.icon = bondGlyphs[bond.id] || "◇";
+  });
+
   var costRoster = {
     5: ["Topaz & Numby", "Jing Yuan", "Yunli", "Firefly", "Cyrene", "Bronya", "Welt", "Archer", "Black Swan"],
     4: ["Gepard", "Luocha", "Fu Xuan", "Yanqing", "Robin", "Boothill", "The Herta", "Castorice", "Evernight", "Remembrance Trailblazer", "Hysilens", "Sparxie", "Silver Wolf"],

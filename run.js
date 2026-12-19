@@ -277,6 +277,7 @@
         level: level,
         thresholds: bond.thresholds,
         implemented: !!bond.implemented,
+        icon: bond.icon || "◇",
         effect: bond.effect
       };
     }).filter(function (bond) {

@@ -193,9 +193,13 @@ var dragEquipment = null;
           return bond.count < threshold;
         })[0];
         var suffix = bond.level > 0 ? "Lv " + bond.level : "needs " + next;
-        return "<div class='cw-bond" + (bond.level > 0 ? " active" : "") + "' title='" +
+        if (!bond.implemented) {
+          suffix = "not wired";
+        }
+        return "<div class='cw-bond" + (bond.level > 0 ? " active" : "") +
+          (bond.implemented ? "" : " unimplemented") + "' title='" +
           esc(bond.effect) + "'>" +
-          "<span class='cw-bond-icon'>" + esc(initials(bond.name)) + "</span>" +
+          "<span class='cw-bond-icon'>" + esc(bond.icon || initials(bond.name)) + "</span>" +
           "<span class='cw-bond-text'><strong>" + esc(bond.name) + "</strong>" +
           "<small>" + esc(suffix) + " \u00b7 " + esc(bond.thresholds.join("/")) + "</small></span>" +
           "</div>";
