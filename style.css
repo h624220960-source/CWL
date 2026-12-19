@@ -2877,6 +2877,17 @@ main:has(#screen-battle:not([hidden])) {
   opacity: 0.72;
 }
 
+.cw-bond-select {
+  margin-left: auto;
+  max-width: 92px;
+  background: #16233f;
+  border: 1px solid #445c91;
+  border-radius: 4px;
+  color: #dce6ff;
+  font-size: 9px;
+  padding: 2px 4px;
+}
+
 .cw-bond.unimplemented .cw-bond-icon {
   filter: grayscale(0.65);
 }

@@ -550,7 +550,7 @@ Only the team stat component is modelled.
 - [Biligame Planet of Festivities bond page](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E7%9B%9B%E4%BC%9A%E4%B9%8B%E6%98%9F) — Superstar selection; member effects.
 - [MiHoYo Planet of Festivities page](https://bbs.mihoyo.com/sr/wiki/content/6239/detail) — Black Swan 5/10/15/20/28% per 5-cost, Robin 10/20/30/40/55% Lucky Rate, The Dahlia 12/24/36/48/66% Break Effect and 4/8/12/16/22% healing, Sparkle 1/2/3/4/5 SP and 12/24/36/48/66% damage, Sunday 24/48/72/96/132% to the first on/off-field member.
 
-Superstar selection is automatic in the current implementation.
+The player selects the Superstar via the run bond rail; the highest-cost active Planet member remains the automatic fallback.
 
 ## Equipment sources
 

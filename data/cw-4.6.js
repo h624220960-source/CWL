@@ -134,7 +134,7 @@
       type: "faction",
       members: ["The Dahlia", "Sparkle", "Sunday", "Robin", "Black Swan"],
       advisors: ["Gallagher"],
-      effect: "Choose a Planet of Festivities member as the Superstar. Effects: Black Swan +5/10/15/20/28% team DMG per 5-cost member; Robin +10/20/30/40/55% team Lucky Rate; The Dahlia +12/24/36/48/66% Break Effect and +4/8/12/16/22% healing; Sparkle +1/2/3/4/5 starting SP and +12/24/36/48/66% team DMG; Sunday +24/48/72/96/132% to the first front-line and first off-field member. Selection is currently automatic (highest-cost member).",
+      effect: "Choose a Planet of Festivities member as the Superstar. Effects: Black Swan +5/10/15/20/28% team DMG per 5-cost member; Robin +10/20/30/40/55% team Lucky Rate; The Dahlia +12/24/36/48/66% Break Effect and +4/8/12/16/22% healing; Sparkle +1/2/3/4/5 starting SP and +12/24/36/48/66% team DMG; Sunday +24/48/72/96/132% to the first front-line and first off-field member. The player selects the Superstar from the active Planet members via the bond rail.",
       thresholds: [2, 3, 4, 5, 6],
       implemented: true,
       combat: { planetSuperstar: true },

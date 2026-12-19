@@ -202,6 +202,15 @@ var dragEquipment = null;
           "<span class='cw-bond-icon'>" + esc(bond.icon || initials(bond.name)) + "</span>" +
           "<span class='cw-bond-text'><strong>" + esc(bond.name) + "</strong>" +
           "<small>" + esc(suffix) + " \u00b7 " + esc(bond.thresholds.join("/")) + "</small></span>" +
+          (bond.id === "planet_of_festivities" && bond.level > 0
+            ? "<select class='cw-bond-select' data-run-action='planet-superstar' aria-label='Planet Superstar'>" +
+              "<option value=''>Auto</option>" +
+              (state.planetSuperstarCandidates || []).map(function (candidate) {
+                return "<option value='" + esc(candidate.name) + "'" +
+                  (state.planetSuperstar === candidate.name ? " selected" : "") + ">" +
+                  esc(candidate.name) + "</option>";
+              }).join("") + "</select>"
+            : "") +
           "</div>";
       }).join("");
     }
@@ -768,7 +777,14 @@ var dragEquipment = null;
 
   screen.addEventListener("change", function (event) {
     var target = event.target;
-    if (target.getAttribute("data-run-action") !== "equip-select") {
+    var action = target.getAttribute("data-run-action");
+    if (action === "planet-superstar") {
+      if (run.choosePlanetSuperstar(target.value)) {
+        render();
+      }
+      return;
+    }
+    if (action !== "equip-select") {
       return;
     }
     if (target.value && run.equip(target.getAttribute("data-uid"), target.value)) {

@@ -494,6 +494,28 @@ function playRun(seed) {
   }), "The emblem bond should be passed into the battle roster");
 })();
 
+(function testPlanetSuperstarSelection() {
+  var run = RunEngine.createRun({ seed: 28 });
+  run.deployment = {};
+  var blackSwan = run.addUnit("blackswan");
+  var robin = run.addUnit("robin");
+  run.deployUnit(blackSwan.uid, "off");
+  run.deployUnit(robin.uid, "off");
+  assert(run.activeBonds().some(function (bond) {
+    return bond.id === "planet_of_festivities" && bond.level > 0;
+  }), "Black Swan + Robin should activate Planet of Festivities");
+  assert.strictEqual(run.planetSuperstarCandidates().length, 2,
+    "Both active Planet members should be Superstar candidates");
+  assert(run.choosePlanetSuperstar("Robin"),
+    "A valid Planet member should be selectable as Superstar");
+  assert.strictEqual(run.planetSuperstar, "Robin");
+  run.phase = "map";
+  run.activeNode = { plane: 0, index: 1, type: "battle" };
+  var config = run.startBattle(null);
+  assert.strictEqual(config.planetSuperstar, "Robin",
+    "The selected Superstar should be passed to the battle");
+})();
+
 (function testRandomDiceNodeEquipment() {
   var run = RunEngine.createRun({ seed: 25 });
   var unit = run.units[0];

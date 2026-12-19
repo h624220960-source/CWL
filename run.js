@@ -158,6 +158,7 @@
     this.sellMultiplier = 1;
     this.offFieldBonus = 0;
     this.teamSizeBonus = 0;
+    this.planetSuperstar = null;
 
     this.seedStartingRoster();
     this.rollShop();
@@ -209,6 +210,35 @@
 
   Run.prototype.characterOf = function (unit) {
     return characterById(unit.id);
+  };
+
+  Run.prototype.planetSuperstarCandidates = function () {
+    var self = this;
+    return this.deployedUnits().filter(function (unit) {
+      return self.unitBonds(unit).indexOf("The Planet of Festivities") !== -1;
+    }).map(function (unit) {
+      var character = self.characterOf(unit);
+      return {
+        name: unit.name,
+        id: unit.id,
+        cost: character.cost,
+        star: unit.star
+      };
+    });
+  };
+
+  Run.prototype.choosePlanetSuperstar = function (name) {
+    if (!name) {
+      this.planetSuperstar = null;
+      return true;
+    }
+    var candidates = this.planetSuperstarCandidates();
+    if (!candidates.some(function (candidate) { return candidate.name === name; })) {
+      return false;
+    }
+    this.planetSuperstar = name;
+    this.writeLog("Planet Superstar: " + name + ".");
+    return true;
   };
 
   Run.prototype.unitBonds = function (unit) {
@@ -1268,6 +1298,7 @@
       roster: roster,
       enemies: this.nodeEnemies(type, difficulty),
       bonds: this.implementedBonds(),
+      planetSuperstar: this.planetSuperstar,
       turnLimitAV: turnLimit,
       difficulty: Math.round(difficultyMult * 100) / 100,
       seed: Math.floor(this.rng.next() * 1000000) + 1,
@@ -1497,6 +1528,8 @@
         return { id: id, name: environment.name, category: environment.category, effect: environment.effect };
       }),
       bonds: this.activeBonds(),
+      planetSuperstar: this.planetSuperstar,
+      planetSuperstarCandidates: this.planetSuperstarCandidates(),
       strategies: this.strategies.slice(),
       strategyOffer: this.strategyOffer ? this.strategyOffer.slice() : null,
       supplyOffer: this.supplyOffer ? this.supplyOffer.slice() : null,
