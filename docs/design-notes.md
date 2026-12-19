@@ -18,6 +18,7 @@ Running notes that should survive across implementation sessions. These are desi
 - **Equipment UI foundation:** equipment has icons; a visible inventory bar; drag equipment onto unit cards; drag one item onto another to merge via recipes. The catalog now has 10 basic items and all 36 advanced items with recipes. Advanced stat components are applied; most unique advanced effects are text-only. Special equipment, bond-emblem crafting and consumables still need full data/effects.
 
 - **Night Demigod:** member-only front/back strength is wired at 30/60/120/240% for bond levels 2/4/7/9. The Lunar Essence reward track is not modelled.
+- **Galaxy Ranger:** member-only DMG and SPD are wired at 8/16/28/30% for bond levels 1-4. Backline star scaling and the level-4 action advance are not modelled.
 
 - **Cyrene approximation:** on-field Remembrance support with a `cyreneRecollection` resource, 9/9/27 start, +3 Skill gain and 24-cost Ultimate. Golden Epic applies 1/2/99 stacks to the twelve Golden Blood characters; eleven table rows are wired to their kits (Castorice, Hysilens, Trailblazer, Anaxa, Phainon, Cerydra, Evernight, Tribbie, Hyacine, Dan Heng and Aglaea) and Cipher's recorded-damage row remains pending because her 1-cost kit is generic. First Ultimate activates all off-field Ultimates and makes the 2-turn Paradise zone permanent; the zone adds 21/26/31% True DMG after player/summon hits. HSR-base Basic/Ultimate and the Demiurge summon are approximations; the source's Ultimate-once-per-battle and off-field wording are not fully modelled.
 

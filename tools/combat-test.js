@@ -4837,6 +4837,27 @@ function runAutoBattle(options) {
     "Night Demigod level 2 should grant its members +60% front/back strength");
 })();
 
+(function testGalaxyRangerBondScaling() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "rappa", position: "on" },
+      { id: "ashveil", position: "on" },
+      { id: "acheron", position: "on" },
+      { id: "boothill", position: "on" }
+    ],
+    bonds: [{ id: "galaxy_ranger", level: 2 }],
+    enemies: ["debtCollector"],
+    seed: 343,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var rappa = battle.players.filter(function (player) {
+    return player.characterId === "rappa";
+  })[0];
+  assert(rappa && Math.abs(rappa.dmgPct - 0.16) < 0.001,
+    "Galaxy Ranger level 2 should grant its members +16% DMG");
+})();
+
 (function testCyreneTribbieGoldenEpic() {
   var battle = Combat.createBattle({
     roster: [

@@ -493,6 +493,10 @@ Used: 5-cost Talent/Skill wording, 9/9/27 starting Remembrance, 1/2/99 Golden Ep
 
 - [Biligame Night Demigod bond page](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E5%A4%9C%E4%B9%8B%E5%8D%8A%E7%A5%9E) — 30/60/120/240% front/back strength at bond levels 2/4/7/9; Lunar Essence reward table. Only the combat strength bonus is modelled.
 
+## Galaxy Ranger sources
+
+- [Biligame Galaxy Ranger bond page](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E5%B7%A1%E6%B5%B7%E6%B8%B8%E4%BE%A0) — 8/16/28/30% DMG and SPD at bond levels 1-4, backline star scaling and level-4 action advance. Only the base member DMG/SPD buffs are modelled.
+
 ## Equipment sources
 
 - [HSR Knowledge Base equipment index](https://ganmayou2333.github.io/hsr-knowledge-base/pages/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E8%A3%85%E5%A4%87%E5%9B%BE%E9%89%B4.html) — 10 basic items, all 36 advanced recipes and their stat/effect table. Used for the full advanced catalog and recipe ingredients; unique effects beyond the stat component are documented as text-only.

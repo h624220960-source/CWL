@@ -151,9 +151,13 @@
       type: "faction",
       members: ["Rappa", "Ashveil", "Acheron", "Boothill"],
       advisors: [],
-      effect: "faction buff; small member pool (good for early/easy bond-link).",
-      thresholds: [2, 4],
-      implemented: false,
+      effect: "Galaxy Ranger members gain 8%/16%/28%/30% DMG and SPD at bond levels 1-4. Backline star scaling and the level-4 action advance are not yet modelled.",
+      thresholds: [2, 4, 6, 8],
+      implemented: true,
+      combat: {
+        memberDmgPctByLevel: [0.08, 0.16, 0.28, 0.30],
+        memberSpdPctByLevel: [0.08, 0.16, 0.28, 0.30]
+      },
       provenance: "documented"
     },
     {
