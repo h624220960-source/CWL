@@ -3110,6 +3110,7 @@
       path: "Elation",
       position: "off",
       bonds: ["Xianzhou", "Elation"],
+      deferred: true,
       stats: { hp: 1030, atk: 600, def: 430, spd: 105 },
       combat: undefined,
       _deferredCombat: {
@@ -4277,6 +4278,7 @@
       path: "Elation",
       position: "both",
       bonds: ["Galactic Voyager", "Elation"],
+      deferred: true,
       stats: { hp: 1047, atk: 737, def: 460, spd: 104 },
       combat: undefined,
       _deferredCombat: {
@@ -5121,6 +5123,7 @@
       path: "Elation",
       position: "on",
       bonds: ["Stellaron Hunters", "Elation", "Headliner"],
+      deferred: true,
       stats: { hp: 1200, atk: 750, def: 450, spd: 110 },
       combat: undefined,
       _deferredCombat: silverWolfLv999Kit(),
@@ -5460,6 +5463,7 @@
       path: "Elation",
       position: "on",
       bonds: ["Galactic Voyager", "Skill Points", "Elation"],
+      deferred: true,
       stats: { hp: 1150, atk: 650, def: 450, spd: 100 },
       combat: undefined,
       _deferredCombat: sparxieKit(),

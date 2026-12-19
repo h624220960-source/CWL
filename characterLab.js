@@ -186,7 +186,9 @@
       "<div><span>DEF</span><strong>" + stats.def + "</strong></div>" +
       "<div><span>SPD</span><strong>" + stats.spd + "</strong></div>" +
       "</div>" +
-      kitBlock(character, activePos) +
+      (character.deferred
+        ? "<p class='char-note'>This Elation kit is deferred until the Aha implementation pass. The unit currently uses the generic slice profile.</p>"
+        : kitBlock(character, activePos)) +
       "<p class='lab-note'>Values are remake templates, not official live numbers. " +
       "Position rules and the documented empowerment follow the 4.6 research snapshot.</p>";
   }
