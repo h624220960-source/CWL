@@ -1074,6 +1074,23 @@
     };
   }
 
+  function himekoNovaKit() {
+    return {
+      initials: "HN",
+      role: "buffer",
+      skillOnly: true,
+      skill: {
+        name: "升起领航的烽火",
+        type: "himekoNovaSkill",
+        spCost: 0,
+        energyGain: 0,
+        teamDmgByStar: [1.00, 1.50, 2.00],
+        selfDmgByStar: [1.00, 1.50, 2.00],
+        buffTurns: 3
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -3546,6 +3563,27 @@
             { slot: "Ultimate", name: "Slashed Dream Cries in Red", text: "Requires 9 Slashed Dream. Deals 372% ATK Lightning DMG to the selected target and 300% to other enemies, plus 30%/45%/75% ATK per 飞雷紫 stack on each target. Removes all 飞雷紫 and Crimson Knot from enemies. 飞雷紫 cannot be applied during the Ultimate." },
             { slot: "Talent", name: "紫电断空", text: "When an enemy enters a debuff state, it gains 1 飞雷紫 (max 9) and Acheron gains 1 Slashed Dream (once per action). 飞雷紫 is a marker, not a debuff. During the Ultimate, no 飞雷紫 can be applied." },
             { slot: "Talent", name: "The Abyss", text: "For each other Nihility character in the squad (including off-field), Acheron's Basic, Skill and Ultimate damage is multiplied by 115% with 1 such ally, up to 160% with 2 or more." }
+          ]
+        }
+      }
+    },
+    {
+      id: "himekonova",
+      name: "Himeko • Nova",
+      cost: 3,
+      element: "Fire",
+      path: "Erudition",
+      position: "on",
+      bonds: ["Express Cohort"],
+      stats: { hp: 1300, atk: 700, def: 450, spd: 105 },
+      combat: himekoNovaKit(),
+      note: "On-field only. The zero-sum page is 施工中 and lists only Skill and Talent: there is no Basic, Ultimate, Starblazer, or Assist Skill system in the available data. This is a flagged partial template: the Navigator's Banner buff is implemented, but the Skill's assist-use restoration, the per-turn assist-use restoration, and the Talent's off-field Assist Skill use are not. The independent 领航员 bond is absent from the dataset, so only Express Cohort is listed. SP cost is set to 0 because no Basic exists in this template, and the energy bar is hidden because there is no Ultimate.",
+      slots: {
+        on: {
+          empowerment: "Navigator's Banner: Using the Skill restores all Assist Skill uses and grants Navigator's Banner for 3 turns. While it is active, the squad deals +100%/150%/200% DMG and Himeko • Nova deals an additional +100%/150%/200% DMG. Each turn, restore 1 Assist Skill use. Assist Skill uses and the off-field Assist Skill system are not implemented in this remake.",
+          abilities: [
+            { slot: "Skill", name: "升起领航的烽火", text: "Restores all Assist Skill uses (not modelled), then grants Navigator's Banner for 3 turns: squad DMG +100%/150%/200% and Himeko • Nova an additional +100%/150%/200% DMG. Each turn restores 1 Assist Skill use (not modelled)." },
+            { slot: "Talent", name: "银轨同行", text: "Off-field Express Cohort characters can also use Assist Skills while acting. This Assist Skill system is not implemented in the current remake." }
           ]
         }
       }

@@ -2719,6 +2719,47 @@ function runAutoBattle(options) {
     "Two other Nihility characters should set The Abyss to 160%");
 })();
 
+(function testHimekoNovaTemplate() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "himekonova", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 97,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var himeko = battle.players.filter(function (player) {
+    return player.characterId === "himekonova";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  battle.waitingForPlayer = himeko;
+  var stateHimeko = battle.getState().units.filter(function (unit) {
+    return unit.uid === himeko.uid;
+  })[0];
+  assert(stateHimeko.hasUltimate === false,
+    "The Himeko • Nova template should have no Ultimate/Energy bar");
+  var actions = battle.getAvailableActions();
+  assert(actions.length === 1 && actions[0].id === "skill" &&
+    actions[0].available && actions[0].needsTarget === false,
+    "The template should expose only its targetless Skill action");
+  var spBefore = battle.sp;
+  battle.performAction("skill", null, { autoStep: false });
+  assert.strictEqual(battle.sp, spBefore,
+    "The placeholder Skill should cost no SP");
+  var teamBuff = battle.getStatus(aglaea, "himeko_nova_team");
+  var selfTeam = battle.getStatus(himeko, "himeko_nova_team");
+  var selfExtra = battle.getStatus(himeko, "himeko_nova_self");
+  assert(teamBuff && Math.abs(teamBuff.data.dmgPct - 1.0) < 0.001,
+    "The squad should receive +100% DMG at 1 star");
+  assert(selfTeam && selfExtra &&
+    Math.abs(selfExtra.data.dmgPct - 1.0) < 0.001,
+    "Himeko • Nova should receive both the squad buff and its extra self buff");
+})();
+
 console.log("Combat tests passed.");
 
 

@@ -2298,17 +2298,18 @@
       return [];
     }
     var skill = unit.kit.skill || null;
-    var ultimate = unit.kit.ultimate;
+    var ultimate = unit.kit.ultimate || null;
+    var basic = unit.kit.basic || null;
     var spCost = skill ? (skill.spCost || 0) : 0;
-    var ultimateReady = this.canUseUltimate(unit);
+    var ultimateReady = ultimate ? this.canUseUltimate(unit) : false;
     var canPaySkill = skill
       ? (this.sp >= spCost || (spCost > 0 && this.sp + unit.tempSp >= spCost))
       : false;
-    var basicName = unit.kit.basic.name || "Basic ATK";
-    if (unit.kit.basic.enhanced && unit.kit.basic.enhanced.resourceCost) {
-      var costSpec = unit.kit.basic.enhanced.resourceCost;
+    var basicName = basic ? (basic.name || "Basic ATK") : "Basic ATK";
+    if (basic && basic.enhanced && basic.enhanced.resourceCost) {
+      var costSpec = basic.enhanced.resourceCost;
       if ((unit.resources[costSpec.resource] || 0) >= costSpec.amount) {
-        basicName = unit.kit.basic.enhanced.name || basicName;
+        basicName = basic.enhanced.name || basicName;
       }
     }
     var skillName = skill ? (skill.name || "Skill") : "";
@@ -2317,8 +2318,8 @@
       : "No Skill.";
 
     if (unit.completeCombustion) {
-      if (unit.kit.basic.enhanced) {
-        basicName = unit.kit.basic.enhanced.name || basicName;
+      if (basic && basic.enhanced) {
+        basicName = basic.enhanced.name || basicName;
       }
       if (skill && skill.enhanced) {
         skillName = skill.enhanced.name || skillName;
@@ -2328,36 +2329,39 @@
       }
     }
 
-    if (unit.supremeStance && unit.kit.basic.enhanced) {
-      basicName = unit.kit.basic.enhanced.name;
+    if (unit.supremeStance && basic && basic.enhanced) {
+      basicName = basic.enhanced.name;
       canPaySkill = false;
       skillReason = "Locked during Supreme Stance.";
     }
 
-    var actions = [
-      {
+    var actions = [];
+    if (basic) {
+      actions.push({
         id: "basic",
         name: basicName,
         available: true,
         needsTarget: true
-      }
-    ];
+      });
+    }
     if (skill) {
       actions.push({
         id: "skill",
         name: skillName,
         available: canPaySkill,
-        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill"].indexOf(skill.type) === -1,
+        needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield", "sundaySkill", "himekoNovaSkill"].indexOf(skill.type) === -1,
         reason: skillReason
       });
     }
-    actions.push({
-      id: "ultimate",
-      name: this.getUltimateVariant(unit, false).name || unit.kit.ultimate.name || "Ultimate",
-      available: ultimateReady,
-      needsTarget: false,
-      reason: ultimateReady ? "" : "Ultimate not ready."
-    });
+    if (ultimate) {
+      actions.push({
+        id: "ultimate",
+        name: this.getUltimateVariant(unit, false).name || ultimate.name || "Ultimate",
+        available: ultimateReady,
+        needsTarget: false,
+        reason: ultimateReady ? "" : "Ultimate not ready."
+      });
+    }
     return actions;
   };
 
@@ -3436,6 +3440,39 @@
     unit.acheronUltimateActive = false;
   };
 
+  Battle.prototype.useHimekoNovaSkill = function (unit, skill, spCost, freeSkill) {
+    this.spendSkillPoints(unit, spCost);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 0);
+    }
+    var self = this;
+    var teamDmg = byStar(skill.teamDmgByStar, unit.star, 0);
+    var selfDmg = byStar(skill.selfDmgByStar, unit.star, 0);
+    this.getLiving("player").forEach(function (ally) {
+      self.applyStatus(ally, {
+        id: "himeko_nova_team",
+        name: "Navigator's Banner (Squad)",
+        kind: "buff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: skill.buffTurns || 3,
+        sourceUid: unit.uid,
+        data: { dmgPct: teamDmg }
+      });
+    });
+    this.applyStatus(unit, {
+      id: "himeko_nova_self",
+      name: "Navigator's Banner (Self)",
+      kind: "buff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: skill.buffTurns || 3,
+      sourceUid: unit.uid,
+      data: { dmgPct: selfDmg }
+    });
+    this.writeLog(unit.name + " raises the Navigator's Banner.");
+  };
+
   Battle.prototype.useSkill = function (unit, target, options) {
     var skill = unit.kit.skill;
     var freeSkill = !!(options && options.free);
@@ -3444,6 +3481,11 @@
       : (skill.spCost || 0);
     if (freeSkill) {
       spCost = 0;
+    }
+
+    if (skill.type === "himekoNovaSkill") {
+      this.useHimekoNovaSkill(unit, skill, spCost, freeSkill);
+      return;
     }
 
     if (skill.type === "acheronSkill") {

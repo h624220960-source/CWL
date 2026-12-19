@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 45 / 71 (63%) | 26 characters |
-| Authored combat kits | 28 / 71 (39%) | 43 (incl. 17 generic profiles) |
+| Roster | 46 / 71 (65%) | 25 characters |
+| Authored combat kits | 29 / 71 (41%) | 42 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -66,7 +66,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Gilgamesh | yes | authored | Holy Grail of Destiny, Energy |
 | Pela | yes | authored | Belobog, Debuff |
 
-### 3-cost — 9 / 14 (64%)
+### 3-cost — 10 / 14 (71%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -81,7 +81,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Anaxa | yes | authored | Day Demigod, AoE ATK |
 | Cerydra | no | — | Night Demigod, Skill Points |
 | Phainon | no | — | — |
-| Himeko • Nova | no | — | Express Cohort |
+| Himeko • Nova | yes | authored | Express Cohort |
 | Silver Wolf LV.999 | no | — | Stellaron Hunters, Elation |
 | Himeko | yes | authored | Express Cohort, Break |
 
@@ -126,7 +126,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Night Demigod | faction | no | 3 / 7 | documented |
 | Day Demigod | faction | yes | 4 / 6 | placeholder |
 | Belobog | faction | no | 2 / 4 | documented |
-| Express Cohort | faction | no | 3 / 10 | documented |
+| Express Cohort | faction | no | 4 / 10 | documented |
 | Cosmic Scholar | faction | yes | 4 / 5 | placeholder |
 | Galactic Voyager | faction | no | 3 / 6 | documented |
 | The Planet of Festivities | faction | no | 3 / 5 | documented |

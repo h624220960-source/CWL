@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 45 implemented characters; 28 have authored combat kits. Other characters use a generic slice profile until ported.
+- 46 implemented characters; 29 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -532,6 +532,11 @@ The engine now separates two kinds of player-side companion:
 - The custom `acheronUltimate` consumes 9 Slashed Dream, hits the selected target for 372% and other enemies for 300% ATK, adds 30/45/75% per 飞雷紫 stack on each target, removes 飞雷紫 and Crimson Knot, and blocks new 飞雷紫 while active. The HSR multi-hit Rainblade/Stygian sequence is simplified to one hit per enemy.
 - Acheron's `battleStart` counts other Nihility characters (including off-field) and sets `acheronAbyssScale` to 1.15 with one or 1.60 with two or more. `calculateDamage` multiplies her final damage by this separate scale for Basic, Skill and Ultimate.
 
+### Optional Basic/Ultimate and Himeko • Nova
+
+- `getAvailableActions` now treats Basic and Ultimate as optional: it returns only the actions the kit actually has. This allows skill-only on-field units such as the Himeko • Nova template (Skill only, no Basic or Ultimate) while preserving normal kits.
+- Himeko • Nova's `himekoNovaSkill` is targetless and applies `himeko_nova_team` (+100/150/200% DMG) to every living player plus `himeko_nova_self` (+100/150/200% extra) to herself for 3 turns. The zero-sum page is 施工中 and lists only Skill/Talent; the assist-use restoration, the per-turn assist restore, the Talent's off-field Assist Skill use, the Navigator bond, the Starblazer/Territory system and any Basic/Ultimate are not implemented. SP cost is 0 in this template because no Basic exists; the energy bar is hidden because no Ultimate exists.
+
 ### Extra turns, executions and Seele
 
 - `grantExtraTurn(unit)` sets `extraTurnActive` and `av = 0` immediately, unless the unit is the current waiting player, in which case `extraTurns` is queued for the end of the current action. `stepOnce` prioritizes units with `extraTurnActive`, and `performAction` clears the flag when an extra-turn action ends. `getState().units[].extraTurnActive` and the unit status label expose it.
@@ -572,3 +577,4 @@ The engine now separates two kinds of player-side companion:
 - Dr. Ratio's zero-sum page lists only the enhanced talent; Basic/Skill/Ultimate values, 140/70 Energy, the Ultimate's Wiseman's Folly mark and 5-Energy follow-ups are HSR base. The Step function for extra follow-ups (floor of chance/100, with a sub-100% roll) is a remake interpretation rather than confirmed 4.6 source behavior. Wiseman's Folly is marked as a non-debuff marker and targets the latest Ultimate target; old marks are cleared on a new Ultimate.
 - Sunday's zero-sum on-field section omits a Skill; the off-field Skill and an HSR-base Basic are used on-field as well. The ally target is auto-selected (highest-ATK front-line non-Harmony, preferring summoners) rather than player-chosen. Energy 65/130 and the skill's 30 Energy are HSR base. Blessed/Grace are 3-turn statuses on their holders rather than decrementing on Sunday's turns; the off-field DMG buff lasts the same 3 turns. Bond-member double is approximated as any shared bond name with Sunday. The 40-Energy minimum is off-field only. Skill CRIT Rate/dispel are applied in both positions; on-field Skill SP cost is 1 and off-field is 0.
 - Acheron's zero-sum page is marked 施工中 and lists only 飞雷紫 plus a trace note; Basic/Skill/Ultimate values, Slashed Dream, Crimson Knot and the 9-stack resource requirement are HSR base. Debuff-based Slashed Dream is throttled once per action and 飞雷紫 once per target per action. The HSR multi-hit Ultimate is simplified to one hit per enemy. The Abyss trace is applied as a separate 115%/160% damage scale and counts off-field Nihility allies. 飞雷紫 is a marker, not a debuff.
+- Himeko • Nova is a flagged partial template. The Assist Skill system, Starblazer/Territory, the Navigator bond and the full HSR base kit are absent; only the Navigator's Banner skill buff and listed Talent text are present.

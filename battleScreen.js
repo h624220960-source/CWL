@@ -595,6 +595,9 @@
     if (!kit) {
       return "Generic action";
     }
+    if (characterId === "himekonova") {
+      return "Navigator's Banner · Squad +100%/150%/200% DMG · Self extra";
+    }
     if (characterId === "acheron") {
       if (actionId === "basic") {
         return "100% ATK · +1 Slashed Dream · +1 SP";

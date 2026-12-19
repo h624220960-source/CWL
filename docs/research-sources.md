@@ -254,6 +254,16 @@ The biligame zero-sum page was fetched as raw wikitext on 2026-12-19; it is mark
 
 Used: zero-sum 飞雷紫 mechanic and trace note; HSR base active kit, Slashed Dream/Crimson Knot, Ultimate values and The Abyss scale. 飞雷紫/Crimson Knot application is throttled to once per action/per target per action; the HSR multi-hit Ultimate is simplified.
 
+## Himeko • Nova sources
+
+The biligame zero-sum page was fetched as raw wikitext on 2026-12-19; it is marked 施工中:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E5%A7%AC%E5%AD%90%E2%80%A2%E5%90%AF%E8%A1%8C?action=raw — 3-cost, on-field, Express Cohort + Navigator (independent bond not in the dataset). Skill 升起领航的烽火 restores all Assist Skill uses, grants Navigator's Banner for 3 turns: squad DMG +100/150/200%, self additional +100/150/200%, each turn restores 1 Assist Skill use. Talent 银轨同行: off-field Express Cohort characters can use Assist Skills while acting.
+- Official V4.4 notes: https://sr.mihoyo.com/news/165186 — Himeko • Nova (Erudition, Fire), 3-cost, Express Cohort + Navigator.
+- HSR Himeko • Nova kit references (not implemented in the zero-sum template): https://www.icy-veins.com/honkai-star-rail/himeko-nova-profile, https://www.icy-veins.com/honkai-star-rail/news/himeko-nova-skill-overview-in-honkai-star-rail — Starblazer, Territory, Ultimate and Assist Skill system.
+
+Used: zero-sum Skill/Talent text and Navigator's Banner values. This is a flagged partial template; the Assist Skill/Starblazer system and full HSR base kit are not implemented.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.
