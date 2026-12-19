@@ -180,6 +180,9 @@
     if (unit.characterId === "himeko") {
       return "Charge " + (unit.himekoCharge || 0) + "/3";
     }
+    if (unit.characterId === "anaxa") {
+      return "5+ Weaknesses = Exposure";
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +

@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 41 / 71 (58%) | 30 characters |
-| Authored combat kits | 24 / 71 (34%) | 47 (incl. 17 generic profiles) |
+| Roster | 42 / 71 (59%) | 29 characters |
+| Authored combat kits | 25 / 71 (35%) | 46 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -66,7 +66,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Gilgamesh | yes | authored | Holy Grail of Destiny, Energy |
 | Pela | yes | authored | Belobog, Debuff |
 
-### 3-cost — 5 / 14 (36%)
+### 3-cost — 6 / 14 (43%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -78,7 +78,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Dr. Ratio | no | — | Cosmic Scholar, Galactic Voyager, Follow-Up ATK |
 | Acheron | no | — | Galaxy Ranger, Debuff |
 | Sunday | no | — | Express Cohort, The Planet of Festivities, Energy |
-| Anaxa | no | — | Day Demigod, AoE ATK |
+| Anaxa | yes | authored | Day Demigod, AoE ATK |
 | Cerydra | no | — | Night Demigod, Skill Points |
 | Phainon | no | — | — |
 | Himeko • Nova | no | — | Express Cohort |
@@ -124,7 +124,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Xianzhou | faction | no | 3 / 7 | documented |
 | Wolf Hunt | faction | no | 4 / 6 | documented |
 | Night Demigod | faction | no | 3 / 7 | documented |
-| Day Demigod | faction | yes | 3 / 6 | placeholder |
+| Day Demigod | faction | yes | 4 / 6 | placeholder |
 | Belobog | faction | no | 2 / 4 | documented |
 | Express Cohort | faction | no | 2 / 10 | documented |
 | Cosmic Scholar | faction | yes | 3 / 5 | placeholder |
@@ -137,7 +137,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Break | school | yes | 5 / 7 | placeholder |
 | Follow-Up ATK | school | yes | 4 / 7 | placeholder |
 | Energy | school | yes | 4 / 11 | placeholder |
-| AoE ATK | school | no | 4 / 7 | documented |
+| AoE ATK | school | no | 5 / 7 | documented |
 | Bloodflame | school | no | 4 / 7 | documented |
 | Elation | school | no | 2 / 5 | documented |
 | Debuff | school | no | 3 / 6 | documented |

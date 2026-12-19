@@ -214,6 +214,15 @@ The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: off-field Basic/Ultimate/talent, both-position hit caps, 360/180 Energy, 120 overflow. On-field Basic/Ultimate and stack/CRIT/overflow components are reused from the off-field values/HSR data because the zero-sum on-field section omits them. Basic energy gain 20 and 10 Energy per removed Core Resonance are HSR-derived; both Basic and Ultimate are implemented as removing all stacks for Energy.
 
+## Anaxa sources
+
+The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E9%82%A3%E5%88%BB%E5%A4%8F?action=raw — 3-cost, off-field, Day Demigod + AoE ATK. Skill 分形，驱逐虚知: 200/250/300% action speed, 140/175/252% ATK Wind to target plus 4/5/6 random hits of the same multiplier (prioritising unhit enemies), +20% per attackable enemy at cast. Talent 四分明哲，三重至高: after each hit apply a random missing Weakness for 3 turns; at 5+ distinct Weaknesses the target is in Qualitative Exposure, Anaxa deals +30/45/60%, and after Basic/Skill on such a target casts a free extra Skill that cannot retrigger. Talent 启智讲堂: Anaxa CRIT DMG +140/180/240%, squad DMG +25/30/40% (bond members double).
+- The 入画奇航 section was ignored.
+
+Used: zero-sum Skill/Talents, multi-hit targeting, +20% per enemy, temporary weakness statuses, 5-weakness exposure, extra Skill, CRIT DMG and team DMG. The "bond members double" is approximated as any shared bond name; exposure is computed dynamically rather than stored as a status.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

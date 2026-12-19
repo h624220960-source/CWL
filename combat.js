@@ -832,6 +832,55 @@
     });
   };
 
+  Battle.prototype.getDistinctWeaknesses = function (target) {
+    var seen = {};
+    var list = [];
+    function add(element) {
+      if (element && !seen[element]) {
+        seen[element] = true;
+        list.push(element);
+      }
+    }
+    (target.weakness || []).forEach(add);
+    (target.statuses || []).forEach(function (status) {
+      if (status.kind === "weakness" && status.data && status.data.element) {
+        add(status.data.element);
+      }
+    });
+    return list;
+  };
+
+  Battle.prototype.applyRandomWeakness = function (target, source) {
+    if (!target || !target.alive) {
+      return null;
+    }
+    var elements = DATA && DATA.ELEMENTS ? Object.keys(DATA.ELEMENTS) : [];
+    if (!elements.length) {
+      elements = ["Physical", "Fire", "Ice", "Lightning", "Wind", "Quantum", "Imaginary"];
+    }
+    var existing = this.getDistinctWeaknesses(target);
+    var missing = elements.filter(function (element) {
+      return existing.indexOf(element) === -1;
+    });
+    if (!missing.length) {
+      return null;
+    }
+    var element = this.rng.pick(missing);
+    var weaknessTurns = source && source.kit && source.kit.talent &&
+      source.kit.talent.weaknessTurns ? source.kit.talent.weaknessTurns : 3;
+    this.applyStatus(target, {
+      id: "weakness_" + element.toLowerCase(),
+      name: element + " Weakness",
+      kind: "weakness",
+      stacks: 1,
+      maxStacks: 1,
+      turns: weaknessTurns,
+      sourceUid: source && source.uid,
+      data: { element: element }
+    });
+    return element;
+  };
+
   Battle.prototype.getOnFieldTargets = function () {
     var onField = this.players.filter(function (unit) {
       return unit.alive && unit.position === "on";
@@ -1157,6 +1206,12 @@
     var bonuses = 1 + sumBuff(attacker, "dmgPct") + (attacker.dmgPct || 0) +
       (attacker.tempDmgPct || 0) + puppetDmgPct + sumStatusData(attacker, "dmgPct") +
       this.getZoneDamageBonus(attacker);
+    var attackerTalent = attacker.kit && attacker.kit.talent;
+    if (attackerTalent && attackerTalent.exposedWeaknessThreshold &&
+        this.getDistinctWeaknesses(target).length >=
+          attackerTalent.exposedWeaknessThreshold) {
+      bonuses += byStar(attackerTalent.exposedDmgPctByStar, attacker.star, 0);
+    }
     var baitDefReduction = target.side === "enemy" ? this.getBaitDefReduction() : 0;
     var defReduction = clamp(sumStatusData(target, "defReduction") + baitDefReduction, 0, 0.9);
     var dmgTakenPct = sumStatusData(target, "dmgTakenPct");
@@ -3005,6 +3060,61 @@
     }
   };
 
+  Battle.prototype.useAnaxaSkill = function (unit, skill, target, isExtra) {
+    if (!target || !target.alive) {
+      var initialPool = this.getLiving("enemy");
+      if (!initialPool.length) {
+        return;
+      }
+      target = this.rng.pick(initialPool);
+    }
+    var self = this;
+    var enemiesAtCast = this.getLiving("enemy").length;
+    var savedTemp = unit.tempDmgPct || 0;
+    unit.tempDmgPct = savedTemp + (skill.enemyCountDmgPct || 0.20) *
+      enemiesAtCast;
+    var hitTargets = {};
+    var multiplier = byStar(skill.multiplierByStar, unit.star,
+      skill.multiplier || 0);
+    this.hitEnemy(unit, target, multiplier, skill.toughnessDamage);
+    hitTargets[target.uid] = true;
+    this.applyRandomWeakness(target, unit);
+
+    var extraHits = byStar(skill.extraHitCountByStar, unit.star, 0);
+    var extraToughness = skill.extraToughnessDamage !== undefined
+      ? skill.extraToughnessDamage
+      : skill.toughnessDamage;
+    for (var i = 0; i < extraHits; i++) {
+      var living = this.getLiving("enemy");
+      if (!living.length) {
+        break;
+      }
+      var unhit = living.filter(function (enemy) {
+        return !hitTargets[enemy.uid];
+      });
+      var pool = unhit.length ? unhit : living;
+      var hitTarget = this.rng.pick(pool);
+      this.hitEnemy(unit, hitTarget, multiplier, extraToughness);
+      hitTargets[hitTarget.uid] = true;
+      this.applyRandomWeakness(hitTarget, unit);
+    }
+    unit.tempDmgPct = savedTemp;
+
+    if (!isExtra) {
+      var threshold = (unit.kit.talent &&
+        unit.kit.talent.exposedWeaknessThreshold) || 5;
+      if (this.getDistinctWeaknesses(target).length >= threshold) {
+        var livingAfter = this.getLiving("enemy");
+        if (livingAfter.length) {
+          var extraTarget = target.alive ? target : this.rng.pick(livingAfter);
+          this.writeLog(unit.name + " casts an extra Skill against " +
+            extraTarget.name + ".");
+          this.useAnaxaSkill(unit, skill, extraTarget, true);
+        }
+      }
+    }
+  };
+
   Battle.prototype.useSkill = function (unit, target, options) {
     var skill = unit.kit.skill;
     var freeSkill = !!(options && options.free);
@@ -3013,6 +3123,11 @@
       : (skill.spCost || 0);
     if (freeSkill) {
       spCost = 0;
+    }
+
+    if (skill.type === "anaxaSkill") {
+      this.useAnaxaSkill(unit, skill, target, false);
+      return;
     }
 
     if (skill.type === "jingliuBlade") {
@@ -4027,7 +4142,7 @@
           completeCombustion: isPlayer ? unit.completeCombustion : undefined,
           toughness: isEnemy ? unit.toughness : undefined,
           maxToughness: isEnemy ? unit.maxToughness : undefined,
-          weakness: isEnemy ? unit.weakness.slice() : undefined,
+          weakness: isEnemy ? self.getDistinctWeaknesses(unit) : undefined,
           broken: isEnemy ? unit.broken : undefined,
           boss: isEnemy ? unit.boss : undefined,
           dots: isEnemy ? (unit.dots || []).map(function (dot) {

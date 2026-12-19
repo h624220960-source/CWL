@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 41 implemented characters; 24 have authored combat kits. Other characters use a generic slice profile until ported.
+- 42 implemented characters; 25 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`) and Saber (`battleStart`, `afterUltimate`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`) and Saber (`battleStart`, `afterUltimate`) and Anaxa (`battleStart`).
 
 ### Statuses
 
@@ -502,6 +502,14 @@ The engine now separates two kinds of player-side companion:
 - The `afterUltimate` hook grants Core Resonance (5/6/7) and bonus hits on other allied Ultimates. Bonus hit gain/cap is 1/2/3 and 4/8/12 on-field, or 1 and 4/6/8 off-field. Saber's starting CRIT DMG (+88/100/120%) is applied as a permanent status via `battleStart`.
 - On-field kits may omit a Skill. `getAvailableActions` now returns Basic and Ultimate only when `kit.skill` is absent; the UI omits the Skill button. The UI action meta has a Saber-specific description.
 
+### Weakness implants, exposure and Anaxa
+
+- `getDistinctWeaknesses(target)` combines base Weakness with temporary `kind: "weakness"` statuses and is used by damage, extra-Skill triggers and the enemy state/UI Weakness display.
+- `applyRandomWeakness(target, source)` picks an element the target does not yet have, prioritising missing elements, and applies a 3-turn weakness status. Anaxa calls it after every Skill hit.
+- `talent.exposedWeaknessThreshold`/`exposedDmgPctByStar` add Anaxa's Qualitative Exposure damage bonus in `calculateDamage` when the target has at least 5 distinct Weaknesses. Anaxa's temporary Weaknesses are included; other characters' damage is not affected.
+- `useAnaxaSkill(unit, skill, target, isExtra)` performs the main hit plus 4/5/6 random hits, prioritising enemies not yet hit. Each hit applies a random Weakness. It temporarily adds `+20% * attackableEnemies` to `unit.tempDmgPct` for the Skill and restores it after the hits. After the main Skill, if the target has 5+ Weaknesses, a free extra Skill is cast with `isExtra: true`; the extra cast cannot trigger again and targets a random enemy if the original died.
+- Anaxa is skill-only; `battleStart` applies the self CRIT DMG status and the team DMG statuses. Team DMG is applied to all players, and again to any player sharing a bond name with Anaxa, approximating "bond members receive double".
+
 ### Extra turns, executions and Seele
 
 - `grantExtraTurn(unit)` sets `extraTurnActive` and `av = 0` immediately, unless the unit is the current waiting player, in which case `extraTurns` is queued for the end of the current action. `stepOnce` prioritizes units with `extraTurnActive`, and `performAction` clears the flag when an extra-turn action ends. `getState().units[].extraTurnActive` and the unit status label expose it.
@@ -538,3 +546,4 @@ The engine now separates two kinds of player-side companion:
 - Jingliu's zero-sum page is marked 施工中; only the off-field kit is implemented, and the on-field 入画奇航 data was ignored. Basic is omitted because zero-sum lists none. The low-HP Ultimate checks at turn start and after ally actions (including her own Skill) rather than immediately on HP loss. Bloodflame member counting uses the bond name because the bond itself is not yet implemented; the Bloodflame bond's own effects are not modelled. Max-HP damage is converted to an ATK multiplier for the shared damage formula.
 - Himeko is an Expert Advisor in the wiki; the advisor slot is not yet part of the run. She is skill-only and has no Energy bar. Follow-up attacks do not trigger another Himeko follow-up in the same action, and the engine's toughness system already lets every attack reduce Toughness, so the Skill's ignore-weakness clause is not distinct. Element-specific Fire Break effects are not modelled.
 - Saber's zero-sum on-field section lists only the hit-count talent; Basic/Ultimate, Core Resonance stacks, CRIT DMG and overflow are reused from the off-field zero-sum group and HSR data. Max/starting Energy (360/180), Basic energy gain (20) and 10 Energy per removed Core Resonance are HSR/inferred values. The bonus hit count persists after Ultimates. The off-field Basic is used on-field as well. The on-field and off-field bonus hit caps differ per source; stack gain and CRIT DMG are shared across both positions.
+- Anaxa's "bond members receive double" team DMG is approximated by any player sharing a bond name with Anaxa. Qualitative Exposure is computed dynamically rather than represented by a status; temporary Weakness statuses expire after 3 turns. The extra Skill targets the original target if alive, otherwise a random enemy, and is not counted as an additional ally action.

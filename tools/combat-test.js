@@ -2152,6 +2152,90 @@ function runAutoBattle(options) {
     "Saber's bonus Ultimate hits should be capped");
 })();
 
+(function testAnaxaWeaknessExposureAndExtraSkill() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "anaxa", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 81,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var anaxa = battle.players.filter(function (player) {
+    return player.characterId === "anaxa";
+  })[0];
+  var enemy = battle.enemies[0];
+  var stateAnaxa = battle.getState().units.filter(function (unit) {
+    return unit.uid === anaxa.uid;
+  })[0];
+  assert(stateAnaxa.hasUltimate === false,
+    "Skill-only Anaxa should not show an Energy bar");
+  var baseBuff = battle.getStatus(aglaea, "anaxa_lecture");
+  var bondBuff = battle.getStatus(aglaea, "anaxa_lecture_bond");
+  assert(baseBuff && bondBuff &&
+    Math.abs(baseBuff.data.dmgPct - 0.25) < 0.001 &&
+    Math.abs(bondBuff.data.dmgPct - 0.25) < 0.001,
+    "Aglaea should receive the base and shared-bond team DMG buffs");
+  var insight = battle.getStatus(anaxa, "anaxa_insight");
+  assert(insight && Math.abs(insight.data.critDmg - 1.40) < 0.001,
+    "Anaxa should start with +140% CRIT DMG at 1 star");
+
+  enemy.weakness = [];
+  enemy.statuses = enemy.statuses.filter(function (status) {
+    return status.kind !== "weakness";
+  });
+  anaxa.tempDmgPct = 0;
+  var before = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === anaxa.uid;
+  }).length;
+  var logBefore = battle.log.length;
+  battle.useSkill(anaxa, enemy);
+  var after = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === anaxa.uid;
+  }).length;
+  assert.strictEqual(after - before, 10,
+    "Anaxa's 5-hit Skill should hit again with an extra Skill once the target reaches 5 Weaknesses");
+  assert.strictEqual(battle.getDistinctWeaknesses(enemy).length, 7,
+    "Repeated hits should eventually add all seven Weaknesses");
+  assert(battle.log.slice(logBefore).some(function (entry) {
+    return entry.text.indexOf("casts an extra Skill") !== -1;
+  }), "Reaching 5 Weaknesses should trigger the extra Skill");
+})();
+
+(function testAnaxaExposureDamageBonus() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "anaxa", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 82,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var anaxa = battle.players.filter(function (player) {
+    return player.characterId === "anaxa";
+  })[0];
+  var enemy = battle.enemies[0];
+  enemy.weakness = ["Wind", "Fire", "Ice", "Lightning"];
+  enemy.statuses = enemy.statuses.filter(function (status) {
+    return status.kind !== "weakness";
+  });
+  enemy.broken = false;
+  anaxa.critRate = 0;
+  anaxa.luckyRate = 0;
+  var fourWeaknesses = battle.calculateDamage(anaxa, enemy, 1, "Wind").amount;
+  enemy.weakness.push("Quantum");
+  var fiveWeaknesses = battle.calculateDamage(anaxa, enemy, 1, "Wind").amount;
+  assert(fiveWeaknesses > fourWeaknesses,
+    "Qualitative Exposure should add Anaxa's damage bonus at 5 Weaknesses");
+})();
+
 console.log("Combat tests passed.");
 
 

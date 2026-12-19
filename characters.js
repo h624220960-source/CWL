@@ -716,6 +716,87 @@
     };
   }
 
+  function anaxaKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+
+    return {
+      initials: "AN",
+      role: "attacker",
+      skillOnly: true,
+      autoOffField: true,
+      offFieldSpeedByStar: [2, 2.5, 3],
+      skill: {
+        name: "分形，驱逐虚知",
+        type: "anaxaSkill",
+        multiplier: 1.4,
+        multiplierByStar: [1.4, 1.75, 2.52],
+        extraHitCountByStar: [4, 5, 6],
+        enemyCountDmgPct: 0.20,
+        targets: 1,
+        spCost: 0,
+        offFieldSpCost: 0,
+        energyGain: 0,
+        toughnessDamage: 20,
+        extraToughnessDamage: 10
+      },
+      talent: {
+        exposedWeaknessThreshold: 5,
+        exposedDmgPctByStar: [0.30, 0.45, 0.60],
+        critDmgByStar: [1.40, 1.80, 2.40],
+        teamDmgByStar: [0.25, 0.30, 0.40],
+        weaknessTurns: 3
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          var talent = self.kit.talent;
+          var teamDmg = starValue(talent.teamDmgByStar, self);
+          ctx.battle.applyStatus(self, {
+            id: "anaxa_insight",
+            name: "Anaxa's Insight",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: self.uid,
+            data: { critDmg: starValue(talent.critDmgByStar, self) }
+          });
+          ctx.battle.getLiving("player").forEach(function (ally) {
+            ctx.battle.applyStatus(ally, {
+              id: "anaxa_lecture",
+              name: "Anaxa's Lecture",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: self.uid,
+              data: { dmgPct: teamDmg }
+            });
+            var sharesBond = ally.bonds && self.bonds &&
+              ally.bonds.some(function (bond) {
+                return self.bonds.indexOf(bond) !== -1;
+              });
+            if (sharesBond) {
+              ctx.battle.applyStatus(ally, {
+                id: "anaxa_lecture_bond",
+                name: "Anaxa's Lecture (Bond)",
+                kind: "buff",
+                stacks: 1,
+                maxStacks: 1,
+                turns: null,
+                sourceUid: self.uid,
+                data: { dmgPct: teamDmg }
+              });
+            }
+          });
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -3083,6 +3164,28 @@
             { slot: "Basic ATK", name: "解放的金色王权", text: "Acts at 200%/250%/300% SPD. Deals 200%/250%/360% ATK Wind DMG to all enemies. If there are 2 enemies at cast, deals an additional 200%/250%/360% to all enemies; if there is 1 enemy, deals an additional 300%/375%/540%. Removes all Core Resonance and restores 10 Energy per stack." },
             { slot: "Ultimate", name: "誓约胜利之剑", text: "Costs 360 Energy. At full Energy, deals 360%/450%/648% ATK Wind DMG to all enemies and 10 extra hits of 140%/175%/252% ATK to random enemies, plus accumulated bonus hits. Removes all Core Resonance for 10 Energy per stack, then clears and restores overflow Energy." },
             { slot: "Talent", name: "王之心", text: "Other allied Ultimates grant 5/6/7 Core Resonance and +1 bonus Ultimate hit, capped at 4/6/8. CRIT DMG +88%/100%/120%. Up to 120 overflow Energy can be stored and is restored after using Ultimate. Starting Core Resonance: 1." }
+          ]
+        }
+      }
+    },
+    {
+      id: "anaxa",
+      name: "Anaxa",
+      cost: 3,
+      element: "Wind",
+      path: "Erudition",
+      position: "off",
+      bonds: ["Day Demigod", "AoE ATK"],
+      stats: { hp: 1300, atk: 700, def: 450, spd: 105 },
+      combat: anaxaKit(),
+      note: "Off-field only, skill-only. Everything follows the zero-sum page: 1 + 4/5/6 hits with unhit-target priority, +20% damage per enemy at cast, random Weakness applied after each hit, and an extra free Skill after hitting a target with at least 5 distinct Weaknesses. Extra Skill does not retrigger. Qualitative Exposure is computed dynamically from the Weakness count rather than stored as a separate status; temporary Weakness statuses are included in damage, targeting and UI state. The team DMG double for 'bond members' is approximated as any player sharing a bond name with Anaxa.",
+      slots: {
+        off: {
+          empowerment: "Study of Weakness: Acts at 200%/250%/300% SPD. The Skill deals 140%/175%/252% ATK Wind DMG to the target plus 4/5/6 extra hits of 140%/175%/252% to random enemies, prioritizing enemies not yet hit by that Skill. Damage is increased by 20% for each attackable enemy present at cast. Every hit applies a random Weakness the target does not yet have for 3 turns. Enemies with at least 5 distinct Weaknesses are in Qualitative Exposure: Anaxa deals +30%/45%/60% to them, and after using Basic or Skill on one she casts an extra free Skill (it cannot retrigger). CRIT DMG +140%/180%/240%; team DMG +25%/30%/40%, with bond members receiving double.",
+          abilities: [
+            { slot: "Skill", name: "分形，驱逐虚知", text: "Acts at 200%/250%/300% SPD. Deals 140%/175%/252% ATK Wind DMG to one enemy, then 4/5/6 additional hits of 140%/175%/252% ATK Wind DMG to random enemies, prioritizing enemies not yet hit this Skill. The Skill's damage is increased by 20% for each attackable enemy at cast. Every hit applies a random Weakness the target does not have for 3 turns." },
+            { slot: "Talent", name: "四分明哲，三重至高", text: "When Anaxa hits an enemy, add 1 random Weakness it does not have for 3 turns. While Anaxa is present, enemies with at least 5 distinct Weaknesses are in Qualitative Exposure; Anaxa deals +30%/45%/60% to them. After Anaxa uses Basic or Skill on such an enemy, she casts an extra Skill against it (or a random enemy if it dies first); the extra Skill costs no Skill Points and cannot trigger this effect again." },
+            { slot: "Talent", name: "启智讲堂", text: "Anaxa's CRIT DMG +140%/180%/240%. The squad deals +25%/30%/40% DMG; bond members receive double the increase." }
           ]
         }
       }
