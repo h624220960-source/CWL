@@ -4692,6 +4692,56 @@ function runAutoBattle(options) {
     "Bloodflame Bronya Ultimate should approximate the Max HP increase with a shield");
 })();
 
+(function testYunliShieldsEquipmentAndCounter() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "yunli", position: "off" },
+      { id: "aglaea", position: "on", equipment: ["folding_knife"] }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 330,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var yunli = battle.players.filter(function (player) {
+    return player.characterId === "yunli";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+
+  assert.strictEqual(yunli.yunliSwordShields, 3,
+    "Yunli should start with 1 Sword Shield and gain 2 from her auto Ultimate");
+  var forge = battle.getStatus(aglaea, "yunli_forge");
+  assert(forge && Math.abs(forge.data.dmgPct - 0.05) < 0.001,
+    "One equipped item should trigger Yunli's +5% equipment meta buff");
+  var initialHits = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === yunli.uid;
+  }).length;
+  assert(initialHits > 0,
+    "Yunli should automatically cast her full-Energy Ultimate at battle start");
+
+  var hpBefore = aglaea.hp;
+  var enemy = battle.enemies[0];
+  battle.actionCount += 1;
+  battle.damagePlayer(aglaea, 1000, enemy, {});
+  assert.strictEqual(aglaea.hp, hpBefore,
+    "A Sword Shield should prevent the first front-line target's damage");
+  assert.strictEqual(yunli.yunliSwordShields, 2,
+    "Yunli should consume one Sword Shield to guard");
+  var counterHits = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === yunli.uid;
+  }).length;
+  assert(counterHits > initialHits,
+    "Yunli should counter the attacking enemy after guarding");
+
+  var energyBefore = yunli.energy;
+  battle.actionCount += 1;
+  battle.useBasic(aglaea, enemy);
+  assert(yunli.energy > energyBefore,
+    "A front-line ally attack should restore some of Yunli's Energy");
+})();
+
 console.log("Combat tests passed.");
 
 

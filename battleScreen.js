@@ -235,6 +235,9 @@
     if (unit.characterId === "bronya") {
       return "Form " + (unit.bronyaForm === "bloodflame" ? "Bloodflame" : "Belobog");
     }
+    if (unit.characterId === "yunli") {
+      return "Sword Shields " + (unit.yunliSwordShields || 0) + "/3";
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +

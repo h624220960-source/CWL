@@ -471,6 +471,15 @@ The biligame 5-cost zero-sum Bronya page was fetched on 2026-12-19:
 
 Used: Skill/Ultimate values for both forms and the 50% HP cost. Form selection is approximated from active bond levels (Bloodflame when higher, otherwise Belobog); Bloodflame Max HP is approximated with shields; memosprite targeting and exact bond effects are not modeled.
 
+## Yunli sources
+
+The biligame 5-cost zero-sum Yunli page was fetched on 2026-12-19; the 2-cost 入画 page and a 4.7.54 character page were used for the restored equipment meta:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E4%BA%91%E7%92%83?action=raw — 5-cost off-field, Wolf Hunt + Energy, Physical/Destruction. Energy 120/120, charge 1/3. Ultimate 剑为地纪，刃惊天宗: auto at full Energy; 480%/600%/2400% target, 240%/300%/1200% adjacent, 6 random hits of 200%/250%/1000%; gains 2 Sword Shields (max 3). Talent 闪烁: when a front-line ally is attacked, consume 1 Sword Shield, prevent the first target's damage and counter for 320%/400%/1600% + 160%/200%/800% adjacent. Energy: 12/12/60 after front/other off-field ally attacks, 20/20/120 after enemy attacks.
+- 2-cost 入画 Yunli page: back-field 镕兵还锋 — other squad members with 1/2/3+ equipment deal 105%/110%/120% damage. This is the out-of-combat equipment meta restored in the 5-cost remake and flagged because the 5-cost zero-sum page lists only Ultimate/Talent.
+
+Used: 5-cost Ultimate/Talent values, full starting Energy and 1/3 Sword Shield. Restored equipment meta; Wolf Hunt/Energy bonds, exact first-target grouping and the 2-cost front-field equipment branch are not modelled.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

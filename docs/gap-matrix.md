@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 69 / 71 (97%) | 2 characters |
-| Authored combat kits | 48 / 71 (68%) | 23 (incl. 21 generic profiles) |
+| Roster | 70 / 71 (99%) | 1 characters |
+| Authored combat kits | 49 / 71 (69%) | 22 (incl. 21 generic profiles) |
 | Bonds | 9 / 25 (36%) | 16 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -103,13 +103,13 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Sparxie | yes | generic profile | Galactic Voyager, Skill Points, Elation |
 | Silver Wolf | yes | authored | Stellaron Hunters, Quantum Resonance |
 
-### 5-cost — 7 / 9 (78%)
+### 5-cost — 8 / 9 (89%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
 | Topaz & Numby | yes | authored | IPC, Follow-Up ATK |
 | Jing Yuan | yes | authored | Xianzhou, AoE ATK |
-| Yunli | no | — | Wolf Hunt, Energy |
+| Yunli | yes | authored | Wolf Hunt, Energy |
 | Firefly | yes | authored | Break, Stellaron Hunters |
 | Cyrene | no | — | Night Demigod, Day Demigod |
 | Bronya | yes | authored | Belobog, Supreme Guardian, Bloodflame |
@@ -122,7 +122,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Bond | Type | Implemented | Members ready | Provenance |
 | --- | --- | --- | --- | --- |
 | Xianzhou | faction | no | 7 / 7 | documented |
-| Wolf Hunt | faction | no | 5 / 6 | documented |
+| Wolf Hunt | faction | no | 6 / 6 | documented |
 | Night Demigod | faction | no | 6 / 7 | documented |
 | Day Demigod | faction | yes | 5 / 6 | placeholder |
 | Belobog | faction | no | 4 / 4 | documented |
@@ -136,7 +136,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | IPC | faction | no | 3 / 3 | documented |
 | Break | school | yes | 7 / 7 | placeholder |
 | Follow-Up ATK | school | yes | 7 / 7 | placeholder |
-| Energy | school | yes | 6 / 11 | placeholder |
+| Energy | school | yes | 7 / 11 | placeholder |
 | AoE ATK | school | no | 7 / 7 | documented |
 | Bloodflame | school | no | 7 / 7 | documented |
 | Elation | school | no | 4 / 5 | documented |

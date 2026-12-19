@@ -2224,6 +2224,54 @@
     return true;
   };
 
+  Battle.prototype.useYunliUltimate = function (unit, ultimate) {
+    unit.yunliSwordShields = Math.min(3, (unit.yunliSwordShields || 0) + 2);
+    var living = this.getLiving("enemy");
+    if (!living.length) {
+      return;
+    }
+    var target = living[0];
+    var main = byStar(ultimate.mainByStar, unit.star, 4.80);
+    var adjacent = byStar(ultimate.adjacentByStar, unit.star, 2.40);
+    var extra = byStar(ultimate.extraByStar, unit.star, 2.00);
+    this.writeLog(unit.name + " uses " + ultimate.name + ".");
+    this.hitEnemy(unit, target, main, 0, false);
+    var adjacentEnemy = this.getLiving("enemy").filter(function (enemy) {
+      return enemy.uid !== target.uid;
+    })[0];
+    if (adjacentEnemy) {
+      this.hitEnemy(unit, adjacentEnemy, adjacent, 0, false);
+    }
+    for (var i = 0; i < 6; i++) {
+      var candidates = this.getLiving("enemy");
+      if (!candidates.length) {
+        break;
+      }
+      this.hitEnemy(unit, this.rng.pick(candidates), extra, 0, false);
+    }
+    this.gainEnergy(unit, ultimate.energyGain || 0);
+  };
+
+  Battle.prototype.useYunliCounter = function (unit, target) {
+    var living = this.getLiving("enemy");
+    if (!living.length) {
+      return;
+    }
+    if (!target || target.side !== "enemy" || !target.alive) {
+      target = this.rng.pick(living);
+    }
+    var main = byStar(unit.kit.talent.counterMainByStar, unit.star, 3.20);
+    var adjacent = byStar(unit.kit.talent.counterAdjacentByStar, unit.star, 1.60);
+    this.writeLog(unit.name + " counterattacks " + target.name + ".");
+    this.hitEnemy(unit, target, main, 0, false);
+    var adjacentEnemy = this.getLiving("enemy").filter(function (enemy) {
+      return enemy.uid !== target.uid;
+    })[0];
+    if (adjacentEnemy) {
+      this.hitEnemy(unit, adjacentEnemy, adjacent, 0, false);
+    }
+  };
+
   Battle.prototype.useBronyaSkill = function (unit, skill, target, spCost, freeSkill) {
     if (!target || target.side !== "player" || !target.alive) {
       target = unit;
@@ -3568,6 +3616,23 @@
   };
 
   Battle.prototype.damagePlayer = function (target, amount, attacker, meta, skipShare) {
+    if (!skipShare && target.side === "player" && target.position === "on" &&
+        attacker && attacker.side === "enemy") {
+      var guard = this.players.filter(function (player) {
+        return player.alive && player.characterId === "yunli" &&
+          player.uid !== target.uid && (player.yunliSwordShields || 0) > 0;
+      })[0];
+      if (guard && attacker.yunliGuardAction !== this.actionCount) {
+        attacker.yunliGuardAction = this.actionCount;
+        guard.yunliSwordShields--;
+        this.writeLog(guard.name + " consumes 1 Sword Shield to prevent " +
+          target.name + " from taking damage.");
+        this.useYunliCounter(guard, attacker);
+        this.gainEnergy(guard,
+          byStar(guard.kit.talent.energyEnemyByStar, guard.star, 20));
+        return;
+      }
+    }
     if (!skipShare && target.side === "player" && target.position === "on") {
       var shareSource = this.players.filter(function (player) {
         return player.alive && player.kit.talent &&
@@ -6383,6 +6448,12 @@
       return;
     }
 
+    if (ultimate.type === "yunliUltimate") {
+      this.useYunliUltimate(unit, ultimate);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
     if (ultimate.type === "theHertaUltimate") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
       this.useTheHertaUltimate(unit, ultimate);
@@ -7170,6 +7241,7 @@
           archerCircuitCount: isPlayer ? (unit.archerCircuitCount || 0) : undefined,
           archerCircuitStacks: isPlayer ? (unit.archerCircuitStacks || 0) : undefined,
           bronyaForm: isPlayer && unit.characterId === "bronya" ? self.bronyaForm : undefined,
+          yunliSwordShields: isPlayer ? (unit.yunliSwordShields || 0) : undefined,
           jingyuanLordHits: isPlayer ? (function () {
             var lord = self.summons.filter(function (summon) {
               return summon.ownerUid === unit.uid && summon.alive &&

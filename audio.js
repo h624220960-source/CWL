@@ -73,7 +73,8 @@
     archer: [8210.00, "triangle", 0.20, 0.18, -45],
     blackswan: [8520.00, "sine", 0.22, 0.19, 50],
     jingyuan: [8830.00, "triangle", 0.22, 0.19, -30],
-    bronya: [9130.00, "sine", 0.21, 0.18, 40]
+    bronya: [9130.00, "sine", 0.21, 0.18, 40],
+    yunli: [9430.00, "square", 0.20, 0.18, -50]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.

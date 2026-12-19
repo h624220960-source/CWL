@@ -3092,6 +3092,106 @@
     };
   }
 
+  function yunliKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    return {
+      initials: "YL",
+      role: "attacker",
+      passive: true,
+      maxEnergy: 120,
+      startEnergy: 120,
+      ultimate: {
+        name: "Sword Is the Land's Measure, Blade Shakes the Sect",
+        type: "yunliUltimate",
+        energyCost: 120,
+        mainByStar: [4.80, 6.00, 24.00],
+        adjacentByStar: [2.40, 3.00, 12.00],
+        extraByStar: [2.00, 2.50, 10.00],
+        energyGain: 0
+      },
+      talent: {
+        startShields: 1,
+        maxShields: 3,
+        energyFrontByStar: [12, 12, 60],
+        energyEnemyByStar: [20, 20, 120],
+        counterMainByStar: [3.20, 4.00, 16.00],
+        counterAdjacentByStar: [1.60, 2.00, 8.00],
+        forgeDmgByEquipment: [0.05, 0.10, 0.20]
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          var battle = ctx.battle;
+          self.yunliSwordShields = self.kit.talent.startShields || 1;
+          self.yunliCasting = false;
+          battle.getLiving("player").forEach(function (ally) {
+            if (ally.uid === self.uid) {
+              return;
+            }
+            var count = (ally.equipment || []).length;
+            if (count <= 0) {
+              return;
+            }
+            var index = Math.min(2, count - 1);
+            battle.applyStatus(ally, {
+              id: "yunli_forge",
+              name: "Yunli's Forge",
+              kind: "buff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: null,
+              sourceUid: self.uid,
+              data: { dmgPct: self.kit.talent.forgeDmgByEquipment[index] }
+            });
+          });
+          if (battle.canUseUltimate(self)) {
+            self.yunliCasting = true;
+            battle.useUltimateFree(self.uid, null);
+            self.yunliCasting = false;
+          }
+        },
+        afterHit: function (ctx) {
+          var self = ctx.self;
+          var attacker = ctx.attacker;
+          if (!self.alive || !attacker || attacker.uid === self.uid ||
+              attacker.side !== "player") {
+            return;
+          }
+          if (attacker.yunliEnergyAction === ctx.battle.actionCount) {
+            return;
+          }
+          attacker.yunliEnergyAction = ctx.battle.actionCount;
+          ctx.battle.gainEnergy(self, starValue(self.kit.talent.energyFrontByStar, self));
+        },
+        playerDamaged: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.attacker || ctx.attacker.side !== "enemy") {
+            return;
+          }
+          if (ctx.attacker.yunliEnergyAction === ctx.battle.actionCount) {
+            return;
+          }
+          ctx.attacker.yunliEnergyAction = ctx.battle.actionCount;
+          ctx.battle.gainEnergy(self, starValue(self.kit.talent.energyEnemyByStar, self));
+        },
+        energyGained: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || ctx.unit !== self || self.yunliCasting) {
+            return;
+          }
+          if (self.energy >= self.maxEnergy) {
+            self.yunliCasting = true;
+            ctx.battle.useUltimateFree(self.uid, null);
+            self.yunliCasting = false;
+          }
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -6118,6 +6218,28 @@
             { slot: "Basic", name: "Windrider", text: "HSR-base: deals 100% ATK Wind DMG to one enemy." },
             { slot: "Skill", name: "Combat Redeployment", text: "Cleanses 1 debuff from target and grants immediate action and +57% DMG for 1 turn. Belobog: target+self gain +60%/75%/100% DMG and +20%/25%/35% Lucky Strike Rate for 2 turns. Bloodflame: target+self consume 50% Max HP and gain Coordinated Combat (+40%/50%/80% front strength +20%/25%/35% DMG) for 2 turns." },
             { slot: "Ultimate", name: "Belobog March / Charge March", text: "Costs 120 Energy. Grants the squad +49% ATK and CRIT DMG equal to 15% of Bronya's CRIT DMG + 18% for 2 turns. Belobog: Belobog March. Bloodflame: Charge March plus +5%/10%/15% Max HP (approximated with a shield)." }
+          ]
+        }
+      }
+    },
+    {
+      id: "yunli",
+      name: "Yunli",
+      cost: 5,
+      element: "Physical",
+      path: "Destruction",
+      position: "off",
+      bonds: ["Wolf Hunt", "Energy"],
+      stats: { hp: 1150, atk: 680, def: 500, spd: 100 },
+      combat: yunliKit(),
+      note: "Off-field 5-cost passive counter/survival unit. The zero-sum page lists Ultimate and Talent only; energy starts full (120/120) and 1 Sword Shield (1/3). Automatic Ultimate 勘破•灭: 480%/600%/2400% ATK to the target, 240%/300%/1200% to the first adjacent, 6 extra random hits of 200%/250%/1000%, and gains 2 Sword Shields (max 3). Talent: when a front-line ally is attacked, consume 1 Sword Shield to negate the first target's damage and counter for 320%/400%/1600% + 160%/200%/800% adjacent. Energy is gained after front/other off-field ally attacks (12/12/60) and enemy attacks (20/20/120). Out-of-combat meta: the 2-cost 入画 back-field equipment talent is restored — other squad members with 1/2/3+ equipped items deal 105%/110%/120% DMG. That equipment talent is not present on the 5-cost zero-sum page; it is included as the documented out-of-combat meta and flagged. Wolf Hunt/Energy bond effects, exact first-target grouping and the 2-cost front equipment branch are not modelled.",
+      slots: {
+        off: {
+          empowerment: "Sword Shields: starts with 1 (max 3). Ultimate auto-casts at full Energy: 勘破•灭 hits target for 480%/600%/2400% ATK, adjacent for 240%/300%/1200%, plus 6 random hits of 200%/250%/1000%; gains 2 Sword Shields. When a front-line ally is attacked, consume 1 Sword Shield to prevent the first target's damage and counter for 320%/400%/1600% plus 160%/200%/800% adjacent. Gain 12/12/60 Energy after front/other off-field ally attacks and 20/20/120 after enemy attacks. Equipment meta restored from the 2-cost 入画 back-field talent: other squad members with 1/2/3+ equipment deal +5%/10%/20% DMG. Wolf Hunt/Energy bond effects are not modelled.",
+          abilities: [
+            { slot: "Ultimate", name: "Sword Is the Land's Measure, Blade Shakes the Sect", text: "Auto-casts at full Energy. Deals 480%/600%/2400% ATK to the target, 240%/300%/1200% to the first adjacent enemy, and 6 random hits of 200%/250%/1000%; gains 2 Sword Shields (max 3)." },
+            { slot: "Talent", name: "Sword Shield / 闪烁", text: "Starts with 1 Sword Shield. When a front-line ally is attacked, consume 1 to negate the first target's damage and counter for 320%/400%/1600% ATK plus 160%/200%/800% adjacent. Energy: +12/12/60 after front or other off-field ally attacks, +20/20/120 after enemy attacks." },
+            { slot: "Meta", name: "Equipment Forge", text: "Restored 2-cost 入画 back-field equipment talent: other squad members with 1/2/3+ equipped items deal +5%/10%/20% DMG. This is an out-of-combat equipment-count meta." }
           ]
         }
       }
