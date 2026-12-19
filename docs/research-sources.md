@@ -203,6 +203,17 @@ The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: zero-sum off-field skill and talent, Charge max 3, starting Charge 1, per-break Charge gain, follow-up and vulnerability. The advisor-slot deployment is not modelled. No Basic/Ultimate is listed on the zero-sum page.
 
+## Saber sources
+
+The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/Saber?action=raw — 3-cost, both positions, Wind/Destruction, Holy Grail of Destiny + Energy. Off-field: Basic 解放的金色王权 (200/250/360% ATK all enemies; +200/250/360% when 2 enemies or +300/375/540% when 1 enemy; removes all Core Resonance; 200/250/300% action speed), Ultimate 誓约胜利之剑 (360/450/648% ATK all enemies plus 10 hits of 140/175/252% to random enemies; 10 Energy per removed Core Resonance), Talent 王之心 (+5/6/7 Core Resonance and +1 random hit after allied Ultimates, max +4/6/8; CRIT DMG +88/100/120%; 120 overflow Energy). On-field section lists only the talent's hit-count increase (+1/2/3, max +4/8/12).
+- HSR Saber profile and guides for base values: https://www.icy-veins.com/honkai-star-rail/saber-profile and https://www.9game.cn/bhxqtd/11195450.html — max Energy 360, Core Resonance removed for fixed Energy, start-of-battle 60% Energy trace, overflow cap 120.
+- Namu Currency Wars Saber entry: https://en.namu.wiki/w/... — lists 180/360 starting/max Energy and the Core Resonance/overflow mechanics.
+- myhsr.wiki Saber page: https://myhsr.wiki/currency/role/1014 — front/back talent variants.
+
+Used: off-field Basic/Ultimate/talent, both-position hit caps, 360/180 Energy, 120 overflow. On-field Basic/Ultimate and stack/CRIT/overflow components are reused from the off-field values/HSR data because the zero-sum on-field section omits them. Basic energy gain 20 and 10 Energy per removed Core Resonance are HSR-derived; both Basic and Ultimate are implemented as removing all stacks for Energy.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

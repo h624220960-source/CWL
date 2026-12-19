@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 40 / 71 (56%) | 31 characters |
-| Authored combat kits | 23 / 71 (32%) | 48 (incl. 17 generic profiles) |
+| Roster | 41 / 71 (58%) | 30 characters |
+| Authored combat kits | 24 / 71 (34%) | 47 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -66,11 +66,11 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Gilgamesh | yes | authored | Holy Grail of Destiny, Energy |
 | Pela | yes | authored | Belobog, Debuff |
 
-### 3-cost — 4 / 14 (29%)
+### 3-cost — 5 / 14 (36%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
-| Saber | no | — | Holy Grail of Destiny, Energy |
+| Saber | yes | authored | Holy Grail of Destiny, Energy |
 | Seele | yes | authored | Belobog, Quantum Resonance |
 | Natasha | yes | authored | Belobog, Heal |
 | Jingliu | yes | authored | Wolf Hunt, Bloodflame |
@@ -131,12 +131,12 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Galactic Voyager | faction | no | 2 / 6 | documented |
 | The Planet of Festivities | faction | no | 2 / 5 | documented |
 | Stellaron Hunters | faction | no | 3 / 4 | documented |
-| Holy Grail of Destiny | faction | no | 2 / 4 | documented |
+| Holy Grail of Destiny | faction | no | 3 / 4 | documented |
 | Galaxy Ranger | faction | no | 2 / 4 | documented |
 | IPC | faction | no | 2 / 3 | documented |
 | Break | school | yes | 5 / 7 | placeholder |
 | Follow-Up ATK | school | yes | 4 / 7 | placeholder |
-| Energy | school | yes | 3 / 11 | placeholder |
+| Energy | school | yes | 4 / 11 | placeholder |
 | AoE ATK | school | no | 4 / 7 | documented |
 | Bloodflame | school | no | 4 / 7 | documented |
 | Elation | school | no | 2 / 5 | documented |

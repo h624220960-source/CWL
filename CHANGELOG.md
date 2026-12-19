@@ -33,6 +33,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Engine support for `ultimate.trigger: "lowHp"`, low-HP Ultimate auto-triggering via hooks, `consumeHp`/`hpConsumed`, `useJingliuBladeSkill`, `jingliuMoon`, and off-field kits without a Basic.
 - Himeko as a 3-cost Off-Field Expert Advisor skill-only kit: Break Effect star scaling, Charge from Weakness Breaks, 3-Charge all-target follow-up and +DMG taken marking.
 - Engine support for `talent.breakEffectByStar`; Himeko Charge state/UI and follow-up hooks.
+- Saber as a 3-cost Both-position Wind unit: AoE Basic with enemy-count bonus and Core Resonance conversion, 360-cost Excalibur Ultimate with 10+bonus random hits, bonus-hit tracking from allied Ultimates, +CRIT DMG and 120 overflow Energy.
+- Engine support for skill-less on-field kits, `saberBasic`, `saberExcalibur`, overflow Energy in `gainEnergy`, and Saber state/UI.
 
 ### Changed
 
@@ -59,6 +61,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Natasha's 15(+5) Energy is implemented as base 15; Gift stacks roll once per cast; Gift's on-action heal triggers at turn start. Passive units never tick their own statuses because they do not take turns.
 - Jingliu's zero-sum page is 施工中 and only the off-field kit is implemented; the 入画奇航 on-field data was ignored. The low-HP Ultimate triggers at turn start/after actions rather than immediately on HP loss. Bloodflame member count uses the bond name because the bond is not implemented.
 - Himeko's Expert Advisor slot is not modelled; she deploys as a regular off-field unit. Follow-up attacks do not chain another Himeko follow-up. The engine lets all attacks reduce Toughness, so ignore-weakness is not distinct; Fire Break effects are not modelled.
+- Saber's on-field zero-sum page only lists the hit-count talent; Basic/Ultimate, Core Resonance, CRIT DMG and overflow are reused from the off-field zero-sum group/HSR data. Max/start Energy 360/180, Basic's 20 base Energy and 10 Energy per removed Core Resonance are HSR/inferred. Bonus hits persist after Ultimates.
 
 ## 2026-12-18
 

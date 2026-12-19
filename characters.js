@@ -627,6 +627,95 @@
     };
   }
 
+  function saberKit(position) {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+
+    var onField = position === "on";
+    return {
+      initials: "SA",
+      role: "attacker",
+      autoOffField: true,
+      offFieldSpeedByStar: [2, 2.5, 3],
+      maxEnergy: 360,
+      startEnergy: 180,
+      basic: {
+        name: "解放的金色王权",
+        type: "saberBasic",
+        multiplier: 2.0,
+        multiplierByStar: [2.0, 2.5, 3.6],
+        twoEnemyBonusByStar: [2.0, 2.5, 3.6],
+        oneEnemyBonusByStar: [3.0, 3.75, 5.4],
+        targets: "all",
+        spGain: 1,
+        energyGain: 20,
+        energyPerResonance: 10,
+        toughnessDamage: 20
+      },
+      ultimate: {
+        name: "誓约胜利之剑",
+        type: "saberExcalibur",
+        energyCost: 360,
+        targets: "all",
+        multiplier: 3.6,
+        multiplierByStar: [3.6, 4.5, 6.48],
+        extraHitCount: 10,
+        extraHitMultiplier: 1.4,
+        extraHitMultiplierByStar: [1.4, 1.75, 2.52],
+        energyPerResonance: 10,
+        toughnessDamage: 30,
+        extraToughnessDamage: 10
+      },
+      talent: {
+        startStacks: 1,
+        allyUltStackByStar: [5, 6, 7],
+        allyUltHitGainByStar: onField ? [1, 2, 3] : [1, 1, 1],
+        maxBonusHitsByStar: onField ? [4, 8, 12] : [4, 6, 8],
+        critDmgByStar: [0.88, 1.00, 1.20],
+        overflowEnergyMax: 120
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          var talent = self.kit.talent;
+          self.saberStacks = talent.startStacks || 1;
+          self.saberBonusHits = 0;
+          self.saberOverflow = 0;
+          ctx.battle.applyStatus(self, {
+            id: "saber_king",
+            name: "King's Heart",
+            kind: "buff",
+            stacks: 1,
+            maxStacks: 1,
+            turns: null,
+            sourceUid: self.uid,
+            data: { critDmg: starValue(talent.critDmgByStar, self) }
+          });
+        },
+        afterUltimate: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.unit || ctx.unit.uid === self.uid ||
+              ctx.unit.side !== "player") {
+            return;
+          }
+          var talent = self.kit.talent;
+          var stackGain = starValue(talent.allyUltStackByStar, self);
+          self.saberStacks = (self.saberStacks || 0) + stackGain;
+          var hitGain = starValue(talent.allyUltHitGainByStar, self);
+          var maxHits = starValue(talent.maxBonusHitsByStar, self);
+          self.saberBonusHits = Math.min(maxHits,
+            (self.saberBonusHits || 0) + hitGain);
+          ctx.battle.writeLog(self.name + " gains " + stackGain +
+            " Core Resonance and +" + hitGain + " bonus Ultimate hit" +
+            (hitGain === 1 ? "" : "s") + " (" + self.saberBonusHits + "/" +
+            maxHits + ").");
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -2961,6 +3050,39 @@
           abilities: [
             { slot: "Skill", name: "熔核爆裂", text: "Acts at 200%/250%/300% SPD. Deals 320%/400%/576% ATK Fire DMG to one enemy and 160%/200%/288% to adjacent enemies. Ignores Weakness when reducing Toughness and triggers Fire Break on break." },
             { slot: "Talent", name: "乘胜追击", text: "Break Effect +100%/150%/250%. Start battle with 1 Charge; each time an enemy's Weakness is broken, gain 1 Charge (max 3). After an allied attack action, if Charge is 3, immediately launch a follow-up attack against all enemies for 200%/250%/360% ATK Fire DMG, apply +10%/15%/20% DMG taken for 2 turns, and consume 3 Charge." }
+          ]
+        }
+      }
+    },
+    {
+      id: "saber",
+      name: "Saber",
+      cost: 3,
+      element: "Wind",
+      path: "Destruction",
+      position: "both",
+      bonds: ["Holy Grail of Destiny", "Energy"],
+      stats: { hp: 1200, atk: 700, def: 450, spd: 100 },
+      combat: {
+        on: saberKit("on"),
+        off: saberKit("off")
+      },
+      note: "Both positions. The zero-sum on-field section lists only the hit-count talent; Basic, Ultimate, Core Resonance stacks, CRIT DMG and overflow are reused from the off-field zero-sum group and HSR data (max Energy 360, starting Energy 180). Basic energy gain 20 and 10 Energy per Core Resonance removed are inferred from HSR/general Core Resonance; both Basic and Ultimate remove all stacks and restore 10 Energy per stack. The extra Ultimate hit count is 10 + the accumulated bonus, capped at 4/8/12 on-field or 4/6/8 off-field. Overflow Energy is capped at 120 and restored after Ultimate. The off-field Basic is used for both positions.",
+      slots: {
+        on: {
+          empowerment: "King's Heart: Other allied Ultimates grant Saber 5/6/7 Core Resonance and increase her Ultimate's random-target hit count by 1/2/3 (max 4/8/12). Saber's CRIT DMG is increased by 88%/100%/120%. Saber can store up to 120 overflow Energy; after her Ultimate, the overflow is cleared and restored as Energy.",
+          abilities: [
+            { slot: "Basic ATK", name: "解放的金色王权", text: "Deals 200%/250%/360% ATK Wind DMG to all enemies. If there are 2 enemies at cast, deals an additional 200%/250%/360% ATK Wind DMG to all enemies; if there is 1 enemy, deals an additional 300%/375%/540%. Removes all Core Resonance and restores 10 Energy per stack." },
+            { slot: "Ultimate", name: "誓约胜利之剑", text: "Costs 360 Energy. Deals 360%/450%/648% ATK Wind DMG to all enemies and 10 extra hits of 140%/175%/252% ATK to random enemies, plus the accumulated bonus hits. Removes all Core Resonance, restores 10 Energy per stack, then clears and restores overflow Energy." },
+            { slot: "Talent", name: "王之心", text: "Other allied Ultimates grant 5/6/7 Core Resonance and +1/2/3 bonus Ultimate hits, capped at 4/8/12. CRIT DMG +88%/100%/120%. Saber can store up to 120 overflow Energy; after using Ultimate, overflow is cleared and restored as Energy. Starting Core Resonance: 1." }
+          ]
+        },
+        off: {
+          empowerment: "King's Heart (Off-Field): Acts automatically at 200%/250%/300% SPD. Other allied Ultimates grant Saber 5/6/7 Core Resonance and increase her Ultimate's random-target hit count by 1 (max 4/6/8). CRIT DMG +88%/100%/120%. Saber can store up to 120 overflow Energy; after her Ultimate, the overflow is cleared and restored as Energy.",
+          abilities: [
+            { slot: "Basic ATK", name: "解放的金色王权", text: "Acts at 200%/250%/300% SPD. Deals 200%/250%/360% ATK Wind DMG to all enemies. If there are 2 enemies at cast, deals an additional 200%/250%/360% to all enemies; if there is 1 enemy, deals an additional 300%/375%/540%. Removes all Core Resonance and restores 10 Energy per stack." },
+            { slot: "Ultimate", name: "誓约胜利之剑", text: "Costs 360 Energy. At full Energy, deals 360%/450%/648% ATK Wind DMG to all enemies and 10 extra hits of 140%/175%/252% ATK to random enemies, plus accumulated bonus hits. Removes all Core Resonance for 10 Energy per stack, then clears and restores overflow Energy." },
+            { slot: "Talent", name: "王之心", text: "Other allied Ultimates grant 5/6/7 Core Resonance and +1 bonus Ultimate hit, capped at 4/6/8. CRIT DMG +88%/100%/120%. Up to 120 overflow Energy can be stored and is restored after using Ultimate. Starting Core Resonance: 1." }
           ]
         }
       }

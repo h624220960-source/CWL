@@ -180,6 +180,13 @@
     if (unit.characterId === "himeko") {
       return "Charge " + (unit.himekoCharge || 0) + "/3";
     }
+    if (unit.characterId === "saber") {
+      return "Core Resonance " + (unit.saberStacks || 0) +
+        " · Bonus hits +" + (unit.saberBonusHits || 0) +
+        ((unit.saberOverflow || 0) > 0
+          ? " · Overflow " + unit.saberOverflow + "/120"
+          : "");
+    }
     if (unit.ultimateTrigger === "lowHp") {
       return "Low-HP Ultimate";
     }
@@ -584,6 +591,14 @@
     var kit = kitFor(character, position || "on");
     if (!kit) {
       return "Generic action";
+    }
+    if (characterId === "saber") {
+      if (actionId === "basic") {
+        return "200%/250%/360% ATK AoE · +1 SP · Core Resonance → Energy";
+      }
+      if (actionId === "ultimate") {
+        return "360 Energy · AoE + 10+ random hits · Core Resonance → Energy";
+      }
     }
     if (characterId === "aglaea") {
       if (actionId === "basic") {

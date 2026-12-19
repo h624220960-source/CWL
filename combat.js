@@ -1470,7 +1470,19 @@
     }
     var gain = amount * (1 + this.bondMods.energyGainPct);
     var before = unit.energy;
-    unit.energy = clamp(unit.energy + gain, 0, unit.maxEnergy);
+    var rawEnergy = before + gain;
+    var overflowMax = unit.kit && unit.kit.talent &&
+      unit.kit.talent.overflowEnergyMax ? unit.kit.talent.overflowEnergyMax : 0;
+    if (overflowMax > 0 && rawEnergy > unit.maxEnergy) {
+      var overflowSpace = Math.max(0,
+        overflowMax - (unit.saberOverflow || 0));
+      var overflowGain = Math.min(overflowSpace,
+        rawEnergy - unit.maxEnergy);
+      if (overflowGain > 0) {
+        unit.saberOverflow = (unit.saberOverflow || 0) + overflowGain;
+      }
+    }
+    unit.energy = clamp(rawEnergy, 0, unit.maxEnergy);
     var gained = unit.energy - before;
     if (gained > 0) {
       this.emit("energyGained", { unit: unit, amount: gained });
@@ -2163,11 +2175,13 @@
     if (unit.passive) {
       return [];
     }
-    var skill = unit.kit.skill;
+    var skill = unit.kit.skill || null;
     var ultimate = unit.kit.ultimate;
-    var spCost = skill.spCost || 0;
+    var spCost = skill ? (skill.spCost || 0) : 0;
     var ultimateReady = this.canUseUltimate(unit);
-    var canPaySkill = this.sp >= spCost || (spCost > 0 && this.sp + unit.tempSp >= spCost);
+    var canPaySkill = skill
+      ? (this.sp >= spCost || (spCost > 0 && this.sp + unit.tempSp >= spCost))
+      : false;
     var basicName = unit.kit.basic.name || "Basic ATK";
     if (unit.kit.basic.enhanced && unit.kit.basic.enhanced.resourceCost) {
       var costSpec = unit.kit.basic.enhanced.resourceCost;
@@ -2175,14 +2189,16 @@
         basicName = unit.kit.basic.enhanced.name || basicName;
       }
     }
-    var skillName = skill.name || "Skill";
-    var skillReason = canPaySkill ? "" : "Not enough Skill Points.";
+    var skillName = skill ? (skill.name || "Skill") : "";
+    var skillReason = skill
+      ? (canPaySkill ? "" : "Not enough Skill Points.")
+      : "No Skill.";
 
     if (unit.completeCombustion) {
       if (unit.kit.basic.enhanced) {
         basicName = unit.kit.basic.enhanced.name || basicName;
       }
-      if (skill.enhanced) {
+      if (skill && skill.enhanced) {
         skillName = skill.enhanced.name || skillName;
         var enhancedCost = skill.enhanced.spCost !== undefined ? skill.enhanced.spCost : spCost;
         canPaySkill = this.sp >= enhancedCost || (enhancedCost > 0 && this.sp + unit.tempSp >= enhancedCost);
@@ -2196,28 +2212,31 @@
       skillReason = "Locked during Supreme Stance.";
     }
 
-    return [
+    var actions = [
       {
         id: "basic",
         name: basicName,
         available: true,
         needsTarget: true
-      },
-      {
+      }
+    ];
+    if (skill) {
+      actions.push({
         id: "skill",
         name: skillName,
         available: canPaySkill,
         needsTarget: ["summon", "buff", "shield", "heal", "tiles", "bondmateShield"].indexOf(skill.type) === -1,
         reason: skillReason
-      },
-      {
-        id: "ultimate",
-        name: this.getUltimateVariant(unit, false).name || unit.kit.ultimate.name || "Ultimate",
-        available: ultimateReady,
-        needsTarget: false,
-        reason: ultimateReady ? "" : "Ultimate not ready."
-      }
-    ];
+      });
+    }
+    actions.push({
+      id: "ultimate",
+      name: this.getUltimateVariant(unit, false).name || unit.kit.ultimate.name || "Ultimate",
+      available: ultimateReady,
+      needsTarget: false,
+      reason: ultimateReady ? "" : "Ultimate not ready."
+    });
+    return actions;
   };
 
   Battle.prototype.performAction = function (actionId, targetUid, options) {
@@ -2306,11 +2325,44 @@
     return living[0];
   };
 
+  Battle.prototype.useSaberBasic = function (unit, basic) {
+    this.sp = clamp(this.sp + (basic.spGain || 0), 0, this.maxSp);
+    this.gainEnergy(unit, basic.energyGain || 0);
+    this.writeLog(unit.name + " uses " + basic.name + ".");
+    var enemiesAtCast = this.getLiving("enemy");
+    var enemyCountAtCast = enemiesAtCast.length;
+    var mainMultiplier = byStar(basic.multiplierByStar, unit.star, basic.multiplier || 0);
+    var i;
+    for (i = 0; i < enemiesAtCast.length; i++) {
+      this.hitEnemy(unit, enemiesAtCast[i], mainMultiplier, basic.toughnessDamage);
+    }
+    if (enemyCountAtCast === 1 || enemyCountAtCast === 2) {
+      var extra = byStar(enemyCountAtCast === 1
+        ? basic.oneEnemyBonusByStar
+        : basic.twoEnemyBonusByStar, unit.star, 0);
+      var bonusTargets = this.getLiving("enemy");
+      for (i = 0; i < bonusTargets.length; i++) {
+        this.hitEnemy(unit, bonusTargets[i], extra, basic.toughnessDamage, false);
+      }
+    }
+    var stacks = unit.saberStacks || 0;
+    if (stacks > 0) {
+      this.gainEnergy(unit, stacks * (basic.energyPerResonance || 10));
+      unit.saberStacks = 0;
+      this.writeLog(unit.name + " removes " + stacks +
+        " Core Resonance and restores energy.");
+    }
+  };
+
   Battle.prototype.useBasic = function (unit, target) {
     if (!target) {
       return;
     }
     var basic = unit.kit.basic;
+    if (basic.type === "saberBasic") {
+      this.useSaberBasic(unit, basic);
+      return;
+    }
 
     if (basic.enhanced && basic.enhanced.resourceCost) {
       var costSpec = basic.enhanced.resourceCost;
@@ -3242,6 +3294,49 @@
     var ultimate = this.getUltimateVariant(unit, true);
     this.spendUltimate(unit, ultimate.energyCost);
 
+    if (ultimate.type === "saberExcalibur") {
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      var saberTargets = this.getLiving("enemy");
+      var saberMain = byStar(ultimate.multiplierByStar, unit.star,
+        ultimate.multiplier || 0);
+      var saberIndex;
+      for (saberIndex = 0; saberIndex < saberTargets.length; saberIndex++) {
+        this.hitEnemy(unit, saberTargets[saberIndex], saberMain,
+          ultimate.toughnessDamage, false);
+      }
+      var saberExtraCount = (ultimate.extraHitCount || 10) +
+        (unit.saberBonusHits || 0);
+      var saberExtraMultiplier = byStar(ultimate.extraHitMultiplierByStar,
+        unit.star, ultimate.extraHitMultiplier || 1);
+      for (saberIndex = 0; saberIndex < saberExtraCount; saberIndex++) {
+        var saberPool = this.getLiving("enemy");
+        if (!saberPool.length) {
+          break;
+        }
+        this.hitEnemy(unit, this.rng.pick(saberPool), saberExtraMultiplier,
+          ultimate.extraToughnessDamage !== undefined
+            ? ultimate.extraToughnessDamage
+            : 10, false);
+      }
+      var saberStacks = unit.saberStacks || 0;
+      if (saberStacks > 0) {
+        this.gainEnergy(unit, saberStacks * (ultimate.energyPerResonance || 10));
+        unit.saberStacks = 0;
+        this.writeLog(unit.name + " removes " + saberStacks +
+          " Core Resonance and restores energy.");
+      }
+      if (unit.saberOverflow > 0) {
+        var saberRestored = Math.min(unit.maxEnergy - unit.energy,
+          unit.saberOverflow);
+        unit.energy += saberRestored;
+        unit.saberOverflow = 0;
+        this.writeLog(unit.name + " restores " + saberRestored +
+          " overflow Energy.");
+      }
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
     if (ultimate.type === "jingliuMoon") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
       var moonTarget = target && target.alive ? target : this.getLiving("enemy")[0];
@@ -3905,6 +4000,9 @@
             : undefined,
           ashveilCharge: isPlayer ? (unit.ashveilCharge || 0) : undefined,
           himekoCharge: isPlayer ? (unit.himekoCharge || 0) : undefined,
+          saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
+          saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,
+          saberOverflow: isPlayer ? (unit.saberOverflow || 0) : undefined,
           gluttony: isPlayer ? (unit.gluttony || 0) : undefined,
           interest: isPlayer ? (unit.interest || 0) : undefined,
           resources: isPlayer ? (function () {

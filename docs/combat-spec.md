@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 40 implemented characters; 23 have authored combat kits. Other characters use a generic slice profile until ported.
+- 41 implemented characters; 24 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`) and Saber (`battleStart`, `afterUltimate`).
 
 ### Statuses
 
@@ -494,6 +494,14 @@ The engine now separates two kinds of player-side companion:
 - The follow-up is queued with `{targets: "all", himeko: true}` at 200/250/360% ATK. Its `afterFollowUp` hook applies `himeko_vulnerability` (+10/15/20% DMG taken, 2 turns) to every living enemy. Follow-ups do not emit `allyAction`, so they do not chain another Himeko follow-up in this remake.
 - `getState().units[].himekoCharge` and the unit resource line expose Charge. The expert-advisor deployment slot is not modelled; Himeko currently deploys as a normal off-field unit.
 
+### Saber, Core Resonance and Energy overflow
+
+- Saber uses a custom `saberBasic` branch: it gains SP/Energy, hits all enemies, adds a second all-enemy hit when the enemy count at cast is 1 or 2 (300/375/540% for one, 200/250/360% for two), then removes all `saberStacks` and restores 10 Energy per stack.
+- `saberExcalibur` spends 360 Energy, hits all enemies for star-scaled ATK damage, then performs `10 + saberBonusHits` random-target hits at star-scaled ATK. It then removes all Core Resonance for 10 Energy per stack and restores stored overflow Energy.
+- `talent.overflowEnergyMax` enables overflow storage in `gainEnergy`: Energy above the cap goes into `unit.saberOverflow` up to 120. The overflow is cleared and restored after the Ultimate. `getState()` exposes `saberStacks`, `saberBonusHits` and `saberOverflow`; the unit resource line shows them.
+- The `afterUltimate` hook grants Core Resonance (5/6/7) and bonus hits on other allied Ultimates. Bonus hit gain/cap is 1/2/3 and 4/8/12 on-field, or 1 and 4/6/8 off-field. Saber's starting CRIT DMG (+88/100/120%) is applied as a permanent status via `battleStart`.
+- On-field kits may omit a Skill. `getAvailableActions` now returns Basic and Ultimate only when `kit.skill` is absent; the UI omits the Skill button. The UI action meta has a Saber-specific description.
+
 ### Extra turns, executions and Seele
 
 - `grantExtraTurn(unit)` sets `extraTurnActive` and `av = 0` immediately, unless the unit is the current waiting player, in which case `extraTurns` is queued for the end of the current action. `stepOnce` prioritizes units with `extraTurnActive`, and `performAction` clears the flag when an extra-turn action ends. `getState().units[].extraTurnActive` and the unit status label expose it.
@@ -529,3 +537,4 @@ The engine now separates two kinds of player-side companion:
 - Natasha's zero-sum page lists only Ultimate (no Basic/Skill); her passive implementation never acts. The 15(+5) Energy wording is implemented as base 15, the 1-3 Gift roll is shared across targets, and Gift's on-action heal fires at turn start. Passive units do not tick their own statuses because they never take turns; a passive on-field Natasha can still be targeted and healed by her own Ultimate.
 - Jingliu's zero-sum page is marked 施工中; only the off-field kit is implemented, and the on-field 入画奇航 data was ignored. Basic is omitted because zero-sum lists none. The low-HP Ultimate checks at turn start and after ally actions (including her own Skill) rather than immediately on HP loss. Bloodflame member counting uses the bond name because the bond itself is not yet implemented; the Bloodflame bond's own effects are not modelled. Max-HP damage is converted to an ATK multiplier for the shared damage formula.
 - Himeko is an Expert Advisor in the wiki; the advisor slot is not yet part of the run. She is skill-only and has no Energy bar. Follow-up attacks do not trigger another Himeko follow-up in the same action, and the engine's toughness system already lets every attack reduce Toughness, so the Skill's ignore-weakness clause is not distinct. Element-specific Fire Break effects are not modelled.
+- Saber's zero-sum on-field section lists only the hit-count talent; Basic/Ultimate, Core Resonance stacks, CRIT DMG and overflow are reused from the off-field zero-sum group and HSR data. Max/starting Energy (360/180), Basic energy gain (20) and 10 Energy per removed Core Resonance are HSR/inferred values. The bonus hit count persists after Ultimates. The off-field Basic is used on-field as well. The on-field and off-field bonus hit caps differ per source; stack gain and CRIT DMG are shared across both positions.

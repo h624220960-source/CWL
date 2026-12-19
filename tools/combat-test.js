@@ -1996,6 +1996,162 @@ function runAutoBattle(options) {
     "Himeko's 1-star +100% Break Effect should double a 10% Max HP Break");
 })();
 
+(function testSaberOnFieldStart() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "saber", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 76,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var saber = battle.players[0];
+  assert(battle.waitingForPlayer && battle.waitingForPlayer.uid === saber.uid,
+    "On-field Saber should become the waiting player");
+  assert.strictEqual(saber.energy, 180,
+    "Saber should start at 180 of 360 Energy");
+  assert.strictEqual(saber.saberStacks, 1,
+    "Saber should start with 1 Core Resonance");
+  var king = battle.getStatus(saber, "saber_king");
+  assert(king && Math.abs(king.data.critDmg - 0.88) < 0.001,
+    "Saber's starting talent should grant +88% CRIT DMG at 1 star");
+  var actionIds = battle.getState().actions.map(function (action) {
+    return action.id;
+  });
+  assert(actionIds.indexOf("basic") !== -1 && actionIds.indexOf("ultimate") !== -1 &&
+    actionIds.indexOf("skill") === -1,
+    "A skill-less on-field kit should expose only Basic and Ultimate");
+})();
+
+(function testSaberBasicAndOverflow() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "saber", position: "off" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 77,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var saber = battle.players.filter(function (player) {
+    return player.characterId === "saber";
+  })[0];
+  saber.energy = 0;
+  saber.saberStacks = 3;
+  saber.saberOverflow = 0;
+  var before = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === saber.uid;
+  }).length;
+  battle.useBasic(saber, battle.enemies[0]);
+  var after = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === saber.uid;
+  }).length;
+  assert.strictEqual(after - before, 4,
+    "Against two enemies, Saber's Basic should hit twice per enemy");
+  assert.strictEqual(saber.saberStacks, 0,
+    "Saber's Basic should remove all Core Resonance");
+  assert.strictEqual(saber.energy, 50,
+    "The Basic should grant 20 Energy plus 10 per removed Core Resonance");
+
+  saber.energy = 350;
+  saber.saberOverflow = 0;
+  battle.gainEnergy(saber, 50);
+  assert.strictEqual(saber.energy, 360,
+    "Energy gained at the cap should fill Energy");
+  assert.strictEqual(saber.saberOverflow, 40,
+    "Excess Energy should enter the overflow pool");
+  battle.gainEnergy(saber, 100);
+  assert.strictEqual(saber.saberOverflow, 120,
+    "Overflow Energy should be capped at 120");
+
+  var oneEnemyBattle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "saber", position: "off" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 79,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var oneEnemySaber = oneEnemyBattle.players.filter(function (player) {
+    return player.characterId === "saber";
+  })[0];
+  oneEnemySaber.energy = 0;
+  oneEnemySaber.saberStacks = 0;
+  oneEnemySaber.saberOverflow = 0;
+  var oneBefore = oneEnemyBattle.damageEvents.filter(function (event) {
+    return event.sourceUid === oneEnemySaber.uid;
+  }).length;
+  oneEnemyBattle.useBasic(oneEnemySaber, oneEnemyBattle.enemies[0]);
+  var oneAfter = oneEnemyBattle.damageEvents.filter(function (event) {
+    return event.sourceUid === oneEnemySaber.uid;
+  }).length;
+  assert.strictEqual(oneAfter - oneBefore, 2,
+    "Against one enemy, Saber's Basic should add a second full hit");
+})();
+
+(function testSaberUltimateAndAllyUltTalent() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "aglaea", position: "on" },
+      { id: "saber", position: "off" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 78,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var saber = battle.players.filter(function (player) {
+    return player.characterId === "saber";
+  })[0];
+  saber.energy = 360;
+  saber.saberStacks = 3;
+  saber.saberBonusHits = 5;
+  saber.saberOverflow = 50;
+  var before = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === saber.uid;
+  }).length;
+  battle.useUltimateFree(saber.uid, battle.enemies[0].uid);
+  var after = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === saber.uid;
+  }).length;
+  assert.strictEqual(after - before, 17,
+    "The Ultimate should hit all enemies plus 10 base and 5 bonus random hits");
+  assert.strictEqual(saber.energy, 80,
+    "The Ultimate should restore 30 Energy from Core Resonance and 50 overflow");
+  assert.strictEqual(saber.saberStacks, 0,
+    "The Ultimate should remove all Core Resonance");
+  assert.strictEqual(saber.saberBonusHits, 5,
+    "The bonus hit count should persist after the Ultimate");
+  assert.strictEqual(saber.saberOverflow, 0,
+    "The overflow pool should be cleared after the Ultimate");
+
+  saber.saberStacks = 0;
+  saber.saberBonusHits = 0;
+  battle.emit("afterUltimate", {
+    unit: aglaea,
+    ultimate: aglaea.kit.ultimate,
+    target: battle.enemies[0]
+  });
+  assert.strictEqual(saber.saberStacks, 5,
+    "An allied Ultimate should grant 5 Core Resonance at 1 star");
+  assert.strictEqual(saber.saberBonusHits, 1,
+    "An allied Ultimate should grant one bonus Ultimate hit at 1 star");
+
+  saber.saberBonusHits = 4;
+  battle.emit("afterUltimate", {
+    unit: aglaea,
+    ultimate: aglaea.kit.ultimate,
+    target: battle.enemies[0]
+  });
+  assert.strictEqual(saber.saberBonusHits, 4,
+    "Saber's bonus Ultimate hits should be capped");
+})();
+
 console.log("Combat tests passed.");
 
 
