@@ -310,7 +310,8 @@
     { id: "deliverer", name: "Deliverer / Savior", owner: "Phainon", effect: "\"Deliverer\" / \"Savior\" - Phainon (his own scaling/buff kit).", provenance: "documented" },
     { id: "destiny_diviner", name: "Destiny Diviner", owner: "Black Swan", effect: "\"Destiny Diviner\" - Black Swan (divination-card enhancements).", provenance: "documented" },
     { id: "beloved_one", name: "Beloved One / Supreme Guardian / Tutelar", owner: "Bronya (and others)", effect: "\"Beloved One\", \"Supreme Guardian\", \"Tutelar\" - additional solo bonds documented for specific characters (e.g. Bronya has two Bond forms). (Names/availability vary by patch; verify in-game.)", provenance: "documented" },
-    { id: "headliner", name: "Headliner", owner: "Silver Wolf LV.999", effect: "\"Headliner\" - Silver Wolf LV.999 independent bond.", provenance: "documented" }
+    { id: "headliner", name: "Headliner", owner: "Silver Wolf LV.999", effect: "\"Headliner\" - Silver Wolf LV.999 independent bond.", provenance: "documented" },
+{ id: "magician", name: "Magician", owner: "Archer", effect: "\"Magician\" - after Archer attacks, gains 1 Charge; at 6 Charges, consumes them to grant temporary matching equipment to 3 random squad characters. Equipment disappears after combat; 3-star Archer grants Privileged Equipment.", provenance: "documented" }
   ];
 
   var costRoster = {

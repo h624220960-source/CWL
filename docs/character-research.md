@@ -67,7 +67,7 @@ Star scaling and exact per-level stats remain an open question in `INIT.txt` sec
 }
 ```
 
-The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Topaz & Numby, Welt, Aglaea, Firefly, Feixiao, Qingque, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh, Seele, Natasha, Jingliu, Himeko, Saber, Anaxa, Dr. Ratio, Sunday, Acheron, Himeko • Nova, Cerydra, Fugue, Phainon, Luocha, Yanqing, Gepard, Fu Xuan, Silver Wolf, Robin, Boothill, Evernight, Hysilens, The Herta, Remembrance Trailblazer and Castorice; the Character Lab ignores it. Yao Guang, Evanescia, Silver Wolf LV.999 and Sparxie are deferred to the generic profile until the Elation/Aha pass.
+The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Topaz & Numby, Welt, Archer, Aglaea, Firefly, Feixiao, Qingque, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh, Seele, Natasha, Jingliu, Himeko, Saber, Anaxa, Dr. Ratio, Sunday, Acheron, Himeko • Nova, Cerydra, Fugue, Phainon, Luocha, Yanqing, Gepard, Fu Xuan, Silver Wolf, Robin, Boothill, Evernight, Hysilens, The Herta, Remembrance Trailblazer and Castorice; the Character Lab ignores it. Yao Guang, Evanescia, Silver Wolf LV.999 and Sparxie are deferred to the generic profile until the Elation/Aha pass.
 
 Rules used by the lab:
 
@@ -114,6 +114,7 @@ Element assignments for late-4.x units (The Dahlia, Yao Guang, Cipher, Mydei, Ri
 | --- | --- | --- | --- | --- |
 | Topaz & Numby | 5 | Fire | Off-Field | IPC, Follow-Up ATK |
 | Welt | 5 | Imaginary | On-Field | Express Cohort, Galactic Voyager, Debuff |
+| Archer | 5 | Quantum | On-Field | Holy Grail of Destiny, Skill Points, Magician |
 | Firefly | 5 | Fire | On-Field | Break, Stellaron Hunters |
 | Tribbie | 2 | Quantum | Both | Day Demigod, AoE ATK, Quantum Resonance |
 | Kafka | 2 | Lightning | Off-Field | Stellaron Hunters, DoT |
@@ -167,7 +168,7 @@ Lingsha's Fuyuan are extra actions, not memosprites. They have no HP or stats of
 Continue by cost tier:
 
 - **4-cost tier** - 12 of 13 complete. Luocha, Yanqing, Gepard, Fu Xuan, Silver Wolf, Robin, Boothill, Evernight, Hysilens, The Herta, Remembrance Trailblazer and Castorice are complete; Sparxie is deferred with the Elation/Aha pass. Yao Guang, Evanescia and Silver Wolf LV.999 are also deferred to the generic profile until the Elation/Aha pass.
-- **5-cost tier** - Topaz & Numby, Welt and Firefly are implemented; Jing Yuan, Yunli, Cyrene, Bronya, Archer and Black Swan remain. Each 5-cost must be reviewed for out-of-combat/meta hooks as well as combat: Topaz's battle Gold is wired through `bonusGold`; Welt's Ultimate extends `turnLimitAV`; later units need similar treatment for equipment, divination, Holy Grail and empowerment systems.
+- **5-cost tier** - Topaz & Numby, Welt, Archer and Firefly are implemented; Jing Yuan, Yunli, Cyrene, Bronya and Black Swan remain. Each 5-cost must be reviewed for out-of-combat/meta hooks as well as combat: Topaz's battle Gold is wired through `bonusGold`; Welt's Ultimate extends `turnLimitAV`; Archer's Magician bond projects temporary equipment and his Holy Grail wishes are still pending; later units need similar treatment for equipment, divination, Holy Grail and empowerment systems.
 - **Generic-profile upgrades** - Tribbie and the other 16 existing generic profiles.
 - **Robin** - Follow-Up ATK and The Planet of Festivities.
 - **Fu Xuan / Seele** - Quantum Resonance and Belobog.

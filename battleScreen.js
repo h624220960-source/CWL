@@ -224,6 +224,11 @@
     if (unit.characterId === "welt") {
       return "Countdown +" + (unit.weltCountdownExtended || 0);
     }
+    if (unit.characterId === "archer") {
+      return "Charge " + (unit.archerCharge || 0) + "/4 · Magician " +
+        (unit.magicianCharge || 0) + "/6" +
+        (unit.archerCircuitActive ? " · Circuit" : "");
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +

@@ -2138,6 +2138,151 @@
     unit.av = Math.max(0, (unit.av || 0) - baseAv * pct);
   };
 
+  Battle.prototype.grantArcherTemporaryEquipment = function (unit, target, privileged) {
+    if (!unit || !target || !target.alive) {
+      return;
+    }
+    var pool = target.position === "on"
+      ? [{ key: "folding_knife", name: "Folding Knife", data: { dmgPct: 0.10 } }]
+      : [{ key: "peace_pistol", name: "Peace Pistol", data: { dmgPct: 0.10 } }];
+    if (target.role === "healer" || target.role === "shield") {
+      pool.push({ key: "batch_armor", name: "Batch Produced Armor", data: { spdPct: 0.05 } });
+    } else {
+      pool.push({ key: "roller_skates", name: "Roller Skates", data: { spdPct: 0.05 } });
+      pool.push({ key: "lucky_star", name: "Lucky Star", data: { luckyRate: 0.05 } });
+    }
+    var gear = this.rng.pick(pool);
+    var scale = privileged ? 2 : 1;
+    var values = {};
+    Object.keys(gear.data).forEach(function (key) {
+      values[key] = gear.data[key] * scale;
+    });
+    var prefix = privileged ? "Privileged " : "Temporary ";
+    this.applyStatus(target, {
+      id: "magician_" + gear.key,
+      name: prefix + gear.name,
+      kind: "buff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: null,
+      sourceUid: unit.uid,
+      data: values
+    });
+  };
+
+  Battle.prototype.gainArcherMagicianCharge = function (unit) {
+    if (!unit || !unit.alive) {
+      return;
+    }
+    unit.magicianCharge = (unit.magicianCharge || 0) + 1;
+    if (unit.magicianCharge < 6) {
+      return;
+    }
+    unit.magicianCharge = 0;
+    var allies = this.getLiving("player");
+    var recipients = [];
+    while (allies.length && recipients.length < 3) {
+      var index = Math.floor(this.rng.next() * allies.length);
+      recipients.push(allies.splice(index, 1)[0]);
+    }
+    this.writeLog(unit.name + " reaches 6 Magician Charges and projects temporary equipment for " +
+      recipients.length + " ally target(s).");
+    recipients.forEach(function (ally) {
+      this.grantArcherTemporaryEquipment(unit, ally, (unit.star || 1) >= 3);
+    }, this);
+  };
+
+  Battle.prototype.useArcherTalentFollowUp = function (unit, target) {
+    if (!unit || !unit.alive || !(unit.archerCharge > 0)) {
+      return false;
+    }
+    var living = this.getLiving("enemy");
+    if (!living.length) {
+      return false;
+    }
+    if (!target || target.side !== "enemy" || !target.alive) {
+      target = living[0];
+    }
+    unit.archerCharge--;
+    this.writeLog(unit.name + " consumes 1 Charge and launches a 200% ATK follow-up.");
+    this.hitEnemy(unit, target, 2.0, 0, false);
+    this.sp = clamp(this.sp + 1, 0, this.maxSp);
+    this.writeLog(unit.name + " restores 1 Skill Point.");
+    this.gainArcherMagicianCharge(unit);
+    return true;
+  };
+
+  Battle.prototype.useArcherSkill = function (unit, skill, target, spCost, freeSkill) {
+    var entering = !unit.archerCircuitActive;
+    if (entering) {
+      unit.archerCircuitActive = true;
+      unit.archerCircuitCount = 0;
+      unit.archerCircuitStacks = 0;
+      this.writeLog(unit.name + " enters Circuit Connection.");
+    }
+    var limit = byStar(skill.circuitLimitByStar, unit.star, 5);
+    var stacks = unit.archerCircuitStacks || 0;
+    var multiplier = byStar(skill.multiplierByStar, unit.star,
+      skill.multiplier || 3.15);
+    multiplier *= 1 + stacks * (skill.circuitDmgPerStack || 0.90);
+    this.spendSkillPoints(unit, spCost);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 30);
+    }
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    var fifth = (unit.archerCircuitCount + 1) >= limit;
+    if (fifth) {
+      var remainingSp = this.sp + (unit.tempSp || 0);
+      if (remainingSp > 0) {
+        this.spendSkillPoints(unit, remainingSp);
+        multiplier += byStar(skill.extraPerSpByStar, unit.star, 2.10) * remainingSp;
+        this.writeLog(unit.name + " consumes all " + remainingSp +
+          " remaining Skill Point(s) for the final Circuit Connection shot.");
+      }
+    }
+    if (!target || target.side !== "enemy" || !target.alive) {
+      var living = this.getLiving("enemy");
+      if (!living.length) {
+        unit.archerCircuitActive = false;
+        return;
+      }
+      target = living[0];
+    }
+    this.hitEnemy(unit, target, multiplier, 0, false);
+    unit.archerCircuitCount = (unit.archerCircuitCount || 0) + 1;
+    unit.archerCircuitStacks = Math.min(2,
+      (unit.archerCircuitStacks || 0) + 1);
+    if (fifth || this.sp < (skill.spCost || 2)) {
+      unit.archerCircuitActive = false;
+      unit.archerCircuitCount = 0;
+      unit.archerCircuitStacks = 0;
+      this.writeLog(unit.name + " exits Circuit Connection.");
+    }
+  };
+
+  Battle.prototype.useArcherUltimate = function (unit, ultimate, target) {
+    var living = this.getLiving("enemy");
+    if (!living.length) {
+      return;
+    }
+    if (!target || target.side !== "enemy" || !target.alive) {
+      target = living[0];
+    }
+    var multiplier = byStar(ultimate.multiplierByStar, unit.star,
+      ultimate.multiplier || 9.0);
+    var otherMultiplier = byStar(ultimate.otherMultiplierByStar, unit.star,
+      ultimate.otherMultiplier || 4.5);
+    this.hitEnemy(unit, target, multiplier, 0, false);
+    living.forEach(function (enemy) {
+      if (enemy.uid !== target.uid && enemy.alive) {
+        this.hitEnemy(unit, enemy, otherMultiplier, 0, false);
+      }
+    }, this);
+    unit.archerCharge = Math.min(4, (unit.archerCharge || 0) + 2);
+    this.writeLog(unit.name + " gains 2 Charge (" + unit.archerCharge + "/4).");
+    this.gainEnergy(unit, ultimate.energyGain || 0);
+  };
+
   Battle.prototype.useWeltSkill = function (unit, skill, target, spCost, freeSkill) {
     this.sp = clamp(this.sp - spCost, 0, this.maxSp);
     if (!freeSkill) {
@@ -4092,8 +4237,11 @@
     }
 
     this.emit("allyAction", { actor: unit, actionId: actionId, target: target });
-    var turnContinues = actionId === "skill" && unit.kit.skill && unit.kit.skill.doesNotEndTurn &&
-      unit.alive && this.status === "active";
+    var turnContinues = (actionId === "skill" && unit.kit.skill &&
+      unit.kit.skill.doesNotEndTurn && unit.alive && this.status === "active") ||
+      (actionId === "skill" && unit.kit.skill &&
+        unit.kit.skill.type === "archerSkill" && unit.archerCircuitActive &&
+        unit.alive && this.status === "active");
     if (turnContinues) {
       if (options.autoStep === false) {
         return this.getState();
@@ -5479,6 +5627,11 @@
       return;
     }
 
+    if (skill.type === "archerSkill") {
+      this.useArcherSkill(unit, skill, target, spCost, freeSkill);
+      return;
+    }
+
     if (skill.type === "theHertaSkill") {
       this.useTheHertaSkill(unit, skill, target, spCost, freeSkill);
       return;
@@ -5834,6 +5987,13 @@
     if (ultimate.type === "weltUltimate") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
       this.useWeltUltimate(unit, ultimate);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
+    if (ultimate.type === "archerUltimate") {
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      this.useArcherUltimate(unit, ultimate, target);
       this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
       return;
     }
@@ -6618,6 +6778,11 @@
           sparxieFans: isPlayer ? (unit.sparxieFans || 0) : undefined,
           topazGoldEarned: isPlayer ? (unit.topazGoldEarned || 0) : undefined,
           weltCountdownExtended: isPlayer ? (unit.weltCountdownExtended || 0) : undefined,
+          archerCharge: isPlayer ? (unit.archerCharge || 0) : undefined,
+          magicianCharge: isPlayer ? (unit.magicianCharge || 0) : undefined,
+          archerCircuitActive: isPlayer ? !!unit.archerCircuitActive : undefined,
+          archerCircuitCount: isPlayer ? (unit.archerCircuitCount || 0) : undefined,
+          archerCircuitStacks: isPlayer ? (unit.archerCircuitStacks || 0) : undefined,
           cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,

@@ -433,6 +433,16 @@ The biligame 5-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: Skill/Ultimate/Talent values and countdown caps. The immediate additional-hit timing, DoT-only debuff exclusion, and the absence of Express Cohort/Galactic Voyager/Debuff bond effects are approximations. `UseWeltUltimate` extends `battle.turnLimitAV`, making the countdown a run-visible meta channel.
 
+## Archer sources
+
+The biligame 5-cost page and Fate/CW bond notes were fetched on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/Archer?action=raw — 5-cost on-field, Holy Grail of Destiny + Skill Points + Magician, Quantum/Hunt. Skill 伪•螺旋剑: 315%/393%/1575% ATK, enters Circuit Connection; active Skills do not end the turn, +90% Skill DMG (max 2 stacks), 5th/5th/10th consumes all remaining SP for +210%/262%/420% per SP. Ultimate 无限剑制: 900%/1125%/4500% target and 450%/562%/2250% others; +2 Charge (max 4).
+- https://honkai-star-rail.fandom.com/wiki/Archer_(Currency_Wars) and the Fandom Bonds page — HSR-base Basic 100%, Charge Talent (ally attack: consume 1 Charge, 200% follow-up, restore 1 SP), and Magician unique bond (after Archer attacks gain 1 Charge; at 6 grant temporary matching equipment to 3 random squad characters; 3-star grants Privileged equipment).
+- Official V4.4 notes: https://sr.mihoyo.com/news/165186 — Holy Grail Wish offers two missions on bond-level-up; rewards include Gold, Emblems, Destiny Components and Archer; Fate equipment includes Avalon and Enuma Elish. The exact mission list, wish rewards and Holy Grail equipment data are not yet transcribed in the repository.
+
+Used: 5-cost Skill/Ultimate values, Circuit Connection rules, Magician unique bond. HSR-base Basic/Charge Talent are flagged additions. Magician temporary equipment is approximated with role-matched basic effects; Holy Grail run wishes and Skill Points bond effects are not modelled.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

@@ -2757,6 +2757,90 @@
     };
   }
 
+  function archerKit() {
+    return {
+      initials: "A",
+      role: "attacker",
+      maxEnergy: 220,
+      startEnergy: 110,
+      basic: {
+        name: "Kanshou and Bakuya",
+        multiplier: 1.0,
+        targets: 1,
+        energyGain: 20,
+        spGain: 1,
+        toughnessDamage: 20
+      },
+      skill: {
+        name: "Caladbolg II: Fake Spiral Sword",
+        type: "archerSkill",
+        multiplier: 3.15,
+        multiplierByStar: [3.15, 3.93, 15.75],
+        spCost: 2,
+        energyGain: 30,
+        circuitLimitByStar: [5, 5, 10],
+        circuitDmgPerStack: 0.90,
+        extraPerSpByStar: [2.10, 2.62, 4.20]
+      },
+      ultimate: {
+        name: "Unlimited Blade Works",
+        type: "archerUltimate",
+        energyCost: 220,
+        multiplier: 9.0,
+        multiplierByStar: [9.0, 11.25, 45.0],
+        otherMultiplier: 4.5,
+        otherMultiplierByStar: [4.5, 5.62, 22.5],
+        energyGain: 5
+      },
+      talent: {
+        chargeFollowUpMultiplier: 2.0,
+        chargeMax: 4,
+        magicianMax: 6
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          self.archerCharge = 0;
+          self.magicianCharge = 0;
+          self.archerCircuitActive = false;
+          self.archerCircuitCount = 0;
+          self.archerCircuitStacks = 0;
+        },
+        allyAction: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.actor) {
+            return;
+          }
+          if (ctx.actor.uid === self.uid) {
+            ctx.battle.gainArcherMagicianCharge(self);
+            if (ctx.actionId === "basic" && self.archerCircuitActive) {
+              self.archerCircuitActive = false;
+              self.archerCircuitCount = 0;
+              self.archerCircuitStacks = 0;
+              ctx.battle.writeLog(self.name + " exits Circuit Connection.");
+            }
+            return;
+          }
+          if (ctx.actor.side !== "player" || ctx.actionId === "support" ||
+              !ctx.target || ctx.target.side !== "enemy") {
+            return;
+          }
+          ctx.battle.useArcherTalentFollowUp(self, ctx.target);
+        },
+        afterFollowUp: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.source ||
+              ctx.source.uid === self.uid ||
+              (ctx.source.side !== "player" && ctx.source.side !== "summon") ||
+              !ctx.target || ctx.target.side !== "enemy") {
+            return;
+          }
+          ctx.battle.useArcherTalentFollowUp(self, ctx.target);
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -5691,6 +5775,30 @@
             { slot: "Ultimate", name: "Synthetic Black Hole", text: "Deals 450%/562%/2250% ATK Imaginary DMG to all enemies, applies 3 Unavoidable, delays the battle countdown by 20/20/100 AV (up to 100/100/999 per battle), Imprisons (38% delay, -10% SPD, skips next turn) and applies Weightless for 2 turns." },
             { slot: "Talent", name: "Unavoidable", text: "When any squad attack applies a debuff, once per action per target: deal 150%/187%/750% ATK additional Imaginary DMG and apply 1 Unavoidable (max 5). Each stack: -4%/5%/6% SPD, +4%/6%/8% DMG taken, +4%/6%/8% DMG taken from Welt." },
             { slot: "Meta", name: "Battle Countdown", text: "The Ultimate's countdown extension increases battle.turnLimitAV and is capped per battle. The extended limit is carried in battle state and used by the run's battle result." }
+          ]
+        }
+      }
+    },
+    {
+      id: "archer",
+      name: "Archer",
+      cost: 5,
+      element: "Quantum",
+      path: "Hunt",
+      position: "on",
+      bonds: ["Holy Grail of Destiny", "Skill Points", "Magician"],
+      stats: { hp: 1100, atk: 700, def: 430, spd: 100 },
+      combat: archerKit(),
+      note: "On-field 5-cost Quantum DPS. The zero-sum page lists Skill and Ultimate; the HSR-base 100% Basic and Charge Talent are included because they are needed for the Charge loop. Skill costs 2 SP and enters Circuit Connection; while active, each Skill raises its damage by 90% (max 2 stacks), the turn does not end, and the 5th/5th/10th active Skill consumes all remaining SP and adds 210%/262%/420% per SP before exiting. Ultimate 220 Energy, 900%/1125%/4500% ATK to the target and 450%/562%/2250% to others, and gains 2 Charge (max 4). Charge Talent: when another ally attacks, consume 1 Charge to follow up for 200% ATK and restore 1 SP, once per attack. Magician independent bond: after Archer attacks gain 1 Magician Charge; at 6 Charges, grant temporary role-matched equipment to 3 random squad characters (Privileged equipment at 3-star). Temporary equipment is represented as battle-only buffs and disappears with the battle. Holy Grail of Destiny's run-level wishes and the Skill Points bond effects are not implemented.",
+      slots: {
+        on: {
+          empowerment: "Circuit Connection: Skill costs 2 SP and enters Circuit Connection. While active, each Skill raises Skill DMG by 90% (max 2 stacks), the turn does not end, and the 5th/5th/10th active Skill consumes all remaining SP and adds 210%/262%/420% per SP, then exits. Ultimate: 220 Energy, 900%/1125%/4500% ATK to the target and 450%/562%/2250% to other enemies; gains 2 Charge (max 4). Charge: when another ally attacks, consume 1 Charge to follow up for 200% ATK and restore 1 SP. Magician: after Archer attacks gain 1 Magician Charge; at 6 Charges grant temporary matching equipment to 3 random allies; 3-star grants Privileged equipment. Holy Grail wishes and Skill Points bond effects are not modelled.",
+          abilities: [
+            { slot: "Basic", name: "Kanshou and Bakuya", text: "HSR-base: deals 100% ATK Quantum DMG to one enemy." },
+            { slot: "Skill", name: "Caladbolg II: Fake Spiral Sword", text: "Costs 2 SP. Enters Circuit Connection and deals 315%/393%/1575% ATK Quantum DMG. While active, Skill DMG rises 90% per stack (max 2), the turn does not end, and the 5th/5th/10th Skill consumes all remaining SP for +210%/262%/420% per SP before exiting." },
+            { slot: "Ultimate", name: "Unlimited Blade Works", text: "Costs 220 Energy. Deals 900%/1125%/4500% ATK to the target and 450%/562%/2250% to other enemies; gains 2 Charge (max 4)." },
+            { slot: "Talent", name: "Mind's Eye (True)", text: "When another ally attacks, consume 1 Charge to follow up for 200% ATK and restore 1 SP. HSR-base Talent added for the Charge loop." },
+            { slot: "Bond", name: "Magician", text: "After Archer attacks, gain 1 Magician Charge. At 6 Charges, consume them and grant temporary role-matched equipment to 3 random squad characters; 3-star Archer grants Privileged Equipment. Equipment is battle-only." }
           ]
         }
       }

@@ -69,7 +69,8 @@
     castorice: [6644.88, "sine", 0.20, 0.18, 40],
     sparxie: [7040.00, "square", 0.20, 0.18, 50],
     topaz: [7399.00, "square", 0.20, 0.18, -40],
-    welt: [7777.00, "sine", 0.22, 0.19, 35]
+    welt: [7777.00, "sine", 0.22, 0.19, 35],
+    archer: [8210.00, "triangle", 0.20, 0.18, -45]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.

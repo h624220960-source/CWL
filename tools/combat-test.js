@@ -4356,6 +4356,103 @@ function runAutoBattle(options) {
     "Imprison should consume the enemy's next turn");
 })();
 
+(function testArcherCircuitChargeAndMagician() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "archer", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 290,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var archer = battle.players.filter(function (player) {
+    return player.characterId === "archer";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var enemy = battle.enemies[0];
+
+  battle.sp = 20;
+  battle.actionCount += 1;
+  battle.useSkill(archer, enemy);
+  assert(archer.archerCircuitActive,
+    "Archer's Skill should enter Circuit Connection");
+  assert.strictEqual(archer.archerCircuitCount, 1,
+    "Archer should count active Circuit Connection Skills");
+  for (var i = 0; i < 4; i++) {
+    battle.actionCount += 1;
+    battle.useSkill(archer, enemy);
+  }
+  assert(!archer.archerCircuitActive,
+    "The fifth 1-star Archer Skill should exit Circuit Connection");
+  assert.strictEqual(battle.sp, 0,
+    "The final Circuit Connection Skill should consume all remaining SP");
+  assert.strictEqual(archer.archerCircuitCount, 0,
+    "Circuit Connection count should reset on exit");
+
+  var ultimateBattle = Combat.createBattle({
+    roster: [
+      { id: "archer", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 291,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var ultArcher = ultimateBattle.players.filter(function (player) {
+    return player.characterId === "archer";
+  })[0];
+  var ultAglaea = ultimateBattle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var ultEnemy = ultimateBattle.enemies[0];
+  ultArcher.energy = ultArcher.maxEnergy;
+  ultimateBattle.actionCount += 1;
+  ultimateBattle.useUltimateFree(ultArcher.uid, ultEnemy.uid);
+  assert.strictEqual(ultArcher.archerCharge, 2,
+    "Archer's Ultimate should grant 2 Charge");
+  assert.strictEqual(ultArcher.magicianCharge, 1,
+    "Archer's attack should add 1 Magician Charge");
+  assert.strictEqual(ultimateBattle.getState().units.filter(function (unit) {
+    return unit.uid === ultArcher.uid;
+  })[0].archerCharge, 2,
+    "Battle state should expose Archer Charge");
+
+  var spBefore = ultimateBattle.sp;
+  var chargeBefore = ultArcher.archerCharge;
+  ultimateBattle.actionCount += 1;
+  ultimateBattle.emit("allyAction", {
+    actor: ultAglaea,
+    actionId: "basic",
+    target: ultEnemy
+  });
+  assert.strictEqual(ultArcher.archerCharge, chargeBefore - 1,
+    "Another ally attack should consume 1 Archer Charge");
+  assert(ultimateBattle.sp > spBefore,
+    "Archer's Charge follow-up should restore 1 Skill Point");
+  assert(ultArcher.magicianCharge > 1,
+    "The Charge follow-up should also count as an Archer attack for Magician");
+
+  ultArcher.magicianCharge = 5;
+  ultimateBattle.actionCount += 1;
+  ultimateBattle.emit("allyAction", {
+    actor: ultArcher,
+    actionId: "skill",
+    target: ultEnemy
+  });
+  var temporaryGear = ultimateBattle.players.some(function (player) {
+    return (player.statuses || []).some(function (status) {
+      return status.id.indexOf("magician_") === 0;
+    });
+  });
+  assert(temporaryGear,
+    "Six Magician Charges should grant temporary equipment to allies");
+})();
+
 console.log("Combat tests passed.");
 
 
