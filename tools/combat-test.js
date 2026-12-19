@@ -4928,6 +4928,27 @@ function runAutoBattle(options) {
     "Eye for an Eye's reflection must not defeat the target");
 })();
 
+(function testIPCBondScaling() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "jade", position: "off" },
+      { id: "aventurine", position: "off" }
+    ],
+    bonds: [{ id: "ipc", level: 1 }],
+    enemies: ["debtCollector"],
+    seed: 348,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aventurine = battle.players.filter(function (player) {
+    return player.characterId === "aventurine";
+  })[0];
+  assert(aventurine && Math.abs(aventurine.dmgPct - 0.30) < 0.001,
+    "IPC level 2 should grant off-field members +30% strength");
+  assert(aventurine && Math.abs((aventurine.shieldPct || 0) - 0.10) < 0.001,
+    "IPC level 2 should grant members +10% Shield Strength");
+})();
+
 (function testGalaxyRangerBondScaling() {
   var battle = Combat.createBattle({
     roster: [

@@ -1098,6 +1098,17 @@
     this.activeNode = this.currentNode();
     this.applyCosmicScholarGold();
     var self = this;
+    var ipcLevel = this.bondLevel("ipc");
+    var ipcDefinition = DATA.bondById("ipc");
+    if (ipcLevel > 0 && ipcDefinition && ipcDefinition.run &&
+        ipcDefinition.run.goldAtBattleStartByLevel &&
+        (this.activeNode.type === "battle" || this.activeNode.type === "encounter")) {
+      var ipcGold = ipcDefinition.run.goldAtBattleStartByLevel[
+        Math.min(ipcLevel, ipcDefinition.run.goldAtBattleStartByLevel.length) - 1
+      ] || 0;
+      this.gold += ipcGold;
+      this.writeLog("IPC bond: +" + ipcGold + " Gold at node start.");
+    }
     var hasRandomDice = this.deployedUnits().some(function (unit) {
       return (self.equipment[unit.uid] || []).indexOf("random_dice") !== -1;
     });

@@ -166,9 +166,14 @@
       type: "faction",
       members: ["Jade", "Aventurine", "Topaz & Numby"],
       advisors: [],
-      effect: "faction buff; small member pool.",
+      effect: "IPC members gain 30%/100% Off-Field Strength and 10%/25% Shield Strength at bond levels 2/3. Normal battle and encounter nodes start with +1/+3 Gold.",
       thresholds: [2, 3],
-      implemented: false,
+      implemented: true,
+      combat: {
+        memberOffFieldDmgPctByLevel: [0.30, 1.00],
+        memberShieldPctByLevel: [0.10, 0.25]
+      },
+      run: { goldAtBattleStartByLevel: [1, 3] },
       provenance: "documented"
     },
     {

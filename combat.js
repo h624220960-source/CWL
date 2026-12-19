@@ -996,6 +996,14 @@
           var spdIndex = Math.min(bondLevel, bondCombat.memberSpdPctByLevel.length) - 1;
           equipMods.spdPct += bondCombat.memberSpdPctByLevel[spdIndex] || 0;
         }
+        if (bondCombat.memberOffFieldDmgPctByLevel && position === "off") {
+          var offIndex = Math.min(bondLevel, bondCombat.memberOffFieldDmgPctByLevel.length) - 1;
+          equipMods.dmgPct += bondCombat.memberOffFieldDmgPctByLevel[offIndex] || 0;
+        }
+        if (bondCombat.memberShieldPctByLevel) {
+          var shieldIndex = Math.min(bondLevel, bondCombat.memberShieldPctByLevel.length) - 1;
+          equipMods.shieldPct += bondCombat.memberShieldPctByLevel[shieldIndex] || 0;
+        }
       }
     });
 
