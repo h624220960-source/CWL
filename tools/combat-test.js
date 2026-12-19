@@ -4816,6 +4816,27 @@ function runAutoBattle(options) {
     "Cyrene's Ultimate should make the Paradise zone permanent");
 })();
 
+(function testNightDemigodBondScaling() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "castorice", position: "on" },
+      { id: "evernight", position: "on" },
+      { id: "cyrene", position: "on" },
+      { id: "cerydra", position: "on" }
+    ],
+    bonds: [{ id: "night_demigod", level: 2 }],
+    enemies: ["debtCollector"],
+    seed: 342,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var castorice = battle.players.filter(function (player) {
+    return player.characterId === "castorice";
+  })[0];
+  assert(castorice && Math.abs(castorice.dmgPct - 0.60) < 0.001,
+    "Night Demigod level 2 should grant its members +60% front/back strength");
+})();
+
 (function testCyreneTribbieGoldenEpic() {
   var battle = Combat.createBattle({
     roster: [

@@ -473,8 +473,18 @@
       var def = DATASET && DATASET.bonds ? DATASET.bonds.filter(function (candidate) {
         return candidate.name === bondName;
       })[0] : null;
-      if (def && def.implemented && battleRef.bondLevels[def.id] > 0) {
+      var bondLevel = def ? (battleRef.bondLevels[def.id] || 0) : 0;
+      if (def && def.implemented && bondLevel > 0) {
         bondIds.push(def.id);
+        var bondCombat = def.combat || {};
+        if (bondCombat.memberDmgPctByLevel) {
+          var dmgIndex = Math.min(bondLevel, bondCombat.memberDmgPctByLevel.length) - 1;
+          equipMods.dmgPct += bondCombat.memberDmgPctByLevel[dmgIndex] || 0;
+        }
+        if (bondCombat.memberSpdPctByLevel) {
+          var spdIndex = Math.min(bondLevel, bondCombat.memberSpdPctByLevel.length) - 1;
+          equipMods.spdPct += bondCombat.memberSpdPctByLevel[spdIndex] || 0;
+        }
       }
     });
 

@@ -48,9 +48,10 @@
       type: "faction",
       members: ["Mydei", "Cipher", "Dan Heng \u2022 Permansor Terrae", "Cerydra", "Castorice", "Evernight", "Cyrene"],
       advisors: [],
-      effect: "Demigod faction (Amphoreus); provides team buffs tied to member count (bond level).",
-      thresholds: [4, 6, 8],
-      implemented: false,
+      effect: "Night Demigod members gain front/back strength: 30%/60%/120%/240% at bond levels 2/4/7/9. Combat buff wired; Lunar Essence rewards are not modelled.",
+      thresholds: [2, 4, 7, 9],
+      implemented: true,
+      combat: { memberDmgPctByLevel: [0.30, 0.60, 1.20, 2.40] },
       provenance: "documented"
     },
     {
