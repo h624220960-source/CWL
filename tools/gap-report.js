@@ -44,8 +44,13 @@ data.bonds.forEach(function (bond) {
   });
 });
 data.independentBonds.forEach(function (bond) {
-  if (byName[bond.owner] && bondMembership[bond.owner].indexOf(bond.name) === -1) {
-    bondMembership[bond.owner].push(bond.name);
+  if (byName[bond.owner]) {
+    if (!bondMembership[bond.owner]) {
+      bondMembership[bond.owner] = [];
+    }
+    if (bondMembership[bond.owner].indexOf(bond.name) === -1) {
+      bondMembership[bond.owner].push(bond.name);
+    }
   }
 });
 

@@ -3189,6 +3189,49 @@ function runAutoBattle(options) {
     "Hidden Score should be capped at 300");
 })();
 
+(function testPhainonCoreflameAndTransformation() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "phainon", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 130,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var phainon = battle.players[0];
+  var enemy = battle.enemies[0];
+  var statePhainon = battle.getState().units[0];
+  assert.strictEqual(phainon.resources.coreflame, 4,
+    "Phainon should start with 4 Coreflame");
+  assert(statePhainon.resource &&
+    statePhainon.resource.label === "Coreflame" &&
+    statePhainon.resource.max === 12,
+    "Phainon should expose a 12-point Coreflame resource bar");
+  var actions = battle.getAvailableActions();
+  assert(actions.length === 3 &&
+    actions.filter(function (action) { return action.id === "ultimate"; })[0].available === false,
+    "The Ultimate should be unavailable below 12 Coreflame");
+  battle.performAction("skill", enemy.uid, { autoStep: false });
+  assert.strictEqual(phainon.resources.coreflame, 6,
+    "The Skill should gain 2 Coreflame after acting");
+  phainon.resources.coreflame = 12;
+  battle.waitingForPlayer = phainon;
+  battle.useUltimateFree(phainon.uid, enemy.uid);
+  assert.strictEqual(phainon.resources.coreflame, 0,
+    "The Ultimate should consume 12 Coreflame");
+  assert(phainon.phainonTransformed && phainon.extraTurnActive &&
+    phainon.extraTurns === 8,
+    "The Ultimate should transform Phainon and grant 8 extra turns");
+  assert(battle.getStatus(phainon, "phainon_transformed"),
+    "The Khaslana transformation should be visible as a status");
+  phainon.extraTurns = 0;
+  battle.emit("turnEnd", { unit: phainon });
+  assert(!phainon.phainonTransformed &&
+    !battle.getStatus(phainon, "phainon_transformed"),
+    "The transformation should end when the extra turns are spent");
+  assert.strictEqual(phainon.resources.coreflame, 3,
+    "Ending the transformation should grant 3 Coreflame");
+})();
+
 console.log("Combat tests passed.");
 
 

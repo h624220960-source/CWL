@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 49 / 71 (69%) | 22 characters |
-| Authored combat kits | 32 / 71 (45%) | 39 (incl. 17 generic profiles) |
+| Roster | 50 / 71 (70%) | 21 characters |
+| Authored combat kits | 33 / 71 (46%) | 38 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -66,7 +66,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Gilgamesh | yes | authored | Holy Grail of Destiny, Energy |
 | Pela | yes | authored | Belobog, Debuff |
 
-### 3-cost — 13 / 14 (93%)
+### 3-cost — 14 / 14 (100%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Sunday | yes | authored | Express Cohort, The Planet of Festivities, Energy |
 | Anaxa | yes | authored | Day Demigod, AoE ATK |
 | Cerydra | yes | authored | Night Demigod, Skill Points |
-| Phainon | no | — | — |
+| Phainon | yes | authored | Deliverer / Savior |
 | Himeko • Nova | yes | authored | Express Cohort |
 | Silver Wolf LV.999 | yes | authored | Stellaron Hunters, Elation, Headliner |
 | Himeko | yes | authored | Express Cohort, Break |

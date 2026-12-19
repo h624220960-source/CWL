@@ -51,6 +51,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Engine support for `toughnessReduced`, `applyCloudBreakDamage`, `cloudToughness` state/UI, the Fugue 50% Toughness rule, team superbreak, and re-entrancy guards for Toughness-triggered auto Ultimates.
 - Silver Wolf LV.999 as a flagged 3-cost on-field Elation template: Hidden Score, Punchline conversion, 180-point +40% DMG proxy, placeholder HSR Basic/Skill.
 - Engine support for `punchlineGained`, `hiddenScore` state/UI and the Headliner independent bond.
+- Phainon as a flagged 3-cost on-field template: 4 starting Coreflame, 12-point Coreflame, Basic/Skill HSR placeholders, 12-Coreflame transformation, 8 extra turns and +3 Coreflame on transformation end.
+- Engine support for `phainonUltimate`, the Khaslana transformation status and extra-turn lifecycle.
 
 ### Changed
 
@@ -86,6 +88,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Cerydra is a flagged partial template: no Basic/Ultimate, auto-targeted Skill, 奇袭 effect inferred from HSR base plus the zero-sum Basic-trigger clause. RES PEN is approximated as `dmgPct`, Skill CRIT DMG as general CRIT DMG, and the Nobility control cleanse is omitted. The front group's 荣光属于凯撒 effects are applied in both positions; off-field CRIT/SP values may make off-field stronger than the raw front section.
 - Fugue's team superbreak is approximated with the engine's Max-HP model (5% Max HP × post-50% Toughness/30 × star scale), not the exact HSR Toughness formula. Energy accumulates globally, not per target. 65/130 Energy and Ultimate Toughness 20 are HSR base; the zero-sum page does not show them. [Break] bond effects are not modelled. 云火昭 break emits `afterBreak` with `secondary:true`.
 - Silver Wolf LV.999 is a flagged partial template: Basic/Skill are HSR-base placeholders; Aha stat copy, Elation Skill, transformation, Ultimate, tier-cap and Headliner effect are not implemented. Hidden Score 1:1 from Punchline and the 180-point +40% DMG proxy are implemented; the proxy is active at 180+ without a transformation state.
+- Phainon is a flagged partial template: the zero-sum page is 施工中 and only has the Talent; Basic/Skill/Ultimate/Coreflame values are HSR base. The star-based front-line strength, extra-turn speed scaling, ally removal, all-enemy Physical Weakness and final hit are not implemented. The normal action after the Ultimate counts as one of the 8 extra turns.
 
 ## 2026-12-18
 

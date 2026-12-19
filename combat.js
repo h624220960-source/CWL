@@ -3655,6 +3655,26 @@
     this.tryUpgradeCerydraTitle(unit);
   };
 
+  Battle.prototype.usePhainonUltimate = function (unit, ultimate) {
+    var extraTurns = ultimate.extraTurns || 8;
+    unit.phainonTransformed = true;
+    unit.extraTurns = (unit.extraTurns || 0) + extraTurns;
+    unit.extraTurnActive = true;
+    unit.av = 0;
+    this.applyStatus(unit, {
+      id: "phainon_transformed",
+      name: "Khaslana",
+      kind: "buff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: null,
+      sourceUid: unit.uid,
+      data: {}
+    });
+    this.writeLog(unit.name + " transforms into Khaslana and gains " +
+      extraTurns + " extra turn(s).");
+  };
+
   Battle.prototype.useSkill = function (unit, target, options) {
     var skill = unit.kit.skill;
     var freeSkill = !!(options && options.free);
@@ -3973,6 +3993,13 @@
   Battle.prototype.useUltimate = function (unit, target) {
     var ultimate = this.getUltimateVariant(unit, true);
     this.spendUltimate(unit, ultimate.energyCost);
+
+    if (ultimate.type === "phainonUltimate") {
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      this.usePhainonUltimate(unit, ultimate);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
 
     if (ultimate.type === "acheronUltimate") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");

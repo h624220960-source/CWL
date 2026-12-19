@@ -1402,6 +1402,84 @@
     };
   }
 
+  function phainonKit() {
+    var talent = {
+      coreflameMax: 12,
+      coreflameStart: 4,
+      coreflameSkillGain: 2,
+      coreflameEndGain: 3,
+      extraTurns: 8
+    };
+    return {
+      initials: "PH",
+      role: "attacker",
+      basic: {
+        name: "Stride to Deliverance",
+        multiplier: 0.5,
+        targets: 1,
+        spGain: 1,
+        energyGain: 0,
+        toughnessDamage: 20
+      },
+      skill: {
+        name: "Let There Be Light",
+        multiplier: 1.5,
+        adjacentMultiplier: 0.6,
+        targets: 1,
+        spCost: 1,
+        energyGain: 0,
+        toughnessDamage: 30,
+        adjacentToughnessDamage: 15
+      },
+      ultimate: {
+        name: "永劫燔世，其将背负",
+        type: "phainonUltimate",
+        resource: "coreflame",
+        resourceCost: 12,
+        resourceMax: 12,
+        resourceLabel: "Coreflame",
+        extraTurns: 8
+      },
+      talent: talent,
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          self.resources = self.resources || {};
+          self.resources.coreflame = self.kit.talent.coreflameStart || 4;
+        },
+        allyAction: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || self.phainonTransformed ||
+              !ctx.actor || ctx.actor.uid !== self.uid ||
+              ctx.actionId !== "skill") {
+            return;
+          }
+          self.resources = self.resources || {};
+          self.resources.coreflame = Math.min(
+            self.kit.talent.coreflameMax,
+            (self.resources.coreflame || 0) +
+              (self.kit.talent.coreflameSkillGain || 0));
+        },
+        turnEnd: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !self.phainonTransformed ||
+              !ctx.unit || ctx.unit.uid !== self.uid ||
+              (ctx.unit.extraTurns || 0) > 0) {
+            return;
+          }
+          self.phainonTransformed = false;
+          ctx.battle.removeStatus(self, "phainon_transformed");
+          self.resources = self.resources || {};
+          self.resources.coreflame = Math.min(
+            self.kit.talent.coreflameMax,
+            (self.resources.coreflame || 0) +
+              (self.kit.talent.coreflameEndGain || 0));
+          ctx.battle.writeLog(self.name + " returns from Khaslana.");
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -3969,6 +4047,29 @@
             { slot: "Skill", name: "Keyboard Attack", text: "Placeholder HSR-base Skill: deals 160% ATK Imaginary DMG to all enemies, costs 1 SP and gains 5 shared Punchline." },
             { slot: "Talent", name: "隐藏关卡", text: "Hidden Score max tier is increased by 1. On entering battle, gain 20/40/60 Hidden Score by star. At 180+ Hidden Score during transformation, Silver Wolf LV.999 gains +40% DMG. This remake applies the +40% whenever Hidden Score is 180+ because transformation is not implemented." },
             { slot: "Talent", name: "骇客笑语", text: "While casting an Elation Skill, gain 100% of Aha's front/back strength increase, DMG, Lucky Strike Rate, Lucky Strike DMG, Break Efficiency and Break Effect. While casting a Basic ATK, gain 60%/70%/80% of those values. The Aha stat-copy system is not implemented in this remake." }
+          ]
+        }
+      }
+    },
+    {
+      id: "phainon",
+      name: "Phainon",
+      cost: 3,
+      element: "Physical",
+      path: "Destruction",
+      position: "on",
+      bonds: ["Deliverer / Savior"],
+      stats: { hp: 1300, atk: 800, def: 450, spd: 105 },
+      combat: phainonKit(),
+      note: "On-field template. The zero-sum page is 施工中 and lists only the Talent: battle start with 4 Coreflame, during transformation Khaslana's extra-turn speed scales with the character's speed increase, and each other front-line ally's star raises Phainon's front-line strength by 40%/80%/120%. Basic 50% single, Skill 150% main/60% adjacent, Coreflame max 12, Skill +2 Coreflame, the 12-Coreflame Ultimate transformation, 8 extra turns and +3 Coreflame after transformation are HSR base. The transformation does not remove other allies, does not grant all-enemy Physical Weakness, does not implement the final hit, and its 8 extra turns use normal speed rather than 60% base speed / the zero-sum speed scaling. The normal turn and 7 extra turns follow the Ultimate, yielding 8 actions. Front-line strength, the star-scaling Talent sentence and the independent Deliverer/Savior bond effect are not modelled; the bond is listed.",
+      slots: {
+        on: {
+          empowerment: "Coreflame: Start with 4 Coreflame. Each Skill grants +2 Coreflame (not while transformed), up to 12. At 12 Coreflame, the Ultimate transforms Phainon into Khaslana, granting 8 extra turns; when those end, Phainon returns and gains +3 Coreflame. Basic 50% ATK single; Skill 150% ATK main and 60% adjacent. The zero-sum transformation speed scaling, star-based front strength and other-ally removal are not implemented.",
+          abilities: [
+            { slot: "Basic ATK", name: "Stride to Deliverance", text: "Placeholder HSR-base Basic: deals 50% ATK Physical DMG to one enemy." },
+            { slot: "Skill", name: "Let There Be Light", text: "Placeholder HSR-base Skill: gains 2 Coreflame, deals 150% ATK Physical DMG to one enemy and 60% to adjacent enemies." },
+            { slot: "Ultimate", name: "永劫燔世，其将背负", text: "Consumes 12 Coreflame. Transforms into Khaslana and grants 8 extra turns; after the transformation ends, gain 3 Coreflame. The zero-sum speed/extra-turn and ally-removal mechanics are not implemented." },
+            { slot: "Talent", name: "背负希望", text: "At battle start, gain 4 Coreflame. During transformation, Khaslana's extra-turn speed scales with Phainon's speed increase. Each star of every other front-line ally raises Phainon's front-line strength by 40%/80%/120%. The front strength and speed scaling are not implemented in this remake." }
           ]
         }
       }

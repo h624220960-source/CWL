@@ -617,6 +617,15 @@
       }
       return "160% ATK AoE · 1 SP · +5 Punchline";
     }
+    if (characterId === "phainon") {
+      if (actionId === "basic") {
+        return "50% ATK · +1 SP";
+      }
+      if (actionId === "skill") {
+        return "150%/60% ATK · 1 SP · +2 Coreflame";
+      }
+      return "12 Coreflame · Transform · 8 extra turns";
+    }
     if (characterId === "acheron") {
       if (actionId === "basic") {
         return "100% ATK · +1 Slashed Dream · +1 SP";

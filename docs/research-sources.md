@@ -293,6 +293,15 @@ The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: zero-sum Talents and start values; HSR base Basic/Skill, Punchline-to-Hidden-Score conversion and cap. Aha stat copy, Elation Skill, transformation, Ultimate, tier-cap and Headliner effect are not implemented. The 180-point DMG increase is applied as a proxy whenever Hidden Score is 180+.
 
+## Phainon sources
+
+The biligame zero-sum page was fetched as raw wikitext on 2026-12-19; it is marked 施工中:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%99%BD%E5%8E%84?action=raw — 3-cost, on-field, Deliverer (救世主), Physical/Destruction. Talent 背负希望: battle start gains 4 Coreflame; during transformation Khaslana's extra-turn speed scales with Phainon's speed increase; each other front-line ally's star raises Phainon's front-line strength by 40%/80%/120%. No Basic/Skill/Ultimate on the zero-sum page.
+- HSR Phainon base kit: https://wiki.hoyolab.com/pc/hsr/entry/3769, https://news.17173.com/content/07032025/100318103.shtml, https://www.icy-veins.com/honkai-star-rail/phainon-profile — Basic 50% single, Skill 150% main/60% adjacent and +2 Coreflame, 12-Coreflame Ultimate transformation, 8 Khaslana extra turns, +3 Coreflame after transformation.
+
+Used: zero-sum 4 starting Coreflame and extra-turn/star-scaling sentences; HSR base Basic/Skill/Ultimate/Coreflame values. Front-line-strength and speed scaling, ally removal, all-enemy Physical Weakness and the final hit are not implemented. The normal action after the Ultimate counts as one of the 8 extra actions.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.
