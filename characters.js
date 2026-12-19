@@ -3055,6 +3055,43 @@
     };
   }
 
+  function bronyaKit() {
+    return {
+      initials: "BR",
+      role: "support",
+      maxEnergy: 120,
+      startEnergy: 60,
+      basic: {
+        name: "Windrider",
+        multiplier: 1.0,
+        targets: 1,
+        energyGain: 20,
+        spGain: 1,
+        toughnessDamage: 20
+      },
+      skill: {
+        name: "Combat Redeployment",
+        type: "bronyaSkill",
+        spCost: 1,
+        energyGain: 30,
+        dmgBuff: 0.57,
+        frontStrengthByStar: [0.60, 0.75, 1.00],
+        luckyRateByStar: [0.20, 0.25, 0.35],
+        coopFrontByStar: [0.40, 0.50, 0.80],
+        coopDmgByStar: [0.20, 0.25, 0.35],
+        hpCostPct: 0.50
+      },
+      ultimate: {
+        name: "Belobog March / Charge March",
+        type: "bronyaUltimate",
+        energyCost: 120,
+        atkPct: 0.49,
+        hpPctByStar: [0.05, 0.10, 0.15],
+        energyGain: 5
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -6059,6 +6096,28 @@
             { slot: "Skill", name: "Rifting Celestial Spear", text: "HSR-base: deals 100% ATK Lightning DMG to all enemies and adds 2/2/20 Lightning-Lord segments." },
             { slot: "Ultimate", name: "Amidst the Rejoicing Clouds", text: "HSR-base: costs 130 Energy, deals 200% ATK Lightning DMG to all enemies and adds 3/3/20 Lightning-Lord segments." },
             { slot: "Talent", name: "Rifting Celestial Spear", text: "Battle start summons Lightning-Lord (5 segments, 300%/300%/500% SPD). Each segment hits for 175%/218%/875% ATK plus 50% adjacent; +50 SPD per segment; 15 segments acts immediately; after action resets, advances Jing Yuan 50%/50%/80% and restores 1 SP." }
+          ]
+        }
+      }
+    },
+    {
+      id: "bronya",
+      name: "Bronya",
+      cost: 5,
+      element: "Wind",
+      path: "Harmony",
+      position: "on",
+      bonds: ["Belobog", "Supreme Guardian", "Bloodflame"],
+      stats: { hp: 1150, atk: 620, def: 450, spd: 100 },
+      combat: bronyaKit(),
+      note: "On-field 5-cost Harmony support with two bond forms: Belobog and Bloodflame. Belobog Skill cleanses 1 debuff, grants the target immediate action and +57% DMG, then gives target+self +60%/75%/100% DMG and +20%/25%/35% Lucky Strike Rate for 2 turns; the Ultimate gives the squad +49% ATK and a CRIT DMG buff equal to 15% of Bronya's CRIT DMG + 18%. Bloodflame Skill consumes 50% Max HP from target+self (not below 1) and grants Coordinated Combat (+40%/50%/80% front strength plus +20%/25%/35% DMG, applied as combined DMG here); the Ultimate adds +5%/10%/15% Max HP, approximated with a matching shield. The form is selected by the active bond levels: Bloodflame wins ties in this remake only when its level is higher; otherwise Belobog. HSR-base Basic is 100% ATK. Memosprite targeting, the exact Max HP increase, and Belobog/Bloodflame bond effects are not modelled.",
+      slots: {
+        on: {
+          empowerment: "Two bond forms: Belobog or Bloodflame. Belobog Skill: cleanse 1 debuff, immediate action +57% DMG, target+self +60%/75%/100% DMG and +20%/25%/35% Lucky Strike Rate for 2 turns. Belobog Ultimate: squad +49% ATK and CRIT DMG equal to 15% of Bronya's CRIT DMG + 18%. Bloodflame Skill: same immediate action/+57% DMG, but target+self consume 50% Max HP and gain Coordinated Combat (+40%/50%/80% front strength +20%/25%/35% DMG). Bloodflame Ultimate adds +5%/10%/15% Max HP. Form is chosen from active Belobog/Bloodflame bond levels; memosprite and exact Max HP effects are not modelled.",
+          abilities: [
+            { slot: "Basic", name: "Windrider", text: "HSR-base: deals 100% ATK Wind DMG to one enemy." },
+            { slot: "Skill", name: "Combat Redeployment", text: "Cleanses 1 debuff from target and grants immediate action and +57% DMG for 1 turn. Belobog: target+self gain +60%/75%/100% DMG and +20%/25%/35% Lucky Strike Rate for 2 turns. Bloodflame: target+self consume 50% Max HP and gain Coordinated Combat (+40%/50%/80% front strength +20%/25%/35% DMG) for 2 turns." },
+            { slot: "Ultimate", name: "Belobog March / Charge March", text: "Costs 120 Energy. Grants the squad +49% ATK and CRIT DMG equal to 15% of Bronya's CRIT DMG + 18% for 2 turns. Belobog: Belobog March. Bloodflame: Charge March plus +5%/10%/15% Max HP (approximated with a shield)." }
           ]
         }
       }

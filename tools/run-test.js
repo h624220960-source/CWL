@@ -412,6 +412,22 @@ function playRun(seed) {
     "Agility should pass a 16% squad SPD bonus into the battle");
 })();
 
+(function testBronyaFormSelection() {
+  var run = RunEngine.createRun({ seed: 21 });
+  run.chooseEnvironment(run.getState().environmentOffer[0].id);
+  run.units = [];
+  run.deployment = {};
+  run.addUnit("bronya", 1);
+  run.addUnit("jingliu", 1);
+  run.deployUnit(run.units[0].uid, "on");
+  run.deployUnit(run.units[1].uid, "off");
+  run.phase = "map";
+  run.activeNode = { plane: 0, index: 1, type: "battle" };
+  var config = run.startBattle(null);
+  assert.strictEqual(config.bronyaForm, "bloodflame",
+    "Bloodflame at a higher bond level should select Bronya's Bloodflame form");
+})();
+
 console.log("Run tests passed.");
 
 

@@ -4608,6 +4608,90 @@ function runAutoBattle(options) {
     "Lightning-Lord should deal damage when it acts");
 })();
 
+(function testBronyaBondForms() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "bronya", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 320,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var bronya = battle.players.filter(function (player) {
+    return player.characterId === "bronya";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  aglaea.av = 1000;
+  battle.applyStatus(aglaea, {
+    id: "test_debuff",
+    name: "Test Debuff",
+    kind: "debuff",
+    stacks: 1,
+    maxStacks: 1,
+    turns: 2,
+    sourceUid: bronya.uid,
+    data: {}
+  });
+  battle.sp = 3;
+  battle.waitingForPlayer = bronya;
+  battle.actionCount += 1;
+  battle.useSkill(bronya, aglaea);
+  assert.strictEqual(aglaea.av, 0,
+    "Belobog Bronya Skill should advance the target's action");
+  assert(!battle.getStatus(aglaea, "test_debuff"),
+    "Bronya Skill should cleanse one debuff");
+  assert(battle.getStatus(aglaea, "bronya_redeploy"),
+    "Bronya Skill should grant the 57% DMG buff");
+  assert(battle.getStatus(aglaea, "bronya_front"),
+    "Belobog form should grant the target front-strength buff");
+  assert(battle.getStatus(bronya, "bronya_front"),
+    "Belobog form should also buff Bronya");
+
+  bronya.energy = bronya.maxEnergy;
+  battle.actionCount += 1;
+  battle.useUltimate(bronya, null);
+  var march = battle.getStatus(aglaea, "bronya_march");
+  assert(march && Math.abs(march.data.atkPct - 0.49) < 0.001,
+    "Bronya Ultimate should grant the squad +49% ATK");
+  assert(march && march.data.critDmg > 0.18,
+    "Bronya Ultimate should grant CRIT DMG based on Bronya's CRIT DMG");
+
+  var bloodBattle = Combat.createBattle({
+    roster: [
+      { id: "bronya", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 321,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000,
+    bronyaForm: "bloodflame"
+  });
+  var bloodBronya = bloodBattle.players.filter(function (player) {
+    return player.characterId === "bronya";
+  })[0];
+  var bloodAglaea = bloodBattle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var hpBefore = bloodAglaea.hp;
+  bloodBattle.sp = 3;
+  bloodBattle.actionCount += 1;
+  bloodBattle.useSkill(bloodBronya, bloodAglaea);
+  assert(bloodAglaea.hp < hpBefore,
+    "Bloodflame Bronya Skill should consume target Max HP");
+  assert(bloodBattle.getStatus(bloodAglaea, "bronya_coop"),
+    "Bloodflame form should grant Coordinated Combat");
+  bloodBronya.energy = bloodBronya.maxEnergy;
+  bloodBattle.actionCount += 1;
+  bloodBattle.useUltimate(bloodBronya, null);
+  assert(bloodAglaea.shield > 0,
+    "Bloodflame Bronya Ultimate should approximate the Max HP increase with a shield");
+})();
+
 console.log("Combat tests passed.");
 
 

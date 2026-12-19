@@ -314,6 +314,7 @@
     this.allyDefeated = false;
     this.divination = options.divination || {};
     this.runSpdBonus = options.runSpdBonus || 0;
+    this.bronyaForm = options.bronyaForm || "belobog";
     this.actionCount = 0;
     this.uidCounter = 0;
     this.status = "active";
@@ -2221,6 +2222,94 @@
       }
     }
     return true;
+  };
+
+  Battle.prototype.useBronyaSkill = function (unit, skill, target, spCost, freeSkill) {
+    if (!target || target.side !== "player" || !target.alive) {
+      target = unit;
+    }
+    this.sp = clamp(this.sp - spCost, 0, this.maxSp);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 30);
+    }
+    this.cleanseDebuffs(target, 1);
+    if (target.uid !== unit.uid) {
+      this.grantExtraTurn(target);
+    }
+    this.applyStatus(target, {
+      id: "bronya_redeploy",
+      name: "Redeployment",
+      kind: "buff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: 1,
+      sourceUid: unit.uid,
+      data: { dmgPct: skill.dmgBuff || 0.57 }
+    });
+    var recipients = [unit];
+    if (target.uid !== unit.uid) {
+      recipients.push(target);
+    }
+    if (this.bronyaForm === "bloodflame") {
+      recipients.forEach(function (ally) {
+        this.consumeHp(ally, ally.maxHp * (skill.hpCostPct || 0.50),
+          unit, "Bronya Skill");
+        this.applyStatus(ally, {
+          id: "bronya_coop",
+          name: "Coordinated Combat",
+          kind: "buff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: 2,
+          sourceUid: unit.uid,
+          data: {
+            dmgPct: byStar(skill.coopFrontByStar, unit.star, 0.40) +
+              byStar(skill.coopDmgByStar, unit.star, 0.20)
+          }
+        });
+      }, this);
+    } else {
+      recipients.forEach(function (ally) {
+        this.applyStatus(ally, {
+          id: "bronya_front",
+          name: "Belobog Guidance",
+          kind: "buff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: 2,
+          sourceUid: unit.uid,
+          data: {
+            dmgPct: byStar(skill.frontStrengthByStar, unit.star, 0.60),
+            luckyRate: byStar(skill.luckyRateByStar, unit.star, 0.20)
+          }
+        });
+      }, this);
+    }
+    this.writeLog(unit.name + " uses " + skill.name + " on " + target.name + ".");
+  };
+
+  Battle.prototype.useBronyaUltimate = function (unit, ultimate) {
+    var critBuff = 0.15 * this.getCritDmg(unit) + 0.18;
+    this.getLiving("player").forEach(function (ally) {
+      this.applyStatus(ally, {
+        id: "bronya_march",
+        name: this.bronyaForm === "bloodflame" ? "Charge March" : "Belobog March",
+        kind: "buff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: 2,
+        sourceUid: unit.uid,
+        data: { atkPct: ultimate.atkPct || 0.49, critDmg: critBuff }
+      });
+    }, this);
+    if (this.bronyaForm === "bloodflame") {
+      var hpPct = byStar(ultimate.hpPctByStar, unit.star, 0.05);
+      this.getLiving("player").forEach(function (ally) {
+        this.addShield(ally, ally.maxHp * hpPct);
+      }, this);
+    }
+    this.writeLog(unit.name + " uses " + ultimate.name + ".");
+    this.gainEnergy(unit, ultimate.energyGain || 0);
   };
 
   Battle.prototype.useJingYuanSkill = function (unit, skill, spCost, freeSkill) {
@@ -5905,6 +5994,11 @@
       return;
     }
 
+    if (skill.type === "bronyaSkill") {
+      this.useBronyaSkill(unit, skill, target, spCost, freeSkill);
+      return;
+    }
+
     if (skill.type === "theHertaSkill") {
       this.useTheHertaSkill(unit, skill, target, spCost, freeSkill);
       return;
@@ -6279,6 +6373,12 @@
 
     if (ultimate.type === "jingyuanUltimate") {
       this.useJingYuanUltimate(unit, ultimate);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
+    if (ultimate.type === "bronyaUltimate") {
+      this.useBronyaUltimate(unit, ultimate);
       this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
       return;
     }
@@ -7069,6 +7169,7 @@
           archerCircuitActive: isPlayer ? !!unit.archerCircuitActive : undefined,
           archerCircuitCount: isPlayer ? (unit.archerCircuitCount || 0) : undefined,
           archerCircuitStacks: isPlayer ? (unit.archerCircuitStacks || 0) : undefined,
+          bronyaForm: isPlayer && unit.characterId === "bronya" ? self.bronyaForm : undefined,
           jingyuanLordHits: isPlayer ? (function () {
             var lord = self.summons.filter(function (summon) {
               return summon.ownerUid === unit.uid && summon.alive &&

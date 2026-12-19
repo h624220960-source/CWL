@@ -232,6 +232,9 @@
     if (unit.characterId === "jingyuan") {
       return "Lightning-Lord " + (unit.jingyuanLordHits || 0) + " hits";
     }
+    if (unit.characterId === "bronya") {
+      return "Form " + (unit.bronyaForm === "bloodflame" ? "Bloodflame" : "Belobog");
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +

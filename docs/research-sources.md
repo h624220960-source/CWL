@@ -462,6 +462,15 @@ The biligame 5-cost zero-sum Jing Yuan page was fetched on 2026-12-19:
 
 Used: 5-cost Talent values and Lightning-Lord rules. HSR-base Basic/Skill/Ultimate are approximations; segment cap 15, Xianzhou/AoE ATK bond effects, control immunity and exact adjacency rules are not modelled.
 
+## Bronya sources
+
+The biligame 5-cost zero-sum Bronya page was fetched on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E5%B8%83%E6%B4%9B%E5%A6%AE%E5%A8%85?action=raw — 5-cost on-field, Belobog + Supreme Guardian + Bloodflame, Wind/Harmony. Belobog Skill: remove 1 debuff, immediate action, +57% DMG for 1 turn, target+self front strength +60%/75%/100% and Lucky Strike Rate +20%/25%/35% for 2 turns. Belobog Ultimate: squad +49% ATK and CRIT DMG equal to 15% of Bronya's CRIT DMG + 18% for 2 turns. Bloodflame Skill: consume 50% Max HP from target+self (not below 1), gain Coordinated Combat (+40%/50%/80% front strength +20%/25%/35% DMG, 2 turns). Bloodflame Ultimate: squad +49% ATK and same CRIT DMG, plus +5%/10%/15% Max HP.
+- HSR base Basic (Windrider 100%) is added because the 5-cost page lists Skill/Ultimate forms only. The Supreme Guardian independent bond was added; Belobog/Bloodflame bond effects and exact form-selection UI are not modeled.
+
+Used: Skill/Ultimate values for both forms and the 50% HP cost. Form selection is approximated from active bond levels (Bloodflame when higher, otherwise Belobog); Bloodflame Max HP is approximated with shields; memosprite targeting and exact bond effects are not modeled.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

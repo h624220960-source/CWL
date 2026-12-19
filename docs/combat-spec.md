@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 68 implemented characters; 47 have authored combat kits. Four Elation characters (Yao Guang, Evanescia, Silver Wolf LV.999, Sparxie) are deferred to the generic profile until the Aha pass.
+- 69 implemented characters; 48 have authored combat kits. Four Elation characters (Yao Guang, Evanescia, Silver Wolf LV.999, Sparxie) are deferred to the generic profile until the Aha pass.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -704,6 +704,13 @@ The engine now separates two kinds of player-side companion:
 - `useJingYuanLordTurn` performs all segments, resets to 5 segments/base SPD, advances Jing Yuan by 50%/50%/80% and restores 1 SP. `addJingYuanLordHits` caps segment accumulation at 15 so the immediate action consumes the threshold. `summonTurn` routes Jing Yuan's summon to this custom turn before the generic spirit path.
 - The Xianzhou and AoE ATK bond effects, control immunity, target-adjacency geometry and `Xianzhou` bond's own Lightning-Lord are not modelled. This 5-cost has no out-of-combat run meta; the Lightning-Lord is its thematic/meta identity.
 
+### Bronya and the Belobog/Bloodflame bond forms
+
+- Bronya is an on-field 5-cost Harmony support. HSR-base Basic is 100% ATK. Skill costs 1 SP, cleanses 1 debuff from a target, grants the target immediate action (unless self) and +57% DMG for 1 turn, then applies a form-specific effect to target and self for 2 turns. Belobog: `bronya_front` +60%/75%/100% DMG and +20%/25%/35% Lucky Strike Rate. Bloodflame: target and self consume 50% Max HP (not below 1) and gain `bronya_coop` (Coordinated Combat; combined +40%/50%/80% front strength and +20%/25%/35% DMG).
+- Ultimate costs 120 Energy and applies `bronya_march` to every player for 2 turns: +49% ATK and CRIT DMG equal to 15% of Bronya's CRIT DMG + 18%. Bloodflame also adds +5%/10%/15% Max HP, approximated with a matching shield per player; Belobog applies the normal march.
+- **Form meta:** `Run.bronyaForm()` compares active `Bloodflame` and `Belobog` bond levels and passes `bronyaForm` into `battleConfig`. Bloodflame wins only when its level is higher; otherwise Belobog. Battle state exposes the form and the UI shows it on Bronya.
+- Memosprite targeting, exact Max HP increases, Belobog/Bloodflame bond effects, the Supreme Guardian independent bond mechanics and the source's form-selection UI are not modelled. The `Supreme Guardian` independent bond was added to the dataset for Bronya.
+
 ### Extra turns, executions and Seele
 
 - `grantExtraTurn(unit)` sets `extraTurnActive` and `av = 0` immediately, unless the unit is the current waiting player, in which case `extraTurns` is queued for the end of the current action. `stepOnce` prioritizes units with `extraTurnActive`, and `performAction` clears the flag when an extra-turn action ends. `getState().units[].extraTurnActive` and the unit status label expose it.
@@ -727,6 +734,7 @@ The engine now separates two kinds of player-side companion:
 - Archer's Holy Grail Wish is implemented as a run-level two-mission choice, but its Fate equipment/Emblem rewards and the full mission table are not modelled; Skill Points bond effects are not modelled. His HSR-base Basic and Charge Talent are flagged additions because the 5-cost page lists only Skill/Ultimate. Magician temporary equipment is a battle-only approximation using role-matched basic effects, not actual run equipment.
 - Black Swan's Arcana tick uses direct damage for the 20% DEF ignore, caps overflow stacks, and does not treat Arcana as all four DoT types for bond reactions. The Revelation card, advanced Divination cards and full DoT/Planet of Festivities bond effects are not modelled.
 - Jing Yuan's HSR-base Basic/Skill/Ultimate are flagged additions because the 5-cost page lists Talents only; segment accumulation is capped at 15, Xianzhou/AoE ATK bond effects are not modelled, and the Lightning-Lord uses a spirit summon rather than the source's exact summon/targeting rules.
+- Bronya's form is chosen from bond levels rather than an explicit form selector; Bloodflame Max HP is approximated with shields; memosprite targeting, Belobog/Bloodflame bond effects and Supreme Guardian mechanics are not modelled.
 - Effect RES / Effect Hit Rate do not exist in the engine; Firefly's Effect RES +30% during Complete Combustion is not modeled.
 - Exact v4.6 numbers for the following are remake placeholders: Firefly's Supernova Overload multiplier, Sparkle's refund/prize chance and prize table, Pela's DEF reduction, Aventurine's follow-up Shield ratio, Qingque's per-Skill DMG stack and Hidden Hand ATK boost, and Firefly's damage-reduction curve.
 - Feixiao's "up to 700%" Ultimate is modeled as seven equal 100% ATK hits; the final-strike distribution needs verification.

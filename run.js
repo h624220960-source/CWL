@@ -293,6 +293,12 @@
     return bond ? bond.level : 0;
   };
 
+  Run.prototype.bronyaForm = function () {
+    return this.bondLevel("bloodflame") > this.bondLevel("belobog")
+      ? "bloodflame"
+      : "belobog";
+  };
+
   Run.prototype.implementedBonds = function () {
     return this.activeBonds().filter(function (bond) {
       return bond.implemented && bond.level > 0;
@@ -1176,6 +1182,7 @@
       nodeType: type,
       squadHp: this.squadHp,
       gold: this.gold,
+      bronyaForm: this.bronyaForm(),
       divination: {
         assertion: !!this.divinationCards.assertion,
         deepArcana: !!this.divinationCards.deep_arcana,
