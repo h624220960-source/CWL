@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 61 / 71 (86%) | 10 characters |
-| Authored combat kits | 44 / 71 (62%) | 27 (incl. 17 generic profiles) |
+| Roster | 62 / 71 (87%) | 9 characters |
+| Authored combat kits | 45 / 71 (63%) | 26 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -85,7 +85,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Silver Wolf LV.999 | yes | authored | Stellaron Hunters, Elation, Headliner |
 | Himeko | yes | authored | Express Cohort, Break |
 
-### 4-cost — 11 / 13 (85%)
+### 4-cost — 12 / 13 (92%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -96,7 +96,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Robin | yes | authored | The Planet of Festivities, Follow-Up ATK |
 | Boothill | yes | authored | Galaxy Ranger, Break |
 | The Herta | yes | authored | Cosmic Scholar, AoE ATK |
-| Castorice | no | — | Night Demigod, Bloodflame |
+| Castorice | yes | authored | Night Demigod, Bloodflame |
 | Evernight | yes | authored | Night Demigod, Bloodflame |
 | Remembrance Trailblazer | yes | authored | Express Cohort, Energy |
 | Hysilens | yes | authored | Day Demigod, DoT |
@@ -123,7 +123,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | --- | --- | --- | --- | --- |
 | Xianzhou | faction | no | 6 / 7 | documented |
 | Wolf Hunt | faction | no | 5 / 6 | documented |
-| Night Demigod | faction | no | 5 / 7 | documented |
+| Night Demigod | faction | no | 6 / 7 | documented |
 | Day Demigod | faction | yes | 5 / 6 | placeholder |
 | Belobog | faction | no | 3 / 4 | documented |
 | Express Cohort | faction | no | 5 / 10 | documented |
@@ -138,7 +138,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Follow-Up ATK | school | yes | 6 / 7 | placeholder |
 | Energy | school | yes | 6 / 11 | placeholder |
 | AoE ATK | school | no | 6 / 7 | documented |
-| Bloodflame | school | no | 5 / 7 | documented |
+| Bloodflame | school | no | 6 / 7 | documented |
 | Elation | school | no | 3 / 5 | documented |
 | Debuff | school | no | 5 / 6 | documented |
 | Skill Points | school | no | 4 / 6 | documented |

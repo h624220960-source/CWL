@@ -398,6 +398,15 @@ The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: zero-sum Memosprite skill/talent values and HSR base active/Mem values as placeholders. Mem's Support is a flat 30% on attacks (no DoT, no target-energy scaling); off-field energy charging is used; initial summon Charge is 0; the highest-ATK front-line ally is auto-targeted.
 
+## Castorice sources
+
+The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19; it is marked 施工中:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E9%81%90%E8%9D%B6?action=raw — 4-cost on-field, Night Demigod + Bloodflame, Quantum/Remembrance. Talent 掌心淌过的荒芜: 1 New Bud per HP lost by allies; when full can activate Ultimate; ally HP loss gives Castorice/Netherwing +17%/26%/35% DMG, max 3 stacks, 3 turns; New Bud cap 150000; Netherwing kills restore 15000 HP; overheal 50% recorded and converted to New Bud on disappearance; count <=4/5/6/7 gives extra 200%/120%/70%/30% New Bud; Netherwing present blocks New Bud gain and converts ally HP loss to Netherwing HP. Skill 骸爪，冥龙之环拥: consume 50% current HP of all allies except Netherwing; Castorice + Netherwing joint attack all enemies for 35%/52.5%/105% and 52.5%/78.7%/157.5% of Castorice Max HP.
+- HSR base references: https://wiki.hoyolab.com/pc/hsr/entry/3560 and https://www.icy-veins.com/honkai-star-rail/castorice-profile — Basic 50% Max HP; base Skill 30% HP / 60%/75%/108% main and 40%/50%/72% adjacent; Ultimate summons Netherwing (165 SPD, Max HP = New Bud max, 3 turns, Territory all RES -10/20%), Netherwing Breath/Wail.
+
+Used: zero-sum Talent/Skill values and mode wording; Basic/base Skill/Ultimate/Netherwing as HSR-base placeholders. New Bud uses ×100 engine HP scaling for reachability; target-count extra applied. Soul Shards, overheal conversion, Breath recast multipliers and exact Territory RES are not modelled; enemy-damage Netherwing death does not trigger Wail.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

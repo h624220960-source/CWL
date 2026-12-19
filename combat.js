@@ -1718,6 +1718,221 @@
     this.useTrailMemBaddies(mem, owner);
   };
 
+  Battle.prototype.getCastoriceDragon = function (owner) {
+    if (!owner) {
+      return null;
+    }
+    return this.summons.filter(function (summon) {
+      return summon.ownerUid === owner.uid && summon.alive &&
+        summon.characterId === "netherwing";
+    })[0] || null;
+  };
+
+  Battle.prototype.applyCastoriceDamageBoost = function (owner, dragon) {
+    if (!owner) {
+      return;
+    }
+    owner.castoriceDmgStacks = Math.min(3, (owner.castoriceDmgStacks || 0) + 1);
+    var perStack = byStar(owner.kit.talent.dmgBoostPerStackByStar,
+      owner.star, 0.17);
+    var dmgPct = perStack * owner.castoriceDmgStacks;
+    this.applyStatus(owner, {
+      id: "castorice_dmg",
+      name: "Desolation Across Palms",
+      kind: "buff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: 3,
+      sourceUid: owner.uid,
+      data: { dmgPct: dmgPct }
+    });
+    if (dragon && dragon.alive) {
+      this.applyStatus(dragon, {
+        id: "castorice_dmg",
+        name: "Desolation Across Palms",
+        kind: "buff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: 3,
+        sourceUid: owner.uid,
+        data: { dmgPct: dmgPct }
+      });
+    }
+  };
+
+  Battle.prototype.addCastoriceNewBud = function (owner, hpLost) {
+    if (!owner || !owner.alive || !(hpLost > 0)) {
+      return;
+    }
+    if (this.getCastoriceDragon(owner)) {
+      return;
+    }
+    var count = this.getLiving("player").length + this.summons.filter(function (summon) {
+      return summon.alive;
+    }).length;
+    var multiplier = count <= 4 ? 2.0 :
+      (count === 5 ? 1.2 : (count === 6 ? 0.7 : 0.3));
+    var gain = Math.floor(hpLost *
+      (owner.kit.talent.newBudHpScale || 100) * multiplier);
+    var key = owner.kit.ultimate.resource;
+    var cap = owner.kit.ultimate.resourceCost || 150000;
+    owner.resources[key] = Math.min(cap, (owner.resources[key] || 0) + gain);
+  };
+
+  Battle.prototype.useCastoriceBasic = function (unit, basic, target) {
+    this.sp = clamp(this.sp + (basic.spGain || 1), 0, this.maxSp);
+    this.writeLog(unit.name + " uses " + basic.name + ".");
+    var atk = Math.max(1, this.getAtk(unit));
+    var multiplier = (unit.maxHp *
+      byStar(basic.maxHpPctByStar, unit.star, 0.50)) / atk;
+    this.hitEnemy(unit, target, multiplier, 20, false);
+  };
+
+  Battle.prototype.useCastoriceSkill = function (unit, skill, target, spCost, freeSkill) {
+    this.sp = clamp(this.sp - spCost, 0, this.maxSp);
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    var dragon = this.getCastoriceDragon(unit);
+    var hpPct = dragon
+      ? byStar(skill.enhancedHpCostByStar, unit.star, 0.50)
+      : (skill.baseHpCostPct || 0.30);
+    var totalLost = 0;
+    this.players.forEach(function (ally) {
+      if (!ally.alive) {
+        return;
+      }
+      var before = ally.hp;
+      var loss = Math.floor(ally.hp * hpPct);
+      ally.hp = Math.max(1, ally.hp - loss);
+      var lost = before - ally.hp;
+      if (lost > 0) {
+        totalLost += lost;
+        this.addCastoriceNewBud(unit, lost);
+        this.applyCastoriceDamageBoost(unit, dragon);
+      }
+    }, this);
+    if (dragon && dragon.alive) {
+      this.healPlayer(dragon, totalLost);
+    }
+    var atk = Math.max(1, this.getAtk(unit));
+    var dragonAtk = dragon ? Math.max(1, this.getAtk(dragon)) : atk;
+    var enemies = this.getLiving("enemy");
+    if (dragon) {
+      var firstPct = byStar(skill.enhancedFirstByStar, unit.star, 0.35);
+      var secondPct = byStar(skill.enhancedSecondByStar, unit.star, 0.525);
+      enemies.forEach(function (enemy) {
+        this.hitEnemy(unit, enemy,
+          (unit.maxHp * firstPct) / atk, 20, false);
+        this.hitEnemy(dragon, enemy,
+          (unit.maxHp * secondPct) / dragonAtk, 20, false);
+      }, this);
+      return;
+    }
+    var mainPct = byStar(skill.mainMaxHpPctByStar, unit.star, 0.60);
+    var adjacentPct = byStar(skill.adjacentMaxHpPctByStar, unit.star, 0.40);
+    var mainTarget = target && target.alive ? target : enemies[0];
+    if (mainTarget) {
+      this.hitEnemy(unit, mainTarget, (unit.maxHp * mainPct) / atk, 20, false);
+      var adjacent = enemies.filter(function (enemy) {
+        return enemy.uid !== mainTarget.uid;
+      })[0];
+      if (adjacent) {
+        this.hitEnemy(unit, adjacent, (unit.maxHp * adjacentPct) / atk, 20, false);
+      }
+    }
+  };
+
+  Battle.prototype.summonNetherwing = function (owner) {
+    var existing = this.getCastoriceDragon(owner);
+    if (existing) {
+      return existing;
+    }
+    var dragon = this.summonCompanion(owner);
+    if (!dragon) {
+      return null;
+    }
+    dragon.base.atk = owner.maxHp;
+    dragon.hp = Math.max(1, Math.floor(dragon.maxHp * 0.50));
+    dragon.turnsLeft = 3;
+    var territory = byStar(owner.kit.talent.territoryResDownByStar,
+      owner.star, 0.10);
+    this.getLiving("enemy").forEach(function (enemy) {
+      this.applyStatus(enemy, {
+        id: "castorice_territory",
+        name: "Lost Netherland",
+        kind: "debuff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: 3,
+        sourceUid: owner.uid,
+        data: { dmgTakenPct: territory }
+      });
+    }, this);
+    if (owner.castoriceDmgStacks) {
+      var dmgPct = byStar(owner.kit.talent.dmgBoostPerStackByStar,
+        owner.star, 0.17) * owner.castoriceDmgStacks;
+      this.applyStatus(dragon, {
+        id: "castorice_dmg",
+        name: "Desolation Across Palms",
+        kind: "buff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: 3,
+        sourceUid: owner.uid,
+        data: { dmgPct: dmgPct }
+      });
+    }
+    return dragon;
+  };
+
+  Battle.prototype.removeNetherwing = function (dragon, owner) {
+    if (!dragon) {
+      return;
+    }
+    this.writeLog(dragon.name + " uses Wail, Death's Herald.");
+    var atk = Math.max(1, this.getAtk(dragon));
+    var multiplier = (owner.maxHp * 0.40) / atk;
+    for (var i = 0; i < 6; i++) {
+      var living = this.getLiving("enemy");
+      if (!living.length) {
+        break;
+      }
+      this.hitEnemy(dragon, this.rng.pick(living), multiplier, 0, false);
+    }
+    var heal = owner.maxHp * 0.06 + 800;
+    this.getLiving("player").forEach(function (ally) {
+      this.healPlayer(ally, heal);
+    }, this);
+    this.getLiving("enemy").forEach(function (enemy) {
+      this.removeStatus(enemy, "castorice_territory");
+    }, this);
+    this.summons = this.summons.filter(function (summon) {
+      return summon.uid !== dragon.uid;
+    });
+    this.units = this.units.filter(function (unit) {
+      return unit.uid !== dragon.uid;
+    });
+    dragon.alive = false;
+    this.writeLog("Netherwing disappears.");
+  };
+
+  Battle.prototype.useNetherwingTurn = function (dragon, owner) {
+    if (!dragon || !dragon.alive || !owner) {
+      return;
+    }
+    this.writeLog(dragon.name + " uses Breath Scorches the Shadow.");
+    var lowBefore = dragon.hp <= dragon.maxHp * 0.25;
+    dragon.hp = Math.max(1, dragon.hp - dragon.maxHp * 0.25);
+    var atk = Math.max(1, this.getAtk(dragon));
+    var multiplier = (owner.maxHp * 0.12) / atk;
+    this.getLiving("enemy").forEach(function (enemy) {
+      this.hitEnemy(dragon, enemy, multiplier, 20, false);
+    }, this);
+    dragon.turnsLeft = (dragon.turnsLeft || 0) - 1;
+    if (dragon.turnsLeft <= 0 || lowBefore || dragon.hp <= 0) {
+      this.removeNetherwing(dragon, owner);
+    }
+  };
+
   Battle.prototype.pickLowestHpFrontlinePlayer = function () {
     var front = this.getFrontlinePlayers();
     if (!front.length) {
@@ -2635,6 +2850,7 @@
           target.shield + " Shield left).");
       }
     }
+    var hpBefore = target.hp;
     target.damageVersion = (target.damageVersion || 0) + 1;
     target.hp = Math.max(0, target.hp - reduced);
     if (target.hp === 0 && this.hasFuxuanFlips()) {
@@ -2654,7 +2870,13 @@
       this.writeLog(target.name + " revives at 30% HP. +200 AV elapsed (" +
         Math.round(this.elapsedAV) + "/" + this.turnLimitAV + ").");
     }
-    this.emit("playerDamaged", { target: target, amount: reduced, attacker: attacker });
+    var hpLost = Math.max(0, hpBefore - target.hp);
+    this.emit("playerDamaged", {
+      target: target,
+      amount: reduced,
+      hpLost: hpLost,
+      attacker: attacker
+    });
   };
 
   Battle.prototype.gainEnergy = function (unit, amount) {
@@ -3223,6 +3445,10 @@
       this.useTrailMemTurn(summon, owner);
       return;
     }
+    if (summonData.type === "netherwing") {
+      this.useNetherwingTurn(summon, owner);
+      return;
+    }
     var target = this.resolveTarget(null);
     if (!target) {
       return;
@@ -3604,6 +3830,11 @@
 
     if (basic.type === "trailBasic") {
       this.useTrailBasic(unit, basic, target);
+      return;
+    }
+
+    if (basic.type === "castoriceBasic") {
+      this.useCastoriceBasic(unit, basic, target);
       return;
     }
 
@@ -4890,6 +5121,11 @@
       return;
     }
 
+    if (skill.type === "castoriceSkill") {
+      this.useCastoriceSkill(unit, skill, target, spCost, freeSkill);
+      return;
+    }
+
     if (skill.type === "cerydraSkill") {
       this.useCerydraSkill(unit, skill, spCost, freeSkill);
       return;
@@ -5237,6 +5473,13 @@
     if (ultimate.type === "trailUltimate") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
       this.useTrailUltimate(unit, ultimate);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
+    if (ultimate.type === "castoriceUltimate") {
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      this.summonNetherwing(unit);
       this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
       return;
     }

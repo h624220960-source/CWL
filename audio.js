@@ -65,7 +65,8 @@
     evernight: [5274.04, "sine", 0.21, 0.18, 40],
     hysilens: [5587.65, "triangle", 0.20, 0.18, 55],
     theherta: [5919.91, "square", 0.20, 0.18, -55],
-    remembrance_trailblazer: [6271.93, "triangle", 0.20, 0.18, 45]
+    remembrance_trailblazer: [6271.93, "triangle", 0.20, 0.18, 45],
+    castorice: [6644.88, "sine", 0.20, 0.18, 40]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.

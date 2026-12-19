@@ -4244,6 +4244,93 @@ function runAutoBattle(options) {
     "Off-field Energy recovery should grant 1% Charge per 20 Energy at 1 star");
 })();
 
+(function testCastoriceNewBudAndNetherwing() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "castorice", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 250,
+    infiniteEnemyHp: false,
+    turnLimitAV: 5000
+  });
+  var castorice = battle.players[0];
+  var enemy = battle.enemies[0];
+  enemy.maxHp = 200000;
+  enemy.hp = 200000;
+  enemy.toughness = 1000;
+  assert.strictEqual(castorice.resources.castoriceNewBud, 0,
+    "Castorice should start with 0 New Bud");
+  assert(!battle.getAvailableActions().filter(function (action) {
+    return action.id === "ultimate";
+  })[0].available,
+    "Ultimate should be unavailable before New Bud is full");
+  battle.useBasic(castorice, enemy);
+  assert.strictEqual(castorice.resources.castoriceNewBud, 0,
+    "Basic should not grant New Bud");
+  battle.useSkill(castorice, enemy);
+  assert.strictEqual(castorice.resources.castoriceNewBud, 78000,
+    "The base Skill's 30% HP loss should fill 78000 New Bud at one target with ×100 scaling");
+  var boost = battle.getStatus(castorice, "castorice_dmg");
+  assert(boost && Math.abs(boost.data.dmgPct - 0.17) < 0.001,
+    "Ally HP loss should add a 17% damage boost stack");
+
+  castorice.resources.castoriceNewBud = 150000;
+  assert(battle.getAvailableActions().filter(function (action) {
+    return action.id === "ultimate";
+  })[0].available,
+    "Ultimate should be available at 150000 New Bud");
+  battle.useUltimate(castorice, null);
+  var dragon = battle.summons.filter(function (summon) {
+    return summon.characterId === "netherwing";
+  })[0];
+  assert(dragon, "Ultimate should summon Netherwing");
+  assert.strictEqual(castorice.resources.castoriceNewBud, 0,
+    "Ultimate should consume all 150000 New Bud");
+  assert.strictEqual(dragon.maxHp, 150000,
+    "Netherwing should have 150000 Max HP");
+  assert.strictEqual(dragon.base.spd, 165, "Netherwing should have 165 SPD");
+  assert.strictEqual(dragon.hp, 75000, "Netherwing should start at 50% HP");
+  assert(dragon.base.atk === castorice.maxHp,
+    "Netherwing should use Castorice's Max HP as its damage base");
+  var territory = battle.getStatus(enemy, "castorice_territory");
+  assert(territory && Math.abs(territory.data.dmgTakenPct - 0.10) < 0.001,
+    "Lost Netherland should apply +10% DMG taken at 1 star");
+
+  var dragonHpBefore = dragon.hp;
+  battle.useSkill(castorice, enemy);
+  assert.strictEqual(castorice.resources.castoriceNewBud, 0,
+    "New Bud cannot be gained while Netherwing is present");
+  assert(dragon.hp > dragonHpBefore,
+    "Ally HP loss should heal Netherwing by the same amount");
+  var dragonBoost = battle.getStatus(dragon, "castorice_dmg");
+  assert(dragonBoost && Math.abs(dragonBoost.data.dmgPct - 0.34) < 0.001,
+    "Netherwing should gain the second damage-boost stack");
+
+  battle.useNetherwingTurn(dragon, castorice);
+  battle.useNetherwingTurn(dragon, castorice);
+  battle.useNetherwingTurn(dragon, castorice);
+  assert(!battle.summons.some(function (summon) {
+    return summon.characterId === "netherwing";
+  }), "Netherwing should disappear after its third turn");
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("Wail, Death's Herald") !== -1;
+  }), "Netherwing should cast Wail, Death's Herald on disappearance");
+  assert(!battle.getStatus(enemy, "castorice_territory"),
+    "Lost Netherland should be removed when Netherwing disappears");
+
+  var damageBattle = Combat.createBattle({
+    roster: [{ id: "castorice", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 251,
+    infiniteEnemyHp: false,
+    turnLimitAV: 5000
+  });
+  var damageCastorice = damageBattle.players[0];
+  damageCastorice.resources.castoriceNewBud = 0;
+  damageBattle.damagePlayer(damageCastorice, 100, damageBattle.enemies[0]);
+  assert(damageCastorice.resources.castoriceNewBud > 0,
+    "Ally HP loss from enemy damage should grant New Bud");
+})();
+
 console.log("Combat tests passed.");
 
 

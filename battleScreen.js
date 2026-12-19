@@ -210,6 +210,10 @@
     if (unit.characterId === "remembrance_trailblazer") {
       return "Charge " + (unit.trailMemCharge || 0) + "%";
     }
+    if (unit.characterId === "castorice") {
+      return "New Bud " + Math.floor(
+        (unit.resources && unit.resources.castoriceNewBud) || 0) + "/150000";
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +
@@ -686,6 +690,15 @@
         return "Summon Mem / heal +10% Charge";
       }
       return "160 Energy · Mem AoE · +40% Charge";
+    }
+    if (characterId === "castorice") {
+      if (actionId === "basic") {
+        return "50% Max HP · +1 SP";
+      }
+      if (actionId === "skill") {
+        return "HP drain · Netherwing joint attack";
+      }
+      return "150000 New Bud · summon Netherwing";
     }
     if (characterId === "phainon") {
       if (actionId === "basic") {

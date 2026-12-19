@@ -2406,6 +2406,89 @@
     };
   }
 
+  function castoriceKit() {
+    return {
+      initials: "CA",
+      role: "dps",
+      maxEnergy: 1,
+      startEnergy: 0,
+      basic: {
+        name: "Lament, Nethersea's Ripple",
+        type: "castoriceBasic",
+        multiplier: 1.0,
+        maxHpPctByStar: [0.50, 0.50, 0.50],
+        toughnessDamage: 20,
+        spGain: 1,
+        energyGain: 0
+      },
+      skill: {
+        name: "Silence, Wraithfly's Caress",
+        enhancedName: "Claws, Netherwing's Embrace",
+        type: "castoriceSkill",
+        spCost: 1,
+        energyGain: 0,
+        baseHpCostPct: 0.30,
+        enhancedHpCostByStar: [0.50, 0.50, 0.50],
+        mainMaxHpPctByStar: [0.60, 0.75, 1.08],
+        adjacentMaxHpPctByStar: [0.40, 0.50, 0.72],
+        enhancedFirstByStar: [0.35, 0.525, 1.05],
+        enhancedSecondByStar: [0.525, 0.787, 1.575]
+      },
+      ultimate: {
+        name: "Doomshriek, Dawn's Chime",
+        type: "castoriceUltimate",
+        resource: "castoriceNewBud",
+        resourceCost: 150000,
+        energyCost: 0
+      },
+      summon: {
+        id: "netherwing",
+        name: "Netherwing",
+        initials: "NW",
+        type: "netherwing",
+        skillName: "Breath Scorches the Shadow"
+      },
+      talent: {
+        newBudHpScale: 100,
+        dmgBoostPerStackByStar: [0.17, 0.26, 0.35],
+        territoryResDownByStar: [0.10, 0.15, 0.20],
+        summonHpPct: 0,
+        summonHpFlat: 150000,
+        summonFixedSpd: 165,
+        summonSpdPct: 1.65
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          ctx.self.castoriceDmgStacks = 0;
+        },
+        playerDamaged: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.target || ctx.target.side !== "player" ||
+              !(ctx.hpLost > 0)) {
+            return;
+          }
+          var dragon = ctx.battle.getCastoriceDragon(self);
+          if (dragon && dragon.alive) {
+            ctx.battle.healPlayer(dragon, ctx.hpLost);
+          }
+          ctx.battle.addCastoriceNewBud(self, ctx.hpLost);
+          ctx.battle.applyCastoriceDamageBoost(self, dragon);
+        },
+        unitDefeated: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.killer) {
+            return;
+          }
+          var dragon = ctx.battle.getCastoriceDragon(self);
+          if (dragon && dragon.alive && ctx.killer.uid === dragon.uid) {
+            ctx.battle.healPlayer(dragon, 15000);
+            ctx.battle.writeLog("Netherwing restores 15000 HP from the kill.");
+          }
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -5262,6 +5345,31 @@
             { slot: "Memosprite", name: "Mem", text: "A full memosprite with its own HP, SPD and turn, summoned by Skill or Ultimate. Its Max HP is 80% of Trailblazer's Max HP + 640, its SPD is 130, and its ATK is inherited 1:1. Charge is 0-100%." },
             { slot: "Memosprite Skill", name: "Baddies! Trouble!", text: "4 hits at 300%/360%/540% Mem ATK to random enemies; 50%/65%/75% chance to repeat up to 5 times, restoring 5 Energy each repeat. Finally deals 450%/540%/810% Mem ATK to all enemies and applies DEF -25%/35%/50% for 2 turns." },
             { slot: "Memosprite Skill", name: "Lemme! Help You!", text: "At 100% Charge, makes the highest-ATK front-line ally act immediately and grants Mem's Support (30% True DMG for 3 turns). Then Mem immediately acts again and resets Charge." }
+          ]
+        }
+      }
+    },
+    {
+      id: "castorice",
+      name: "Castorice",
+      cost: 4,
+      element: "Quantum",
+      path: "Remembrance",
+      position: "on",
+      bonds: ["Night Demigod", "Bloodflame"],
+      stats: { hp: 1300, atk: 650, def: 450, spd: 100 },
+      combat: castoriceKit(),
+      note: "On-field Remembrance DPS. The zero-sum page is under construction and lists the on-field Talent and enhanced Skill; HSR-base Basic, base Skill, Ultimate, Netherwing and its skills are flagged remake placeholders. New Bud is a 0-150000 resource (no Energy) filled by ally HP loss: the engine's HP values are scaled ×100 into New Bud, with 200%/120%/70%/30% extra for <=4/5/6/7 living players plus summons. While Netherwing is present, New Bud cannot be gained. Ultimate requires 150000 New Bud, summons Netherwing (165 SPD, 150000 Max HP, starts at 50% HP, lasts 3 turns) and applies Lost Netherland (+10%/15%/20% DMG taken approximation). Ally HP loss adds a 3-turn damage stack (+17%/26%/35% per stack, max 3) to Castorice and Netherwing and heals Netherwing by the HP lost. Basic deals 50% Max HP; base Skill costs 30% current HP and hits main/adjacent at 60%/75%/108% and 40%/50%/72% Max HP; enhanced Skill costs 50% current HP and deals 35%/52.5%/105% plus 52.5%/78.7%/157.5% Max HP to all enemies. Netherwing uses Breath Scorches the Shadow (25% Max HP, 12% Castorice Max HP to all) and Wail, Death's Herald on disappearance (6 random hits of 40% Max HP, heal 6% Max HP + 800). Soul Shards, overheal conversion, Breath repeat multipliers, dragon-HP-conversion from allies, and death by enemy damage triggering Wail are not modelled.",
+      slots: {
+        on: {
+          empowerment: "Netherwing's Embrace: New Bud (0-150000) is gained from ally HP loss (×100 engine scaling) and fills Ultimate; Netherwing prevents New Bud gain. Ultimate summons Netherwing (165 SPD, 150000 HP at 50%, 3 turns) and applies Lost Netherland. Ally HP loss gives Castorice/Netherwing +17%/26%/35% DMG per stack (max 3, 3 turns) and heals Netherwing. Basic 50% Max HP. Base Skill costs 30% current HP and hits main/adjacent; enhanced Skill (Netherwing present) costs 50% current HP and hits all enemies for 35%/52.5%/105% + 52.5%/78.7%/157.5% Max HP. Netherwing Breaths for 25% HP and 12% Max HP all; on disappearance Wail hits 6×40% Max HP and heals 6% + 800. HSR-base parts are remake placeholders; Soul Shards and some conversions are not modelled.",
+          abilities: [
+            { slot: "Basic", name: "Lament, Nethersea's Ripple", text: "Deals Quantum DMG equal to 50% of Castorice's Max HP to one enemy and recovers 1 Skill Point. HSR-base placeholder." },
+            { slot: "Skill", name: "Silence, Wraithfly's Caress", text: "Consumes 30% of all allies' current HP (leaves at least 1 HP), then deals 60%/75%/108% Max HP to the main target and 40%/50%/72% Max HP to the first adjacent enemy. HP loss fills New Bud and adds the damage-boost stack. HSR-base placeholder." },
+            { slot: "Enhanced Skill", name: "Claws, Netherwing's Embrace", text: "With Netherwing present, consumes 50% of all allies' current HP, then Castorice and Netherwing deal 35%/52.5%/105% and 52.5%/78.7%/157.5% Max HP Quantum DMG to all enemies. HP loss heals Netherwing and adds damage-boost stacks but cannot fill New Bud while Netherwing is present." },
+            { slot: "Ultimate", name: "Doomshriek, Dawn's Chime", text: "Requires 150000 New Bud. Summons Netherwing at 50% HP and 100% of max New Bud as its Max HP, with 165 SPD and 3 turns, and applies Lost Netherland (+10%/15%/20% DMG taken approximation) to all enemies. HSR-base placeholder; Soul Shards and exact RES reduction are not modelled." },
+            { slot: "Talent", name: "Desolation Across Palms", text: "Every 1 HP lost by allies grants New Bud; Ultimate activates at 150000. Ally HP loss grants +17%/26%/35% DMG per stack to Castorice and Netherwing, max 3 stacks for 3 turns. New Bud gain is ×100 engine scaling and gets 200%/120%/70%/30% extra for <=4/5/6/7 living targets. Netherwing prevents New Bud gain; ally HP loss heals Netherwing by the same amount; Netherwing kills restore 15000 HP." },
+            { slot: "Memosprite", name: "Netherwing", text: "A full memosprite with its own HP, 165 SPD, 150000 Max HP and 3-turn duration. Starts at 50% HP when summoned. Breath Scorches the Shadow consumes 25% Max HP and deals 12% Castorice Max HP to all enemies; disappearing casts Wail, Death's Herald for 6 random hits of 40% Max HP and heals all allies 6% Max HP + 800." }
           ]
         }
       }

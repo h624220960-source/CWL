@@ -78,6 +78,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Engine support for `useTheHertaSkill`/`useTheHertaUltimate`, `triggerHertaPuppets`, Interpretation stacks and Inspiration state/UI.
 - Remembrance Trailblazer added as a 4-cost on-field summoner: Mem, Charge, Mem's Support True DMG, Baddies! Trouble! and the Lemme! Help You! extra-turn loop.
 - Engine support for `summonTrailMem`, `addTrailMemCharge`, `useTrailBasic`/`useTrailSkill`/`useTrailUltimate`, Mem's custom turn, fixed summon speed and true damage state/UI.
+- Castorice added as a 4-cost on-field Remembrance DPS: New Bud resource, HP-drain Skills, Netherwing summon/Breath/Wail and Lost Netherland.
+- Engine support for `hpLost` on `playerDamaged`, Castorice New Bud/damage stacks, Netherwing custom turn, Wail/territory cleanup and New Bud UI.
 - All in-game ability, Talent, status and mechanic names are now English. HSR/Currency Wars English names are used where available instead of mixing Chinese and English in the Character Lab, battle log, run UI and Codex.
 - Clicking a fielded run character card now opens the Character Lab kit overlay for that character and its actual on/off-field position; bench cards still deploy on click, and drag-to-bench/move/sell remains available.
 - Character Lab, shop and run unit cards now use muted cost-tinted backgrounds: 1-cost gray, 2-cost green, 3-cost blue, 4-cost purple and 5-cost gold, mixed into the dark surface instead of bright cost-badge colours.
