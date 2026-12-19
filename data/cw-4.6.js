@@ -72,9 +72,10 @@
       type: "faction",
       members: ["Seele", "Natasha", "Gepard", "Bronya"],
       advisors: ["Sampo", "Pela"],
-      effect: "Summons/empowers allies; considered strong (Seele carries). Tiers adjusted in a later patch alongside Break.",
+      effect: "Belobog members gain 36%/72% DMG at thresholds 2/4. The Creation Engine summon/charge mechanic is not modelled.",
       thresholds: [2, 4],
-      implemented: false,
+      implemented: true,
+      combat: { memberDmgPctByLevel: [0.36, 0.72] },
       provenance: "documented"
     },
     {
@@ -128,9 +129,13 @@
       type: "faction",
       members: ["Kafka", "Mortenax Blade", "Silver Wolf LV.999", "Firefly"],
       advisors: ["Blade", "Silver Wolf"],
-      effect: "The most-equipped Hunter becomes the \"STAR HUNTER\"; the other Hunters assist via coordinated attacks. E.g. when Firefly is Star Hunter, after enough Hunter attacks she immediately fires her Ultimate (\"Supernova Overload\").",
-      thresholds: [2, 4],
-      implemented: false,
+      effect: "Stellaron Hunters gain 24/48/80% DMG and 12/24/36% Max HP at thresholds 2/3/4. The Star Hunter assignment and coordinated attacks are not modelled.",
+      thresholds: [2, 3, 4],
+      implemented: true,
+      combat: {
+        memberDmgPctByLevel: [0.24, 0.48, 0.80],
+        memberHpPctByLevel: [0.12, 0.24, 0.36]
+      },
       provenance: "documented"
     },
     {

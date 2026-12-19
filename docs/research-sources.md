@@ -521,6 +521,13 @@ Only the stat/vulnerability components are modelled.
 
 Only the stat/max-SP components are modelled.
 
+## Belobog / Stellaron Hunters sources
+
+- [Biligame Belobog bond page](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E8%B4%9D%E6%B4%9B%E4%BC%AF%E6%A0%BC) — 36/72% member DMG; Creation Engine summon/charge.
+- [Biligame Stellaron Hunters bond page](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E6%98%9F%E6%A0%B8%E7%8C%8E%E6%89%8B) — 24/48/80% member DMG and 12/24/36% Max HP at thresholds 2/3/4; Star Hunter mechanics.
+
+Only the member stat components are modelled.
+
 ## Equipment sources
 
 - [HSR Knowledge Base equipment index](https://ganmayou2333.github.io/hsr-knowledge-base/pages/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E8%A3%85%E5%A4%87%E5%9B%BE%E9%89%B4.html) — 10 basic items, all 36 advanced recipes and their stat/effect table. Used for the full advanced catalog and recipe ingredients; unique effects are now hooked in combat.

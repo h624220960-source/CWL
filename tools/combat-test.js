@@ -4967,6 +4967,42 @@ function runAutoBattle(options) {
     "Debuff level 1 (2 members) should grant +20% front/back strength");
 })();
 
+(function testBelobogAndStellaronHunters() {
+  var belobogBattle = Combat.createBattle({
+    roster: [
+      { id: "seele", position: "on" },
+      { id: "bronya", position: "on" }
+    ],
+    bonds: [{ id: "belobog", level: 1 }],
+    enemies: ["debtCollector"],
+    seed: 354,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var seele = belobogBattle.players.filter(function (player) {
+    return player.characterId === "seele";
+  })[0];
+  assert(Math.abs(seele.dmgPct - 0.36) < 0.001,
+    "Belobog level 1 should grant its members +36% DMG");
+
+  var hunterBattle = Combat.createBattle({
+    roster: [
+      { id: "kafka", position: "on" },
+      { id: "firefly", position: "on" }
+    ],
+    bonds: [{ id: "stellaron_hunters", level: 1 }],
+    enemies: ["debtCollector"],
+    seed: 355,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var kafka = hunterBattle.players.filter(function (player) {
+    return player.characterId === "kafka";
+  })[0];
+  assert(Math.abs(kafka.dmgPct - 0.24) < 0.001,
+    "Stellaron Hunters level 1 should grant +24% DMG");
+})();
+
 (function testSkillPointsBond() {
   var battle = Combat.createBattle({
     roster: [{ id: "aglaea", position: "on" }],
