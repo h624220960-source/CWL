@@ -2975,6 +2975,86 @@
     };
   }
 
+  function jingyuanKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    return {
+      initials: "JY",
+      role: "attacker",
+      maxEnergy: 130,
+      startEnergy: 65,
+      basic: {
+        name: "Glistening Light",
+        multiplier: 1.0,
+        targets: 1,
+        energyGain: 20,
+        spGain: 1,
+        toughnessDamage: 20
+      },
+      skill: {
+        name: "Rifting Celestial Spear",
+        type: "jingyuanSkill",
+        multiplier: 1.0,
+        multiplierByStar: [1.0, 1.0, 1.0],
+        spCost: 1,
+        energyGain: 30,
+        lordHitsByStar: [2, 2, 20]
+      },
+      ultimate: {
+        name: "Amidst the Rejoicing Clouds",
+        type: "jingyuanUltimate",
+        energyCost: 130,
+        multiplier: 2.0,
+        multiplierByStar: [2.0, 2.0, 2.0],
+        lordHitsByStar: [3, 3, 20],
+        energyGain: 5
+      },
+      talent: {
+        lordHitByStar: [1.75, 2.18, 8.75],
+        lordAdjacentPct: 0.50,
+        lordAdvanceByStar: [0.50, 0.50, 0.80]
+      },
+      summon: {
+        type: "jingyuanLord",
+        id: "lightningLord",
+        name: "Lightning-Lord",
+        initials: "LL",
+        element: "Lightning",
+        spdByStar: [300, 300, 500]
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          var battle = ctx.battle;
+          var existing = battle.summons.filter(function (summon) {
+            return summon.ownerUid === self.uid && summon.alive &&
+              summon.characterId === "lightningLord";
+          })[0];
+          if (!existing) {
+            existing = battle.summonSpirit(self, self);
+          }
+          if (existing) {
+            existing.lordHits = 5;
+            existing.base.spd = starValue(self.kit.summon.spdByStar, self);
+            existing.av = 10000 / Math.max(1, existing.base.spd);
+          }
+        },
+        unitDefeated: function (ctx) {
+          if (!ctx.unit || ctx.unit.uid !== ctx.self.uid) {
+            return;
+          }
+          ctx.battle.summons.filter(function (summon) {
+            return summon.ownerUid === ctx.self.uid && summon.alive;
+          }).forEach(function (summon) {
+            ctx.battle.removeSummon(summon);
+          });
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -5956,6 +6036,29 @@
             { slot: "Skill", name: "Fallen, the False God's Dusk", text: "Deals 300%/375%/1500% ATK Wind DMG to the target and the first adjacent enemy; applies -20%/30%/40% DEF for 3 turns." },
             { slot: "Ultimate", name: "At the Edge of the World", text: "Costs 120 Energy. Deals 500%/625%/2500% ATK Wind DMG to all enemies and applies Revealed (+25%/35%/50% DMG taken, 2 turns)." },
             { slot: "Talent", name: "At the Edge of the World", text: "Arcana: 65% chance to apply 1 stack when enemies enter battle, take a DoT, or after squad attacks. At enemy turn start, deal 300%/375%/1500% ATK Wind DoT plus 20%/25%/100% per stack, hit the first adjacent enemy, then halve stacks; Revealed prevents halving and adds +1 stack per application. Squad DMG +72%/90%/120%." }
+          ]
+        }
+      }
+    },
+    {
+      id: "jingyuan",
+      name: "Jing Yuan",
+      cost: 5,
+      element: "Lightning",
+      path: "Erudition",
+      position: "on",
+      bonds: ["Xianzhou", "AoE ATK"],
+      stats: { hp: 1150, atk: 700, def: 450, spd: 100 },
+      combat: jingyuanKit(),
+      note: "On-field 5-cost Erudition summoner. The zero-sum page lists only the two Talents; HSR-base Basic/Skill/Ultimate are added so the kit is playable. Battle start summons Lightning-Lord with 5 hit segments and 300/300/500 SPD; each segment deals 175%/218%/875% ATK Lightning to a random enemy plus 50% to the first adjacent enemy. Each extra segment raises Lord SPD by 50; at 15 segments it immediately acts; after acting it resets to 5 segments and base SPD, advances Jing Yuan by 50%/50%/80% and restores 1 SP. Skill adds 2/2/20 segments; Ultimate adds 3/3/20. Xianzhou / AoE ATK bond effects, control immunity and the exact target-adjacency geometry are not modelled. This 5-cost has no out-of-combat run meta; the Lightning-Lord is its meta identity.",
+      slots: {
+        on: {
+          empowerment: "Lightning-Lord: battle start summons a 5-segment Lord at 300%/300%/500% SPD. Each segment hits a random enemy for 175%/218%/875% ATK Lightning plus 50% to the first adjacent enemy; +50 SPD per extra segment; at 15 segments it acts immediately. After acting, reset to 5 segments and advance Jing Yuan 50%/50%/80% and restore 1 SP. Skill adds 2/2/20 segments; Ultimate adds 3/3/20. Xianzhou/AoE ATK bond effects and control immunity are not modelled.",
+          abilities: [
+            { slot: "Basic", name: "Glistening Light", text: "HSR-base: deals 100% ATK Lightning DMG to one enemy." },
+            { slot: "Skill", name: "Rifting Celestial Spear", text: "HSR-base: deals 100% ATK Lightning DMG to all enemies and adds 2/2/20 Lightning-Lord segments." },
+            { slot: "Ultimate", name: "Amidst the Rejoicing Clouds", text: "HSR-base: costs 130 Energy, deals 200% ATK Lightning DMG to all enemies and adds 3/3/20 Lightning-Lord segments." },
+            { slot: "Talent", name: "Rifting Celestial Spear", text: "Battle start summons Lightning-Lord (5 segments, 300%/300%/500% SPD). Each segment hits for 175%/218%/875% ATK plus 50% adjacent; +50 SPD per segment; 15 segments acts immediately; after action resets, advances Jing Yuan 50%/50%/80% and restores 1 SP." }
           ]
         }
       }

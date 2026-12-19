@@ -229,6 +229,9 @@
         (unit.magicianCharge || 0) + "/6" +
         (unit.archerCircuitActive ? " · Circuit" : "");
     }
+    if (unit.characterId === "jingyuan") {
+      return "Lightning-Lord " + (unit.jingyuanLordHits || 0) + " hits";
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +

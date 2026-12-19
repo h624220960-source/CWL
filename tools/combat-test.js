@@ -4540,6 +4540,74 @@ function runAutoBattle(options) {
   });
 })();
 
+(function testJingYuanLightningLord() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "jingyuan", position: "on", star: 1 },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 310,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var jingyuan = battle.players.filter(function (player) {
+    return player.characterId === "jingyuan";
+  })[0];
+  var lord = battle.summons.filter(function (summon) {
+    return summon.characterId === "lightningLord";
+  })[0];
+  assert(lord, "Jing Yuan should summon Lightning-Lord at battle start");
+  assert.strictEqual(lord.lordHits, 5,
+    "Lightning-Lord should start with 5 hit segments");
+  assert.strictEqual(lord.base.spd, 300,
+    "A 1-star Lightning-Lord should start at 300 SPD");
+  assert.strictEqual(battle.getState().units.filter(function (unit) {
+    return unit.uid === jingyuan.uid;
+  })[0].jingyuanLordHits, 5,
+    "Battle state should expose Lightning-Lord hits");
+
+  battle.sp = 5;
+  battle.actionCount += 1;
+  battle.useSkill(jingyuan, battle.enemies[0]);
+  assert.strictEqual(lord.lordHits, 7,
+    "Jing Yuan's Skill should add 2 Lightning-Lord segments");
+  assert.strictEqual(lord.base.spd, 400,
+    "Each extra segment should add 50 Lightning-Lord SPD");
+
+  jingyuan.energy = jingyuan.maxEnergy;
+  battle.actionCount += 1;
+  battle.useUltimate(jingyuan, null);
+  assert.strictEqual(lord.lordHits, 10,
+    "Jing Yuan's Ultimate should add 3 Lightning-Lord segments");
+
+  battle.setJingYuanLordHits(jingyuan, 14);
+  battle.sp = 5;
+  battle.actionCount += 1;
+  battle.useSkill(jingyuan, battle.enemies[0]);
+  assert.strictEqual(lord.lordHits, 15,
+    "Segment gains should be capped at the 15-segment immediate-action threshold");
+  assert.strictEqual(lord.av, 0,
+    "Reaching 15 segments should make Lightning-Lord act immediately");
+
+  var spBefore = battle.sp;
+  var hitsBefore = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === lord.uid;
+  }).length;
+  battle.summonTurn(lord);
+  assert.strictEqual(lord.lordHits, 5,
+    "Lightning-Lord should reset to 5 segments after acting");
+  assert.strictEqual(lord.base.spd, 300,
+    "Lightning-Lord should reset to its base SPD after acting");
+  assert.strictEqual(battle.sp, spBefore + 1,
+    "Lightning-Lord acting should restore 1 Skill Point to Jing Yuan");
+  var hitsAfter = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === lord.uid;
+  }).length;
+  assert(hitsAfter > hitsBefore,
+    "Lightning-Lord should deal damage when it acts");
+})();
+
 console.log("Combat tests passed.");
 
 

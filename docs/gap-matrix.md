@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 67 / 71 (94%) | 4 characters |
-| Authored combat kits | 46 / 71 (65%) | 25 (incl. 21 generic profiles) |
+| Roster | 68 / 71 (96%) | 3 characters |
+| Authored combat kits | 47 / 71 (66%) | 24 (incl. 21 generic profiles) |
 | Bonds | 9 / 25 (36%) | 16 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -103,12 +103,12 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Sparxie | yes | generic profile | Galactic Voyager, Skill Points, Elation |
 | Silver Wolf | yes | authored | Stellaron Hunters, Quantum Resonance |
 
-### 5-cost — 5 / 9 (56%)
+### 5-cost — 6 / 9 (67%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
 | Topaz & Numby | yes | authored | IPC, Follow-Up ATK |
-| Jing Yuan | no | — | Xianzhou, AoE ATK |
+| Jing Yuan | yes | authored | Xianzhou, AoE ATK |
 | Yunli | no | — | Wolf Hunt, Energy |
 | Firefly | yes | authored | Break, Stellaron Hunters |
 | Cyrene | no | — | Night Demigod, Day Demigod |
@@ -121,7 +121,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 
 | Bond | Type | Implemented | Members ready | Provenance |
 | --- | --- | --- | --- | --- |
-| Xianzhou | faction | no | 6 / 7 | documented |
+| Xianzhou | faction | no | 7 / 7 | documented |
 | Wolf Hunt | faction | no | 5 / 6 | documented |
 | Night Demigod | faction | no | 6 / 7 | documented |
 | Day Demigod | faction | yes | 5 / 6 | placeholder |
@@ -137,7 +137,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Break | school | yes | 7 / 7 | placeholder |
 | Follow-Up ATK | school | yes | 7 / 7 | placeholder |
 | Energy | school | yes | 6 / 11 | placeholder |
-| AoE ATK | school | no | 6 / 7 | documented |
+| AoE ATK | school | no | 7 / 7 | documented |
 | Bloodflame | school | no | 6 / 7 | documented |
 | Elation | school | no | 4 / 5 | documented |
 | Debuff | school | no | 6 / 6 | documented |

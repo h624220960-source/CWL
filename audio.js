@@ -71,7 +71,8 @@
     topaz: [7399.00, "square", 0.20, 0.18, -40],
     welt: [7777.00, "sine", 0.22, 0.19, 35],
     archer: [8210.00, "triangle", 0.20, 0.18, -45],
-    blackswan: [8520.00, "sine", 0.22, 0.19, 50]
+    blackswan: [8520.00, "sine", 0.22, 0.19, 50],
+    jingyuan: [8830.00, "triangle", 0.22, 0.19, -30]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.

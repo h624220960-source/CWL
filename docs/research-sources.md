@@ -453,6 +453,15 @@ The biligame 5-cost Black Swan page, biligame Destiny Diviner bond page and Fand
 
 Used: 5-cost Skill/Ultimate/Talent values, Arcana tick and Revealed behavior, and the Divination Room card list. The 20% DEF ignore is direct damage, stack overflow is capped, Arcana is not treated as all four DoT types, and the 3-star Revelation card/advanced Fate cards are not modelled. Divination flags flow through `battleConfig.divination`; Agility adds a `runSpdBonus`; Lucky modifies 5-cost shop odds.
 
+## Jing Yuan sources
+
+The biligame 5-cost zero-sum Jing Yuan page was fetched on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E6%99%AF%E5%85%83?action=raw — 5-cost on-field, Xianzhou + AoE ATK, Lightning/Erudition. Zero-sum page lists two Talents: 斩勘神形 (Lightning-Lord starts at 5 segments and 300/300/500 SPD; each segment hits a random enemy for 175%/218%/875% ATK Lightning + 50% adjacent; +50 SPD per extra segment; at 15 segments acts immediately; resets after action) and 天人感应 (immune control; Skill/Ultimate adds 2/2/20 or 3/3/20 segments; after Lightning-Lord acts, advance Jing Yuan 50%/50%/80% and restore 1 SP).
+- HSR base reference: Jing Yuan's Basic/Skill/Ultimate are added as flagged HSR placeholders because the 5-cost zero-sum page lists only Talents. The Xianzhou bond and its separate Lightning-Lord are not modelled.
+
+Used: 5-cost Talent values and Lightning-Lord rules. HSR-base Basic/Skill/Ultimate are approximations; segment cap 15, Xianzhou/AoE ATK bond effects, control immunity and exact adjacency rules are not modelled.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

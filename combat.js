@@ -2223,6 +2223,33 @@
     return true;
   };
 
+  Battle.prototype.useJingYuanSkill = function (unit, skill, spCost, freeSkill) {
+    this.sp = clamp(this.sp - spCost, 0, this.maxSp);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 30);
+    }
+    this.writeLog(unit.name + " uses " + skill.name + ".");
+    var multiplier = byStar(skill.multiplierByStar, unit.star,
+      skill.multiplier || 1.0);
+    this.getLiving("enemy").forEach(function (enemy) {
+      this.hitEnemy(unit, enemy, multiplier, 0, false);
+    }, this);
+    this.addJingYuanLordHits(unit,
+      byStar(skill.lordHitsByStar, unit.star, 2));
+  };
+
+  Battle.prototype.useJingYuanUltimate = function (unit, ultimate) {
+    this.writeLog(unit.name + " uses " + ultimate.name + ".");
+    var multiplier = byStar(ultimate.multiplierByStar, unit.star,
+      ultimate.multiplier || 2.0);
+    this.getLiving("enemy").forEach(function (enemy) {
+      this.hitEnemy(unit, enemy, multiplier, 0, false);
+    }, this);
+    this.addJingYuanLordHits(unit,
+      byStar(ultimate.lordHitsByStar, unit.star, 3));
+    this.gainEnergy(unit, ultimate.energyGain || 0);
+  };
+
   Battle.prototype.useBlackSwanSkill = function (unit, skill, target, spCost, freeSkill) {
     this.sp = clamp(this.sp - spCost, 0, this.maxSp);
     if (!freeSkill) {
@@ -3886,6 +3913,70 @@
     return summon;
   };
 
+  Battle.prototype.setJingYuanLordHits = function (owner, hits) {
+    var lord = this.summons.filter(function (summon) {
+      return summon.ownerUid === owner.uid && summon.alive &&
+        summon.characterId === "lightningLord";
+    })[0];
+    if (!lord) {
+      return;
+    }
+    var initialSpeed = byStar(owner.kit.summon.spdByStar, owner.star, 300);
+    var newSpeed = initialSpeed + Math.max(0, hits - 5) * 50;
+    var oldSpeed = Math.max(1, lord.base.spd || initialSpeed);
+    if (lord.av > 0) {
+      lord.av *= oldSpeed / newSpeed;
+    }
+    lord.base.spd = newSpeed;
+    lord.lordHits = hits;
+    if (hits >= 15) {
+      lord.av = 0;
+    }
+  };
+
+  Battle.prototype.addJingYuanLordHits = function (owner, amount) {
+    var lord = this.summons.filter(function (summon) {
+      return summon.ownerUid === owner.uid && summon.alive &&
+        summon.characterId === "lightningLord";
+    })[0];
+    if (!lord || !(amount > 0)) {
+      return 0;
+    }
+    var next = Math.min(15, (lord.lordHits || 5) + amount);
+    this.setJingYuanLordHits(owner, next);
+    return next;
+  };
+
+  Battle.prototype.useJingYuanLordTurn = function (summon, owner) {
+    if (!owner.alive) {
+      this.removeSummon(summon);
+      return;
+    }
+    var hits = summon.lordHits || 5;
+    var multiplier = byStar(owner.kit.talent.lordHitByStar, owner.star, 1.75);
+    this.writeLog(summon.name + " unleashes " + hits + " Lightning-Lord hit(s).");
+    for (var i = 0; i < hits; i++) {
+      var living = this.getLiving("enemy");
+      if (!living.length) {
+        break;
+      }
+      var target = this.rng.pick(living);
+      this.hitEnemy(summon, target, multiplier, 0, false);
+      var adjacent = this.getLiving("enemy").filter(function (enemy) {
+        return enemy.uid !== target.uid;
+      })[0];
+      if (adjacent) {
+        this.hitEnemy(summon, adjacent, multiplier * 0.5, 0, false);
+      }
+    }
+    summon.lordHits = 5;
+    summon.base.spd = byStar(owner.kit.summon.spdByStar, owner.star, 300);
+    this.advanceUnit(owner,
+      byStar(owner.kit.talent.lordAdvanceByStar, owner.star, 0.50));
+    this.sp = clamp(this.sp + 1, 0, this.maxSp);
+    this.writeLog(owner.name + " advances after the Lightning-Lord and restores 1 Skill Point.");
+  };
+
   Battle.prototype.spiritTurn = function (summon) {
     var owner = this.players.filter(function (player) {
       return player.uid === summon.ownerUid;
@@ -4094,13 +4185,19 @@
   };
 
   Battle.prototype.summonTurn = function (summon) {
+    var lordOwner = this.players.filter(function (player) {
+      return player.uid === summon.ownerUid;
+    })[0];
+    if (lordOwner && lordOwner.kit.summon &&
+        lordOwner.kit.summon.type === "jingyuanLord") {
+      this.useJingYuanLordTurn(summon, lordOwner);
+      return;
+    }
     if (summon.summonKind === "spirit") {
       this.spiritTurn(summon);
       return;
     }
-    var owner = this.players.filter(function (player) {
-      return player.uid === summon.ownerUid;
-    })[0];
+    var owner = lordOwner;
     if (!owner || !owner.kit.summon) {
       return;
     }
@@ -5803,6 +5900,11 @@
       return;
     }
 
+    if (skill.type === "jingyuanSkill") {
+      this.useJingYuanSkill(unit, skill, spCost, freeSkill);
+      return;
+    }
+
     if (skill.type === "theHertaSkill") {
       this.useTheHertaSkill(unit, skill, target, spCost, freeSkill);
       return;
@@ -6171,6 +6273,12 @@
 
     if (ultimate.type === "blackswanUltimate") {
       this.useBlackSwanUltimate(unit, ultimate);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
+    if (ultimate.type === "jingyuanUltimate") {
+      this.useJingYuanUltimate(unit, ultimate);
       this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
       return;
     }
@@ -6961,6 +7069,13 @@
           archerCircuitActive: isPlayer ? !!unit.archerCircuitActive : undefined,
           archerCircuitCount: isPlayer ? (unit.archerCircuitCount || 0) : undefined,
           archerCircuitStacks: isPlayer ? (unit.archerCircuitStacks || 0) : undefined,
+          jingyuanLordHits: isPlayer ? (function () {
+            var lord = self.summons.filter(function (summon) {
+              return summon.ownerUid === unit.uid && summon.alive &&
+                summon.characterId === "lightningLord";
+            })[0];
+            return lord ? (lord.lordHits || 0) : 0;
+          })() : undefined,
           cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,
