@@ -10,7 +10,7 @@ A missing character is listed by roster name. `Generic profile` means the charac
 | --- | --- | --- |
 | Roster | 71 / 71 (100%) | 0 characters |
 | Authored combat kits | 50 / 71 (70%) | 21 (incl. 21 generic profiles) |
-| Bonds | 14 / 25 (56%) | 11 regular; 4 independent bonds unwired |
+| Bonds | 16 / 25 (64%) | 9 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
 | Basic equipment | 10 defined | synthesis paths not wired |
@@ -138,12 +138,12 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Follow-Up ATK | school | yes | 7 / 7 | placeholder |
 | Energy | school | yes | 7 / 11 | placeholder |
 | AoE ATK | school | yes | 7 / 7 | documented |
-| Bloodflame | school | no | 7 / 7 | documented |
+| Bloodflame | school | yes | 7 / 7 | documented |
 | Elation | school | no | 4 / 5 | documented |
 | Debuff | school | yes | 6 / 6 | documented |
 | Skill Points | school | no | 6 / 6 | documented |
 | DoT | school | yes | 5 / 5 | placeholder |
-| Quantum Resonance | school | no | 4 / 4 | documented |
+| Quantum Resonance | school | yes | 4 / 4 | documented |
 | Heal | school | yes | 6 / 6 | placeholder |
 | Shield | school | yes | 4 / 4 | placeholder |
 

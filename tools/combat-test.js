@@ -4967,6 +4967,53 @@ function runAutoBattle(options) {
     "Debuff level 1 (2 members) should grant +20% front/back strength");
 })();
 
+(function testQuantumResonanceAndBloodflame() {
+  var quantumBattle = Combat.createBattle({
+    roster: [{ id: "sparkle", position: "on" }],
+    bonds: [{ id: "quantum_resonance", level: 1 }],
+    enemies: ["debtCollector"],
+    seed: 351,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var enemy = quantumBattle.enemies[0];
+  var vulnerability = quantumBattle.getStatus(enemy, "bond_quantum_resonance");
+  assert(vulnerability && Math.abs(vulnerability.data.dmgTakenPct - 0.15) < 0.001,
+    "Quantum Resonance level 1 should make enemies take +15% DMG");
+
+  var bloodBattle = Combat.createBattle({
+    roster: [
+      { id: "mydei", position: "on" },
+      { id: "blade", position: "on" }
+    ],
+    bonds: [{ id: "bloodflame", level: 1 }],
+    enemies: ["debtCollector"],
+    seed: 352,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var mydei = bloodBattle.players.filter(function (player) {
+    return player.characterId === "mydei";
+  })[0];
+  assert(Math.abs(mydei.dmgPct - 0.10) < 0.001,
+    "Bloodflame level 1 should grant +10% DMG to members");
+  var bloodBaseline = Combat.createBattle({
+    roster: [
+      { id: "mydei", position: "on" },
+      { id: "blade", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 352,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var baselineMydei = bloodBaseline.players.filter(function (player) {
+    return player.characterId === "mydei";
+  })[0];
+  assert(mydei.maxHp > baselineMydei.maxHp,
+    "Bloodflame level 1 should raise member Max HP");
+})();
+
 (function testIPCBondScaling() {
   var battle = Combat.createBattle({
     roster: [

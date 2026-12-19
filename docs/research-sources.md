@@ -508,6 +508,13 @@ Used: 5-cost Talent/Skill wording, 9/9/27 starting Remembrance, 1/2/99 Golden Ep
 
 Only the member stat components are modelled for these two bonds.
 
+## Quantum Resonance / Bloodflame sources
+
+- [Biligame Quantum Resonance bond page](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E9%87%8F%E5%AD%90%E5%90%8C%E9%A2%91) — 15/30/60/100% enemy DMG taken at thresholds 2/3/4/5.
+- [Biligame Bloodflame bond page](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E7%87%83%E8%A1%80) — 10/20/30/45% Max HP and 10/25/40/60% DMG at thresholds 2/4/6/8; arena and shield-conversion mechanics.
+
+Only the stat/vulnerability components are modelled.
+
 ## Equipment sources
 
 - [HSR Knowledge Base equipment index](https://ganmayou2333.github.io/hsr-knowledge-base/pages/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E8%A3%85%E5%A4%87%E5%9B%BE%E9%89%B4.html) — 10 basic items, all 36 advanced recipes and their stat/effect table. Used for the full advanced catalog and recipe ingredients; unique effects are now hooked in combat.

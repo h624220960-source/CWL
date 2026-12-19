@@ -26,6 +26,8 @@ Running notes that should survive across implementation sessions. These are desi
 - **IPC:** member-only Off-Field Strength and Shield Strength are wired at 30/100% and 10/25%; normal battle and encounter nodes grant +1/+3 Gold at node start.
 - **AoE ATK:** member Lucky Rate and Lucky DMG are wired at 12/24/36/60% for thresholds 3/5/7/9. Borrowed Ball mechanics are not modelled.
 - **Debuff:** member front/back strength is wired at 20/60/120/250% for thresholds 2/4/6/8. Lihuo mechanics are not modelled.
+- **Quantum Resonance:** enemy DMG taken is increased by 15/30/60/100% at thresholds 2/3/4/5. Synchronized Frequency upgrades are not modelled.
+- **Bloodflame:** member Max HP and DMG are wired at 10/20/30/45% and 10/25/40/60% for thresholds 2/4/6/8. The bloodflame arena, HP recording and shield-conversion rules are not modelled.
 
 - **Cyrene approximation:** on-field Remembrance support with a `cyreneRecollection` resource, 9/9/27 start, +3 Skill gain and 24-cost Ultimate. Golden Epic applies 1/2/99 stacks to the twelve Golden Blood characters; eleven table rows are wired to their kits (Castorice, Hysilens, Trailblazer, Anaxa, Phainon, Cerydra, Evernight, Tribbie, Hyacine, Dan Heng and Aglaea) and Cipher's recorded-damage row remains pending because her 1-cost kit is generic. First Ultimate activates all off-field Ultimates and makes the 2-turn Paradise zone permanent; the zone adds 21/26/31% True DMG after player/summon hits. HSR-base Basic/Ultimate and the Demiurge summon are approximations; the source's Ultimate-once-per-battle and off-field wording are not fully modelled.
 

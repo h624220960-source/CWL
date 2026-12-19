@@ -233,9 +233,13 @@
       type: "school",
       members: ["Mydei", "Hyacine", "Mortenax Blade", "Jingliu", "Castorice", "Evernight", "Bronya"],
       advisors: ["Blade"],
-      effect: "Based on HP consumed by Bloodflame members, increases damage dealt and activates \"BLOODFLAME ARENA\" to attack all enemies. Castorice is the main DPS; pairs with Heal.",
-      thresholds: [2, 4, 6],
-      implemented: false,
+      effect: "Bloodflame members gain 10/20/30/45% Max HP and 10/25/40/60% DMG at thresholds 2/4/6/8. The bloodflame arena, HP-consumption recorder and shield-conversion rule are not modelled.",
+      thresholds: [2, 4, 6, 8],
+      implemented: true,
+      combat: {
+        memberHpPctByLevel: [0.10, 0.20, 0.30, 0.45],
+        memberDmgPctByLevel: [0.10, 0.25, 0.40, 0.60]
+      },
       provenance: "documented"
     },
     {
@@ -290,9 +294,10 @@
       type: "school",
       members: ["Sparkle", "Tribbie", "Seele", "Fu Xuan"],
       advisors: ["Silver Wolf"],
-      effect: "Quantum-focused buffs (e.g. \"Synchronized Frequency\" ramps enemy DMG taken). Easy to set up; strong with SP synergy.",
-      thresholds: [2, 3],
-      implemented: false,
+      effect: "Enemies take 15%/30%/60%/100% more DMG at Quantum Resonance levels 2/3/4/5. Synchronized Frequency skill upgrades are not modelled.",
+      thresholds: [2, 3, 4, 5],
+      implemented: true,
+      combat: { enemyDmgTakenPctByLevel: [0.15, 0.30, 0.60, 1.00] },
       provenance: "documented"
     },
     {

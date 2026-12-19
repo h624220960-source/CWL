@@ -300,6 +300,12 @@
       if (combat.followUpDmgPctPerLevel) {
         battle.bondMods.followUpDmgPct += combat.followUpDmgPctPerLevel * level;
       }
+      if (combat.enemyDmgTakenPctByLevel) {
+        var vulnerabilityIndex = Math.min(level,
+          combat.enemyDmgTakenPctByLevel.length) - 1;
+        battle.bondMods.enemyDmgTakenPct +=
+          combat.enemyDmgTakenPctByLevel[vulnerabilityIndex] || 0;
+      }
     });
   }
 
@@ -857,7 +863,8 @@
       superBreakMaxHpPct: 0,
       healPct: 0,
       shieldPct: 0,
-      followUpDmgPct: 0
+      followUpDmgPct: 0,
+      enemyDmgTakenPct: 0
     };
 
     applyBondEffects(this, options.bonds || []);
@@ -906,6 +913,19 @@
     }
 
     this.units = this.players.concat(this.enemies);
+    if (this.bondMods.enemyDmgTakenPct > 0) {
+      this.enemies.forEach(function (enemy) {
+        this.applyStatus(enemy, {
+          id: "bond_quantum_resonance",
+          name: "Quantum Resonance",
+          kind: "debuff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: null,
+          data: { dmgTakenPct: this.bondMods.enemyDmgTakenPct }
+        });
+      }, this);
+    }
     this.resetAV();
     this.writeLog("Battle start: " + this.players.map(function (u) { return u.name; }).join(", ") +
       " vs " + this.enemies.map(function (u) { return u.name; }).join(", ") + ".");
@@ -1011,6 +1031,10 @@
         if (bondCombat.memberLuckyDmgByLevel) {
           var luckyDmgIndex = Math.min(bondLevel, bondCombat.memberLuckyDmgByLevel.length) - 1;
           equipMods.luckyDmg += bondCombat.memberLuckyDmgByLevel[luckyDmgIndex] || 0;
+        }
+        if (bondCombat.memberHpPctByLevel) {
+          var hpIndex = Math.min(bondLevel, bondCombat.memberHpPctByLevel.length) - 1;
+          equipMods.hpPct += bondCombat.memberHpPctByLevel[hpIndex] || 0;
         }
       }
     });
