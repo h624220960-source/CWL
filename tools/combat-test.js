@@ -3429,6 +3429,65 @@ function runAutoBattle(options) {
     "Heavenly River should damage the enemies");
 })();
 
+(function testGepardShieldAndCounter() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "gepard", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 160,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var gepard = battle.players.filter(function (player) {
+    return player.characterId === "gepard";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var enemy = battle.enemies[0];
+  var stateGepard = battle.getState().units.filter(function (unit) {
+    return unit.uid === gepard.uid;
+  })[0];
+  assert(stateGepard.passive === true && stateGepard.hasUltimate === false,
+    "Gepard should be a passive unit without an Ultimate");
+  assert(gepard.shield > 0 && aglaea.shield > 0,
+    "Winter Counterattack should shield every front-line ally at battle start");
+  var expectedShield = battle.getDef(gepard) * 0.40 + 200;
+  assert(Math.abs(gepard.shield - expectedShield) < 2,
+    "The battle-start shield should use 40% of Gepard's DEF + 200 at 1 star");
+
+  var atkBefore = battle.getAtk(aglaea);
+  aglaea.shield = aglaea.maxHp * 2;
+  var atkAfter = battle.getAtk(aglaea);
+  assert(atkAfter > atkBefore,
+    "Proud Bearing should raise ATK when a player's shield exceeds Max HP");
+
+  var hitsBefore = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === gepard.uid;
+  }).length;
+  battle.actionCount++;
+  battle.damagePlayer(aglaea, 1, enemy);
+  battle.damagePlayer(aglaea, 1, enemy);
+  assert.strictEqual(gepard.gepardCharge, 1,
+    "Several hits in one enemy action should grant only 1 Charge");
+  for (var i = 0; i < 3; i++) {
+    battle.actionCount++;
+    battle.damagePlayer(aglaea, 1, enemy);
+  }
+  var hitsAfter = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === gepard.uid;
+  }).length;
+  assert.strictEqual(gepard.gepardCharge, 0,
+    "Winter Counterattack should consume all 4 Charge");
+  assert(hitsAfter > hitsBefore,
+    "Gepard should counterattack all enemies at 4 Charge");
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("Winter Counterattack") !== -1;
+  }), "The counter should appear in the battle log");
+})();
+
 console.log("Combat tests passed.");
 
 

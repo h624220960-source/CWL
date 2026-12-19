@@ -56,7 +56,8 @@
     silverwolf999: [3135.96, "triangle", 0.21, 0.18, -50],
     phainon: [3322.44, "sawtooth", 0.22, 0.18, 60],
     luocha: [3520.00, "sine", 0.20, 0.17, -30],
-    yanqing: [3720.00, "triangle", 0.21, 0.18, 40]
+    yanqing: [3720.00, "triangle", 0.21, 0.18, 40],
+    gepard: [3951.07, "square", 0.24, 0.20, -25]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.

@@ -192,6 +192,9 @@
     if (unit.characterId === "luocha") {
       return "First Aid " + (unit.luochaFirstAid || 0) + "/4";
     }
+    if (unit.characterId === "gepard") {
+      return "Charge " + (unit.gepardCharge || 0) + "/4";
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +

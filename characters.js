@@ -1670,6 +1670,61 @@
     };
   }
 
+  function gepardKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    return {
+      initials: "GE",
+      role: "shield",
+      passive: true,
+      talent: {
+        shieldDefPctByStar: [0.40, 0.60, 0.80],
+        shieldFlatByStar: [200, 300, 400],
+        shieldTurns: 3,
+        counterChargeThreshold: 4,
+        counterDefPctByStar: [6.00, 9.60, 18.00],
+        counterShieldPctByStar: [2.00, 2.50, 3.00],
+        counterToughnessDamage: 20,
+        shieldOverHpAtkPctByStar: [0.40, 0.80, 1.20]
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          self.gepardCharge = 0;
+          self.gepardChargeAction = -1;
+          var shield = ctx.battle.getDef(self) *
+            starValue(self.kit.talent.shieldDefPctByStar, self) +
+            starValue(self.kit.talent.shieldFlatByStar, self);
+          var applied = 0;
+          ctx.battle.getFrontlinePlayers().forEach(function (ally) {
+            applied += ctx.battle.addShield(ally, shield);
+          });
+          ctx.battle.writeLog(self.name + " shields the front line for " +
+            Math.floor(applied / Math.max(1, ctx.battle.getFrontlinePlayers().length)) +
+            " each.");
+        },
+        playerDamaged: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.attacker || ctx.attacker.side !== "enemy") {
+            return;
+          }
+          if (self.gepardChargeAction === ctx.battle.actionCount) {
+            return;
+          }
+          self.gepardChargeAction = ctx.battle.actionCount;
+          self.gepardCharge = (self.gepardCharge || 0) + 1;
+          var threshold = self.kit.talent.counterChargeThreshold || 4;
+          if (self.gepardCharge >= threshold) {
+            self.gepardCharge = 0;
+            ctx.battle.useGepardCounter(self);
+          }
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -4303,6 +4358,27 @@
             { slot: "Skill", name: "Remote Strike at Three Feet of Water", text: "Deals 600%/750%/1080% ATK Ice DMG to one enemy, freezes the target for 1 turn with 120% base chance, and restores 30 Energy." },
             { slot: "Ultimate", name: "Heavenly River", text: "Costs 140 Energy. Deals 1600%/2000%/2880% ATK Ice DMG to all enemies." },
             { slot: "Talent", name: "Sword Heart Clarity", text: "Gain Soulsteel Sync: CRIT Rate +80% and CRIT DMG +80%/100%/120%. When another squad member applies a debuff, restore 15 Energy once per action." }
+          ]
+        }
+      }
+    },
+    {
+      id: "gepard",
+      name: "Gepard",
+      cost: 4,
+      element: "Ice",
+      path: "Preservation",
+      position: "on",
+      bonds: ["Belobog", "Shield"],
+      stats: { hp: 1400, atk: 600, def: 650, spd: 100 },
+      combat: gepardKit(),
+      note: "On-field passive tank with no Basic, Skill or Ultimate. The zero-sum page lists two Talents. Winter Counterattack grants 40%/60%/80% DEF + 200/300/400 shield to front-line allies at battle start; only the battle-start trigger is implemented (no wave/boss-phase trigger) and the source's 3-turn shield duration is not modelled because the engine shield pool does not expire. Each enemy attack action grants 1 Charge (throttled once per action); at 4 Charge, Gepard immediately counters all enemies for 600%/960%/1800% DEF + 200%/250%/300% of total squad shields. The counter is converted to an ATK multiplier internally so the normal damage formula can apply it. Proud Bearing increases ATK by 40%/80%/120% for any player whose current shield exceeds Max HP; this is a dynamic check at ATK calculation.",
+      slots: {
+        on: {
+          empowerment: "Fortress Ambition: At battle start, shield every front-line ally for 40%/60%/80% DEF + 200/300/400. Each enemy attack grants 1 Charge (once per enemy action); at 4 Charge, immediately counter all enemies for 600%/960%/1800% DEF + 200%/250%/300% of the squad's total shields and consume the Charge. Any player whose shield exceeds their Max HP gains +40%/80%/120% ATK. Gepard is passive, never takes turns, and has no Basic, Skill or Ultimate.",
+          abilities: [
+            { slot: "Talent", name: "Winter Counterattack", text: "At battle start, grant every front-line ally a shield equal to 40%/60%/80% of Gepard's DEF + 200/300/400. After an enemy attacks, gain 1 Charge; at 4 Charge, immediately consume all Charge and deal 600%/960%/1800% DEF + 200%/250%/300% of the squad's total shields to all enemies. The source's wave-start/boss-phase trigger and 3-turn shield duration are not implemented." },
+            { slot: "Talent", name: "Proud Bearing", text: "Any player whose current shield exceeds their Max HP gains +40%/80%/120% ATK." }
           ]
         }
       }

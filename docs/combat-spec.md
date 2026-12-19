@@ -9,7 +9,7 @@ The current playable layer is:
 - **Standard Gambit run slice**: Environment choice, three planes, Gold/EXP/shop/merge, deployment, Bonds, basic equipment and a C-SSS rating.
 - **Up to 4 On-Field / 6 Off-Field** deployed characters. Off-Field units are untargetable and take automatic support/attack turns.
 - Combat Sandbox and Character Lab as dev tools.
-- 52 implemented characters; 35 have authored combat kits. Other characters use a generic slice profile until ported.
+- 53 implemented characters; 36 have authored combat kits. Other characters use a generic slice profile until ported.
 - Four enemy templates: Debt Collector, IPC Enforcer, Rival Broker and Auction Overseer.
 - Bonds with wired combat effects: Energy, DoT, Break, Follow-Up ATK, Day Demigod, Heal and Shield. Remaining Bonds are documented but not yet wired.
 
@@ -357,7 +357,7 @@ hooks: {
 }
 ```
 
-Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`) and Saber (`battleStart`, `afterUltimate`), Anaxa (`battleStart`) and Dr. Ratio (`afterUltimate`, `afterHit`, `afterFollowUp`), Sunday (`unitDefeated`), Acheron (`battleStart`, `statusApplied`, `dotApplied`, `allyAction`), Cerydra (`battleStart`, `turnStart`, `allyAction`, `afterHit`), Fugue (`battleStart`, `toughnessReduced`, `energyGained`, `afterUltimate`), Silver Wolf LV.999 (`battleStart`, `punchlineGained`), Phainon (`battleStart`, `allyAction`, `turnEnd`) and Luocha (`battleStart`, `afterHit`, `playerDamaged`) and Yanqing (`battleStart`, `statusApplied`, `dotApplied`).
+Current hook users: Aglaea (`afterHit` for Seam Stitch), Kafka (`turnStart` for Shock spread), Qingque (`turnStart` for tile draw and Hidden Hand), Feixiao (`afterHit`, `turnStart`, `afterFollowUp`), Aventurine (`afterHit`, `afterFollowUp`), Sparkle (`spSpent`), Dan Heng • Imbibitor Lunae (`allyAction`, `spSpent`), Lingsha (`allyAction`, `turnStart`, `playerDamaged`), Argenti (`afterHit`, `battleStart`), Yao Guang (`allyAction`), Evanescia (`energyGained`, `certifiedBangerGained`, `allyAction`, `afterUltimate`), Mortenax Blade (`battleStart`, `allyAction`), Ashveil (`battleStart`, `turnStart`, `afterHit`, `afterFollowUp`, `unitDefeated`, `afterUltimate`), Gilgamesh (`battleStart`, `allyAction`, `afterUltimate`), Seele (`afterHit`, `unitDefeated`), Natasha (`playerDamaged`, `energyGained`, `turnStart`), Jingliu (`turnStart`, `allyAction`) and Himeko (`battleStart`, `afterBreak`, `afterHit`, `allyAction`, `afterFollowUp`) and Saber (`battleStart`, `afterUltimate`), Anaxa (`battleStart`) and Dr. Ratio (`afterUltimate`, `afterHit`, `afterFollowUp`), Sunday (`unitDefeated`), Acheron (`battleStart`, `statusApplied`, `dotApplied`, `allyAction`), Cerydra (`battleStart`, `turnStart`, `allyAction`, `afterHit`), Fugue (`battleStart`, `toughnessReduced`, `energyGained`, `afterUltimate`), Silver Wolf LV.999 (`battleStart`, `punchlineGained`), Phainon (`battleStart`, `allyAction`, `turnEnd`) and Luocha (`battleStart`, `afterHit`, `playerDamaged`), Yanqing (`battleStart`, `statusApplied`, `dotApplied`) and Gepard (`battleStart`, `playerDamaged`).
 
 ### Statuses
 
@@ -532,6 +532,14 @@ The engine now separates two kinds of player-side companion:
 - The custom `acheronUltimate` consumes 9 Slashed Dream, hits the selected target for 372% and other enemies for 300% ATK, adds 30/45/75% per 飞雷紫 stack on each target, removes 飞雷紫 and Crimson Knot, and blocks new 飞雷紫 while active. The HSR multi-hit Rainblade/Stygian sequence is simplified to one hit per enemy.
 - Acheron's `battleStart` counts other Nihility characters (including off-field) and sets `acheronAbyssScale` to 1.15 with one or 1.60 with two or more. `calculateDamage` multiplies her final damage by this separate scale for Basic, Skill and Ultimate.
 
+### Gepard, shield-gated ATK and reaction-only passives
+
+- Gepard is a passive on-field tank with no Basic, Skill or Ultimate. The validator now permits a passive kit with no Ultimate when it also has no Basic or Skill; `getAvailableActions` returns [] for it and it never enters the turn order. `getState().units[].passive` and the unit card expose this state.
+- At battle start, Gepard grants every front-line ally `DEF × 40/60/80% + 200/300/400` shield. Only battle start is implemented; the zero-sum wave-start/boss-phase trigger and 3-turn expiry are not modelled.
+- `playerDamaged` grants 1 Charge per enemy attack action (throttled by `actionCount`). At 4 Charge, `useGepardCounter` sums all player shields and deals `600/960/1800% DEF + 200/250/300% of total shields` to all enemies, then resets Charge. The counter converts this base into an ATK multiplier internally so the normal damage pipeline applies.
+- `Proud Bearing` is dynamic: `getAtk` checks for a living player with a `shieldOverHpAtkPctByStar` talent and adds +40/80/120% ATK whenever that player's shield exceeds Max HP.
+- The counter's trigger is immediate inside the damage event, so an AoE enemy action that damages several players still counts once; if the counter kills the attacker mid-action, the current enemy action's remaining hits may still resolve. No Basic/Ultimate/Energy is present.
+
 ### Freeze and Yanqing
 
 - `enemyTurn` checks `frozen` before the Broken check. A Frozen enemy logs that it loses its turn, removes the status and returns without attacking. The status is a normal `debuff`, so it is counted by debuff-based effects.
@@ -625,3 +633,4 @@ The engine now separates two kinds of player-side companion:
 - Phainon is a flagged partial template: Basic/Skill/Ultimate/Coreflame values are HSR base; the zero-sum page lists only the Talent. The star-based front-line strength, extra-turn speed scaling, ally removal, all-enemy Physical Weakness and final hit are not implemented. The normal action after the Ultimate is one of the 8 extra actions.
 - Luocha's zero-sum page is under construction and lists only Skill/Talent. The field is not a literal Zone; attack healing is throttled once per action, and the field DMG status remains after Luocha is defeated. No Basic, Ultimate or Energy is implemented.
 - Yanqing has no Basic; Max/starting Energy 140/70 are HSR base. Freeze's 120% base chance is deterministic, Frozen has no DoT, and the Ultimate is auto-cast on his off-field turn rather than immediately. The Debuff bond effects are not modelled.
+- Gepard's battle-start shield is not wave- or boss-phase-triggered and does not expire after 3 turns. The counter is triggered immediately on the fourth qualifying enemy attack action rather than deferred to the end of the action. The counter uses the normal damage pipeline after converting its DEF/shield base into an ATK multiplier. No Basic/Ultimate/Energy exists.

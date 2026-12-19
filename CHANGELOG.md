@@ -60,6 +60,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Engine support for `pickLowestHpFrontlinePlayer`, `luochaHeal`, `luochaFirstAid` state/UI and the Luocha hooks.
 - Yanqing is a 4-cost off-field Ice DPS with a freezing Skill, a 140-Energy all-target Ultimate, Soulsteel Sync CRIT buffs and Energy gain from other squad members' debuffs.
 - Engine support for `useYanqingSkill`, Frozen turn skipping, and Yanqing's energy/debuff hooks.
+- Gepard added as a 4-cost passive on-field tank: battle-start front-line shields, enemy-attack Charge, a 4-Charge all-enemy counter and shield-over-Max-HP ATK amplification.
+- Engine support for `useGepardCounter`, actionless/passive units without an Ultimate, shield-over-Max-HP ATK checks, and Gepard Charge state/UI.
 - All in-game ability, Talent, status and mechanic names are now English. HSR/Currency Wars English names are used where available instead of mixing Chinese and English in the Character Lab, battle log, run UI and Codex.
 - Clicking a fielded run character card now opens the Character Lab kit overlay for that character and its actual on/off-field position; bench cards still deploy on click, and drag-to-bench/move/sell remains available.
 - Character Lab, shop and run unit cards now use muted cost-tinted backgrounds: 1-cost gray, 2-cost green, 3-cost blue, 4-cost purple and 5-cost gold, mixed into the dark surface instead of bright cost-badge colours.

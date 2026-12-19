@@ -67,7 +67,7 @@ Star scaling and exact per-level stats remain an open question in `INIT.txt` sec
 }
 ```
 
-The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Yao Guang, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh, Seele, Natasha, Jingliu, Himeko, Saber, Anaxa, Dr. Ratio, Sunday, Acheron, Himeko • Nova, Cerydra, Fugue, Silver Wolf LV.999, Phainon, Luocha and Yanqing; the Character Lab ignores it.
+The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Yao Guang, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh, Seele, Natasha, Jingliu, Himeko, Saber, Anaxa, Dr. Ratio, Sunday, Acheron, Himeko • Nova, Cerydra, Fugue, Silver Wolf LV.999, Phainon, Luocha, Yanqing and Gepard; the Character Lab ignores it.
 
 Rules used by the lab:
 
@@ -144,6 +144,7 @@ Element assignments for late-4.x units (The Dahlia, Yao Guang, Cipher, Mydei, Ri
 | Phainon | 3 | Physical | On-Field | Deliverer / Savior |
 | Luocha | 4 | Imaginary | Off-Field | Galactic Voyager, Heal |
 | Yanqing | 4 | Ice | Off-Field | Xianzhou, Wolf Hunt, Debuff |
+| Gepard | 4 | Ice | On-Field | Belobog, Shield |
 
 The fourteen 2-cost characters above (Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil and Gilgamesh) ship with authored combat profiles for the run slice; Tribbie still uses the generic profile. Characters without authored combat data use a generic role profile (`healer`, `buffer`, `debuff`, `shield` or `attacker`) until their kits are ported; that profile is explicitly not 4.6 parity.
 
@@ -153,7 +154,7 @@ Lingsha's Fuyuan are extra actions, not memosprites. They have no HP or stats of
 
 Continue by cost tier:
 
-- **4-cost tier** - Gepard, Fu Xuan, Robin, Boothill, The Herta, Castorice, Evernight, Remembrance Trailblazer, Hysilens, Sparxie, Silver Wolf. Luocha and Yanqing are complete.
+- **4-cost tier** - Fu Xuan, Robin, Boothill, The Herta, Castorice, Evernight, Remembrance Trailblazer, Hysilens, Sparxie, Silver Wolf. Luocha, Yanqing and Gepard are complete.
 - **Generic-profile upgrades** - Tribbie and the other 16 existing generic profiles.
 - **Robin** - Follow-Up ATK and The Planet of Festivities.
 - **Fu Xuan / Seele** - Quantum Resonance and Belobog.

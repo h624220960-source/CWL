@@ -1457,6 +1457,16 @@
     }
     atkPct += sumStatusData(unit, "atkPct");
     atk += sumStatusData(unit, "atkFlat");
+    if (unit.side === "player") {
+      var shieldOverHpTalent = this.players.filter(function (player) {
+        return player.alive && player.kit.talent &&
+          player.kit.talent.shieldOverHpAtkPctByStar;
+      })[0];
+      if (shieldOverHpTalent && (unit.shield || 0) > unit.maxHp) {
+        atkPct += byStar(shieldOverHpTalent.kit.talent.shieldOverHpAtkPctByStar,
+          shieldOverHpTalent.star, 0);
+      }
+    }
     return atk * (1 + atkPct);
   };
 
@@ -3712,6 +3722,28 @@
     this.writeLog(target.name + " restores " + healed + " HP.");
   };
 
+  Battle.prototype.useGepardCounter = function (unit) {
+    var talent = unit.kit.talent;
+    var totalShield = 0;
+    this.players.forEach(function (player) {
+      totalShield += player.shield || 0;
+    });
+    var baseDamage = this.getDef(unit) *
+      byStar(talent.counterDefPctByStar, unit.star, 0) +
+      totalShield * byStar(talent.counterShieldPctByStar, unit.star, 0);
+    var attack = this.getAtk(unit);
+    var multiplier = attack > 0 ? baseDamage / attack : 0;
+    unit.gepardCharge = 0;
+    this.writeLog(unit.name + " unleashes Winter Counterattack.");
+    var enemies = this.getLiving("enemy");
+    for (var i = 0; i < enemies.length; i++) {
+      this.hitEnemy(unit, enemies[i], multiplier,
+        talent.counterToughnessDamage === undefined
+          ? 20
+          : talent.counterToughnessDamage, false);
+    }
+  };
+
   Battle.prototype.useYanqingSkill = function (unit, skill, target, spCost, freeSkill) {
     if (!target || !target.alive) {
       return;
@@ -4826,6 +4858,7 @@
             ? ((unit.resources && unit.resources.hiddenScore) || 0)
             : undefined,
           luochaFirstAid: isPlayer ? (unit.luochaFirstAid || 0) : undefined,
+          gepardCharge: isPlayer ? (unit.gepardCharge || 0) : undefined,
           cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,

@@ -319,6 +319,15 @@ The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: all listed zero-sum Skill/Ultimate/Talent values and 30/15 Energy rules. Max/start Energy 140/70 are HSR base; the 120% Freeze chance is treated as guaranteed because this engine lacks Effect RES. Frozen skips one enemy turn, is removed on skip and has no DoT.
 
+## Gepard sources
+
+The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E6%9D%B0%E5%B8%95%E5%BE%B7?action=raw — 4-cost, on-field, Belobog + Shield, Ice/Preservation. Talent 凛冬反攻: at each wave start or boss phase change, shield all front-line targets for 40%/60%/80% DEF + 200/300/400 for 3 turns; enemy attacks grant 1 Charge, and at 4 Charge immediately consume them to counter all enemies for 600%/960%/1800% DEF + 200%/250%/300% of total squad shields. Talent 傲然之姿: any player whose shield exceeds Max HP gains +40%/80%/120% ATK.
+- Biligame Currency Wars overview: https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89 to confirm the Belobog/Shield tags.
+
+Used: all listed zero-sum values and the passive reaction-only structure. Only battle start is implemented (the engine has no wave/boss-phase trigger), shield expiry is not modelled, and the counter is converted to an ATK multiplier internally.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

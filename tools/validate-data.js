@@ -109,9 +109,13 @@ chars.list.forEach(function (character) {
     kits.forEach(function (entry) {
       var kit = entry.kit;
       if (kit.passive) {
-        if (!kit.ultimate || (!(kit.ultimate.energyCost > 0) &&
-            !(kit.ultimate.resourceCost > 0) && kit.ultimate.trigger !== "lowHp")) {
-          fail(character.id + ": combat." + entry.label + ".passive needs an ultimate with energyCost, resourceCost or a lowHp trigger.");
+        if (kit.ultimate) {
+          if (!(kit.ultimate.energyCost > 0) &&
+              !(kit.ultimate.resourceCost > 0) && kit.ultimate.trigger !== "lowHp") {
+            fail(character.id + ": combat." + entry.label + ".passive ultimate needs energyCost, resourceCost or a lowHp trigger.");
+          }
+        } else if (kit.basic || kit.skill) {
+          fail(character.id + ": combat." + entry.label + ".passive without an ultimate must have no Basic or Skill.");
         }
       } else if (kit.skillOnly) {
         if (!kit.skill) {
