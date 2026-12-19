@@ -363,6 +363,14 @@ The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: zero-sum Basic/Talent values and all numeric values. The normal Basic, Skill and Ultimate are HSR-base placeholders. Standoff duration is 2 Boothill turns; taunt and the Boothill 15% reciprocal effect are not modelled. Five Beans Break damage uses the engine's 10% Max-HP break formula and does not model the 16× cap.
 
+## Evernight sources
+
+The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E9%95%BF%E5%A4%9C%E6%9C%88?action=raw — 4-cost both positions, Night Demigod + Bloodflame, Ice/Remembrance. On-field Talent 众人的美梦: for each current squad target, team CRIT DMG +3%/5%/8% and Lucky Strike DMG +1%/2%/3%. Off-field Talents 今夜与我同行 and 与忆海深潜: summon Night (50% of Evernight's Max HP, 200%/250%/300% of her SPD), both start at 1% HP and +35% CRIT Rate; Night turn end heals both 50% of their own Max HP and grants 8 Memory; at 16 Memory Night immediately gains an extra turn and casts 迷梦，流失，如露; other allies' memosprites grant 2 Memory and heal both 5%; front-line damage or HP consumption grants 2 Memory and heals both 5% once per action; team CRIT/Lucky buff per current target. Memosprite Skills 追忆，蹁跹，如雨 (100%/125%/180% of Night's Max HP plus 20%/25%/36% per 4 Memory) and 迷梦，流失，如露 (per Memory 24%/30%/43.2% main / 12%/15%/21.6% others; set both to 1 HP; permanent 至暗之谜: enemies +30%/35%/40% DMG taken, Evernight/Night +60%/80%/100% DMG).
+
+Used: all numeric values, both position variants, Night stats and Memory/Darkest Night rules. Night's Max-HP scaling uses Night's Max HP as its ATK. The team buff snapshots living players plus living summons when applied. Other-memosprite Memory gain is hooked at turn end; HP-consumption triggers are not modelled. The extra-turn ultimate does not run normal turn-end heal/Memory. Darkest Night attaches only to enemies alive at resolution.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

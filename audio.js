@@ -61,7 +61,8 @@
     fuxuan: [4186.01, "sine", 0.22, 0.19, 35],
     silverwolf: [4434.92, "square", 0.22, 0.19, -45],
     robin: [4698.64, "triangle", 0.21, 0.18, 50],
-    boothill: [4978.03, "sawtooth", 0.20, 0.18, -50]
+    boothill: [4978.03, "sawtooth", 0.20, 0.18, -50],
+    evernight: [5274.04, "sine", 0.21, 0.18, 40]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.

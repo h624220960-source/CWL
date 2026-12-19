@@ -201,6 +201,9 @@
     if (unit.characterId === "boothill") {
       return "Pocket " + (unit.boothillAdvantagePockets || 0) + "/3";
     }
+    if (unit.characterId === "evernight") {
+      return "Memory " + (unit.evernightMemory || 0);
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +
@@ -289,13 +292,14 @@
       ? "<span class='unit-hotkey'>" + unit.slot + "</span>"
       : "";
     var status = isPlayer
-      ? (unit.robinConcerto ? "Concerto" :
+      ? (unit.evernightDark ? "Darkest Night" :
+        (unit.robinConcerto ? "Concerto" :
         (unit.passive ? "Passive" :
         (unit.extraTurnActive ? "Extra Turn" :
         (unit.completeCombustion ? "Complete Combustion" :
           (unit.supremeStance ? "Supreme Stance" :
             (unit.hiddenHand ? "Hidden Hand" :
-              (active ? "Acting" : (ready ? "Ult ready" : (unit.position === "off" ? "Off-Field" : "On-Field")))))))))
+              (active ? "Acting" : (ready ? "Ult ready" : (unit.position === "off" ? "Off-Field" : "On-Field"))))))))))
       : (unit.broken ? "Broken" : "Enemy");
 
     return (

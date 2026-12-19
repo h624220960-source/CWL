@@ -2030,6 +2030,120 @@
     };
   }
 
+  function evernightKit(position) {
+    var isOn = position === "on";
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    function applyTeamBuff(battle, self) {
+      var summons = battle.summons.filter(function (summon) {
+        return summon.alive;
+      });
+      var targets = battle.getLiving("player").concat(summons);
+      var count = targets.length;
+      var critDmg = starValue(self.kit.talent.teamCritDmgByStar, self) * count;
+      var luckyDmg = starValue(self.kit.talent.teamLuckyDmgByStar, self) * count;
+      targets.forEach(function (ally) {
+        battle.applyStatus(ally, {
+          id: "evernight_dream",
+          name: "Dreams of Everyone",
+          kind: "buff",
+          stacks: 1,
+          maxStacks: 1,
+          turns: null,
+          sourceUid: self.uid,
+          data: { critDmg: critDmg, luckyDmg: luckyDmg }
+        });
+      });
+    }
+    var talent = {
+      teamCritDmgByStar: [0.03, 0.05, 0.08],
+      teamLuckyDmgByStar: [0.01, 0.02, 0.03]
+    };
+    if (!isOn) {
+      talent.summonHpPct = 0.50;
+      talent.summonHpFlat = 0;
+      talent.summonSpdPct = 2;
+      talent.summonSpdPctByStar = [2, 2.5, 3];
+      talent.nightStartHpPct = 0.01;
+      talent.evernightStartHpPct = 0.01;
+      talent.nightCritRateBonus = 0.35;
+      talent.evernightCritRateBonus = 0.35;
+      talent.memoryThreshold = 16;
+      talent.memoryPerNightTurn = 8;
+      talent.memoryPerOtherMemosprite = 2;
+      talent.memoryPerFrontDamage = 2;
+      talent.memoryHealPct = 0.05;
+      talent.nightTurnHealPct = 0.50;
+      talent.nightBasePctByStar = [1.00, 1.25, 1.80];
+      talent.nightExtraPctByStar = [0.20, 0.25, 0.36];
+      talent.ultMainPctByStar = [0.24, 0.30, 0.432];
+      talent.ultOtherPctByStar = [0.12, 0.15, 0.216];
+      talent.darkSelfDmgByStar = [0.60, 0.80, 1.00];
+      talent.darkEnemyDmgTakenByStar = [0.30, 0.35, 0.40];
+    }
+    return {
+      initials: "EV",
+      role: "support",
+      passive: true,
+      offFieldSpeedByStar: isOn ? undefined : [1, 1, 1],
+      summon: isOn ? undefined : {
+        id: "night",
+        name: "Night",
+        initials: "NI",
+        type: "evernightNight",
+        skillName: "Chasing Memories, Fluttering Like Rain"
+      },
+      talent: talent,
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          if (isOn) {
+            applyTeamBuff(ctx.battle, self);
+            return;
+          }
+          self.evernightMemory = 0;
+          self.evernightDark = false;
+          var night = ctx.battle.summonCompanion(self);
+          if (night) {
+            night.base.atk = night.maxHp;
+            night.evernightUltReady = false;
+            night.critRate += self.kit.talent.nightCritRateBonus;
+            night.hp = Math.max(1, Math.floor(
+              night.maxHp * self.kit.talent.nightStartHpPct));
+          }
+          self.critRate += self.kit.talent.evernightCritRateBonus;
+          self.hp = Math.max(1, Math.floor(
+            self.maxHp * self.kit.talent.evernightStartHpPct));
+          applyTeamBuff(ctx.battle, self);
+        },
+        playerDamaged: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.target || ctx.target.side !== "player" ||
+              ctx.target.position !== "on") {
+            return;
+          }
+          if (self.evernightLastDamageAction === ctx.battle.actionCount) {
+            return;
+          }
+          self.evernightLastDamageAction = ctx.battle.actionCount;
+          ctx.battle.addEvernightMemory(self, self.kit.talent.memoryPerFrontDamage);
+          ctx.battle.healEvernightPair(self, self.kit.talent.memoryHealPct);
+        },
+        turnEnd: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.unit || ctx.unit.side !== "summon" ||
+              ctx.unit.ownerUid === self.uid) {
+            return;
+          }
+          ctx.battle.addEvernightMemory(self, self.kit.talent.memoryPerOtherMemosprite);
+          ctx.battle.healEvernightPair(self, self.kit.talent.memoryHealPct);
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -4781,6 +4895,36 @@
             { slot: "Ultimate", name: "Dust Devil's Sunset Rodeo", text: "Applies Physical Weakness for 2 turns, deals 400% ATK Physical DMG, delays the target by 40%, and reduces its toughness by 30 + 20/40/60. HSR-base placeholder values." },
             { slot: "Talent", name: "Advantage Opener", text: "Start with 1 Advantage Pocket. When casting the Ultimate, additionally reduce the target's toughness by 20/40/60." },
             { slot: "Talent", name: "Five Beans in the Wheel", text: "Advantage Pocket caps at 3. Each stack increases enhanced Basic toughness damage by 50%. During an enhanced Basic, if the Standoff target is Weakness-Broken, all Weakness-Broken enemies take 61%/105%/148% of Boothill's Physical Break damage by Pocket stack. The 16× base-toughness cap is not modelled." }
+          ]
+        }
+      }
+    },
+    {
+      id: "evernight",
+      name: "Evernight",
+      cost: 4,
+      element: "Ice",
+      path: "Remembrance",
+      position: "both",
+      bonds: ["Night Demigod", "Bloodflame"],
+      stats: { hp: 1200, atk: 650, def: 450, spd: 100 },
+      combat: { on: evernightKit("on"), off: evernightKit("off") },
+      note: "Both positions, passive, no Basic, Skill, Ultimate or Energy. On-field has only the team CRIT DMG/Lucky Strike DMG talent. Off-field summons the memosprite Night (50% of Evernight's Max HP, 200%/250%/300% of her SPD, +35% CRIT Rate); both start at 1% HP and +35% CRIT Rate. The team buff counts living players plus living summons at battle start, then remains static. Night's normal skill deals 100%/125%/180% of its Max HP plus one extra 20%/25%/36% hit per 4 Memory, then heals both for 50% of their own Max HP and grants 8 Memory. Other memosprites acting and front-line damage grant 2 Memory and heal both for 5%; HP-consumption triggers are not modelled, and front-line damage is throttled once per action. At 16 Memory Night gets an extra turn and casts Dream, Loss, Like Dew, consuming all Memory, dealing 24%/30%/43.2% of its Max HP per Memory to the main target and 12%/15%/21.6% to others, setting both HP to 1, and permanently entering Darkest Night: enemies take +30%/35%/40% DMG and Evernight/Night deal +60%/80%/100% DMG. The enemy debuff applies only to enemies alive at that moment, and the extra turn does not run the normal turn-end heal/Memory gain. Night's Max-HP scaling uses its Max HP as its ATK in the engine.",
+      slots: {
+        on: {
+          empowerment: "Dreams of Everyone: For each living player and summon target, the squad gains +3%/5%/8% CRIT DMG and +1%/2%/3% Lucky Strike DMG (snapshot at battle start). Evernight is passive and has no Basic, Skill, Ultimate, Energy or memosprite on-field.",
+          abilities: [
+            { slot: "Talent", name: "Dreams of Everyone", text: "For each current squad target, the squad gains +3%/5%/8% CRIT DMG and +1%/2%/3% Lucky Strike DMG. This template snapshots the target count at battle start and counts living players plus living summons." }
+          ]
+        },
+        off: {
+          empowerment: "Long Night: Summons Night at battle start. Night has 50% of Evernight's Max HP, 200%/250%/300% of her SPD and +35% CRIT Rate; both start at 1% HP and +35% CRIT Rate. Team CRIT DMG +3%/5%/8% and Lucky Strike DMG +1%/2%/3% per living player/summon (snapshot). Night's turn deals 100%/125%/180% of its Max HP plus 20%/25%/36% per 4 Memory, then heals both 50% of their own Max HP and gives 8 Memory. Other memosprites acting and front-line damage give 2 Memory and heal 5%. At 16 Memory Night gets an extra turn for Dream, Loss, Like Dew: consumes all Memory, deals 24%/30%/43.2% per Memory to the main target and 12%/15%/21.6% to others, sets both HP to 1 and permanently enters Darkest Night (+30%/35%/40% enemy DMG taken, +60%/80%/100% Evernight/Night DMG).",
+          abilities: [
+            { slot: "Talent", name: "Tonight I Walk With You", text: "At battle start summon Night. Night has 50% of Evernight's Max HP and 200%/250%/300% of her SPD. Evernight and Night start at 1% HP and +35% CRIT Rate. Night's turn end heals both for 50% of their own Max HP and grants Evernight 8 Memory. At 16 Memory Night immediately gains an extra turn and casts Dream, Loss, Like Dew." },
+            { slot: "Talent", name: "Deep Dive into the Sea of Memories", text: "When another character's memosprite acts, gain 2 Memory and heal both 5% Max HP. When a front-line ally takes damage or consumes HP, gain 2 Memory and heal both 5% Max HP, once per action. For each current squad target, the squad gains +3%/5%/8% CRIT DMG and +1%/2%/3% Lucky Strike DMG." },
+            { slot: "Memosprite", name: "Night", text: "A full memosprite with its own HP, SPD and turn. It has 50% of Evernight's Max HP, 200%/250%/300% of her SPD and +35% CRIT Rate. Its Max-HP damage is scaled through its Max HP in this engine." },
+            { slot: "Memosprite Skill", name: "Chasing Memories, Fluttering Like Rain", text: "Deals 100%/125%/180% of Night's Max HP as Ice DMG to one enemy, plus one extra 20%/25%/36% hit per 4 Memory. After attacking, Night heals itself and Evernight for 50% of their own Max HP and grants Evernight 8 Memory." },
+            { slot: "Memosprite Skill", name: "Dream, Loss, Like Dew", text: "Consumes all Memory. For each Memory, deals 24%/30%/43.2% of Night's Max HP to the main target and 12%/15%/21.6% to other enemies. Then sets Evernight and Night to 1 HP and permanently enters Darkest Night: enemies take +30%/35%/40% DMG and Evernight/Night deal +60%/80%/100% DMG." }
           ]
         }
       }

@@ -3824,6 +3824,130 @@ function runAutoBattle(options) {
     "The Ultimate should spend 115 Energy and regain 5");
 })();
 
+(function testEvernightNightAndMemory() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "evernight", position: "off" },
+      { id: "aglaea", position: "on" },
+      { id: "drratio", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 211,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var evernight = battle.players.filter(function (player) {
+    return player.characterId === "evernight";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var night = battle.summons.filter(function (summon) {
+    return summon.ownerUid === evernight.uid;
+  })[0];
+  assert(night, "Off-field Evernight should summon Night");
+  assert.strictEqual(night.maxHp, Math.floor(evernight.maxHp * 0.50),
+    "Night should have 50% of Evernight's Max HP");
+  assert.strictEqual(night.base.spd, 200,
+    "Night should act at 200% of Evernight's 1-star SPD");
+  assert.strictEqual(night.base.atk, night.maxHp,
+    "Night should use Max HP as its damage base");
+  var dream = battle.getStatus(night, "evernight_dream");
+  assert(dream && Math.abs(dream.data.critDmg - 0.12) < 0.001 &&
+    Math.abs(dream.data.luckyDmg - 0.04) < 0.001,
+    "Dreams of Everyone should count players plus Night at battle start");
+  var stateEvernight = battle.getState().units.filter(function (unit) {
+    return unit.uid === evernight.uid;
+  })[0];
+  assert(stateEvernight.passive === true && stateEvernight.hasUltimate === false,
+    "Evernight should be passive with no Ultimate/Energy");
+
+  evernight.evernightMemory = 0;
+  night.evernightUltReady = false;
+  evernight.hp = 12;
+  night.hp = 6;
+  battle.summonTurn(night);
+  assert.strictEqual(evernight.evernightMemory, 8,
+    "Night's normal turn should grant 8 Memory");
+  assert.strictEqual(evernight.hp, 612,
+    "Night's turn end should heal Evernight for 50% of her Max HP");
+  assert.strictEqual(night.hp, 306,
+    "Night's turn end should heal itself for 50% of its Max HP");
+
+  evernight.evernightMemory = 8;
+  night.evernightUltReady = false;
+  var hitsBefore = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === night.uid;
+  }).length;
+  battle.summonTurn(night);
+  var hitsAfter = battle.damageEvents.filter(function (event) {
+    return event.sourceUid === night.uid;
+  }).length;
+  assert.strictEqual(evernight.evernightMemory, 16,
+    "Two normal Night turns should reach 16 Memory");
+  assert(night.evernightUltReady && night.extraTurnActive,
+    "16 Memory should grant Night an extra turn");
+  assert(hitsAfter - hitsBefore >= 3,
+    "8 Memory should add one extra hit per 4 Memory to Night's normal skill");
+
+  battle.summonTurn(night);
+  assert.strictEqual(evernight.evernightMemory, 0,
+    "Dream, Loss, Like Dew should consume all Memory");
+  assert.strictEqual(evernight.hp, 1, "Evernight should be set to 1 HP");
+  assert.strictEqual(night.hp, 1, "Night should be set to 1 HP");
+  assert(evernight.evernightDark, "Evernight should enter Darkest Night");
+  var enemy = battle.enemies[0];
+  var darkEnemy = battle.getStatus(enemy, "evernight_dark_enemy");
+  var darkSelf = battle.getStatus(evernight, "evernight_dark_self");
+  var darkNight = battle.getStatus(night, "evernight_dark_self");
+  assert(darkEnemy && Math.abs(darkEnemy.data.dmgTakenPct - 0.30) < 0.001,
+    "Darkest Night should make enemies take +30% DMG at 1 star");
+  assert(darkSelf && darkNight &&
+    Math.abs(darkSelf.data.dmgPct - 0.60) < 0.001 &&
+    Math.abs(darkNight.data.dmgPct - 0.60) < 0.001,
+    "Darkest Night should grant +60% DMG to Evernight and Night");
+
+  var damageBattle = Combat.createBattle({
+    roster: [
+      { id: "evernight", position: "off" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 212,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var damageEvernight = damageBattle.players.filter(function (player) {
+    return player.characterId === "evernight";
+  })[0];
+  var damageAglaea = damageBattle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  damageEvernight.evernightMemory = 0;
+  damageBattle.damagePlayer(damageAglaea, 10, damageBattle.enemies[0]);
+  assert.strictEqual(damageEvernight.evernightMemory, 2,
+    "Front-line damage should grant 2 Memory once per action");
+
+  var onBattle = Combat.createBattle({
+    roster: [
+      { id: "evernight", position: "on" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 213,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var onEvernight = onBattle.players.filter(function (player) {
+    return player.characterId === "evernight";
+  })[0];
+  var onDream = onBattle.getStatus(onEvernight, "evernight_dream");
+  assert(onBattle.summons.length === 0,
+    "On-field Evernight should not summon Night");
+  assert(onDream && Math.abs(onDream.data.critDmg - 0.06) < 0.001,
+    "On-field Dreams of Everyone should count only the two players");
+})();
+
 console.log("Combat tests passed.");
 
 

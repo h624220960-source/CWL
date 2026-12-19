@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 57 / 71 (80%) | 14 characters |
-| Authored combat kits | 40 / 71 (56%) | 31 (incl. 17 generic profiles) |
+| Roster | 58 / 71 (82%) | 13 characters |
+| Authored combat kits | 41 / 71 (58%) | 30 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -85,7 +85,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Silver Wolf LV.999 | yes | authored | Stellaron Hunters, Elation, Headliner |
 | Himeko | yes | authored | Express Cohort, Break |
 
-### 4-cost — 7 / 13 (54%)
+### 4-cost — 8 / 13 (62%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -97,7 +97,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Boothill | yes | authored | Galaxy Ranger, Break |
 | The Herta | no | — | Cosmic Scholar, AoE ATK |
 | Castorice | no | — | Night Demigod, Bloodflame |
-| Evernight | no | — | Night Demigod, Bloodflame |
+| Evernight | yes | authored | Night Demigod, Bloodflame |
 | Remembrance Trailblazer | no | — | Express Cohort, Energy |
 | Hysilens | no | — | Day Demigod, DoT |
 | Sparxie | no | — | Galactic Voyager, Elation, Skill Points |
@@ -123,7 +123,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | --- | --- | --- | --- | --- |
 | Xianzhou | faction | no | 6 / 7 | documented |
 | Wolf Hunt | faction | no | 5 / 6 | documented |
-| Night Demigod | faction | no | 4 / 7 | documented |
+| Night Demigod | faction | no | 5 / 7 | documented |
 | Day Demigod | faction | yes | 4 / 6 | placeholder |
 | Belobog | faction | no | 3 / 4 | documented |
 | Express Cohort | faction | no | 4 / 10 | documented |
@@ -138,7 +138,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Follow-Up ATK | school | yes | 6 / 7 | placeholder |
 | Energy | school | yes | 5 / 11 | placeholder |
 | AoE ATK | school | no | 5 / 7 | documented |
-| Bloodflame | school | no | 4 / 7 | documented |
+| Bloodflame | school | no | 5 / 7 | documented |
 | Elation | school | no | 3 / 5 | documented |
 | Debuff | school | no | 5 / 6 | documented |
 | Skill Points | school | no | 4 / 6 | documented |

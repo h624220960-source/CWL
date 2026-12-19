@@ -1194,6 +1194,130 @@
     this.gainEnergy(unit, ultimate.energyGain || 5);
   };
 
+  Battle.prototype.getEvernightNight = function (owner) {
+    if (!owner) {
+      return null;
+    }
+    return this.summons.filter(function (summon) {
+      return summon.ownerUid === owner.uid && summon.alive &&
+        summon.characterId === "night";
+    })[0] || null;
+  };
+
+  Battle.prototype.healEvernightPair = function (owner, pct) {
+    var night = this.getEvernightNight(owner);
+    if (owner && owner.alive) {
+      this.healPlayer(owner, owner.maxHp * pct);
+    }
+    if (night && night.alive) {
+      this.healPlayer(night, night.maxHp * pct);
+    }
+  };
+
+  Battle.prototype.addEvernightMemory = function (owner, amount) {
+    if (!owner || !owner.alive) {
+      return;
+    }
+    owner.evernightMemory = (owner.evernightMemory || 0) + amount;
+    var night = this.getEvernightNight(owner);
+    var threshold = (owner.kit.talent && owner.kit.talent.memoryThreshold) || 16;
+    if (owner.evernightMemory >= threshold && night && !night.evernightUltReady) {
+      night.evernightUltReady = true;
+      this.grantExtraTurn(night);
+      this.writeLog(night.name + " is ready to cast Dream, Loss, Like Dew.");
+    }
+  };
+
+  Battle.prototype.useEvernightUltimate = function (night, owner) {
+    var talent = owner.kit.talent;
+    var memory = owner.evernightMemory || 0;
+    this.writeLog(night.name + " uses Dream, Loss, Like Dew.");
+    var enemies = this.getLiving("enemy");
+    if (enemies.length && memory > 0) {
+      var mainTarget = enemies[0];
+      var mainPct = byStar(talent.ultMainPctByStar, owner.star, 0.24);
+      var otherPct = byStar(talent.ultOtherPctByStar, owner.star, 0.12);
+      this.hitEnemy(night, mainTarget, mainPct * memory, 0, false);
+      enemies.forEach(function (enemy) {
+        if (enemy.uid !== mainTarget.uid && enemy.alive) {
+          this.hitEnemy(night, enemy, otherPct * memory, 0, false);
+        }
+      }, this);
+    }
+    owner.evernightMemory = 0;
+    night.evernightUltReady = false;
+    owner.evernightDark = true;
+    owner.hp = 1;
+    night.hp = 1;
+    var selfDmg = byStar(talent.darkSelfDmgByStar, owner.star, 0.60);
+    var enemyTaken = byStar(talent.darkEnemyDmgTakenByStar, owner.star, 0.30);
+    this.applyStatus(owner, {
+      id: "evernight_dark_self",
+      name: "Darkest Night",
+      kind: "buff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: null,
+      sourceUid: owner.uid,
+      data: { dmgPct: selfDmg }
+    });
+    this.applyStatus(night, {
+      id: "evernight_dark_self",
+      name: "Darkest Night",
+      kind: "buff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: null,
+      sourceUid: owner.uid,
+      data: { dmgPct: selfDmg }
+    });
+    this.getLiving("enemy").forEach(function (enemy) {
+      this.applyStatus(enemy, {
+        id: "evernight_dark_enemy",
+        name: "Darkest Night",
+        kind: "debuff",
+        stacks: 1,
+        maxStacks: 1,
+        turns: null,
+        sourceUid: owner.uid,
+        data: { dmgTakenPct: enemyTaken }
+      });
+    }, this);
+    this.writeLog(owner.name + " enters Darkest Night.");
+  };
+
+  Battle.prototype.useEvernightNightTurn = function (night, owner) {
+    var talent = owner.kit.talent;
+    var memory = owner.evernightMemory || 0;
+    var threshold = talent.memoryThreshold || 16;
+    if (night.evernightUltReady || memory >= threshold) {
+      this.useEvernightUltimate(night, owner);
+      return;
+    }
+    var enemies = this.getLiving("enemy");
+    if (!enemies.length) {
+      return;
+    }
+    this.writeLog(night.name + " uses Chasing Memories, Fluttering Like Rain.");
+    var target = this.rng.pick(enemies);
+    var basePct = byStar(talent.nightBasePctByStar, owner.star, 1.0);
+    var extraPct = byStar(talent.nightExtraPctByStar, owner.star, 0.20);
+    this.hitEnemy(night, target, basePct, 20, false);
+    var extraHits = Math.floor(memory / 4);
+    for (var i = 0; i < extraHits; i++) {
+      if (!target.alive) {
+        var living = this.getLiving("enemy");
+        if (!living.length) {
+          break;
+        }
+        target = living[0];
+      }
+      this.hitEnemy(night, target, extraPct, 0, false);
+    }
+    this.healEvernightPair(owner, talent.nightTurnHealPct || 0.50);
+    this.addEvernightMemory(owner, talent.memoryPerNightTurn || 8);
+  };
+
   Battle.prototype.pickLowestHpFrontlinePlayer = function () {
     var front = this.getFrontlinePlayers();
     if (!front.length) {
@@ -2393,7 +2517,9 @@
     var talent = owner.kit.talent;
     var summonData = owner.kit.summon;
     var maxHp = Math.floor(owner.maxHp * talent.summonHpPct + talent.summonHpFlat);
-    var spd = Math.max(1, this.getSpd(owner) * talent.summonSpdPct);
+    var speedPct = byStar(talent.summonSpdPctByStar, owner.star,
+      talent.summonSpdPct);
+    var spd = Math.max(1, this.getSpd(owner) * speedPct);
     var summon = {
       uid: "s" + (++this.uidCounter),
       side: "summon",
@@ -2687,6 +2813,10 @@
     }
 
     var summonData = owner.kit.summon;
+    if (summonData.type === "evernightNight") {
+      this.useEvernightNightTurn(summon, owner);
+      return;
+    }
     var target = this.resolveTarget(null);
     if (!target) {
       return;
@@ -5414,6 +5544,8 @@
           robinConcerto: isPlayer ? !!unit.robinConcerto : undefined,
           boothillAdvantagePockets: isPlayer ? (unit.boothillAdvantagePockets || 0) : undefined,
           boothillStandoff: isPlayer ? !!unit.boothillStandoffUid : undefined,
+          evernightMemory: isPlayer ? (unit.evernightMemory || 0) : undefined,
+          evernightDark: isPlayer ? !!unit.evernightDark : undefined,
           cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,
