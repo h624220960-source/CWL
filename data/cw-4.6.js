@@ -26,9 +26,13 @@
       type: "faction",
       members: ["Yao Guang", "Huohuo", "Dan Heng \u2022 Imbibitor Lunae", "Fugue", "Fu Xuan", "Yanqing", "Jing Yuan"],
       advisors: ["Qingque", "Tingyun"],
-      effect: "Summons the LIGHTNING-LORD; when it acts it attacks ALL enemies (AoE). Bond level scales the Lightning-Lord's power. Considered one of the strongest faction bonds (largest member pool, strong early AoE; needs 10 for the top tier).",
+      effect: "Xianzhou members gain 20/40/80/200% front/back strength and 8/16/32/60% SPD at thresholds 4/6/8/10. The Lightning-Lord summon and attack-count mechanic are not modelled.",
       thresholds: [4, 6, 8, 10],
-      implemented: false,
+      implemented: true,
+      combat: {
+        memberDmgPctByLevel: [0.20, 0.40, 0.80, 2.00],
+        memberSpdPctByLevel: [0.08, 0.16, 0.32, 0.60]
+      },
       provenance: "documented"
     },
     {
@@ -37,9 +41,10 @@
       type: "faction",
       members: ["Jiaoqiu", "Feixiao", "Lingsha", "Jingliu", "Yanqing", "Yunli"],
       advisors: ["Moze"],
-      effect: "Summons \"BORISIN\" to fight; it gains EXP over combat, evolves into different attack forms, and buffs allies. Needs units/Emblems to reach the top \"Hoolay\"/\"Crimson Moon: Lupine Prime Divine\" evolution. RNG/item dependent.",
+      effect: "Wolf Hunt members gain 15/30/50/90% front/back strength at thresholds 4/6/8/10. The BorisIn summon, EXP and evolution mechanics are not modelled.",
       thresholds: [4, 6, 8, 10],
-      implemented: false,
+      implemented: true,
+      combat: { memberDmgPctByLevel: [0.15, 0.30, 0.50, 0.90] },
       provenance: "documented"
     },
     {

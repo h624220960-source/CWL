@@ -10,7 +10,7 @@ A missing character is listed by roster name. `Generic profile` means the charac
 | --- | --- | --- |
 | Roster | 71 / 71 (100%) | 0 characters |
 | Authored combat kits | 50 / 71 (70%) | 21 (incl. 21 generic profiles) |
-| Bonds | 19 / 25 (76%) | 6 regular; 4 independent bonds unwired |
+| Bonds | 21 / 25 (84%) | 4 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
 | Basic equipment | 10 defined | synthesis paths not wired |
@@ -121,8 +121,8 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 
 | Bond | Type | Implemented | Members ready | Provenance |
 | --- | --- | --- | --- | --- |
-| Xianzhou | faction | no | 7 / 7 | documented |
-| Wolf Hunt | faction | no | 6 / 6 | documented |
+| Xianzhou | faction | yes | 7 / 7 | documented |
+| Wolf Hunt | faction | yes | 6 / 6 | documented |
 | Night Demigod | faction | yes | 7 / 7 | documented |
 | Day Demigod | faction | yes | 6 / 6 | placeholder |
 | Belobog | faction | yes | 4 / 4 | documented |

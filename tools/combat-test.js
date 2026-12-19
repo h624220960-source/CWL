@@ -4967,6 +4967,46 @@ function runAutoBattle(options) {
     "Debuff level 1 (2 members) should grant +20% front/back strength");
 })();
 
+(function testXianzhouAndWolfHuntBonds() {
+  var xianzhouBattle = Combat.createBattle({
+    roster: [
+      { id: "huohuo", position: "on" },
+      { id: "qingque", position: "on" },
+      { id: "tingyun", position: "on" },
+      { id: "danhengil", position: "on" }
+    ],
+    bonds: [{ id: "xianzhou", level: 1 }],
+    enemies: ["debtCollector"],
+    seed: 356,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var huohuo = xianzhouBattle.players.filter(function (player) {
+    return player.characterId === "huohuo";
+  })[0];
+  assert(Math.abs(huohuo.dmgPct - 0.20) < 0.001,
+    "Xianzhou level 1 should grant members +20% front/back strength");
+
+  var wolfBattle = Combat.createBattle({
+    roster: [
+      { id: "jiaoqiu", position: "on" },
+      { id: "feixiao", position: "on" },
+      { id: "moze", position: "on" },
+      { id: "lingsha", position: "on" }
+    ],
+    bonds: [{ id: "wolf_hunt", level: 1 }],
+    enemies: ["debtCollector"],
+    seed: 357,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var jiaoqiu = wolfBattle.players.filter(function (player) {
+    return player.characterId === "jiaoqiu";
+  })[0];
+  assert(Math.abs(jiaoqiu.dmgPct - 0.15) < 0.001,
+    "Wolf Hunt level 1 should grant members +15% front/back strength");
+})();
+
 (function testBelobogAndStellaronHunters() {
   var belobogBattle = Combat.createBattle({
     roster: [

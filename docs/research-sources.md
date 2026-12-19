@@ -528,6 +528,13 @@ Only the stat/max-SP components are modelled.
 
 Only the member stat components are modelled.
 
+## Xianzhou / Wolf Hunt sources
+
+- [Biligame Xianzhou bond page](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E4%BB%99%E8%88%9F) — member 20/40/80/200% front/back and 8/16/32/60% SPD; Lightning-Lord summon.
+- [Biligame Wolf Hunt bond page](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E7%BE%81%E7%BB%8A/%E7%8B%BC%E7%8B%A9) — member 15/30/50/90% front/back; BorisIn summon, EXP and evolution.
+
+Only the member stat components are modelled. Thresholds remain the project's 4.6 values.
+
 ## Equipment sources
 
 - [HSR Knowledge Base equipment index](https://ganmayou2333.github.io/hsr-knowledge-base/pages/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E8%A3%85%E5%A4%87%E5%9B%BE%E9%89%B4.html) — 10 basic items, all 36 advanced recipes and their stat/effect table. Used for the full advanced catalog and recipe ingredients; unique effects are now hooked in combat.
