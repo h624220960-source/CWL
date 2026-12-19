@@ -1433,15 +1433,16 @@
     })[0];
     var repeats = 2 + (herta ? (herta.star || 1) : 0);
     this.writeLog(unit.name + " triggers Puppet Battle (" + count +
-      " puppets × " + repeats + " repeats).");
+      " puppets × " + repeats + " repeats, AoE).");
     for (var r = 0; r < repeats; r++) {
       for (var p = 0; p < count; p++) {
         var living = this.getLiving("enemy");
         if (!living.length) {
           return;
         }
-        var target = this.rng.pick(living);
-        this.hitEnemy(unit, target, multiplier, 0, false);
+        living.forEach(function (enemy) {
+          this.hitEnemy(unit, enemy, multiplier, 0, false);
+        }, this);
       }
     }
   };

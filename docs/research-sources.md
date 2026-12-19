@@ -387,7 +387,7 @@ The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
 - https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E5%A4%A7%E9%BB%91%E5%A1%94?action=raw — 4-cost on-field, Cosmic Scholar + AoE ATK, Ice/Erudition. Zero-sum Talent 人偶大作战 (Puppet Battle): after the enhanced Skill, 1/2/5 Herta puppets deal 50%/60%/100% ATK Ice DMG, repeating 2 times; each Herta star on the squad adds 1 repeat.
 - HSR base references for Basic/Skill/Ultimate/Interpretation: https://mobalytics.gg/blog/honkai-star-rail/the-herta-guide/ and https://www.icy-veins.com/honkai-star-rail/the-herta-profile — Basic 100%; normal Skill 70% main/adjacent + 40% all; enhanced Skill 80% with 3 primary and 2 adjacent hits plus all-target hit; Ultimate 220 Energy, 200% all, +40/80% ATK 3 turns, 1 Inspiration, immediate action; Interpretation max 42, 1 per enemy start, +8%/+4% enhanced Skill scaling per stack, doubled with 2 Erudition, reset main target to 1.
 
-Used: Puppet Battle values and HSR base actions as placeholders. Interpretation transfer/wave-start stacks/Ultimate rearrangement/extra stack application and the HSR energy trace are not modelled. The Ultimate's ATK buff star values 40/60/80 are placeholders.
+Used: Puppet Battle values and HSR base actions as placeholders. The wiki's Puppet Battle count is 1/2/5; the user corrected it to 1/3/5 and specified that each puppet's damage is AoE, which the implementation now follows. Interpretation transfer/wave-start stacks/Ultimate rearrangement/extra stack application and the HSR energy trace are not modelled. The Ultimate's ATK buff star values 40/60/80 are placeholders.
 
 ## Remembrance Trailblazer sources
 

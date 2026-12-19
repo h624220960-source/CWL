@@ -4139,12 +4139,38 @@ function runAutoBattle(options) {
     return entry.text.indexOf("The Herta uses A Bold Idea") !== -1;
   }), "The enhanced Skill should be used when Inspiration is positive");
   assert(battle.log.some(function (entry) {
-    return entry.text.indexOf("Puppet Battle (1 puppets × 3 repeats)") !== -1;
+    return entry.text.indexOf("Puppet Battle (1 puppets × 3 repeats, AoE)") !== -1;
   }), "Puppet Battle should use 1 puppet and 2 + Herta's 1 star repeats");
   assert.strictEqual(battle.getStatus(enemy, "theherta_interpretation").stacks, 1,
     "A Bold Idea should reset the main target to 1 Interpretation");
   assert(hitsAfter - hitsBefore >= 7,
     "A Bold Idea should hit the main enemy repeatedly before its puppets");
+
+  var aoeBattle = Combat.createBattle({
+    roster: [
+      { id: "theherta", position: "on" },
+      { id: "herta", position: "off" }
+    ],
+    enemies: ["debtCollector", "debtCollector"],
+    seed: 231,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var aoeHerta = aoeBattle.players.filter(function (player) {
+    return player.characterId === "theherta";
+  })[0];
+  var aoeBefore = aoeBattle.damageEvents.length;
+  aoeBattle.triggerHertaPuppets(aoeHerta);
+  var aoeEvents = aoeBattle.damageEvents.slice(aoeBefore).filter(function (event) {
+    return event.sourceUid === aoeHerta.uid;
+  });
+  aoeBattle.enemies.forEach(function (target) {
+    var targetHits = aoeEvents.filter(function (event) {
+      return event.uid === target.uid;
+    }).length;
+    assert.strictEqual(targetHits, 3,
+      "Each 1-star mini Herta should hit every enemy on each of the 3 repeats");
+  });
 })();
 
 (function testRemembranceTrailblazerMem() {
