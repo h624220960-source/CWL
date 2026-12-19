@@ -4909,6 +4909,25 @@ function runAutoBattle(options) {
     "Analgesia Chip should grant 15% mitigation after a shield is applied");
 })();
 
+(function testEyeForAnEye() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "aglaea", position: "on", equipment: ["eye_for_eye"] }],
+    enemies: ["debtCollector"],
+    seed: 347,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players[0];
+  var enemy = battle.enemies[0];
+  assert(aglaea.shield > 0,
+    "Eye for an Eye should give front-line allies a shield at battle start");
+  var enemyHp = enemy.hp;
+  battle.damagePlayer(aglaea, 1, enemy);
+  assert(enemy.hp < enemyHp,
+    "Eye for an Eye should reflect damage when the holder is attacked");
+  assert(enemy.hp >= 1,
+    "Eye for an Eye's reflection must not defeat the target");
+})();
+
 (function testGalaxyRangerBondScaling() {
   var battle = Combat.createBattle({
     roster: [

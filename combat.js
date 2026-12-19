@@ -781,6 +781,32 @@
       battleStart: function (ctx) {
         ctx.self.energy = ctx.self.maxEnergy;
       }
+    },
+    eye_for_eye: {
+      battleStart: function (ctx) {
+        var shield = Math.floor(((ctx.self.base && ctx.self.base.def) || 0) * 3);
+        ctx.battle.getFrontlinePlayers().forEach(function (ally) {
+          ctx.battle.addShield(ally, shield);
+        });
+      },
+      playerDamaged: function (ctx) {
+        if (!ctx.target || ctx.target.uid !== ctx.self.uid ||
+            !ctx.attacker || ctx.attacker.side !== "enemy" ||
+            !ctx.attacker.alive) {
+          return;
+        }
+        var damage = Math.floor((ctx.shieldBefore || 0) * 2.5);
+        var prevented = Math.max(0, ctx.attacker.hp - 1);
+        damage = Math.min(damage, prevented);
+        if (damage <= 0) {
+          return;
+        }
+        ctx.attacker.hp -= damage;
+        ctx.battle.recordDamage(ctx.attacker.uid, damage, "Physical", null,
+          "reflect", ctx.self);
+        ctx.battle.writeLog(ctx.self.name + "'s Eye for an Eye reflects " + damage +
+          " Physical DMG to " + ctx.attacker.name + ".");
+      }
     }
   };
 
@@ -907,6 +933,7 @@
       breakEfficiency: 0,
       breakEffect: 0,
       luckyDmg: 0,
+      shieldPct: 0,
       dmgPct: 0
     };
     var equipment = (spec.equipment || []).filter(Boolean);
@@ -939,6 +966,9 @@
       }
       if (combat.luckyDmg) {
         equipMods.luckyDmg += combat.luckyDmg;
+      }
+      if (combat.shieldPct) {
+        equipMods.shieldPct += combat.shieldPct;
       }
       if (position === "on" && combat.onFieldDmgPct) {
         equipMods.dmgPct += combat.onFieldDmgPct;
@@ -1030,6 +1060,7 @@
       critDmg: 0.5,
       luckyRate: 0.05 + equipMods.luckyRate,
       luckyDmg: 0.5 + equipMods.luckyDmg,
+      shieldPct: equipMods.shieldPct,
       dmgPct: equipMods.dmgPct,
       dmgReduction: equipMods.dmgReduction,
       breakEfficiency: equipMods.breakEfficiency,
@@ -4297,6 +4328,7 @@
     var reduction = clamp((target.dmgReduction || 0) + sumBuff(target, "dmgReduction") +
       shieldedReduction + talentReduction + puppetReduction, 0, 0.9);
     var reduced = Math.max(1, Math.floor(amount * (1 - reduction)));
+    var shieldBefore = target.shield || 0;
     if (target.shield > 0) {
       var absorbed = Math.min(target.shield, reduced);
       target.shield -= absorbed;
@@ -4331,7 +4363,8 @@
       target: target,
       amount: reduced,
       hpLost: hpLost,
-      attacker: attacker
+      attacker: attacker,
+      shieldBefore: shieldBefore
     });
   };
 
@@ -4411,7 +4444,8 @@
     if (!unit || !unit.alive) {
       return 0;
     }
-    var shield = Math.max(1, Math.floor(amount * (1 + this.bondMods.shieldPct)));
+    var shield = Math.max(1, Math.floor(amount * (1 + this.bondMods.shieldPct +
+      (unit.shieldPct || 0))));
     unit.shield = (unit.shield || 0) + shield;
     this.emit("shielded", { target: unit, amount: shield });
     return shield;
@@ -4421,7 +4455,8 @@
     if (!unit || !unit.alive) {
       return 0;
     }
-    var shield = Math.max(1, Math.floor(amount * (1 + this.bondMods.shieldPct)));
+    var shield = Math.max(1, Math.floor(amount * (1 + this.bondMods.shieldPct +
+      (unit.shieldPct || 0))));
     var before = unit.shield || 0;
     unit.shield = Math.max(before, Math.min(before + shield, cap));
     var added = unit.shield - before;

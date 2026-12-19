@@ -271,7 +271,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Charge Sail | Peace Pistol + Photon Cell | Restore 2 Energy per action point. | documented |
 | Random Dice | Lucky Star + Lucky Star | Each node gives the holder 2 random equipment pieces. | documented |
 | Boiling Fist | Lucky Star + Flower of Life | Above 5,000 HP, each 1,000 HP grants +2% Lucky. | documented |
-| Eye for an Eye | Lucky Star + Batch Produced Armor | Team shield 300% and counter damage. | documented |
+| Eye for an Eye | Lucky Star + Batch Produced Armor | Battle start: front-line allies gain a shield equal to 300% of the holder's DEF. When the holder is attacked, deal 250% of the pre-hit shield as Physical damage; this cannot defeat the target. | documented |
 | Victory Banner | Lucky Star + Aether Drill | Squad +12% Lucky and resist 4 control effects. | documented |
 | Cold Joke Engine | Lucky Star + Photon Cell | Ultimate grants +10% Lucky (max 40). | documented |
 | Ring of Life | Flower of Life + Flower of Life | Team Max HP +15%. | documented |

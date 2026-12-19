@@ -17,7 +17,7 @@ Running notes that should survive across implementation sessions. These are desi
 
 - **Wealth Gem:** Red Gem + Blue Gem merge and equipping the result raises the team size/off-field cap; the source's gold-over-time component is not modelled.
 
-- **Equipment unique hooks:** 32 of 36 advanced effects are wired; the latest are Analgesia Chip, Charge Sail, Perpetual Engine, Decapitation and Random Dice. Eye for an Eye remains the only unmodelled unique mechanic; Star Cleaver and Orbital Cannon are stat-only by source.
+- **Equipment unique hooks:** all advanced unique effects are wired, including Eye for an Eye (front-line DEF shield and non-lethal 250% pre-hit-shield reflection). Star Cleaver and Orbital Cannon are stat-only by source.
 
 - **Equipment UI foundation:** equipment has icons; a visible inventory bar; drag equipment onto unit cards; drag one item onto another to merge via recipes. The catalog now has 10 basic items and all 36 advanced items with recipes. Advanced stat components are applied; most unique advanced effects are text-only. Special equipment, bond-emblem crafting and consumables still need full data/effects.
 

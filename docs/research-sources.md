@@ -499,7 +499,8 @@ Used: 5-cost Talent/Skill wording, 9/9/27 starting Remembrance, 1/2/99 Golden Ep
 
 ## Equipment sources
 
-- [HSR Knowledge Base equipment index](https://ganmayou2333.github.io/hsr-knowledge-base/pages/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E8%A3%85%E5%A4%87%E5%9B%BE%E9%89%B4.html) — 10 basic items, all 36 advanced recipes and their stat/effect table. Used for the full advanced catalog and recipe ingredients; unique effects beyond the stat component are documented as text-only.
+- [HSR Knowledge Base equipment index](https://ganmayou2333.github.io/hsr-knowledge-base/pages/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E8%A3%85%E5%A4%87%E5%9B%BE%E9%89%B4.html) — 10 basic items, all 36 advanced recipes and their stat/effect table. Used for the full advanced catalog and recipe ingredients; unique effects are now hooked in combat.
+- [Biligame equipment list](https://wiki.biligame.com/sr/%E8%A3%85%E5%A4%87%E4%B8%80%E8%A7%88) — Eye for an Eye's 300% DEF front-line shield and 250% pre-hit-shield non-lethal reflection; Lv. / privileged variants.
 - [Biligame Currency Wars index](https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89) — season rules and earlier equipment/bond references.
 
 ## Extraction plan
