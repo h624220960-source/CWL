@@ -1474,7 +1474,7 @@
   };
 
   Battle.prototype.applyToughnessDamage = function (target, amount, attacker) {
-    if (target.side !== "enemy" || target.broken || target.toughness <= 0) {
+    if (target.side !== "enemy") {
       return;
     }
     var efficiency = 1 + (attacker && attacker.breakEfficiency ? attacker.breakEfficiency : 0) +
@@ -1483,8 +1483,46 @@
         attacker.kit.ultimate.breakEfficiencyBonus) {
       efficiency += attacker.kit.ultimate.breakEfficiencyBonus;
     }
+    if (this.fugueUnit && this.fugueUnit.alive && attacker &&
+        attacker.side !== "enemy" && attacker.characterId !== "fugue") {
+      var weaknesses = this.getDistinctWeaknesses(target);
+      if (weaknesses.indexOf(attacker.element) === -1) {
+        efficiency *= 0.5;
+      }
+    }
+    if (target.broken || target.toughness <= 0) {
+      if (target.cloudToughness > 0) {
+        var cloudBefore = target.cloudToughness;
+        target.cloudToughness = Math.max(0,
+          target.cloudToughness - amount * efficiency);
+        var cloudReduced = cloudBefore - target.cloudToughness;
+        if (cloudReduced > 0) {
+          this.emit("toughnessReduced", {
+            target: target,
+            amount: cloudReduced,
+            source: attacker,
+            cloud: true
+          });
+        }
+        if (target.cloudToughness === 0 && !target.cloudBroken) {
+          target.cloudBroken = true;
+          this.applyCloudBreakDamage(target, attacker);
+        }
+      }
+      return;
+    }
+    var toughnessBefore = target.toughness;
     target.toughness = Math.max(0, target.toughness - amount * efficiency);
-    if (target.toughness === 0) {
+    var toughnessReduced = toughnessBefore - target.toughness;
+    if (toughnessReduced > 0) {
+      this.emit("toughnessReduced", {
+        target: target,
+        amount: toughnessReduced,
+        source: attacker,
+        cloud: false
+      });
+    }
+    if (target.toughness === 0 && !target.broken && target.alive) {
       target.broken = true;
       target.brokenTurns = 1;
       this.players.forEach(function (player) {
@@ -1543,6 +1581,45 @@
         return;
       }
       this.writeLog(target.name + " will skip its next turn.");
+    }
+  };
+
+  Battle.prototype.applyCloudBreakDamage = function (target, attacker) {
+    if (!target || !target.alive) {
+      return;
+    }
+    var attackerTalent = attacker && attacker.kit && attacker.kit.talent
+      ? attacker.kit.talent : null;
+    var breakEffect = attackerTalent
+      ? (attackerTalent.breakEffectByStar
+        ? byStar(attackerTalent.breakEffectByStar, attacker.star, 0)
+        : (attackerTalent.breakEffect || 0))
+      : 0;
+    breakEffect += this.bondMods.breakEffect;
+    breakEffect += sumBuff(attacker, "breakEffect");
+    var breakDmgBonus = attacker && attacker.completeCombustion && attacker.kit.ultimate &&
+      attacker.kit.ultimate.breakDmgPctBonus ? attacker.kit.ultimate.breakDmgPctBonus : 0;
+    var breakDamage = isFinite(target.maxHp)
+      ? Math.floor(target.maxHp * 0.10 * (1 + breakEffect + breakDmgBonus))
+      : 0;
+    if (breakDamage > 0) {
+      target.damageVersion = (target.damageVersion || 0) + 1;
+      target.hp = Math.max(0, target.hp - breakDamage);
+      this.recordDamage(target.uid, breakDamage, "Break", null, "break", attacker);
+      this.recordBondDamage(attacker, breakDamage);
+    }
+    this.writeLog(target.name + "'s 云火昭 breaks" +
+      (breakDamage > 0 ? " for " + breakDamage + " Break DMG." : "."));
+    this.emit("afterBreak", {
+      attacker: attacker,
+      target: target,
+      breakDamage: breakDamage,
+      secondary: true
+    });
+    if (!target.infiniteHp && target.hp === 0) {
+      target.alive = false;
+      this.writeLog(target.name + " is defeated.");
+      this.emit("unitDefeated", { unit: target, killer: attacker });
     }
   };
 
@@ -4351,13 +4428,33 @@
 
       var superBreakPct = ((unit.kit.talent && unit.kit.talent.superBreakMaxHpPct) || 0) +
         this.bondMods.superBreakMaxHpPct;
-      if (wasBroken && superBreakPct > 0 && isFinite(target.maxHp)) {
-        var superBreak = Math.floor(target.maxHp * superBreakPct);
+      var superBreak = isFinite(target.maxHp)
+        ? Math.floor(target.maxHp * superBreakPct)
+        : 0;
+      var fugueSuperBreak = 0;
+      if (this.fugueUnit && this.fugueUnit.alive && wasBroken &&
+          isFinite(target.maxHp) &&
+          (unit.side === "player" || unit.side === "summon")) {
+        var fugueScale = byStar(this.fugueSuperBreakScaleByStar || [1, 1, 1],
+          this.fugueUnit.star, 1);
+        var fugueBasePct = this.fugueSuperBreakBasePct || 0;
+        var toughnessValue = toughnessDamage || 0;
+        if (toughnessValue > 0) {
+          var weakMatch = this.getDistinctWeaknesses(target).indexOf(unit.element) !== -1;
+          if (unit.characterId !== "fugue" && !weakMatch) {
+            toughnessValue *= 0.5;
+          }
+          fugueSuperBreak = Math.floor(target.maxHp * fugueBasePct *
+            (toughnessValue / 30) * fugueScale);
+        }
+      }
+      var totalSuperBreak = superBreak + fugueSuperBreak;
+      if (wasBroken && totalSuperBreak > 0 && isFinite(target.maxHp)) {
         target.damageVersion = (target.damageVersion || 0) + 1;
-        target.hp = Math.max(0, target.hp - superBreak);
-        this.writeLog("Super Break deals " + superBreak + " DMG to " + target.name + ".");
-        this.recordDamage(target.uid, superBreak, unit.element, null, "superbreak", unit);
-        this.recordBondDamage(unit, superBreak);
+        target.hp = Math.max(0, target.hp - totalSuperBreak);
+        this.writeLog("Super Break deals " + totalSuperBreak + " DMG to " + target.name + ".");
+        this.recordDamage(target.uid, totalSuperBreak, unit.element, null, "superbreak", unit);
+        this.recordBondDamage(unit, totalSuperBreak);
         if (target.hp === 0) {
           target.alive = false;
           this.writeLog(target.name + " is defeated.");
@@ -4652,6 +4749,8 @@
           completeCombustion: isPlayer ? unit.completeCombustion : undefined,
           toughness: isEnemy ? unit.toughness : undefined,
           maxToughness: isEnemy ? unit.maxToughness : undefined,
+          cloudToughness: isEnemy ? unit.cloudToughness : undefined,
+          cloudMaxToughness: isEnemy ? unit.cloudMaxToughness : undefined,
           weakness: isEnemy ? self.getDistinctWeaknesses(unit) : undefined,
           broken: isEnemy ? unit.broken : undefined,
           boss: isEnemy ? unit.boss : undefined,

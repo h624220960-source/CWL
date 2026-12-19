@@ -51,7 +51,8 @@
     sunday: [2349.32, "sawtooth", 0.20, 0.17, 40],
     acheron: [2489.02, "square", 0.22, 0.18, -35],
     himekonova: [2637.02, "triangle", 0.21, 0.17, 55],
-    cerydra: [2793.83, "sawtooth", 0.22, 0.18, -40]
+    cerydra: [2793.83, "sawtooth", 0.22, 0.18, -40],
+    fugue: [2959.96, "square", 0.20, 0.17, 45]
   };
 
   // Enemies and unlisted future characters get a generic impact sound.

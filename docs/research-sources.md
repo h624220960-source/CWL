@@ -273,6 +273,16 @@ The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: zero-sum Merit/Nobility/Charge/Skill and Talent text, including off-field CRIT stats and SP restore. 奇袭 is not fully defined on the zero-sum page; its "copy the triggering Skill/Basic" behavior is inferred from the HSR base and the zero-sum Basic-trigger clause. The 入画奇航-only extensions are not used. RES PEN/crit approximations and the omitted control cleanse are documented in the combat spec and character note.
 
+## Fugue sources
+
+The biligame zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E5%BF%98%E5%BD%92%E4%BA%BA?action=raw — 3-cost, off-field, Xianzhou + Break, Fire/Nihility. Ultimate 阳极照世，离火满缀: 200%/300%/400% ATK Fire to all, +35%/45%/60% DMG Taken for 2 turns, ignores Weakness to reduce Toughness, Fire Break; enemy Toughness cumulative reduction 10 restores 5 Energy. Talent: 云火昭 at 50% of max Toughness, base break then cloud, cloud 0 takes Weakness Break DMG again; attacks on broken enemies convert Toughness reduction to 100%/160%/240% superbreak; team attacks ignore Weakness at 50% Toughness reduction.
+- HSR Fugue base for energy and Ultimate Toughness values: https://wiki.hoyolab.com/pc/hsr/entry/3886, https://www.icy-veins.com/honkai-star-rail/fugue-guide-best-builds, https://www.prydwen.gg/star-rail/characters/fugue (Energy 65/130; Ultimate Toughness 20).
+- Community note for 65/130 Energy: https://www.miyoushe.com/hna/article/72944802
+
+Used: zero-sum Ultimate/Talent text, 云火昭 ratio, team 50% Toughness rule, superbreak star values and Energy restoration. Energy 65/130 and Ultimate Toughness 20 are HSR base because they are absent from the zero-sum page. The team superbreak is approximated with the engine's Max-HP-based superbreak model (5% Max HP × post-50% Toughness/30 × star scale); this is documented in the data note and combat spec. [Break] bond effects are not modelled.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.

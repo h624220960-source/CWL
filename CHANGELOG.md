@@ -47,6 +47,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Engine support for optional Basic/Ultimate actions and the targetless `himekoNovaSkill`.
 - Cerydra as a flagged 3-cost both-position skill-only support: Merit/Nobility, 10-point Charge, 奇袭 Skill/Basic copying, SP restore, extra Wind damage, off-field CRIT stats.
 - Engine support for `cerydraSkill`, `pickCerydraAlly`, `tryUpgradeCerydraTitle`, `cerydraCharge` state/UI and the Cerydra hooks.
+- Fugue as a passive 3-cost off-field support: 云火昭 extra Toughness, team 50% ignore-weakness Toughness reduction, team superbreak approximation, Toughness-based Energy, auto-cast Ultimate and 2-turn vulnerability.
+- Engine support for `toughnessReduced`, `applyCloudBreakDamage`, `cloudToughness` state/UI, the Fugue 50% Toughness rule, team superbreak, and re-entrancy guards for Toughness-triggered auto Ultimates.
 
 ### Changed
 
@@ -80,6 +82,7 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 - Acheron's zero-sum page is 施工中 and lists only 飞雷紫/trace; Basic/Skill/Ultimate, Slashed Dream, Crimson Knot and the 9-stack requirement are HSR base. The multi-hit Ultimate is simplified to one hit per enemy; 飞雷紫/Crimson Knot application is throttled; The Abyss is a separate 115%/160% damage scale counting off-field Nihility allies.
 - Himeko • Nova is a flagged partial template. The Assist Skill system, Starblazer/Territory, Navigator bond, full HSR base kit and any Basic/Ultimate are not implemented; skill SP cost is 0 because the template has no Basic.
 - Cerydra is a flagged partial template: no Basic/Ultimate, auto-targeted Skill, 奇袭 effect inferred from HSR base plus the zero-sum Basic-trigger clause. RES PEN is approximated as `dmgPct`, Skill CRIT DMG as general CRIT DMG, and the Nobility control cleanse is omitted. The front group's 荣光属于凯撒 effects are applied in both positions; off-field CRIT/SP values may make off-field stronger than the raw front section.
+- Fugue's team superbreak is approximated with the engine's Max-HP model (5% Max HP × post-50% Toughness/30 × star scale), not the exact HSR Toughness formula. Energy accumulates globally, not per target. 65/130 Energy and Ultimate Toughness 20 are HSR base; the zero-sum page does not show them. [Break] bond effects are not modelled. 云火昭 break emits `afterBreak` with `secondary:true`.
 
 ## 2026-12-18
 

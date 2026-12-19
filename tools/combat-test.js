@@ -3003,6 +3003,149 @@ function runAutoBattle(options) {
     "The Basic copy should also gain 1 Charge and consume 6");
 })();
 
+(function testFugueCloudAndToughnessRule() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "fugue", position: "off" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 110,
+    turnLimitAV: 5000
+  });
+  var fugue = battle.players.filter(function (player) {
+    return player.characterId === "fugue";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var enemy = battle.enemies[0];
+  var fugueState = battle.getState().units.filter(function (unit) {
+    return unit.uid === fugue.uid;
+  })[0];
+  assert(fugue.passive && fugueState.passive && fugueState.hasUltimate,
+    "Fugue should be a passive unit with an Ultimate/Energy bar");
+  assert.strictEqual(fugue.energy, 65,
+    "Fugue should start at 65 Energy");
+  assert.strictEqual(fugue.maxEnergy, 130,
+    "Fugue should have 130 max Energy");
+  assert.strictEqual(enemy.cloudToughness, 20,
+    "云火昭 should start at 50% of the enemy's 40 max Toughness");
+
+  enemy.weakness = ["Fire"];
+  enemy.toughness = 40;
+  enemy.broken = false;
+  battle.applyToughnessDamage(enemy, 20, aglaea);
+  assert.strictEqual(enemy.toughness, 30,
+    "A non-weakness attack should reduce Toughness by 50% while Fugue is present");
+  assert.strictEqual(fugue.energy, 70,
+    "10 Toughness reduction should restore 5 Energy");
+  assert.strictEqual(enemy.cloudToughness, 20,
+    "云火昭 should not be reduced before the base Toughness breaks");
+
+  enemy.weakness = ["Lightning"];
+  enemy.toughness = 40;
+  enemy.broken = false;
+  battle.applyToughnessDamage(enemy, 20, aglaea);
+  assert.strictEqual(enemy.toughness, 20,
+    "A matching-weakness attack should still reduce full Toughness");
+  assert.strictEqual(fugue.energy, 80,
+    "Each 10 Toughness reduction should restore 5 Energy");
+
+  enemy.toughness = 0;
+  enemy.broken = true;
+  enemy.cloudToughness = 20;
+  enemy.cloudMaxToughness = 20;
+  enemy.cloudBroken = false;
+  enemy.hp = enemy.maxHp;
+  var breaksBefore = battle.damageEvents.filter(function (event) {
+    return event.kind === "break";
+  }).length;
+  battle.applyToughnessDamage(enemy, 40, aglaea);
+  var breaksAfter = battle.damageEvents.filter(function (event) {
+    return event.kind === "break";
+  }).length;
+  assert.strictEqual(enemy.cloudToughness, 0,
+    "云火昭 should be reducible after the base Toughness breaks");
+  assert(enemy.cloudBroken,
+    "云火昭 should be marked broken when it reaches 0");
+  assert(breaksAfter > breaksBefore,
+    "Depleting 云火昭 should deal Weakness Break damage again");
+})();
+
+(function testFugueEnergyAutoUltimate() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "fugue", position: "off" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 111,
+    turnLimitAV: 5000
+  });
+  var fugue = battle.players.filter(function (player) {
+    return player.characterId === "fugue";
+  })[0];
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var enemy = battle.enemies[0];
+  fugue.energy = 128;
+  enemy.weakness = ["Lightning"];
+  battle.applyToughnessDamage(enemy, 20, aglaea);
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("Fugue uses 阳极照世") !== -1;
+  }), "Fugue should auto-cast her Ultimate when Energy reaches 130");
+  var vulnerability = battle.getStatus(enemy, "fugue_vulnerability");
+  assert(vulnerability &&
+    Math.abs(vulnerability.data.dmgTakenPct - 0.35) < 0.001 &&
+    vulnerability.turns === 2,
+    "The Ultimate should apply +35% DMG Taken for 2 turns at 1 star");
+  assert(fugue.energy < 130,
+    "The Ultimate should consume Fugue's Energy");
+  var weaknessBreakLogs = battle.log.filter(function (entry) {
+    return entry.text.indexOf("Weakness-Broken") !== -1;
+  });
+  assert.strictEqual(weaknessBreakLogs.length, 1,
+    "A Toughness-triggered auto Ultimate should not break the same base bar twice");
+})();
+
+(function testFugueTeamSuperBreak() {
+  var battle = Combat.createBattle({
+    roster: [
+      { id: "fugue", position: "off" },
+      { id: "aglaea", position: "on" }
+    ],
+    enemies: ["debtCollector"],
+    seed: 112,
+    turnLimitAV: 5000
+  });
+  var aglaea = battle.players.filter(function (player) {
+    return player.characterId === "aglaea";
+  })[0];
+  var enemy = battle.enemies[0];
+  enemy.maxHp = 100000;
+  enemy.hp = 100000;
+  enemy.broken = true;
+  enemy.toughness = 0;
+  enemy.cloudToughness = 0;
+  enemy.cloudBroken = true;
+  var superBreaksBefore = battle.damageEvents.filter(function (event) {
+    return event.kind === "superbreak";
+  }).length;
+  battle.hitEnemy(aglaea, enemy, 1, 30, false);
+  var superBreaksAfter = battle.damageEvents.filter(function (event) {
+    return event.kind === "superbreak";
+  }).length;
+  assert(superBreaksAfter > superBreaksBefore,
+    "Fugue's Talent should add superbreak damage to attacks on a broken enemy");
+  var superBreak = battle.damageEvents.filter(function (event) {
+    return event.kind === "superbreak";
+  }).slice(-1)[0];
+  assert(superBreak && superBreak.sourceUid === aglaea.uid,
+    "The superbreak should be credited to the attacking ally");
+})();
+
 console.log("Combat tests passed.");
 
 

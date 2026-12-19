@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 47 / 71 (66%) | 24 characters |
-| Authored combat kits | 30 / 71 (42%) | 41 (incl. 17 generic profiles) |
+| Roster | 48 / 71 (68%) | 23 characters |
+| Authored combat kits | 31 / 71 (44%) | 40 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -66,7 +66,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Gilgamesh | yes | authored | Holy Grail of Destiny, Energy |
 | Pela | yes | authored | Belobog, Debuff |
 
-### 3-cost — 11 / 14 (79%)
+### 3-cost — 12 / 14 (86%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Seele | yes | authored | Belobog, Quantum Resonance |
 | Natasha | yes | authored | Belobog, Heal |
 | Jingliu | yes | authored | Wolf Hunt, Bloodflame |
-| Fugue | no | — | Xianzhou, Break |
+| Fugue | yes | authored | Xianzhou, Break |
 | Dr. Ratio | yes | authored | Cosmic Scholar, Galactic Voyager, Follow-Up ATK |
 | Acheron | yes | authored | Galaxy Ranger, Debuff |
 | Sunday | yes | authored | Express Cohort, The Planet of Festivities, Energy |
@@ -121,7 +121,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 
 | Bond | Type | Implemented | Members ready | Provenance |
 | --- | --- | --- | --- | --- |
-| Xianzhou | faction | no | 3 / 7 | documented |
+| Xianzhou | faction | no | 4 / 7 | documented |
 | Wolf Hunt | faction | no | 4 / 6 | documented |
 | Night Demigod | faction | no | 4 / 7 | documented |
 | Day Demigod | faction | yes | 4 / 6 | placeholder |
@@ -134,7 +134,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Holy Grail of Destiny | faction | no | 3 / 4 | documented |
 | Galaxy Ranger | faction | no | 3 / 4 | documented |
 | IPC | faction | no | 2 / 3 | documented |
-| Break | school | yes | 5 / 7 | placeholder |
+| Break | school | yes | 6 / 7 | placeholder |
 | Follow-Up ATK | school | yes | 5 / 7 | placeholder |
 | Energy | school | yes | 5 / 11 | placeholder |
 | AoE ATK | school | no | 5 / 7 | documented |

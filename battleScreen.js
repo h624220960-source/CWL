@@ -204,6 +204,10 @@
     if (unit.broken) {
       parts.push("Broken");
     }
+    if (unit.cloudToughness > 0) {
+      parts.push("云火昭 " + Math.ceil(unit.cloudToughness) + "/" +
+        Math.ceil(unit.cloudMaxToughness || 0));
+    }
     if (unit.dots && unit.dots.length) {
       parts.push(unit.dots.map(function (dot) {
         return dot.type + " " + dot.turns;

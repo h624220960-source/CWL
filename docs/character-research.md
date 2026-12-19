@@ -67,7 +67,7 @@ Star scaling and exact per-level stats remain an open question in `INIT.txt` sec
 }
 ```
 
-The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Yao Guang, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh, Seele, Natasha, Jingliu, Himeko, Saber, Anaxa, Dr. Ratio, Sunday, Acheron, Himeko • Nova and Cerydra; the Character Lab ignores it.
+The optional `combat` block supplies engine numbers for implemented battle slices. It is currently present on Aglaea, Firefly, Feixiao, Qingque, Yao Guang, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh, Seele, Natasha, Jingliu, Himeko, Saber, Anaxa, Dr. Ratio, Sunday, Acheron, Himeko • Nova, Cerydra and Fugue; the Character Lab ignores it.
 
 Rules used by the lab:
 
@@ -139,6 +139,7 @@ Element assignments for late-4.x units (The Dahlia, Yao Guang, Cipher, Mydei, Ri
 | Acheron | 3 | Lightning | On-Field | Galaxy Ranger, Debuff |
 | Himeko • Nova | 3 | Fire | On-Field | Express Cohort |
 | Cerydra | 3 | Wind | Both | Night Demigod, Skill Points |
+| Fugue | 3 | Fire | Off-Field | Xianzhou, Break |
 
 The fourteen 2-cost characters above (Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Evanescia, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil and Gilgamesh) ship with authored combat profiles for the run slice; Tribbie still uses the generic profile. Characters without authored combat data use a generic role profile (`healer`, `buffer`, `debuff`, `shield` or `attacker`) until their kits are ported; that profile is explicitly not 4.6 parity.
 
@@ -149,7 +150,7 @@ Lingsha's Fuyuan are extra actions, not memosprites. They have no HP or stats of
 Continue by cost tier:
 
 - **Silver Wolf LV.999 / Sparxie** - Elation, shared Punchline and Certified Banger.
-- **3-cost tier** - Fugue, Phainon, Silver Wolf LV.999.
+- **3-cost tier** - Phainon, Silver Wolf LV.999.
 - **Generic-profile upgrades** - Tribbie and the other 16 existing generic profiles.
 - **Dr. Ratio / Robin** - Follow-Up ATK and Cosmic Scholar.
 - **Sunday** - Energy and Express Cohort.

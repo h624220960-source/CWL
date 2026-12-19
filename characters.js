@@ -1241,6 +1241,93 @@
     }
   }
 
+  function fugueKit() {
+    function starValue(values, unit) {
+      var index = Math.max(0, Math.min(values.length - 1, (unit.star || 1) - 1));
+      return values[index];
+    }
+    return {
+      initials: "FU",
+      role: "support",
+      passive: true,
+      maxEnergy: 130,
+      startEnergy: 65,
+      ultimate: {
+        name: "阳极照世，离火满缀",
+        energyCost: 130,
+        targets: "all",
+        multiplierByStar: [2.00, 3.00, 4.00],
+        toughnessDamage: 20,
+        vulnerabilityByStar: [0.35, 0.45, 0.60],
+        vulnerabilityTurns: 2
+      },
+      talent: {
+        cloudPct: 0.50,
+        teamToughnessPct: 0.50,
+        teamSuperBreakScaleByStar: [1.00, 1.60, 2.40],
+        teamSuperBreakBasePct: 0.05
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          ctx.battle.fugueUnit = self;
+          ctx.battle.fugueSuperBreakScaleByStar =
+            self.kit.talent.teamSuperBreakScaleByStar;
+          ctx.battle.fugueSuperBreakBasePct =
+            self.kit.talent.teamSuperBreakBasePct;
+          self.fugueToughness = 0;
+          ctx.battle.enemies.forEach(function (enemy) {
+            var maxToughness = enemy.maxToughness || enemy.toughness || 0;
+            enemy.cloudMaxToughness = maxToughness * self.kit.talent.cloudPct;
+            enemy.cloudToughness = enemy.cloudMaxToughness;
+            enemy.cloudBroken = false;
+          });
+        },
+        toughnessReduced: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.target || ctx.target.side !== "enemy") {
+            return;
+          }
+          self.fugueToughness = (self.fugueToughness || 0) + (ctx.amount || 0);
+          while (self.fugueToughness >= 10) {
+            self.fugueToughness -= 10;
+            ctx.battle.gainEnergy(self, 5);
+          }
+        },
+        energyGained: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || ctx.unit !== self || self.fugueCasting) {
+            return;
+          }
+          if (self.energy >= self.maxEnergy) {
+            self.fugueCasting = true;
+            ctx.battle.useUltimateFree(self.uid, null);
+            self.fugueCasting = false;
+          }
+        },
+        afterUltimate: function (ctx) {
+          var self = ctx.self;
+          if (ctx.unit !== self) {
+            return;
+          }
+          var dmgTaken = starValue(self.kit.ultimate.vulnerabilityByStar, self);
+          ctx.battle.getLiving("enemy").forEach(function (enemy) {
+            ctx.battle.applyStatus(enemy, {
+              id: "fugue_vulnerability",
+              name: "Searing Vulnerability",
+              kind: "debuff",
+              stacks: 1,
+              maxStacks: 1,
+              turns: self.kit.ultimate.vulnerabilityTurns || 2,
+              sourceUid: self.uid,
+              data: { dmgTakenPct: dmgTaken }
+            });
+          });
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -3764,6 +3851,27 @@
             { slot: "Skill", name: "升变，士皆可帅", text: "Auto-targets a front-line ally. Grants Merit (ATK +18%/24%/30% of Cerydra's ATK) and 1 Charge; if the target already had Merit, gain an extra 1/2/3 Charge. At 6 Charge, upgrade Merit to Nobility: Skill CRIT DMG +72%/96%/120% and All-Type RES PEN +10.0%, while still counting as Merit. Off-field SP cost 0." },
             { slot: "Talent", name: "荣光属于凯撒", text: "Merit holders gain ATK +18%/24%/30% of Cerydra's ATK. When a Merit holder uses Basic or Skill, Cerydra gains 1 Charge; when a Merit holder attacks, Cerydra deals 120%/180%/360% ATK Wind additional damage. During 奇袭 Cerydra cannot gain Charge." },
             { slot: "Talent", name: "君主威严", text: "Off-field: CRIT Rate +100%, CRIT DMG +360%/400%/440%; after Cerydra acts, restore 1/2/4 SP. A [Skill Points] bond original member holding Nobility may trigger 奇袭 with an enemy-targeted Basic. 奇袭 copies the triggering action, consumes 6 Charge and reverts Nobility to Merit." }
+          ]
+        }
+      }
+    },
+    {
+      id: "fugue",
+      name: "Fugue",
+      cost: 3,
+      element: "Fire",
+      path: "Nihility",
+      position: "off",
+      bonds: ["Xianzhou", "Break"],
+      stats: { hp: 1300, atk: 650, def: 450, spd: 105 },
+      combat: fugueKit(),
+      note: "Off-field passive. The zero-sum page lists only the Ultimate and Talent; energy 65/130 and the 20 Toughness ultimate value are taken from HSR base because the zero-sum page does not show them. 云火昭 is a second toughness bar at 50% of max Toughness: it is untouched until the base bar breaks, can then be reduced, and its depletion deals Break DMG again and emits a secondary afterBreak. The team ignores weakness at 50% of normal Toughness reduction; Fugue's own Ultimate is exempt and uses full Toughness damage. The zero-sum team superbreak is 100%/160%/240%, but the engine's superbreak model is Max-HP based, so this template implements it as 5% Max HP × (attack Toughness after the 50% rule / 30) × the 100/160/240% star scale. Energy is accumulated globally across enemy Toughness reductions, 5 Energy per 10, rather than per target. [Break] bond effects are not modelled. 云火昭 is an extra toughness bar, not a status.",
+      slots: {
+        off: {
+          empowerment: "Searing Embers: While Fugue is present, every enemy gains 云火昭 equal to 50% of its max Toughness. The squad ignores Weakness to reduce Toughness at 50% of the normal value; Fugue's own Ultimate is exempt. After the base Toughness breaks, 云火昭 can be reduced; when it reaches 0 the target takes Weakness Break DMG again. Attacks on a Weakness-Broken enemy convert the attack's Toughness reduction into superbreak damage at 100%/160%/240%; in this remake that is approximated as 5% Max HP × (adjusted Toughness / 30) × scale. Fugue restores 5 Energy for every 10 cumulative enemy Toughness reduction and auto-casts her Ultimate at full Energy. The Ultimate deals 200%/300%/400% ATK Fire to all enemies, reduces Toughness while ignoring Weakness, and applies +35%/45%/60% DMG Taken for 2 turns.",
+          abilities: [
+            { slot: "Ultimate", name: "阳极照世，离火满缀", text: "At full Energy (130), deals 200%/300%/400% ATK Fire DMG to all enemies, reduces their Toughness while ignoring Weakness, and triggers Fire Weakness Break. All enemies take +35%/45%/60% DMG for 2 turns. Whenever enemy Toughness is reduced by 10 cumulative points, restore 5 Energy." },
+            { slot: "Talent", name: "善盈后福，德气流布", text: "This zero-sum version gives enemies 云火昭 equal to 50% of max Toughness. It can be reduced only after the base Toughness bar breaks; when 云火昭 reaches 0, the enemy takes Weakness Break DMG again. The squad's attacks reduce Toughness while ignoring Weakness at 50% of the normal value. Attacks on a Weakness-Broken enemy convert the attack's Toughness reduction into 100%/160%/240% superbreak damage." }
           ]
         }
       }
