@@ -198,6 +198,9 @@
     if (unit.characterId === "fuxuan") {
       return "Flip " + (unit.fuxuanFlips || 0) + "/3";
     }
+    if (unit.characterId === "boothill") {
+      return "Pocket " + (unit.boothillAdvantagePockets || 0) + "/3";
+    }
     if (unit.characterId === "saber") {
       return "Core Resonance " + (unit.saberStacks || 0) +
         " · Bonus hits +" + (unit.saberBonusHits || 0) +
@@ -637,6 +640,15 @@
     }
     if (characterId === "silverwolf") {
       return "Weakness + DEF/RES down · AoE · Defect";
+    }
+    if (characterId === "boothill") {
+      if (actionId === "basic") {
+        return "Standoff Basic · Physical Weakness · extra hits";
+      }
+      if (actionId === "skill") {
+        return "Enter Standoff · locks Skill";
+      }
+      return "Physical Weakness · 400% · delay";
     }
     if (characterId === "phainon") {
       if (actionId === "basic") {

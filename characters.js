@@ -1939,6 +1939,97 @@
     };
   }
 
+  function boothillKit() {
+    return {
+      initials: "BO",
+      role: "break",
+      maxEnergy: 115,
+      startEnergy: 55,
+      basic: {
+        name: "Fanning the Hammer",
+        normalName: "Sizzling Steel Link",
+        type: "boothillBasic",
+        normalMultiplier: 1.10,
+        multiplier: 2.64,
+        toughnessDamage: 30,
+        spGain: 1,
+        energyGain: 20,
+        extraHitCountByStar: [2, 3, 5],
+        extraHitRatioByStar: [0.60, 0.75, 1.00],
+        toughnessPerPocket: 0.50,
+        weaknessTurns: 2
+      },
+      skill: {
+        name: "Sizzlin' Tango",
+        type: "boothillSkill",
+        spCost: 1,
+        energyGain: 0,
+        standoffTurns: 2,
+        standoffDmgTakenPct: 0.30
+      },
+      ultimate: {
+        name: "Dust Devil's Sunset Rodeo",
+        type: "boothillUltimate",
+        energyCost: 115,
+        multiplier: 4.0,
+        toughnessDamage: 30,
+        extraToughnessByStar: [20, 40, 60],
+        delayPct: 0.40,
+        weaknessTurns: 2,
+        energyGain: 5
+      },
+      talent: {
+        advantagePocketMax: 3,
+        advantagePocketStart: 1,
+        breakDamagePctByStack: [0.61, 1.05, 1.48],
+        standoffLocksSkill: true
+      },
+      hooks: {
+        battleStart: function (ctx) {
+          var self = ctx.self;
+          self.boothillAdvantagePockets = self.kit.talent.advantagePocketStart || 1;
+          self.boothillStandoffUid = null;
+          self.boothillStandoffTurns = 0;
+        },
+        turnStart: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || ctx.unit.uid !== self.uid ||
+              !self.boothillStandoffUid) {
+            return;
+          }
+          var target = ctx.battle.getBoothillStandoff(self);
+          if (!target) {
+            ctx.battle.clearBoothillStandoff(self);
+            return;
+          }
+          self.boothillStandoffTurns = (self.boothillStandoffTurns || 0) - 1;
+          if (self.boothillStandoffTurns <= 0) {
+            ctx.battle.clearBoothillStandoff(self);
+            ctx.battle.writeLog(self.name + " exits Standoff.");
+          }
+        },
+        afterBreak: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.target || !ctx.target.uid ||
+              ctx.target.uid !== self.boothillStandoffUid) {
+            return;
+          }
+          ctx.battle.gainBoothillAdvantagePocket(self);
+          ctx.battle.clearBoothillStandoff(self);
+        },
+        unitDefeated: function (ctx) {
+          var self = ctx.self;
+          if (!self.alive || !ctx.unit ||
+              ctx.unit.uid !== self.boothillStandoffUid) {
+            return;
+          }
+          ctx.battle.gainBoothillAdvantagePocket(self);
+          ctx.battle.clearBoothillStandoff(self);
+        }
+      }
+    };
+  }
+
   var CHARACTERS = [
     {
       id: "herta",
@@ -4665,6 +4756,31 @@
           abilities: [
             { slot: "Skill", name: "Aria of the Feather", text: "Applied at battle start: squad DMG +30%/45%/60% until battle end; bond members receive double. This is passive and does not consume an action." },
             { slot: "Ultimate", name: "Thousand-Voiced Refrain, Fugue of Stars", text: "Enters Concerto. All front-line allies immediately act. Squad ATK increases by 16%/20%/26% of Robin's ATK + 150/200/250 (bond members double). Creates a 200-SPD Concerto countdown. After each squad attack action, Robin deals 2 Physical hits of 120%/150%/216% ATK to random enemies with fixed 100% CRIT Rate and 150%/200%/250% CRIT DMG. While in Concerto Robin is passive; when the countdown ends, Robin exits and immediately acts." }
+          ]
+        }
+      }
+    },
+    {
+      id: "boothill",
+      name: "Boothill",
+      cost: 4,
+      element: "Physical",
+      path: "Hunt",
+      position: "on",
+      bonds: ["Galaxy Ranger", "Break"],
+      stats: { hp: 1150, atk: 700, def: 450, spd: 110 },
+      combat: boothillKit(),
+      note: "On-field Break DPS. The zero-sum page lists an enhanced Basic and two Talents but references Standoff and an Ultimate; an HSR-base normal Basic, Skill and Ultimate are added as flagged remake placeholders so those mechanics function. The Skill enters Standoff for 2 turns, locks the Skill, makes the target take +30% DMG, and cannot regenerate Energy; taunt and the 15% reciprocal Boothill damage-taken effect are not modelled. The enhanced Basic is available only in Standoff, adds Physical Weakness for 2 turns, deals 264% ATK plus 2/3/5 extra hits at 60%/75%/100% to random unhit enemies, and cannot recover Skill Points. Normal Basic is the HSR 110% placeholder. The Ultimate applies Physical Weakness for 2 turns, deals 400% ATK, delays the target by 40% and reduces toughness by 30 + 20/40/60. Advantage Pocket starts at 1, caps at 3, and gains 1 when the Standoff target is broken or defeated. Each Pocket raises enhanced Basic toughness damage by 50%; on a Basic that leaves the Standoff target broken, all broken enemies take 61%/105%/148% of Boothill's Physical Break damage by Pocket stack. That Break damage uses the engine's 10% Max-HP break formula and does not model the 16× base-toughness cap. Stat values, Energy and the HSR-base pieces are remake placeholders.",
+      slots: {
+        on: {
+          empowerment: "Standoff Duel: Skill enters Standoff with one enemy for 2 turns, taunts it (not modelled), gives the target +30% DMG taken, locks the Skill and sets Advantage Pocket to the Standoff target. The enhanced Basic is only usable in Standoff; it adds Physical Weakness, deals 264% ATK plus 2/3/5 extra hits and cannot recover SP. Each Advantage Pocket adds 50% enhanced Basic toughness damage; breaking/defeating the Standoff target grants +1 Pocket. If the enhanced Basic leaves the target broken, all broken enemies take 61%/105%/148% of Boothill's Physical Break damage by Pocket stack. Ultimate: Physical Weakness, 400% ATK, 40% delay, +20/40/60 toughness. Start with 1 Pocket; normal Basic and HSR-base Skill/Ultimate are remake placeholders.",
+          abilities: [
+            { slot: "Basic", name: "Fanning the Hammer", text: "Enhanced Basic only: adds Physical Weakness for 2 turns, deals 264% ATK Physical DMG and 2/3/5 extra hits of 60%/75%/100% damage and toughness to random unhit enemies. Cannot recover SP; only target the Standoff enemy." },
+            { slot: "Basic", name: "Sizzling Steel Link", text: "HSR-base placeholder: 110% ATK Physical DMG to one enemy and +1 SP when not in Standoff." },
+            { slot: "Skill", name: "Sizzlin' Tango", text: "Enters Standoff with one enemy for 2 turns (decrements at the start of Boothill's turn), locks the Skill, makes the target taunt (not modelled) and gives it +30% DMG taken. Cannot regenerate Energy. When the target is broken or defeated, gain 1 Advantage Pocket and exit Standoff." },
+            { slot: "Ultimate", name: "Dust Devil's Sunset Rodeo", text: "Applies Physical Weakness for 2 turns, deals 400% ATK Physical DMG, delays the target by 40%, and reduces its toughness by 30 + 20/40/60. HSR-base placeholder values." },
+            { slot: "Talent", name: "Advantage Opener", text: "Start with 1 Advantage Pocket. When casting the Ultimate, additionally reduce the target's toughness by 20/40/60." },
+            { slot: "Talent", name: "Five Beans in the Wheel", text: "Advantage Pocket caps at 3. Each stack increases enhanced Basic toughness damage by 50%. During an enhanced Basic, if the Standoff target is Weakness-Broken, all Weakness-Broken enemies take 61%/105%/148% of Boothill's Physical Break damage by Pocket stack. The 16× base-toughness cap is not modelled." }
           ]
         }
       }

@@ -8,8 +8,8 @@ A missing character is listed by roster name. `Generic profile` means the charac
 
 | Track | Done | Remaining |
 | --- | --- | --- |
-| Roster | 56 / 71 (79%) | 15 characters |
-| Authored combat kits | 39 / 71 (55%) | 32 (incl. 17 generic profiles) |
+| Roster | 57 / 71 (80%) | 14 characters |
+| Authored combat kits | 40 / 71 (56%) | 31 (incl. 17 generic profiles) |
 | Bonds | 8 / 25 (32%) | 17 regular; 4 independent bonds unwired |
 | Strategies | 4 / 40 (10%) | 36 |
 | Environments | 8 / 17 (47%) | 9 |
@@ -85,7 +85,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Silver Wolf LV.999 | yes | authored | Stellaron Hunters, Elation, Headliner |
 | Himeko | yes | authored | Express Cohort, Break |
 
-### 4-cost — 6 / 13 (46%)
+### 4-cost — 7 / 13 (54%)
 
 | Character | Implemented | Combat kit | Bonds |
 | --- | --- | --- | --- |
@@ -94,7 +94,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Fu Xuan | yes | authored | Xianzhou, Heal, Quantum Resonance |
 | Yanqing | yes | authored | Xianzhou, Wolf Hunt, Debuff |
 | Robin | yes | authored | The Planet of Festivities, Follow-Up ATK |
-| Boothill | no | — | Galaxy Ranger, Break |
+| Boothill | yes | authored | Galaxy Ranger, Break |
 | The Herta | no | — | Cosmic Scholar, AoE ATK |
 | Castorice | no | — | Night Demigod, Bloodflame |
 | Evernight | no | — | Night Demigod, Bloodflame |
@@ -132,9 +132,9 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | The Planet of Festivities | faction | no | 4 / 5 | documented |
 | Stellaron Hunters | faction | no | 4 / 4 | documented |
 | Holy Grail of Destiny | faction | no | 3 / 4 | documented |
-| Galaxy Ranger | faction | no | 3 / 4 | documented |
+| Galaxy Ranger | faction | no | 4 / 4 | documented |
 | IPC | faction | no | 2 / 3 | documented |
-| Break | school | yes | 6 / 7 | placeholder |
+| Break | school | yes | 7 / 7 | placeholder |
 | Follow-Up ATK | school | yes | 6 / 7 | placeholder |
 | Energy | school | yes | 5 / 11 | placeholder |
 | AoE ATK | school | no | 5 / 7 | documented |

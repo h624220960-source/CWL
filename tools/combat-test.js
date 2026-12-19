@@ -3706,6 +3706,124 @@ function runAutoBattle(options) {
     "Robin should immediately act after the Concerto countdown ends");
 })();
 
+(function testBoothillStandoffAndBreak() {
+  var battle = Combat.createBattle({
+    roster: [{ id: "boothill", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 200,
+    infiniteEnemyHp: false,
+    turnLimitAV: 5000
+  });
+  var boothill = battle.players[0];
+  var enemy = battle.enemies[0];
+  enemy.maxHp = 100000;
+  enemy.hp = 100000;
+  enemy.toughness = 1;
+  enemy.weakness = [];
+  assert.strictEqual(boothill.boothillAdvantagePockets, 1,
+    "Boothill should start with 1 Advantage Pocket");
+  var startActions = battle.getAvailableActions();
+  var startBasic = startActions.filter(function (action) {
+    return action.id === "basic";
+  })[0];
+  assert(startBasic && startBasic.available && startBasic.needsTarget &&
+    startBasic.name === "Sizzling Steel Link",
+    "Normal Basic should be the target-required placeholder outside Standoff");
+  var spBeforeSkill = battle.sp;
+  battle.performAction("skill", enemy.uid, { autoStep: false });
+  assert.strictEqual(battle.sp, spBeforeSkill - 1,
+    "Sizzlin' Tango should cost 1 Skill Point");
+  var standoff = battle.getStatus(enemy, "boothill_standoff");
+  assert(standoff && Math.abs(standoff.data.dmgTakenPct - 0.30) < 0.001,
+    "Standoff should give the target +30% DMG taken");
+  battle.waitingForPlayer = boothill;
+  var standoffActions = battle.getAvailableActions();
+  var standoffSkill = standoffActions.filter(function (action) {
+    return action.id === "skill";
+  })[0];
+  var standoffBasic = standoffActions.filter(function (action) {
+    return action.id === "basic";
+  })[0];
+  assert(standoffSkill && !standoffSkill.available,
+    "The Skill should be locked during Standoff");
+  assert(standoffBasic && standoffBasic.available &&
+    standoffBasic.needsTarget === false &&
+    standoffBasic.name === "Fanning the Hammer",
+    "The enhanced Basic should auto-target the Standoff enemy");
+  var spBeforeBasic = battle.sp;
+  var hitsBefore = battle.damageEvents.length;
+  battle.performAction("basic", null, { autoStep: false });
+  assert.strictEqual(battle.sp, spBeforeBasic,
+    "The enhanced Basic should not recover Skill Points");
+  assert(battle.getStatus(enemy, "weakness_physical"),
+    "The enhanced Basic should add Physical Weakness");
+  assert.strictEqual(boothill.boothillAdvantagePockets, 2,
+    "Breaking the Standoff target should grant 1 Advantage Pocket");
+  assert(enemy.broken && !battle.getBoothillStandoff(boothill),
+    "Breaking the Standoff target should end Standoff");
+  assert(battle.damageEvents.length > hitsBefore + 3,
+    "The enhanced Basic should produce its extra hits and Break damage");
+  assert(battle.log.some(function (entry) {
+    return entry.text.indexOf("Five Beans in the Wheel") !== -1;
+  }), "The enhanced Basic should trigger the Five Beans Break damage");
+
+  var durationBattle = Combat.createBattle({
+    roster: [{ id: "boothill", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 203,
+    infiniteEnemyHp: false,
+    turnLimitAV: 5000
+  });
+  var durationBoothill = durationBattle.players[0];
+  var durationEnemy = durationBattle.enemies[0];
+  durationBattle.performAction("skill", durationEnemy.uid, { autoStep: false });
+  durationBattle.emit("turnStart", { unit: durationBoothill });
+  assert.strictEqual(durationBoothill.boothillStandoffTurns, 1,
+    "Standoff should lose 1 turn at Boothill's turn start");
+  durationBattle.emit("turnStart", { unit: durationBoothill });
+  assert(!durationBattle.getBoothillStandoff(durationBoothill),
+    "Standoff should expire after 2 Boothill turns");
+
+  var normalBattle = Combat.createBattle({
+    roster: [{ id: "boothill", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 204,
+    infiniteEnemyHp: false,
+    turnLimitAV: 5000
+  });
+  var normalBoothill = normalBattle.players[0];
+  var normalEnemy = normalBattle.enemies[0];
+  var normalSp = normalBattle.sp;
+  normalEnemy.weakness = [];
+  normalBattle.performAction("basic", normalEnemy.uid, { autoStep: false });
+  assert.strictEqual(normalBattle.sp, normalSp + 1,
+    "Normal Basic should recover 1 Skill Point outside Standoff");
+  assert(!normalBattle.getStatus(normalEnemy, "weakness_physical"),
+    "Normal Basic should not apply the enhanced Basic's Weakness");
+
+  var ultimateBattle = Combat.createBattle({
+    roster: [{ id: "boothill", position: "on" }],
+    enemies: ["debtCollector"],
+    seed: 202,
+    infiniteEnemyHp: true,
+    turnLimitAV: 5000
+  });
+  var ultimateBoothill = ultimateBattle.players[0];
+  var ultimateEnemy = ultimateBattle.enemies[0];
+  ultimateBoothill.energy = 115;
+  var avBefore = ultimateEnemy.av;
+  var toughnessBefore = ultimateEnemy.toughness;
+  ultimateBattle.performAction("ultimate", null, { autoStep: false });
+  assert(ultimateBattle.getStatus(ultimateEnemy, "weakness_physical"),
+    "The Ultimate should apply Physical Weakness");
+  assert(ultimateEnemy.av > avBefore,
+    "The Ultimate should delay the target's action");
+  assert(ultimateEnemy.toughness < toughnessBefore,
+    "The Ultimate should reduce toughness including the extra 20/40/60");
+  assert.strictEqual(ultimateBoothill.energy, 5,
+    "The Ultimate should spend 115 Energy and regain 5");
+})();
+
 console.log("Combat tests passed.");
 
 

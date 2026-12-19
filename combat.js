@@ -1021,6 +1021,179 @@
     }
   };
 
+  Battle.prototype.getBoothillStandoff = function (unit) {
+    if (!unit || !unit.boothillStandoffUid) {
+      return null;
+    }
+    var target = this.enemies.filter(function (enemy) {
+      return enemy.uid === unit.boothillStandoffUid && enemy.alive;
+    })[0];
+    if (!target || !this.hasStatus(target, "boothill_standoff")) {
+      return null;
+    }
+    return target;
+  };
+
+  Battle.prototype.clearBoothillStandoff = function (unit) {
+    if (!unit || !unit.boothillStandoffUid) {
+      return;
+    }
+    var target = this.enemies.filter(function (enemy) {
+      return enemy.uid === unit.boothillStandoffUid;
+    })[0];
+    if (target) {
+      this.removeStatus(target, "boothill_standoff");
+    }
+    unit.boothillStandoffUid = null;
+    unit.boothillStandoffTurns = 0;
+  };
+
+  Battle.prototype.gainBoothillAdvantagePocket = function (unit) {
+    if (!unit || !unit.alive) {
+      return;
+    }
+    unit.boothillAdvantagePockets = Math.min(
+      (unit.kit.talent && unit.kit.talent.advantagePocketMax) || 3,
+      (unit.boothillAdvantagePockets || 0) + 1);
+  };
+
+  Battle.prototype.useBoothillSkill = function (unit, skill, target, spCost, freeSkill) {
+    if (!target || target.side !== "enemy" || !target.alive) {
+      return;
+    }
+    this.sp = clamp(this.sp - spCost, 0, this.maxSp);
+    if (!freeSkill) {
+      this.gainEnergy(unit, skill.energyGain || 0);
+    }
+    this.clearBoothillStandoff(unit);
+    unit.boothillStandoffUid = target.uid;
+    unit.boothillStandoffTurns = skill.standoffTurns || 2;
+    this.applyStatus(target, {
+      id: "boothill_standoff",
+      name: "Standoff",
+      kind: "debuff",
+      stacks: 1,
+      maxStacks: 1,
+      turns: null,
+      sourceUid: unit.uid,
+      data: { dmgTakenPct: skill.standoffDmgTakenPct || 0.30 }
+    });
+    this.writeLog(unit.name + " enters Standoff with " + target.name + ".");
+  };
+
+  Battle.prototype.applyBoothillBreakDamage = function (unit) {
+    var talent = unit.kit.talent;
+    var stacks = clamp(unit.boothillAdvantagePockets || 1, 1, 3);
+    var factors = talent.breakDamagePctByStack || [0.61, 1.05, 1.48];
+    var factor = factors[stacks - 1] || factors[0];
+    var breakEffect = (unit.breakEffect || 0) + this.bondMods.breakEffect +
+      sumBuff(unit, "breakEffect");
+    var broken = this.getLiving("enemy").filter(function (enemy) {
+      return enemy.broken;
+    });
+    broken.forEach(function (enemy) {
+      var baseDamage = isFinite(enemy.maxHp)
+        ? Math.floor(enemy.maxHp * 0.10 * (1 + breakEffect))
+        : 0;
+      var damage = Math.floor(baseDamage * factor);
+      if (damage > 0) {
+        enemy.hp = Math.max(0, enemy.hp - damage);
+        this.recordDamage(enemy.uid, damage, "Physical", unit, "break", unit);
+        this.recordBondDamage(unit, damage);
+        this.writeLog("Five Beans in the Wheel deals " + damage +
+          " Physical Break DMG to " + enemy.name + ".");
+      }
+    }, this);
+  };
+
+  Battle.prototype.useBoothillBasic = function (unit, basic, target) {
+    var standoff = this.getBoothillStandoff(unit);
+    if (!standoff) {
+      if (!target || target.side !== "enemy" || !target.alive) {
+        return;
+      }
+      this.sp = clamp(this.sp + (basic.spGain || 1), 0, this.maxSp);
+      this.gainEnergy(unit, basic.energyGain || 20);
+      this.writeLog(unit.name + " uses " + (basic.normalName || basic.name) + ".");
+      this.hitEnemy(unit, target,
+        byStar(basic.normalMultiplierByStar, unit.star,
+          basic.normalMultiplier || 1.10),
+        basic.toughnessDamage || 30, false);
+      return;
+    }
+    target = standoff;
+    this.gainEnergy(unit, basic.energyGain || 20);
+    this.writeLog(unit.name + " uses " + basic.name + ".");
+    this.applyStatus(target, {
+      id: "weakness_physical",
+      name: "Physical Weakness",
+      kind: "weakness",
+      stacks: 1,
+      maxStacks: 1,
+      turns: basic.weaknessTurns || 2,
+      sourceUid: unit.uid,
+      data: { element: "Physical" }
+    });
+    var stacks = clamp(unit.boothillAdvantagePockets || 1, 1, 3);
+    var baseToughness = (basic.toughnessDamage || 30) *
+      (1 + stacks * (basic.toughnessPerPocket || 0.50));
+    var baseMultiplier = byStar(basic.multiplierByStar, unit.star,
+      basic.multiplier || 2.64);
+    this.hitEnemy(unit, target, baseMultiplier, baseToughness, false);
+    var extraCount = byStar(basic.extraHitCountByStar, unit.star, 2);
+    var extraRatio = byStar(basic.extraHitRatioByStar, unit.star, 0.60);
+    var hitUids = [target.uid];
+    for (var i = 0; i < extraCount; i++) {
+      var living = this.getLiving("enemy");
+      var unhit = living.filter(function (enemy) {
+        return hitUids.indexOf(enemy.uid) === -1;
+      });
+      var pool = unhit.length ? unhit : living;
+      if (!pool.length) {
+        break;
+      }
+      var extraTarget = this.rng.pick(pool);
+      hitUids.push(extraTarget.uid);
+      this.hitEnemy(unit, extraTarget, baseMultiplier * extraRatio,
+        baseToughness * extraRatio, false);
+    }
+    if (target.broken) {
+      this.applyBoothillBreakDamage(unit);
+    }
+  };
+
+  Battle.prototype.useBoothillUltimate = function (unit, ultimate, target) {
+    if (!target || !target.alive) {
+      target = this.getBoothillStandoff(unit) ||
+        this.getLiving("enemy")[0];
+    }
+    if (!target) {
+      return;
+    }
+    this.applyStatus(target, {
+      id: "weakness_physical",
+      name: "Physical Weakness",
+      kind: "weakness",
+      stacks: 1,
+      maxStacks: 1,
+      turns: ultimate.weaknessTurns || 2,
+      sourceUid: unit.uid,
+      data: { element: "Physical" }
+    });
+    var multiplier = byStar(ultimate.multiplierByStar, unit.star,
+      ultimate.multiplier || 4.0);
+    var toughness = (ultimate.toughnessDamage || 30) +
+      byStar(ultimate.extraToughnessByStar, unit.star, 20);
+    this.hitEnemy(unit, target, multiplier, toughness, false);
+    if (target.alive) {
+      target.av += (10000 / this.getSpd(target)) *
+        (ultimate.delayPct || 0.40);
+      this.writeLog(target.name + "'s action is delayed by " +
+        Math.round((ultimate.delayPct || 0.40) * 100) + "%.");
+    }
+    this.gainEnergy(unit, ultimate.energyGain || 5);
+  };
+
   Battle.prototype.pickLowestHpFrontlinePlayer = function () {
     var front = this.getFrontlinePlayers();
     if (!front.length) {
@@ -2723,13 +2896,23 @@
       skillReason = "Locked during Supreme Stance.";
     }
 
+    var boothillStandoff = this.getBoothillStandoff
+      ? this.getBoothillStandoff(unit) : null;
+    if (basic && basic.type === "boothillBasic" && !boothillStandoff) {
+      basicName = basic.normalName || basicName;
+    }
+    if (unit.kit.talent && unit.kit.talent.standoffLocksSkill && boothillStandoff) {
+      canPaySkill = false;
+      skillReason = "Locked during Standoff.";
+    }
     var actions = [];
     if (basic) {
       actions.push({
         id: "basic",
         name: basicName,
         available: true,
-        needsTarget: true
+        reason: "",
+        needsTarget: basic.type !== "boothillBasic" || !boothillStandoff
       });
     }
     if (skill) {
@@ -2875,6 +3058,11 @@
     var basic = unit.kit.basic;
     if (basic.type === "saberBasic") {
       this.useSaberBasic(unit, basic);
+      return;
+    }
+
+    if (basic.type === "boothillBasic") {
+      this.useBoothillBasic(unit, basic, target);
       return;
     }
 
@@ -4141,6 +4329,11 @@
       return;
     }
 
+    if (skill.type === "boothillSkill") {
+      this.useBoothillSkill(unit, skill, target, spCost, freeSkill);
+      return;
+    }
+
     if (skill.type === "cerydraSkill") {
       this.useCerydraSkill(unit, skill, spCost, freeSkill);
       return;
@@ -4460,6 +4653,13 @@
     if (ultimate.type === "acheronUltimate") {
       this.writeLog(unit.name + " uses " + ultimate.name + ".");
       this.useAcheronUltimate(unit, ultimate, target);
+      this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
+      return;
+    }
+
+    if (ultimate.type === "boothillUltimate") {
+      this.writeLog(unit.name + " uses " + ultimate.name + ".");
+      this.useBoothillUltimate(unit, ultimate, target);
       this.emit("afterUltimate", { unit: unit, target: target, ultimate: ultimate });
       return;
     }
@@ -5212,6 +5412,8 @@
           gepardCharge: isPlayer ? (unit.gepardCharge || 0) : undefined,
           fuxuanFlips: isPlayer ? (unit.fuxuanFlips || 0) : undefined,
           robinConcerto: isPlayer ? !!unit.robinConcerto : undefined,
+          boothillAdvantagePockets: isPlayer ? (unit.boothillAdvantagePockets || 0) : undefined,
+          boothillStandoff: isPlayer ? !!unit.boothillStandoffUid : undefined,
           cerydraCharge: isPlayer ? (unit.cerydraCharge || 0) : undefined,
           saberStacks: isPlayer ? (unit.saberStacks || 0) : undefined,
           saberBonusHits: isPlayer ? (unit.saberBonusHits || 0) : undefined,

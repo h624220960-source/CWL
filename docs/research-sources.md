@@ -354,6 +354,15 @@ The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
 
 Used: Aria values, Concerto ATK/extra-hit values, action speed, countdown speed and loop. The extra hits are throttled once per action instead of once per hit; they are not marked as follow-up in engine logs. Bond doubling uses any shared bond name. No Energy/Ultimate resource exists in the zero-sum page.
 
+## Boothill sources
+
+The biligame 4-cost zero-sum page was fetched as raw wikitext on 2026-12-19:
+
+- https://wiki.biligame.com/sr/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89/%E6%B3%A2%E6%8F%90%E6%AC%A7?action=raw — 4-cost, on-field, Galaxy Ranger + Break, Physical/Hunt. Enhanced Basic 击锤连弩: adds Physical Weakness for 2 turns, 264% ATK plus 2/3/5 extra hits at 60%/75%/100% damage and toughness (random unhit enemies), cannot recover SP and only targets a Standoff enemy. Talents: 优势开局 starts with 1 Advantage Pocket and the Ultimate reduces target toughness by 20/40/60; 轮中五豆 caps at 3, each stack gives +50% enhanced Basic toughness, and if the Standoff target is Weakness-Broken during the enhanced Basic all broken enemies take 61%/105%/148% of Boothill's Physical Break damage (cap 16× base toughness).
+- HSR base reference for the missing Skill/Ultimate and normal Basic: https://honkaistarrail.wiki.fextralife.com/Boothill — Skill enters Standoff for 2 turns, taunts, +30% target DMG taken / +15% Boothill damage taken, cannot regenerate Energy; Ultimate applies Physical Weakness, 400% ATK, 40% delay; normal Basic 110% ATK.
+
+Used: zero-sum Basic/Talent values and all numeric values. The normal Basic, Skill and Ultimate are HSR-base placeholders. Standoff duration is 2 Boothill turns; taunt and the Boothill 15% reciprocal effect are not modelled. Five Beans Break damage uses the engine's 10% Max-HP break formula and does not model the 16× cap.
+
 ## Extraction plan
 
 1. Pin a revision from inside the 4.6 window before reading a page: Gachabase `release/4.6.0` URLs, Biligame `rvstart`/old revision, or Fandom old revision.
