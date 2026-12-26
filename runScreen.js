@@ -185,6 +185,19 @@ var dragEquipment = null;
       ? "<span class='cw-env-label'>Environment</span><strong>" + esc(state.environment.name) + "</strong>"
       : "<span class='cw-env-label'>Environment</span><strong>None</strong>";
 
+    var contract = state.environment && state.environment.grailReward;
+    if (contract) {
+      environmentEl.innerHTML += "<small>" + (state.grailCompleted >= contract.count
+        ? "Contract complete"
+        : "Grail rewards: " + state.grailCompleted + "/" + contract.count +
+          " for " + esc(CHARS.byId(contract.unit).name)) + "</small>";
+    }
+    if (state.grailMission) {
+      var wish = state.grailMission;
+      environmentEl.innerHTML += "<small>" + esc(wish.name) + " " +
+        (wish.progress || 0) + "/" + wish.target + "</small>";
+    }
+
     if (!state.bonds.length) {
       bondsEl.innerHTML = "<p class='cw-rail-empty'>No Bonds active</p>";
     } else {

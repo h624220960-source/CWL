@@ -12,7 +12,7 @@ A missing character is listed by roster name. `Generic profile` means the charac
 | Authored combat kits | 50 / 71 (70%) | 21 (incl. 21 generic profiles) |
 | Bonds | 24 / 25 (96%) | 1 regular; 4 independent bonds unwired |
 | Strategies | 5 / 40 (13%) | 35 |
-| Environments | 8 / 17 (47%) | 9 |
+| Environments | 10 / 17 (59%) | 7 |
 | Basic equipment | 10 defined | synthesis paths not wired |
 | Advanced equipment | 36 defined, 0 incomplete | 0 missing recipe/effect |
 | Enemies | 4 templates, 4 placeholder | verified stats |
@@ -220,8 +220,8 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Skill Point Contract | Contract | no | documented | repeatedly grants Dan Heng • Imbibitor Lunae, Sparkle, Sparxie for free |
 | Stellaron Hunter Contract | Contract | no | documented | — |
 | Special Guest Expert: Sampo | Special Guest Expert | no | documented | adds Expert Advisor Sampo to the store; each new node Sampo brings a gift; higher Sampo star = better gift |
-| Invitation to Holy Grail of Destiny | Holy Grail | no | documented | grants a Grail Emblem |
-| Contract of Holy Grail of Destiny | Holy Grail | no | documented | grants Rin Tohsaka + Gilgamesh, then Archer after 2 Grail rewards |
+| Invitation to Holy Grail of Destiny | Holy Grail | yes | documented | grants a Grail Emblem |
+| Contract of Holy Grail of Destiny | Holy Grail | yes | documented | grants Rin Tohsaka + Gilgamesh, then Archer after 2 Grail rewards |
 | Quantum Environment (SP / Quantum special) | Special | no | documented | grants Fu Xuan/Seele when you level Sparkle/Tribbie (acts as a gold source too) |
 | The Rainbow Age | Age | yes | documented | All your Investment Strategies this run become PRISMATIC quality - higher risk (enemies scale up), used for high-roll/flexible play. |
 | Gold Age | Age | yes | documented | All strategies become GOLD. |
@@ -293,6 +293,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Bond Emblem | special | Bond Emblem equipment; equipping on a non-bond unit adds them to that Bond (gains the buff + counts toward the Bond count). Crafted from Red/Blue Gems + basic equipment. | documented |
 | Red Gem / Blue Gem | special | RED GEM / BLUE GEM - rare synthesis mats. Combine gems to make Bond Emblems, or combine 2 gems -> a WEALTH GEM. | documented |
 | Wealth Gem | special | very rare; increases team size limit by +1; while equipped also grants Gold Coins over time. | documented |
+| Grail Emblem | special | Wearer joins Holy Grail of Destiny. | documented |
 | Day Demigod Emblem | special | Wearer joins the Day Demigod bond. | documented |
 | Xianzhou Emblem | special | Wearer joins the Xianzhou bond. | documented |
 | Night Demigod Emblem | special | Wearer joins the Night Demigod bond. | documented |

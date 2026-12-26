@@ -576,9 +576,65 @@ function playRun(seed) {
   });
 })();
 
-function strategyRun(id, seed) {
+function environmentRun(id, seed) {
   var run = RunEngine.createRun({ seed: seed });
-  run.chooseEnvironment(run.environmentOffer[0]);
+  run.environmentOffer = [id];
+  assert(run.chooseEnvironment(id));
+  assert.strictEqual(run.chooseEnvironment(id), false);
+  return run;
+}
+
+(function testGrailInvitation() {
+  var run = environmentRun("grail_invitation", 1);
+  assert.deepStrictEqual(run.inventory, ["emblem_holy_grail"]);
+  run.deployment = {};
+  var wearer = run.units[0];
+  var rin = run.addUnit("rin", 1);
+  assert(run.deployUnit(rin.uid, "on"));
+  assert(run.deployUnit(wearer.uid, "on"));
+  assert(run.equip(wearer.uid, "emblem_holy_grail"));
+  assert.strictEqual(run.getState().phase, "grail");
+  assert(run.chooseGrailWish(run.grailOffer[0].id));
+  assert(run.unequip(wearer.uid, "emblem_holy_grail"));
+  assert.strictEqual(run.progressGrailMission({ victory: true }), false);
+  assert(run.equip(rin.uid, "emblem_holy_grail"));
+  assert.strictEqual(run.bondLevel("holy_grail"), 0, "Native membership cannot count twice");
+  run.unequip(rin.uid, "emblem_holy_grail");
+  run.equip(wearer.uid, "emblem_holy_grail");
+  assert(run.progressGrailMission({ victory: true }));
+})();
+
+(function testGrailContract() {
+  var run = environmentRun("grail_contract", 4);
+  assert.deepStrictEqual(run.units.slice(-2).map(function (unit) { return unit.id; }),
+    ["rin", "gilgamesh"]);
+  run.deployment = {};
+  run.level = 4;
+  var starting = run.units.slice(-2);
+  starting.forEach(function (unit) { assert(run.deployUnit(unit.uid, "on")); });
+  function completeWish(level) {
+    var state = run.getState();
+    assert.strictEqual(state.phase, "grail");
+    var wish = state.grailOffer.find(function (offer) { return offer.reward === "gold"; });
+    assert.strictEqual(wish.level, level);
+    assert(run.chooseGrailWish(wish.id));
+    assert.strictEqual(run.progressGrailMission({ victory: false }), false);
+    for (var i = 0; i < wish.target; i++) {
+      assert(run.progressGrailMission({ victory: true }));
+    }
+    assert.strictEqual(run.grailCompleted, level);
+  }
+  completeWish(1);
+  assert(!run.hasUnit("archer"));
+  assert(run.deployUnit(run.addUnit("saber", 1).uid, "off"));
+  assert(run.deployUnit(run.addUnit("archer", 1).uid, "on"));
+  completeWish(2);
+  assert.strictEqual(run.progressGrailMission({ victory: true }), false);
+  assert.strictEqual(run.units.filter(function (u) { return u.id === "archer"; }).length, 2);
+})();
+
+function strategyRun(id, seed) {
+  var run = environmentRun("long_term_gains", seed);
   run.phase = "strategy";
   run.strategyOffer = [{ id: id }];
   assert(run.chooseStrategy(id));
@@ -598,6 +654,7 @@ function strategyRun(id, seed) {
     assert.deepStrictEqual(run.inventory, gifts);
     gifts.forEach(function (id) {
       var item = DATA.equipmentById(id);
+      assert(!item.environmentOnly);
       var bond = DATA.bondById(item.bond);
       assert(bond);
       assert(run.equip(run.units[0].uid, id));
@@ -612,8 +669,7 @@ function strategyRun(id, seed) {
 })();
 
 (function testScaleManagement() {
-  var run = RunEngine.createRun({ seed: 90 });
-  run.chooseEnvironment(run.environmentOffer[0]);
+  var run = environmentRun("long_term_gains", 90);
   var gold = run.gold;
   var size = run.teamSize();
   run.phase = "strategy";

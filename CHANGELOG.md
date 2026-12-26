@@ -4,6 +4,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 
 ## Unreleased
 
+- Enabled Invitation to Holy Grail of Destiny and Contract of Holy Grail of Destiny from the archived environment list. Added the Grail Emblem, the two starting units, the second Wish payout and visible progress for both the contract and the current Wish.
+
 - Implemented Gift of Twin Stars through the seeded strategy pool and the existing equipment inventory.
 - Restored the missing Scale Management Wealth Gem. Special Ops Fund now pays on node entry, including supply nodes.
 - Matched the EXP button, purchase validation and log to Struggle Protocol's HP cost and the configured EXP amount. Prevented charges beyond the last known EXP threshold.

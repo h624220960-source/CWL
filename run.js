@@ -473,6 +473,18 @@
       return false;
     }
     this.environment = DATA.environmentById(id);
+    var effects = this.environment.run || {};
+    if (effects.startingEquipment) {
+      this.addEquipment(effects.startingEquipment);
+      this.writeLog("Received " + DATA.equipmentById(effects.startingEquipment).name + ".");
+    }
+    if (effects.startingUnits) {
+      effects.startingUnits.forEach(function (unitId) {
+        var unit = this.addUnit(unitId, 1);
+        this.writeLog(unit.name + " joins the squad.");
+      }, this);
+      this.tryMerge();
+    }
     if (this.environment.run && this.environment.run.startGoldBonus) {
       this.gold += this.environment.run.startGoldBonus;
     }
@@ -847,7 +859,9 @@
         rewards.push(DATA.equipmentById(strategy.run.equipmentOnPick));
       }
       if (strategy.run.randomEmblems) {
-        var emblems = DATA.equipment.special.filter(function (item) { return item.bond; });
+        var emblems = DATA.equipment.special.filter(function (item) {
+          return item.bond && !item.environmentOnly;
+        });
         for (var i = 0; i < strategy.run.randomEmblems; i++) {
           rewards.push(this.rng.pick(emblems));
         }
@@ -917,7 +931,7 @@
       {
         id: "grail_archer",
         name: "Heroic Spirit",
-        description: "Win battles. Reward: Archer (or Gold if already owned).",
+        description: "Win battles.",
         condition: "win_battles",
         target: 2,
         gold: 0,
@@ -1035,6 +1049,12 @@
       }
       this.gold += reward;
       this.writeLog("Holy Grail Wish completed: +" + reward + " Gold.");
+    }
+    var contract = this.environment && this.environment.run && this.environment.run.grailReward;
+    if (contract && this.grailCompleted === contract.count) {
+      var unit = this.addUnit(contract.unit, 1);
+      this.writeLog("Holy Grail Contract: " + unit.name + " joins the squad.");
+      this.tryMerge();
     }
     return true;
   };
@@ -1553,6 +1573,7 @@
       environment: this.environment ? {
         id: this.environment.id,
         name: this.environment.name,
+        grailReward: this.environment.run && this.environment.run.grailReward,
         effect: this.environment.effect
       } : null,
       environmentOffer: this.environmentOffer.map(function (id) {

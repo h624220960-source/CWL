@@ -272,7 +272,7 @@ data.strategies.forEach(function (strategy) {
     fail("Strategy " + strategy.id + ": unknown equipment " + effects.equipmentOnPick);
   }
   if (effects.randomEmblems !== undefined) {
-    var pool = data.equipment.special.filter(function (item) { return item.bond; });
+    var pool = data.equipment.special.filter(function (item) { return item.bond && !item.environmentOnly; });
     if (!Number.isInteger(effects.randomEmblems) || effects.randomEmblems < 1 ||
         !pool.length || pool.some(function (item) { return !data.bondById(item.bond); })) {
       fail("Strategy " + strategy.id + ": invalid Emblem count or pool.");
@@ -285,6 +285,17 @@ data.strategies.forEach(function (strategy) {
 
 data.environments.forEach(function (environment) {
   checkProvenance(environment, "Environment " + environment.id);
+  var effects = environment.run || {};
+  if (effects.startingEquipment && !data.equipmentById(effects.startingEquipment)) {
+    fail("Unknown starting equipment for " + environment.id);
+  }
+  (effects.startingUnits || []).forEach(function (id) {
+    if (!chars.byId(id)) fail("Unknown starting unit " + id + " for " + environment.id);
+  });
+  var reward = effects.grailReward;
+  if (reward && (!chars.byId(reward.unit) || !Number.isInteger(reward.count) || reward.count < 1)) {
+    fail("Invalid Grail reward for " + environment.id);
+  }
   if (environment.implemented && !environment.run) {
     fail("Environment " + environment.id + ": marked implemented but has no run effect.");
   }
