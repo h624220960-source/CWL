@@ -6,7 +6,7 @@ var RunEngine = require(path.join(__dirname, "..", "run.js"));
 var Combat = require(path.join(__dirname, "..", "combat.js"));
 var DATA = require(path.join(__dirname, "..", "data", "cw-4.6.js"));
 
-function playRun(seed) {
+function playRun(seed, extended) {
   var run = RunEngine.createRun({ seed: seed });
   var state = run.getState();
   run.chooseEnvironment(state.environmentOffer[0].id);
@@ -34,7 +34,12 @@ function playRun(seed) {
     } else if (state.phase === "supply") {
       run.chooseSupply(state.supplyOffer[0].id);
     } else if (state.phase === "strategy") {
-      run.chooseStrategy(state.strategyOffer[0].id);
+      if (extended && state.strategyRefreshes > 0) {
+        assert(run.refreshStrategies());
+        state = run.getState();
+      }
+      var index = extended ? (seed + guard) % state.strategyOffer.length : 0;
+      assert(run.chooseStrategy(state.strategyOffer[index].id));
     } else if (state.phase === "grail") {
       run.chooseGrailWish(state.grailOffer[0].id);
     } else if (state.phase === "divination") {
@@ -50,14 +55,27 @@ function playRun(seed) {
 }
 
 (function testSeededRunsComplete() {
-  [1, 2, 123].forEach(function (seed) {
-    var state = playRun(seed);
+  var extended = process.argv.includes("--extended");
+  var seeds = extended ? Array.from({ length: 100 }, function (_, i) { return i + 1; }) : [1, 2, 123];
+  var chosen = new Set();
+  seeds.forEach(function (seed) {
+    var state = playRun(seed, extended);
+    state.strategies.forEach(function (card) { chosen.add(card.id); });
+    assert.strictEqual(state.strategyDifficulty, state.strategies.reduce(function (sum, card) {
+      return sum + card.difficulty;
+    }, 0));
     assert.strictEqual(state.phase, "ended", "seed " + seed + " should end");
     assert(["victory", "defeat"].indexOf(state.outcome) !== -1, "seed " + seed + " should have an outcome");
     assert(state.rating, "seed " + seed + " should have a rating");
     assert(state.units.length > 0, "seed " + seed + " should keep its units");
     assert(state.squadHp >= 0 && state.squadHp <= state.maxSquadHp, "Squad HP must stay in bounds");
   });
+  if (extended) {
+    console.log("Completed " + seeds.length + " seeded runs, picked " + chosen.size + " distinct strategies.");
+    DATA.strategies.filter(function (s) { return s.implemented; }).forEach(function (s) {
+      assert(chosen.has(s.id), "No full run exercised " + s.id);
+    });
+  }
 })();
 
 (function testMerge() {

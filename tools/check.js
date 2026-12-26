@@ -21,7 +21,7 @@ function check(file, ...flags) {
 
 for (const [, src] of scripts) check(src.split(/[?#]/)[0], "--check");
 console.log("Browser scripts checked:", scripts.length);
-for (const file of ["validate-data.js", "run-test.js", "combat-test.js", "audio-test.js"]) {
+for (const file of ["validate-data.js", "run-test.js", "strategy-test.js", "advisor-test.js", "combat-test.js", "audio-test.js"]) {
   console.log("\nRunning", file);
   check(path.join("tools", file));
 }

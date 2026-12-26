@@ -145,6 +145,8 @@ out("");
 
 out("## Strategies");
 out("");
+out("See the [strategy evidence ledger](strategy-evidence.md) for source lines, implementation assumptions and missing rules. Shared Advisor titles count separately here.");
+out("");
 out("| Strategy | Rarity | Implemented | Provenance | Effect |");
 out("| --- | --- | --- | --- | --- |");
 data.strategies.forEach(function (strategy) {

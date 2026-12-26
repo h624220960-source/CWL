@@ -230,9 +230,16 @@ var dragEquipment = null;
 
     strategiesEl.innerHTML = state.strategies.length
       ? state.strategies.map(function (strategy) {
-        return "<span class='cw-strategy'>" + esc(strategy.name) + "</span>";
+        return "<span class='cw-strategy' title='" + esc(DATA.strategyById(strategy.id).effect) + "'>" +
+          esc(strategy.name) + (strategy.rarity ? " · " + esc(strategy.rarity) : "") + "</span>";
       }).join("")
       : "<p class='cw-rail-empty'>None</p>";
+    var details = [];
+    if (state.strategyDifficulty) details.push("Difficulty +" + state.strategyDifficulty);
+    if (state.upgradeNext) details.push("Next pick +1 tier");
+    if (state.strategyRefreshes) details.push("Refreshes: " + state.strategyRefreshes);
+    if (state.bonusRefreshIn) details.push("+1 refresh in " + state.bonusRefreshIn + " node(s)");
+    if (details.length) strategiesEl.innerHTML += "<small>" + details.join(" · ") + "</small>";
   }
 
   function costLabel(cost) {
@@ -263,7 +270,7 @@ var dragEquipment = null;
         return "<div class='cw-shop-card cost-" + slot.cost +
           (canShop && state.gold >= slot.price ? "" : " disabled") + "'" +
           " draggable='false' data-run-action='buy' data-index='" + index + "'>" +
-          "<div class='cw-card-top'><span class='cw-trial'>Trial</span>" +
+          "<div class='cw-card-top'><span class='cw-trial'>" + (slot.advisor ? "Advisor" : "Trial") + "</span>" +
           "<span class='cw-cost-pill'>" + slot.cost + "</span></div>" +
           "<div class='cw-portrait' style='--el:" + elementColor(character.element) + "'>" +
           esc(initials(slot.name)) + "</div>" +
@@ -325,7 +332,7 @@ var dragEquipment = null;
       "<div class='cw-unit-portrait'>" + esc(initials(unit.name)) + "</div>" +
       "<div class='cw-unit-name'>" + esc(unit.name) + "</div>" +
       "<div class='cw-unit-bonds'>" + esc(character.bonds.join(" \u00b7 ")) + "</div>" +
-      "<div class='cw-unit-pos'>" + esc(positionLabel) + "</div>" +
+      "<div class='cw-unit-pos'>" + (unit.advisor ? "Advisor · " : "") + esc(positionLabel) + "</div>" +
       "<div class='cw-unit-gear'>" + gearMarkup(state, unit) + "</div>" +
       "</div>";
   }
@@ -476,12 +483,16 @@ var dragEquipment = null;
     }
 
     if (state.phase === "strategy") {
-      showOverlay("", setupHead("Icon Details", "Investment Strategy", "Rarity") +
+      var refresh = state.strategyRefreshes > 0
+        ? "<button class='cw-confirm' type='button' data-run-action='refresh-strategies'>Refresh (" +
+          state.strategyRefreshes + ")</button>" : "";
+      showOverlay("", setupHead(state.upgradeNext ? "Next pick +1 tier" : "Icon Details",
+        state.immediateRarity ? "Gold Investment" : "Investment Strategy", "Difficulty +" + state.strategyDifficulty) +
         "<div class='cw-setup-cards'>" + (state.strategyOffer || []).map(function (strategy) {
           return choiceCard("pick-strategy", strategy.id, strategy.name,
-            strategy.rarity || "Strategy", strategy.effect, false);
+            (strategy.rarity || "Unrated") + " · Difficulty +" + strategy.difficulty, strategy.effect, false);
         }).join("") + "</div>" +
-        "<div class='cw-setup-confirm'><button class='cw-skip' type='button' data-run-action='skip-strategy'>Skip</button></div>",
+        "<div class='cw-setup-confirm'>" + refresh + "<button class='cw-skip' type='button' data-run-action='skip-strategy'>Skip</button></div>",
         false, true);
       return;
     }
@@ -707,6 +718,10 @@ var dragEquipment = null;
       if (run.chooseEncounterDifficulty(target.getAttribute("data-id"))) {
         launchBattle(run.getState());
       }
+      return;
+    }
+    if (action === "refresh-strategies") {
+      if (run.refreshStrategies()) render();
       return;
     }
     if (action === "pick-strategy") {

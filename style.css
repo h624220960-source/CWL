@@ -3687,6 +3687,7 @@ main:has(#screen-battle:not([hidden])) {
 
 .cw-setup-confirm {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
   margin-top: 28px;

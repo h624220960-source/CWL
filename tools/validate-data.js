@@ -271,9 +271,21 @@ data.strategies.forEach(function (strategy) {
   if (effects.equipmentOnPick && !data.equipmentById(effects.equipmentOnPick)) {
     fail("Strategy " + strategy.id + ": unknown equipment " + effects.equipmentOnPick);
   }
-  if (effects.randomEmblems !== undefined) {
+  if (effects.advisor && !chars.byId(effects.advisor)) {
+    fail("Strategy " + strategy.id + ": missing Advisor " + effects.advisor);
+  }
+  if (effects.immediateRarity && (effects.immediateRarity !== "Gold" ||
+      !Number.isInteger(effects.refreshes) || effects.refreshes < 1 ||
+      !Number.isInteger(effects.bonusRefreshAfter) || effects.bonusRefreshAfter < 1)) {
+    fail("Strategy " + strategy.id + ": invalid immediate offer.");
+  }
+  if (effects.advisorEmblems !== undefined && (!effects.advisor || effects.advisorEmblems > 3)) {
+    fail("Strategy " + strategy.id + ": invalid Advisor equipment.");
+  }
+  var emblemCount = effects.advisorEmblems === undefined ? effects.randomEmblems : effects.advisorEmblems;
+  if (emblemCount !== undefined) {
     var pool = data.equipment.special.filter(function (item) { return item.bond && !item.environmentOnly; });
-    if (!Number.isInteger(effects.randomEmblems) || effects.randomEmblems < 1 ||
+    if (!Number.isInteger(emblemCount) || emblemCount < 1 ||
         !pool.length || pool.some(function (item) { return !data.bondById(item.bond); })) {
       fail("Strategy " + strategy.id + ": invalid Emblem count or pool.");
     }

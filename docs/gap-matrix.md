@@ -11,7 +11,7 @@ A missing character is listed by roster name. `Generic profile` means the charac
 | Roster | 71 / 71 (100%) | 0 characters |
 | Authored combat kits | 50 / 71 (70%) | 21 (incl. 21 generic profiles) |
 | Bonds | 24 / 25 (96%) | 1 regular; 4 independent bonds unwired |
-| Strategies | 5 / 40 (13%) | 35 |
+| Strategies | 12 / 40 (30%) | 28 |
 | Environments | 10 / 17 (59%) | 7 |
 | Basic equipment | 10 defined | synthesis paths not wired |
 | Advanced equipment | 36 defined, 0 incomplete | 0 missing recipe/effect |
@@ -162,15 +162,17 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 
 ## Strategies
 
+See the [strategy evidence ledger](strategy-evidence.md) for source lines, implementation assumptions and missing rules. Shared Advisor titles count separately here.
+
 | Strategy | Rarity | Implemented | Provenance | Effect |
 | --- | --- | --- | --- | --- |
-| Investment Level Up |  | no | documented | raises the quality of your next Strategy by 1. |
+| Investment Level Up |  | yes | documented | raises the quality of your next Strategy by 1. |
 | It's A Wrap | Prismatic | no | documented | disables all protagonists' "Plot Armor", gain equal swaps. |
 | Intern Development Plan |  | no | documented | gain Intern Projector; increases 1-cost characters' On/Off-Field Strength. |
 | Gift of Twin Stars |  | yes | documented | obtain 2 random Emblems. |
 | Talent Bundle |  | no | documented | guaranteed 3-cost / 4-cost character among gold handouts. |
 | Talent Bundle+ |  | no | documented | guaranteed 3-cost / 4-cost character among gold handouts. |
-| Gold Investment | Gold | no | documented | immediately choose one of three GOLD strategies, with 3 refreshes (extra refresh after 3 nodes). |
+| Gold Investment | Gold | yes | documented | immediately choose one of three GOLD strategies, with 3 refreshes (extra refresh after 3 nodes). |
 | Silver Investment | Silver | no | documented | choose one of three Silver/non-refreshable/... Strategies after several nodes. |
 | Prismatic Futures | Prismatic | no | documented | choose one of three Silver/non-refreshable/... Strategies after several nodes. |
 | Gold Futures | Gold | no | documented | choose one of three Silver/non-refreshable/... Strategies after several nodes. |
@@ -184,11 +186,11 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Asta's Hellhound! | Gold | no | documented | obtain a "Peppy" with "Gáe Bolg". |
 | Mystery of Furbosin Village |  | no | documented | grant "furbo" units/emblems (Wolf Hunt themed). |
 | Resignation Furbo-cedures |  | no | documented | grant "furbo" units/emblems (Wolf Hunt themed). |
-| Celestial Jade Expert: Qingque | Prismatic | no | documented | grants an Expert Advisor Qingque with 3 random Emblems and puts her in the store for the run. |
-| Trading Expert: Tingyun |  | no | documented | grant Expert Advisors. |
-| Expert Drinksmith: Gallagher |  | no | documented | grant Expert Advisors. |
-| Advisor Gallagher |  | no | documented | grant Expert Advisors. |
-| Advisor Tingyun |  | no | documented | grant Expert Advisors. |
+| Celestial Jade Expert: Qingque | Prismatic | yes | documented | grants an Expert Advisor Qingque with 3 random Emblems and puts her in the store for the run. |
+| Trading Expert: Tingyun |  | yes | documented | Recruit Expert Advisor Tingyun and unlock this Advisor in the store. |
+| Expert Drinksmith: Gallagher |  | yes | documented | Recruit Expert Advisor Gallagher and unlock this Advisor in the store. |
+| Advisor Gallagher |  | yes | documented | Recruit Expert Advisor Gallagher and unlock this Advisor in the store. |
+| Advisor Tingyun |  | yes | documented | Recruit Expert Advisor Tingyun and unlock this Advisor in the store. |
 | Call an Expert: Gold / Prismatic | Gold / Prismatic | no | documented | grant Expert Advisors. |
 | Fusion Summon |  | no | documented | — |
 | Complete Disassembly |  | no | documented | — |

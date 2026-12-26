@@ -203,7 +203,7 @@
     };
   });
   var STRATEGIES = CWCODE.strategies.map(function (strategy) {
-    return { name: strategy.name, rarity: strategy.rarity, effect: strategy.effect };
+    return { name: strategy.name, rarity: strategy.rarity, effect: strategy.effect, implemented: strategy.implemented };
   });
 
   /* ---- Bond lookup ------------------------------------------------------ */
@@ -395,7 +395,8 @@
         html += "<h4>Strategies</h4>";
         html += slots(STRATEGIES.map(function (strat) {
           return slot(strat.name + rarityTag(strat.rarity), "",
-            strat.effect ? "<p>" + strat.effect + "</p>" : "");
+            "<p>" + (strat.effect || "Effect missing from the archive.") + "</p>" +
+            "<small>" + (strat.implemented ? "Available in runs" : "Reference only") + "</small>");
         }));
 
         html += "<p class='codex-note'>Strategy rarities are Silver (Common), " +

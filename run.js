@@ -132,6 +132,12 @@
 
     this.strategies = [];
     this.strategyOffer = null;
+    this.advisors = [];
+    this.strategyDifficulty = 0;
+    this.upgradeNext = false;
+    this.immediateRarity = null;
+    this.strategyRefreshes = 0;
+    this.bonusRefreshIn = 0;
     this.supplyOffer = null;
     this.pendingReward = null;
     this.encounterDifficulty = null;
@@ -196,8 +202,9 @@
     this.writeLog("Starting squad: " + picks.map(function (character) { return character.name; }).join(", ") + ".");
   };
 
-  Run.prototype.addUnit = function (id, star) {
+  Run.prototype.addUnit = function (id, star, advisor) {
     var unit = makeUnit(id, star || 1, ++this.uidCounter);
+    if (advisor) unit.advisor = true;
     this.units.push(unit);
     return unit;
   };
@@ -431,13 +438,20 @@
         return character.cost === nearest;
       });
     }
-    var character = this.rng.pick(pool);
+    var advisors = this.advisors.filter(function (id) {
+      return characterById(id).cost === pool[0].cost;
+    }).map(function (id) {
+      return { id: id, advisor: true };
+    });
+    var entry = this.rng.pick(pool.concat(advisors));
+    var character = characterById(entry.id);
     var starChance = this.environment && this.environment.run && this.environment.run.twoStarChance;
     var star = starChance && this.rng.next() < starChance ? 2 : 1;
     var reduction = this.environment && this.environment.run && this.environment.run.shopCostReduction
       ? this.environment.run.shopCostReduction : 0;
     return {
       id: character.id,
+      advisor: !!entry.advisor,
       name: character.name,
       cost: character.cost,
       star: star,
@@ -509,7 +523,7 @@
     }
     this.gold -= slot.price;
     this.shop[index] = null;
-    this.addUnit(slot.id, slot.star);
+    this.addUnit(slot.id, slot.star, slot.advisor);
     this.writeLog("Bought " + slot.name + (slot.star > 1 ? " (" + slot.star + "-star)" : "") +
       " for " + slot.price + " Gold.");
     this.tryMerge();
@@ -531,7 +545,7 @@
         if (unit.star >= 3) {
           return;
         }
-        var key = unit.id + ":" + unit.star;
+        var key = unit.id + ":" + unit.star + (unit.advisor ? ":advisor" : "");
         groups[key] = groups[key] || [];
         groups[key].push(unit);
       });
@@ -559,8 +573,9 @@
         this.units = this.units.filter(function (unit) {
           return consumed.indexOf(unit) === -1;
         });
-        var mergedUnit = this.addUnit(consumed[0].id, star);
+        var mergedUnit = this.addUnit(consumed[0].id, star, consumed[0].advisor);
         this.equipment[mergedUnit.uid] = keptEquipment.slice(0, 3);
+        this.inventory.push.apply(this.inventory, keptEquipment.slice(3));
         if (position) {
           this.deployment[mergedUnit.uid] = position;
         }
@@ -821,28 +836,82 @@
     return this.rng.pick(DATA.equipment.basic).id;
   };
 
-  Run.prototype.rollStrategyOffer = function () {
-    var owned = this.strategies.map(function (strategy) { return strategy.id; });
-    var pool = implementedStrategies().filter(function (strategy) {
-      return owned.indexOf(strategy.id) === -1;
+  Run.prototype.strategyGrade = function (strategy) {
+    var tiers = ["Silver", "Gold", "Prismatic"];
+    var age = this.environment && this.environment.run && this.environment.run.strategyRarity;
+    var rarity = this.immediateRarity || age || strategy.rarity;
+    var tier = tiers.findIndex(function (name) {
+      return name.toLowerCase() === (rarity || "").toLowerCase();
     });
-    if (pool.length < CONFIG.strategyOfferCount) {
-      pool = implementedStrategies();
+    // Unrated entries have no archived distribution. Upgrade from the lowest tier.
+    if (this.upgradeNext) tier = Math.min(2, Math.max(0, tier) + 1);
+    var points = this.difficulty >= 7 ? [0, 3, 6] : [0, 1, 3];
+    return {
+      rarity: tiers[tier] || "",
+      difficulty: age === "silver" ? 0 : points[tier] || 0
+    };
+  };
+
+  // The archive lists two titles for some identical Advisor grants.
+  function strategyKey(strategy) {
+    return strategy.run.advisor || strategy.id;
+  }
+
+  Run.prototype.rollStrategyOffer = function () {
+    var self = this;
+    var owned = this.strategies.map(function (strategy) { return strategyKey(DATA.strategyById(strategy.id)); });
+    var previous = (this.strategyOffer || []).map(function (card) { return strategyKey(DATA.strategyById(card.id)); });
+    var eligible = implementedStrategies().filter(function (strategy) {
+      return !(self.immediateRarity && strategy.run.immediateRarity);
+    });
+    var groups = {};
+    eligible.forEach(function (strategy) {
+      var key = strategyKey(strategy);
+      (groups[key] || (groups[key] = [])).push(strategy);
+    });
+    // Prefer unseen effects, then fill from prior choices only when needed.
+    var keys = shuffle(Object.keys(groups), this.rng);
+    function priority(key) {
+      return (previous.includes(key) ? 2 : 0) + (owned.includes(key) ? 1 : 0);
     }
-    var rarity = this.environment && this.environment.run && this.environment.run.strategyRarity;
-    var offer = shuffle(pool, this.rng).slice(0, CONFIG.strategyOfferCount).map(function (strategy) {
+    keys.sort(function (a, b) { return priority(a) - priority(b); });
+    var offer = keys.slice(0, CONFIG.strategyOfferCount).map(function (key) {
+      var strategy = groups[key].length > 1 ? self.rng.pick(groups[key]) : groups[key][0];
+      var grade = self.strategyGrade(strategy);
       return {
         id: strategy.id,
         name: strategy.name,
-        rarity: rarity || strategy.rarity,
+        rarity: grade.rarity,
+        difficulty: grade.difficulty,
         effect: strategy.effect
       };
     });
     this.strategyOffer = offer;
   };
 
+  Run.prototype.refreshStrategies = function () {
+    if (this.phase !== "strategy" || !this.strategyOffer || this.strategyRefreshes <= 0) {
+      return false;
+    }
+    this.strategyRefreshes--;
+    this.rollStrategyOffer();
+    return true;
+  };
+
+  Run.prototype.grantEmblems = function (count, wearer) {
+    var pool = DATA.equipment.special.filter(function (item) {
+      return item.bond && !item.environmentOnly;
+    });
+    for (var i = 0; i < count; i++) {
+      var item = this.rng.pick(pool);
+      this.addEquipment(item.id);
+      if (wearer) this.equip(wearer.uid, item.id);
+      this.writeLog("Received " + item.name + ".");
+    }
+  };
+
   Run.prototype.chooseStrategy = function (id) {
-    if (!this.strategyOffer) {
+    if (this.phase !== "strategy" || !this.strategyOffer) {
       return false;
     }
     var offer = this.strategyOffer.filter(function (candidate) {
@@ -852,24 +921,37 @@
       return false;
     }
     var strategy = DATA.strategyById(id);
-    this.strategies.push({ id: id, name: strategy.name });
+    if (!strategy || !strategy.implemented) return false;
+    var grade = this.strategyGrade(strategy);
+    this.strategies.push({ id: id, name: strategy.name, rarity: grade.rarity, difficulty: grade.difficulty });
+    this.strategyDifficulty += grade.difficulty;
+    this.strategyOffer = null;
+    this.immediateRarity = null;
+    this.upgradeNext = !!strategy.run.upgradeNext;
+    this.writeLog("Strategy chosen: " + strategy.name + ".");
     if (strategy.run) {
-      var rewards = [];
       if (strategy.run.equipmentOnPick) {
-        rewards.push(DATA.equipmentById(strategy.run.equipmentOnPick));
-      }
-      if (strategy.run.randomEmblems) {
-        var emblems = DATA.equipment.special.filter(function (item) {
-          return item.bond && !item.environmentOnly;
-        });
-        for (var i = 0; i < strategy.run.randomEmblems; i++) {
-          rewards.push(this.rng.pick(emblems));
-        }
-      }
-      rewards.forEach(function (item) {
+        var item = DATA.equipmentById(strategy.run.equipmentOnPick);
         this.addEquipment(item.id);
         this.writeLog("Received " + item.name + ".");
-      }, this);
+      }
+      if (strategy.run.randomEmblems) {
+        this.grantEmblems(strategy.run.randomEmblems);
+      }
+      if (strategy.run.advisor) {
+        var advisor = this.addUnit(strategy.run.advisor, 1, true);
+        if (!this.advisors.includes(advisor.id)) this.advisors.push(advisor.id);
+        this.writeLog("Expert Advisor " + advisor.name + " joined the squad and shop.");
+        if (strategy.run.advisorEmblems) this.grantEmblems(strategy.run.advisorEmblems, advisor);
+        this.tryMerge();
+      }
+      if (strategy.run.immediateRarity) {
+        this.immediateRarity = strategy.run.immediateRarity;
+        this.strategyRefreshes += strategy.run.refreshes;
+        this.bonusRefreshIn = strategy.run.bonusRefreshAfter;
+        this.rollStrategyOffer();
+        return true;
+      }
       if (strategy.run.goldOnPick) {
         this.gold += strategy.run.goldOnPick;
       }
@@ -880,14 +962,14 @@
         this.sellMultiplier = Math.max(this.sellMultiplier, strategy.run.sellMultiplier);
       }
     }
-    this.strategyOffer = null;
     this.phase = "map";
-    this.writeLog("Strategy chosen: " + strategy.name + ".");
     this.rollShop();
     return true;
   };
 
   Run.prototype.skipStrategy = function () {
+    if (this.phase !== "strategy" || !this.strategyOffer) return false;
+    this.immediateRarity = null;
     this.strategyOffer = null;
     this.phase = "map";
     this.rollShop();
@@ -1272,6 +1354,10 @@
   };
 
   Run.prototype.advanceNode = function () {
+    if (this.bonusRefreshIn > 0 && --this.bonusRefreshIn === 0) {
+      this.strategyRefreshes++;
+      this.writeLog("Gold Investment: gained one strategy refresh.");
+    }
     this.nodeIndex++;
     if (this.nodeIndex >= CONFIG.nodesPerPlane) {
       this.nodeIndex = 0;
@@ -1319,7 +1405,7 @@
       ? (difficulty === "hard" ? "encounterHard" : "encounterEasy")
       : type;
     var turnLimit = CONFIG.turnLimits[turnKey] || CONFIG.turnLimits.battle;
-    var difficultyMult = 1 + this.plane * 0.15 + this.difficulty * 0.1;
+    var difficultyMult = 1 + this.plane * 0.15 + (this.difficulty + this.strategyDifficulty) * 0.1;
     if (difficulty === "hard") {
       difficultyMult += 0.15;
     }
@@ -1584,6 +1670,11 @@
       planetSuperstar: this.activePlanetSuperstar(superstarCandidates),
       planetSuperstarCandidates: superstarCandidates,
       strategies: this.strategies.slice(),
+      strategyDifficulty: this.strategyDifficulty,
+      strategyRefreshes: this.strategyRefreshes,
+      bonusRefreshIn: this.bonusRefreshIn,
+      immediateRarity: this.immediateRarity,
+      upgradeNext: this.upgradeNext,
       strategyOffer: this.strategyOffer ? this.strategyOffer.slice() : null,
       supplyOffer: this.supplyOffer ? this.supplyOffer.slice() : null,
       grailOffer: this.grailOffer ? this.grailOffer.slice() : null,
@@ -1604,7 +1695,7 @@
         return { cost: cost, chance: table[cost] || 0 };
       }),
       shop: this.shop.map(function (slot) {
-        return slot ? { id: slot.id, name: slot.name, cost: slot.cost, star: slot.star, price: slot.price } : null;
+        return slot ? { id: slot.id, advisor: !!slot.advisor, name: slot.name, cost: slot.cost, star: slot.star, price: slot.price } : null;
       }),
       refreshCost: this.refreshCost(),
       buyXpCost: xpPurchase.cost,
@@ -1614,6 +1705,7 @@
         return {
           uid: unit.uid,
           id: unit.id,
+          advisor: !!unit.advisor,
           name: unit.name,
           cost: unit.cost,
           star: unit.star,
