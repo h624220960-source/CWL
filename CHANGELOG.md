@@ -2,6 +2,12 @@
 
 All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO format.
 
+## Unreleased
+
+- Fixed a benched Planet Superstar still appearing in run and battle state. The saved choice returns when eligible again.
+
+- Added `node tools/check.js` to check browser script syntax and run all four existing checks offline.
+
 ## 2026-12-19
 
 ### Added

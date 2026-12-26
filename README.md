@@ -29,6 +29,10 @@ The 4.6 season has rotated out, so the remake uses archived 4.6 sources. Every e
 
 Numeric effects that the snapshot does not contain are marked `placeholder`. Characters without an authored kit receive a generic slice profile (clearly not 4.6 parity) so the run stays playable while kits are ported.
 
+## Offline checks
+
+With Node.js installed, run `node tools/check.js` from the repository root. It checks the syntax of scripts loaded by `index.html`, validates the dataset and runs the run, combat and audio tests. It lists any failures and exits with a nonzero status if a check fails. No package installation is required.
+
 ## Files
 
 - `index.html` — markup

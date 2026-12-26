@@ -227,6 +227,16 @@
     });
   };
 
+  Run.prototype.activePlanetSuperstar = function (candidates) {
+    var name = this.planetSuperstar;
+    if (!name || !this.bondLevel("planet_of_festivities")) {
+      return null;
+    }
+    return (candidates || this.planetSuperstarCandidates()).some(function (candidate) {
+      return candidate.name === name;
+    }) ? name : null;
+  };
+
   Run.prototype.choosePlanetSuperstar = function (name) {
     if (!name) {
       this.planetSuperstar = null;
@@ -1298,7 +1308,7 @@
       roster: roster,
       enemies: this.nodeEnemies(type, difficulty),
       bonds: this.implementedBonds(),
-      planetSuperstar: this.planetSuperstar,
+      planetSuperstar: this.activePlanetSuperstar(),
       turnLimitAV: turnLimit,
       difficulty: Math.round(difficultyMult * 100) / 100,
       seed: Math.floor(this.rng.next() * 1000000) + 1,
@@ -1498,6 +1508,7 @@
       this.syncDivinationRoom();
     }
     var nodes = this.nodesView();
+    var superstarCandidates = this.planetSuperstarCandidates();
     return {
       phase: this.phase,
       outcome: this.outcome,
@@ -1528,8 +1539,8 @@
         return { id: id, name: environment.name, category: environment.category, effect: environment.effect };
       }),
       bonds: this.activeBonds(),
-      planetSuperstar: this.planetSuperstar,
-      planetSuperstarCandidates: this.planetSuperstarCandidates(),
+      planetSuperstar: this.activePlanetSuperstar(superstarCandidates),
+      planetSuperstarCandidates: superstarCandidates,
       strategies: this.strategies.slice(),
       strategyOffer: this.strategyOffer ? this.strategyOffer.slice() : null,
       supplyOffer: this.supplyOffer ? this.supplyOffer.slice() : null,

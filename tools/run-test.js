@@ -509,11 +509,23 @@ function playRun(seed) {
   assert(run.choosePlanetSuperstar("Robin"),
     "A valid Planet member should be selectable as Superstar");
   assert.strictEqual(run.planetSuperstar, "Robin");
+  run.benchUnit(robin.uid);
+  assert.strictEqual(run.getState().planetSuperstar, null);
+  run.deployUnit(robin.uid, "off");
+  assert.strictEqual(run.getState().planetSuperstar, "Robin",
+    "Redeploying an eligible member should restore the preference");
   run.phase = "map";
   run.activeNode = { plane: 0, index: 1, type: "battle" };
   var config = run.startBattle(null);
   assert.strictEqual(config.planetSuperstar, "Robin",
     "The selected Superstar should be passed to the battle");
+  assert.strictEqual(Combat.createBattle(config).getState().planetSuperstar, "Robin");
+  run.benchUnit(robin.uid);
+  config = run.startBattle(null);
+  assert.strictEqual(config.planetSuperstar, null);
+  config.planetSuperstar = "Robin";
+  assert.strictEqual(Combat.createBattle(config).getState().planetSuperstar, null,
+    "An inactive bond should ignore stale preferences from older configs");
 })();
 
 (function testRandomDiceNodeEquipment() {

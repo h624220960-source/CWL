@@ -1189,6 +1189,8 @@
   };
 
   Battle.prototype.applyPlanetSuperstarEffects = function () {
+    var preference = this.planetSuperstar;
+    this.planetSuperstar = null;
     if (!this.bondLevels.planet_of_festivities) {
       return;
     }
@@ -1198,9 +1200,9 @@
     if (!candidates.length) {
       return;
     }
-    var chosen = this.planetSuperstar ? candidates.filter(function (player) {
-      return player.name === this.planetSuperstar;
-    }, this)[0] : null;
+    var chosen = candidates.filter(function (player) {
+      return player.name === preference;
+    })[0];
     if (!chosen) {
       chosen = candidates.slice().sort(function (a, b) {
         return (b.cost || 0) - (a.cost || 0);
