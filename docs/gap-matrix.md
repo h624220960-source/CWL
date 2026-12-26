@@ -11,7 +11,7 @@ A missing character is listed by roster name. `Generic profile` means the charac
 | Roster | 71 / 71 (100%) | 0 characters |
 | Authored combat kits | 50 / 71 (70%) | 21 (incl. 21 generic profiles) |
 | Bonds | 24 / 25 (96%) | 1 regular; 4 independent bonds unwired |
-| Strategies | 4 / 40 (10%) | 36 |
+| Strategies | 5 / 40 (13%) | 35 |
 | Environments | 8 / 17 (47%) | 9 |
 | Basic equipment | 10 defined | synthesis paths not wired |
 | Advanced equipment | 36 defined, 0 incomplete | 0 missing recipe/effect |
@@ -167,7 +167,7 @@ Non-data systems (Overclock Gambit, ranks, saves, Expert Advisors, branching map
 | Investment Level Up |  | no | documented | raises the quality of your next Strategy by 1. |
 | It's A Wrap | Prismatic | no | documented | disables all protagonists' "Plot Armor", gain equal swaps. |
 | Intern Development Plan |  | no | documented | gain Intern Projector; increases 1-cost characters' On/Off-Field Strength. |
-| Gift of Twin Stars |  | no | documented | obtain 2 random Emblems. |
+| Gift of Twin Stars |  | yes | documented | obtain 2 random Emblems. |
 | Talent Bundle |  | no | documented | guaranteed 3-cost / 4-cost character among gold handouts. |
 | Talent Bundle+ |  | no | documented | guaranteed 3-cost / 4-cost character among gold handouts. |
 | Gold Investment | Gold | no | documented | immediately choose one of three GOLD strategies, with 3 refreshes (extra refresh after 3 nodes). |

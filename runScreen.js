@@ -354,8 +354,13 @@ var dragEquipment = null;
     expLevelEl.textContent = state.level;
     xpEl.textContent = state.xpToNext === null ? "MAX" : state.xp + " / " + state.xpToNext;
     expLevelEl.parentNode.parentNode.classList.toggle("maxed", state.xpToNext === null);
-    buyXpCostEl.textContent = state.buyXpCost;
-    buyXpBtn.disabled = state.phase !== "map" || state.level >= 10 || state.gold < state.buyXpCost;
+    var purchase = state.xpPurchase;
+    var useHp = purchase.currency === "Squad HP";
+    buyXpBtn.querySelector(".cw-coin").hidden = useHp;
+    buyXpCostEl.textContent = purchase.cost + (useHp ? " HP" : "");
+    buyXpBtn.title = "Buy " + purchase.amount + " EXP for " + purchase.cost + " " + purchase.currency;
+    buyXpBtn.setAttribute("aria-label", buyXpBtn.title);
+    buyXpBtn.disabled = !purchase.available;
     goldEl.textContent = state.gold;
 
     var current = state.nodes.filter(function (node) { return node.current; })[0];

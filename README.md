@@ -29,6 +29,16 @@ The 4.6 season has rotated out, so the remake uses archived 4.6 sources. Every e
 
 Numeric effects that the snapshot does not contain are marked `placeholder`. Characters without an authored kit receive a generic slice profile (clearly not 4.6 parity) so the run stays playable while kits are ported.
 
+### Investment Strategy coverage
+
+Five strategies use the effects recorded in `INIT.txt` section 5.
+
+- Gift of Twin Stars gives two inventory Emblems. The snapshot does not specify duplicate handling, so the run makes two independent seeded draws from the 16 existing Emblems.
+- Scale Management grants the Wealth Gem and 40 Gold. Equip the gem to increase team size. The existing cap bonus remains in place, but the archived EXP table ends at level 10. Purchases stop there.
+- Special Ops Fund pays 7 Gold on entry to each node, including supply nodes and lost battles.
+- Struggle Protocol charges 6 Squad HP for 4 EXP and preserves at least 1 HP. A boss victory restores up to 50 HP.
+- Surplus Value pays 1 Gold per full 30 remaining AV on victory, capped at 4.
+
 ## Offline checks
 
 With Node.js installed, run `node tools/check.js` from the repository root. It checks the syntax of scripts loaded by `index.html`, validates the dataset and runs the run, combat and audio tests. It lists any failures and exits with a nonzero status if a check fails. No package installation is required.
@@ -119,7 +129,7 @@ This section is the forward plan. It was written after an audit of the repositor
 | Roster | 71 characters (`costRoster`) | 71 in `characters.js` | 0 missing |
 | Combat kits | 71 need authored kits | 50 authored (Cyrene, Yunli, Bronya, Jing Yuan, Black Swan, Topaz & Numby, Welt, Archer, Firefly, Aglaea, Feixiao, Qingque, Kafka, Ruan Mei, Aventurine, Sparkle, Pela, Dan Heng • Imbibitor Lunae, Lingsha, Argenti, Hyacine, Mortenax Blade, Dan Heng • Permansor Terrae, Ashveil, Gilgamesh, Seele, Natasha, Jingliu, Himeko, Saber, Anaxa, Dr. Ratio, Sunday, Acheron, Himeko • Nova, Cerydra, Fugue, Phainon, Luocha, Yanqing, Gepard, Fu Xuan, Silver Wolf, Robin, Boothill, Evernight, Hysilens, The Herta, Remembrance Trailblazer, Castorice) | 21: 0 new characters plus 17 existing characters on the generic profile plus 4 deferred Elation kits (Yao Guang, Evanescia, Silver Wolf LV.999, Sparxie) |
 | Bonds | 25 regular + 4 independent, each with icon metadata | 24 wired (Day Demigod, Night Demigod, Galaxy Ranger, Galactic Voyager, Express Cohort, IPC, Belobog, Stellaron Hunters, AoE ATK, Debuff, Quantum Resonance, Bloodflame, Skill Points, Xianzhou, Wolf Hunt, Cosmic Scholar, Holy Grail of Destiny, Break, Follow-Up ATK, Energy, DoT, Heal, Shield, Planet of Festivities); bond rail uses icons, marks unwired bonds and lets the player select the Planet Superstar | Elation/Aha bond intentionally deferred; remnants of independent-bond effects |
-| Investment Strategies | 40 | 4 have run/combat effects | 36 |
+| Investment Strategies | 40 | 5 have run/combat effects | 35 |
 | Investment Environments | 17 | 8 have run/combat effects | 9, including the Age environments and Expert Advisor unlock environments |
 | Equipment | 10 basic, 36 advanced, 20 special items, 5 consumables | Basic drops, 3 slots, equip/unequip, icons, visible bar, drag-equip, all 36 recipe merges and stat components, Wealth Gem team-size bonus, all advanced unique effects, 16 Bond Emblems and emblem membership | Privileged synthesis, consumables, recommendations |
 | Enemies | 4 templates | 4 used by the run, all placeholder numbers | Verified values, more competitor/boss variety, difficulty affixes |
@@ -145,7 +155,7 @@ The project has two finish lines, and the roadmap respects both:
 | 1. Data ledger | Make every gap explicit | Add `docs/gap-matrix.md` with one row per character, bond, strategy, environment, equipment and enemy; mark provenance and missing mechanics; extend `tools/validate-data.js` to enforce provenance and member-name consistency | Every data entry has a status; validator refuses incomplete entries |
 | 2. Engine core | Stop hand-coding one-offs | Extract a combat event/status framework (`onBattleStart`, `onTurnStart`, `onAttack`, `onHit`, `onBreak`, `onUltimate`, `onDeath`, `onAllyAction`); add status stacks, marks, shields, DoT, countdowns, summons/memosprites and a follow-up queue; keep deterministic seeded RNG; add golden-log regression tests | Old 9 kits still behave identically; new effects can be declared in data instead of bespoke branches |
 | 3. Roster | 71/71 characters | Author kits and combat profiles in cost order: all 2-cost and 3-cost roster additions are complete; 4-cost has 12 of 13 done and Sparxie deferred with the Elation/Aha pass; 5-cost has 9 of 9 done (Firefly, Topaz & Numby, Welt, Archer, Black Swan, Jing Yuan, Bronya, Yunli, Cyrene); 0 left; then 17 generic-profile units and the 4 deferred Elation kits; batch 1-3 characters per change with tests | Character Lab shows all 71; `validate-data` reports 71 authored kits; every kit has a combat test |
-| 4. Bonds and investments | Close the synergy layer | Wire the 17 missing Bonds and 4 independent Bonds; implement the remaining 36 Strategies and 9 Environments; build the shared modifier pipeline (stat, economy, shop, reward, difficulty) | Every listed Bond/Strategy/Environment has an effect; run tests cover activation and stacking |
+| 4. Bonds and investments | Close the synergy layer | Review the remaining regular Bond, 4 independent Bonds, 35 Strategies and 9 Environments against the archive. Track stat, economy, shop, reward and difficulty effects. | Every listed Bond/Strategy/Environment has an effect; run tests cover activation and stacking |
 | 5. Equipment | Complete the item layer | Advanced synthesis (2 basic -> advanced), privileged upgrade, Emblem crafting (gems + basic), Gems, Wealth Gem, consumables (Wrench, Furnace, Projector, Good Fortune Token, Privilege Card), recommended-gear hints, 3-slot UI | All items obtainable and usable in a run; gear state survives merge/swap |
 | 6. Run and meta | Beyond the slice | Overclock Gambit configuration and shorter node set; rank ladder A0-A8 and difficulty scaling; Expert Advisor unlock path and store integration; boss pool; localStorage run save/resume and export/import; run history | Player can choose Standard vs Overclock, climb ranks, save and resume, and unlock an Expert Advisor |
 | 7. UI and UX | Make it pleasant | Mobile/responsive pass over the three main screens; keyboard and focus handling; clearer damage/status feedback; polish drag/drop and tooltips; finished Itinerary codex; onboarding hints | Usable on desktop and a phone-sized viewport with no horizontal scroll; overlays trap focus |

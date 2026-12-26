@@ -4,6 +4,11 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 
 ## Unreleased
 
+- Implemented Gift of Twin Stars through the seeded strategy pool and the existing equipment inventory.
+- Restored the missing Scale Management Wealth Gem. Special Ops Fund now pays on node entry, including supply nodes.
+- Matched the EXP button, purchase validation and log to Struggle Protocol's HP cost and the configured EXP amount. Prevented charges beyond the last known EXP threshold.
+- Added checks for all five active strategies, including Emblem equipment, repeat claims, entry payments, healing limits and AV thresholds.
+
 - Fixed a benched Planet Superstar still appearing in run and battle state. The saved choice returns when eligible again.
 
 - Added `node tools/check.js` to check browser script syntax and run all four existing checks offline.

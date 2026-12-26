@@ -842,6 +842,20 @@
     var strategy = DATA.strategyById(id);
     this.strategies.push({ id: id, name: strategy.name });
     if (strategy.run) {
+      var rewards = [];
+      if (strategy.run.equipmentOnPick) {
+        rewards.push(DATA.equipmentById(strategy.run.equipmentOnPick));
+      }
+      if (strategy.run.randomEmblems) {
+        var emblems = DATA.equipment.special.filter(function (item) { return item.bond; });
+        for (var i = 0; i < strategy.run.randomEmblems; i++) {
+          rewards.push(this.rng.pick(emblems));
+        }
+      }
+      rewards.forEach(function (item) {
+        this.addEquipment(item.id);
+        this.writeLog("Received " + item.name + ".");
+      }, this);
       if (strategy.run.goldOnPick) {
         this.gold += strategy.run.goldOnPick;
       }
@@ -1131,9 +1145,6 @@
     if (this.environment && this.environment.run && this.environment.run.nodeGoldBonus) {
       base += this.environment.run.nodeGoldBonus;
     }
-    if (this.hasStrategy("special_ops_fund")) {
-      base += DATA.strategyById("special_ops_fund").run.goldPerNode;
-    }
     return base;
   };
 
@@ -1151,6 +1162,11 @@
       return null;
     }
     this.activeNode = this.currentNode();
+    if (this.hasStrategy("special_ops_fund")) {
+      var grant = DATA.strategyById("special_ops_fund").run.goldPerNode;
+      this.gold += grant;
+      this.writeLog("Special Ops Fund: +" + grant + " Gold.");
+    }
     this.applyCosmicScholarGold();
     var self = this;
     var ipcLevel = this.bondLevel("ipc");
@@ -1445,26 +1461,30 @@
     this.writeLog("Run abandoned.");
   };
 
+  Run.prototype.xpPurchase = function () {
+    var useHp = this.hasStrategy("struggle_protocol");
+    var cost = useHp ? DATA.strategyById("struggle_protocol").run.xpCostHp : CONFIG.buyXpCost;
+    return {
+      cost: cost,
+      currency: useHp ? "Squad HP" : "Gold",
+      amount: CONFIG.xpPerBuy,
+      available: this.phase === "map" && this.level < this.maxLevel() &&
+        this.xpToNext() > 0 && (useHp ? this.squadHp > cost : this.gold >= cost)
+    };
+  };
+
   Run.prototype.buyXp = function () {
-    if (this.phase !== "map") {
+    var purchase = this.xpPurchase();
+    if (!purchase.available) {
       return false;
     }
-    if (this.level >= this.maxLevel()) {
-      return false;
-    }
-    if (this.hasStrategy("struggle_protocol")) {
-      if (this.squadHp <= DATA.strategyById("struggle_protocol").run.xpCostHp) {
-        return false;
-      }
-      this.squadHp -= DATA.strategyById("struggle_protocol").run.xpCostHp;
-      this.writeLog("Struggle Protocol: paid 6 Squad HP for 1 EXP.");
+    if (purchase.currency === "Squad HP") {
+      this.squadHp -= purchase.cost;
+      this.writeLog("Struggle Protocol: paid " + purchase.cost + " Squad HP for " + purchase.amount + " EXP.");
     } else {
-      if (this.gold < CONFIG.buyXpCost) {
-        return false;
-      }
-      this.gold -= CONFIG.buyXpCost;
+      this.gold -= purchase.cost;
     }
-    this.gainXp(CONFIG.xpPerBuy);
+    this.gainXp(purchase.amount);
     return true;
   };
 
@@ -1509,6 +1529,7 @@
     }
     var nodes = this.nodesView();
     var superstarCandidates = this.planetSuperstarCandidates();
+    var xpPurchase = this.xpPurchase();
     return {
       phase: this.phase,
       outcome: this.outcome,
@@ -1565,7 +1586,8 @@
         return slot ? { id: slot.id, name: slot.name, cost: slot.cost, star: slot.star, price: slot.price } : null;
       }),
       refreshCost: this.refreshCost(),
-      buyXpCost: CONFIG.buyXpCost,
+      buyXpCost: xpPurchase.cost,
+      xpPurchase: xpPurchase,
       units: this.units.map(function (unit) {
         var character = self.characterOf(unit);
         return {

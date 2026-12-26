@@ -576,6 +576,120 @@ function playRun(seed) {
   });
 })();
 
+function strategyRun(id, seed) {
+  var run = RunEngine.createRun({ seed: seed });
+  run.chooseEnvironment(run.environmentOffer[0]);
+  run.phase = "strategy";
+  run.strategyOffer = [{ id: id }];
+  assert(run.chooseStrategy(id));
+  return run;
+}
+
+(function testTwinStars() {
+  var results = new Set();
+  var offered = false;
+  for (var seed = 1; seed <= 30; seed++) {
+    var run = strategyRun("twin_stars", seed);
+    var gifts = run.inventory.slice();
+    assert.strictEqual(gifts.length, 2);
+    assert.deepStrictEqual(gifts, strategyRun("twin_stars", seed).inventory);
+    results.add(gifts.join(","));
+    assert.strictEqual(run.chooseStrategy("twin_stars"), false);
+    assert.deepStrictEqual(run.inventory, gifts);
+    gifts.forEach(function (id) {
+      var item = DATA.equipmentById(id);
+      var bond = DATA.bondById(item.bond);
+      assert(bond);
+      assert(run.equip(run.units[0].uid, id));
+      assert(run.unitBonds(run.units[0]).includes(bond.name));
+    });
+    var fresh = RunEngine.createRun({ seed: seed });
+    fresh.rollStrategyOffer();
+    offered = offered || fresh.strategyOffer.some(function (s) { return s.id === "twin_stars"; });
+  }
+  assert(offered, "Twin Stars should enter the normal strategy pool");
+  assert(results.size > 1, "Different seeds should vary the rewards");
+})();
+
+(function testScaleManagement() {
+  var run = RunEngine.createRun({ seed: 90 });
+  run.chooseEnvironment(run.environmentOffer[0]);
+  var gold = run.gold;
+  var size = run.teamSize();
+  run.phase = "strategy";
+  run.strategyOffer = [{ id: "scale_management" }];
+  assert(run.chooseStrategy("scale_management"));
+  assert.strictEqual(run.gold, gold + 40);
+  assert.deepStrictEqual(run.inventory, ["wealth_gem"]);
+  assert.strictEqual(run.teamSize(), size);
+  assert(run.equip(run.units[0].uid, "wealth_gem"));
+  assert.strictEqual(run.teamSize(), size + 1);
+  run.level = 10;
+  assert.strictEqual(run.buyXp(), false, "No purchase without a documented next threshold");
+  assert.strictEqual(run.gold, gold + 40);
+})();
+
+(function testStruggleProtocol() {
+  var run = strategyRun("struggle_protocol", 91);
+  run.gold = 0;
+  run.squadHp = 7;
+  assert.deepStrictEqual(run.getState().xpPurchase,
+    { amount: 4, cost: 6, currency: "Squad HP", available: true });
+  assert(run.buyXp());
+  assert.strictEqual(run.squadHp, 1);
+  assert.strictEqual(run.gold, 0);
+  run.squadHp = 6;
+  run.gold = 100;
+  assert.strictEqual(run.getState().xpPurchase.available, false);
+  assert.strictEqual(run.buyXp(), false);
+  assert.strictEqual(run.squadHp, 6);
+  assert.strictEqual(run.gold, 100);
+})();
+
+(function testSpecialOpsFundOnEntry() {
+  ["reward", "battle", "supply", "encounter", "boss"].forEach(function (type, index) {
+    var run = strategyRun("special_ops_fund", 42);
+    var control = strategyRun("special_ops_fund", 42);
+    control.strategies = [];
+    run.nodeIndex = control.nodeIndex = index;
+    assert.strictEqual(run.currentNode().type, type);
+    assert.strictEqual(run.nodeGold(type), control.nodeGold(type));
+    run.enterNode();
+    control.enterNode();
+    assert.strictEqual(run.gold, control.gold + 7, type + " pays immediately");
+    assert.strictEqual(run.enterNode(), null);
+    assert.strictEqual(run.gold, control.gold + 7, "No repeat payout");
+    if (type === "battle") {
+      assert.strictEqual(run.battleConfig.gold, run.gold);
+      run.finishBattle({ victory: false });
+      control.finishBattle({ victory: false });
+      assert.strictEqual(run.gold, control.gold + 7, "Defeat preserves entry Gold");
+    }
+  });
+})();
+
+(function testVictoryStrategyRewards() {
+  [0, 29, 30, 59, 60, 90, 120, 300].forEach(function (remaining) {
+    var run = strategyRun("surplus_value", 44);
+    var control = strategyRun("surplus_value", 44);
+    control.strategies = [];
+    [run, control].forEach(function (game) {
+      game.nodeIndex = 1;
+      game.enterNode();
+      game.finishBattle({ victory: true, elapsedAV: 300 - remaining, turnLimit: 300 });
+    });
+    assert.strictEqual(run.gold - control.gold, Math.min(4, Math.floor(remaining / 30)));
+  });
+  [10, 90].forEach(function (hp) {
+    var run = strategyRun("struggle_protocol", 45);
+    run.squadHp = hp;
+    run.nodeIndex = 4;
+    run.enterNode();
+    run.finishBattle({ victory: true });
+    assert.strictEqual(run.squadHp, Math.min(hp + 50, run.maxSquadHp));
+  });
+})();
+
 console.log("Run tests passed.");
 
 

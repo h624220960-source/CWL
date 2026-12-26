@@ -3078,6 +3078,10 @@ main:has(#screen-battle:not([hidden])) {
   margin-top: 2px;
 }
 
+.cw-coin[hidden] {
+  display: none;
+}
+
 .cw-coin {
   width: 12px;
   height: 12px;

@@ -267,6 +267,17 @@ unique(data.environments, "Environment");
 
 data.strategies.forEach(function (strategy) {
   checkProvenance(strategy, "Strategy " + strategy.id);
+  var effects = strategy.run || {};
+  if (effects.equipmentOnPick && !data.equipmentById(effects.equipmentOnPick)) {
+    fail("Strategy " + strategy.id + ": unknown equipment " + effects.equipmentOnPick);
+  }
+  if (effects.randomEmblems !== undefined) {
+    var pool = data.equipment.special.filter(function (item) { return item.bond; });
+    if (!Number.isInteger(effects.randomEmblems) || effects.randomEmblems < 1 ||
+        !pool.length || pool.some(function (item) { return !data.bondById(item.bond); })) {
+      fail("Strategy " + strategy.id + ": invalid Emblem count or pool.");
+    }
+  }
   if (strategy.implemented && !strategy.run) {
     fail("Strategy " + strategy.id + ": marked implemented but has no run effect.");
   }
