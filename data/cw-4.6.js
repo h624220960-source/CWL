@@ -527,8 +527,8 @@
 
   var strategies = [
     { id: "investment_level_up", name: "Investment Level Up", rarity: "", effect: "raises the quality of your next Strategy by 1.", run: { upgradeNext: true }, implemented: true, provenance: "documented" },
-    { id: "its_a_wrap", name: "It's A Wrap", rarity: "Prismatic", effect: "disables all protagonists' \"Plot Armor\", gain equal swaps.", implemented: false, provenance: "documented" },
-    { id: "intern_development", name: "Intern Development Plan", rarity: "", effect: "gain Intern Projector; increases 1-cost characters' On/Off-Field Strength.", implemented: false, provenance: "documented" },
+    { id: "its_a_wrap", name: "It's A Wrap", rarity: "Prismatic", effect: "disables all protagonists' \"Plot Armor\", gain equal swaps.", seasonStatus: "later", implemented: false, provenance: "documented" },
+    { id: "intern_development", name: "Intern Development Plan", rarity: "", effect: "gain Intern Projector; increases 1-cost characters' On/Off-Field Strength.", seasonStatus: "uncertain", implemented: false, provenance: "documented" },
     { id: "twin_stars", name: "Gift of Twin Stars", rarity: "", effect: "obtain 2 random Emblems.", run: { randomEmblems: 2 }, implemented: true, provenance: "documented" },
     { id: "talent_bundle", name: "Talent Bundle", rarity: "", effect: "guaranteed 3-cost / 4-cost character among gold handouts.", implemented: false, provenance: "documented" },
     { id: "talent_bundle_plus", name: "Talent Bundle+", rarity: "", effect: "guaranteed 3-cost / 4-cost character among gold handouts.", implemented: false, provenance: "documented" },

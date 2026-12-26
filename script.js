@@ -202,8 +202,8 @@
       effect: environment.effect
     };
   });
-  var STRATEGIES = CWCODE.strategies.map(function (strategy) {
-    return { name: strategy.name, rarity: strategy.rarity, effect: strategy.effect, implemented: strategy.implemented };
+  var STRATEGIES = CWCODE.strategies.filter(function (strategy) {
+    return strategy.seasonStatus !== "later";
   });
 
   /* ---- Bond lookup ------------------------------------------------------ */
@@ -396,7 +396,8 @@
         html += slots(STRATEGIES.map(function (strat) {
           return slot(strat.name + rarityTag(strat.rarity), "",
             "<p>" + (strat.effect || "Effect missing from the archive.") + "</p>" +
-            "<small>" + (strat.implemented ? "Available in runs" : "Reference only") + "</small>");
+            "<small>" + (strat.seasonStatus === "uncertain" ? "Reference only · 4.6 unconfirmed" :
+              strat.implemented ? "Available in runs" : "Reference only") + "</small>");
         }));
 
         html += "<p class='codex-note'>Strategy rarities are Silver (Common), " +

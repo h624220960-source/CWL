@@ -2,6 +2,18 @@
 
 This ledger separates what the supplied [research snapshot](../INIT.txt) records from details still needed to verify the historical behavior. Use the IDs in [the catalog](../data/cw-4.6.js) to look up each entry. The [gap matrix](gap-matrix.md) tracks implementation separately. A working effect can still have unresolved details.
 
+## Season audit
+
+The snapshot date is not reliable evidence for every row. [Source 9](../INIT.txt#L834-L838) groups two community posts under one number, including a 4.4 compilation. A shared citation cannot date a particular card.
+
+| Finding | Evidence | Treatment |
+| --- | --- | --- |
+| Plot Armor belongs to the next season | [HoYoverse 4.7 update, section 7](https://www.hoyolab.com/article/47394097?lang=en-us) introduces Plot Armor and Escapade with Voyage Into the Canvas. [The 4.6 notice](https://hsr.hoyoverse.com/en-us/news/166468) identifies the previous season as Zero-Sum Game. | Exclude the Plot Armor version of It's A Wrap from the 4.6 Itinerary. This dates its effect, not necessarily the first use of the title. |
+| Intern Development Plan is listed for 4.7 | [The 4.7 guide](https://www.u7buy.com/blog/hsr-currency-wars-2-0-guide/) lists this title. | Flag the version as uncertain. Its presence in 4.7 alone cannot rule out a prior version. |
+| Eleven catalog titles occur in the original season | [Zero-Sum Game strategy index](https://honkai-star-rail.fandom.com/wiki/Currency_Wars:_Zero-Sum_Game/Investment_Strategy) lists Gold Investment, Silver Investment, Gold Futures, Prismatic Futures, Surplus Value, Special Ops Fund, Struggle Protocol, Scale Management, Volley of Arrows, Massive Layoffs and Empty Stock. | This is evidence of season membership. The index contains revision history and variants. It cannot independently certify the 4.6 values or final rotation. |
+
+[Prydwen's overview](https://www.prydwen.gg/star-rail/guides/currency-wars) did not expose a versioned strategy list in the retrieved text. A Wayback availability check targeting October 15, 2026 timed out. No conclusion about the existence of a capture follows from that failure.
+
 ## Shared rules
 
 - [Sections 5.1 and 5.2](../INIT.txt#L530-L554) describe a choice of one of three cards at designated nodes, typically the first combat node of a plane. The exact offer schedule, base appearance probabilities, repeat rules and skip behavior are absent.

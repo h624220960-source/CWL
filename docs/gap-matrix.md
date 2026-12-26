@@ -167,8 +167,8 @@ See the [strategy evidence ledger](strategy-evidence.md) for source lines, imple
 | Strategy | Rarity | Implemented | Provenance | Effect |
 | --- | --- | --- | --- | --- |
 | Investment Level Up |  | yes | documented | raises the quality of your next Strategy by 1. |
-| It's A Wrap | Prismatic | no | documented | disables all protagonists' "Plot Armor", gain equal swaps. |
-| Intern Development Plan |  | no | documented | gain Intern Projector; increases 1-cost characters' On/Off-Field Strength. |
+| It's A Wrap | Prismatic | excluded (4.7 effect) | documented | disables all protagonists' "Plot Armor", gain equal swaps. |
+| Intern Development Plan |  | 4.6 unconfirmed | documented | gain Intern Projector; increases 1-cost characters' On/Off-Field Strength. |
 | Gift of Twin Stars |  | yes | documented | obtain 2 random Emblems. |
 | Talent Bundle |  | no | documented | guaranteed 3-cost / 4-cost character among gold handouts. |
 | Talent Bundle+ |  | no | documented | guaranteed 3-cost / 4-cost character among gold handouts. |

@@ -4,6 +4,8 @@ All notable changes to CurrencyWarsLegacy are recorded here. Dates use ISO forma
 
 ## Unreleased
 
+- Excluded the 4.7 Plot Armor effect from the 4.6 Itinerary and marked Intern Development Plan as unconfirmed. Preserved both source records in the evidence ledger.
+
 - Added Investment Level Up, Gold Investment and the five named Advisor grants from the archive. Added strategy refreshes, the three-node bonus, rarity previews and rank-based difficulty on selection. Removed the old flat Rainbow Age difficulty bonus.
 - Added separate Advisor shop and merge handling. Equipment above the merged unit's three slots now returns to inventory.
 - Distinguished reference-only strategies in the Itinerary. Added the 40-entry evidence ledger, Advisor and strategy tests and an extended 100-run test.

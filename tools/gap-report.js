@@ -150,7 +150,9 @@ out("");
 out("| Strategy | Rarity | Implemented | Provenance | Effect |");
 out("| --- | --- | --- | --- | --- |");
 data.strategies.forEach(function (strategy) {
-  out("| " + esc(strategy.name) + " | " + strategy.rarity + " | " + (strategy.implemented ? "yes" : "no") + " | " + strategy.provenance + " | " + esc(strategy.effect || "—") + " |");
+  var status = strategy.seasonStatus === "later" ? "excluded (4.7 effect)" :
+    strategy.seasonStatus === "uncertain" ? "4.6 unconfirmed" : strategy.implemented ? "yes" : "no";
+  out("| " + esc(strategy.name) + " | " + strategy.rarity + " | " + status + " | " + strategy.provenance + " | " + esc(strategy.effect || "—") + " |");
 });
 out("");
 

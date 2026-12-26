@@ -267,6 +267,9 @@ unique(data.environments, "Environment");
 
 data.strategies.forEach(function (strategy) {
   checkProvenance(strategy, "Strategy " + strategy.id);
+  if (strategy.seasonStatus && (!["later", "uncertain"].includes(strategy.seasonStatus) || strategy.implemented)) {
+    fail("Strategy " + strategy.id + ": check season evidence before enabling this entry.");
+  }
   var effects = strategy.run || {};
   if (effects.equipmentOnPick && !data.equipmentById(effects.equipmentOnPick)) {
     fail("Strategy " + strategy.id + ": unknown equipment " + effects.equipmentOnPick);
